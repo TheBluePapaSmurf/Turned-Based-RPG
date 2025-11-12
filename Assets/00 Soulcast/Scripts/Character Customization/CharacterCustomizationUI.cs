@@ -1,6 +1,7 @@
+using Soulcast.SaveSystem;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
-using TMPro;
 
 namespace Soulcast.CharacterCustomization
 {
@@ -200,7 +201,20 @@ namespace Soulcast.CharacterCustomization
 
         private void FinalizeCharacterCreation(string playerName, CharacterAppearanceData appearance)
         {
-            Debug.Log($"Character '{playerName}' created successfully!");
+            CharacterSaveHandler saveHandler = FindFirstObjectByType<CharacterSaveHandler>();
+
+            if (saveHandler != null)
+            {
+                saveHandler.SaveCharacter(playerName, appearance);
+                Debug.Log($"Character '{playerName}' created and saved successfully!");
+
+                SceneTransitionManager.Instance.LoadFirstLevel();
+            }
+            else
+            {
+                Debug.LogWarning("CharacterSaveHandler not found in scene. Character not saved.");
+                Debug.Log($"Character '{playerName}' created but not saved!");
+            }
         }
 
         private void UpdateAllLabels()

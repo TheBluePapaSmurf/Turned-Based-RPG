@@ -1,0 +1,146 @@
+using UnityEngine;
+using System;
+
+namespace Soulcast.SaveSystem
+{
+    public class SaveManager : MonoBehaviour
+    {
+        private const string SaveFileName = "GameSave.es3";
+        private const string SaveDataKey = "SaveData";
+        private const int CurrentSaveVersion = 1;
+
+        private static SaveManager instance;
+        public static SaveManager Instance
+        {
+            get
+            {
+                if (instance == null)
+                {
+                    instance = FindFirstObjectByType<SaveManager>();
+                    if (instance == null)
+                    {
+                        GameObject managerObject = new GameObject("SaveManager");
+                        instance = managerObject.AddComponent<SaveManager>();
+                    }
+                }
+                return instance;
+            }
+        }
+
+        private SaveData currentSaveData;
+
+        public static event Action OnBeforeSave;
+        public static event Action OnAfterSave;
+        public static event Action OnBeforeLoad;
+        public static event Action OnAfterLoad;
+
+        private void Awake()
+        {
+            if (instance != null && instance != this)
+            {
+                Destroy(gameObject);
+                return;
+            }
+
+            instance = this;
+            DontDestroyOnLoad(gameObject);
+
+            InitializeSaveData();
+        }
+
+        private void InitializeSaveData()
+        {
+            if (SaveExists())
+            {
+                LoadGame();
+            }
+            else
+            {
+                currentSaveData = new SaveData();
+                Debug.Log("No existing save found. Initialized new save data.");
+            }
+        }
+
+        public void SaveGame()
+        {
+            OnBeforeSave?.Invoke();
+
+            currentSaveData.UpdateTimestamp();
+
+            ES3.Save(SaveDataKey, currentSaveData, SaveFileName);
+
+            Debug.Log($"Game saved successfully at {currentSaveData.lastSaveTime}");
+
+            OnAfterSave?.Invoke();
+        }
+
+        public void LoadGame()
+        {
+            if (!SaveExists())
+            {
+                Debug.LogWarning("No save file found to load.");
+                return;
+            }
+
+            OnBeforeLoad?.Invoke();
+
+            currentSaveData = ES3.Load<SaveData>(SaveDataKey, SaveFileName);
+
+            if (currentSaveData.saveVersion != CurrentSaveVersion)
+            {
+                Debug.LogWarning($"Save version mismatch. Current: {CurrentSaveVersion}, Loaded: {currentSaveData.saveVersion}");
+                MigrateSaveData();
+            }
+
+            Debug.Log($"Game loaded successfully. Last save: {currentSaveData.lastSaveTime}");
+
+            OnAfterLoad?.Invoke();
+        }
+
+        public bool SaveExists()
+        {
+            return ES3.KeyExists(SaveDataKey, SaveFileName);
+        }
+
+        public void DeleteSave()
+        {
+            if (ES3.FileExists(SaveFileName))
+            {
+                ES3.DeleteFile(SaveFileName);
+                currentSaveData = new SaveData();
+                Debug.Log("Save file deleted successfully.");
+            }
+            else
+            {
+                Debug.LogWarning("No save file to delete.");
+            }
+        }
+
+        public SaveData GetCurrentSaveData()
+        {
+            return currentSaveData;
+        }
+
+        private void MigrateSaveData()
+        {
+            Debug.Log($"Migrating save data from version {currentSaveData.saveVersion} to {CurrentSaveVersion}");
+            currentSaveData.saveVersion = CurrentSaveVersion;
+        }
+
+        private void OnApplicationQuit()
+        {
+            if (currentSaveData != null && SaveExists())
+            {
+                SaveGame();
+            }
+        }
+
+        private void OnApplicationPause(bool pauseStatus)
+        {
+            if (pauseStatus && currentSaveData != null && SaveExists())
+            {
+                SaveGame();
+            }
+        }
+    }
+}
