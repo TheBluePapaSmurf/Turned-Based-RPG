@@ -15,6 +15,9 @@ namespace Soulcast.SaveSystem
         [Header("References")]
         [SerializeField] private CharacterCustomizationData customizationData;
 
+        [Header("Camera Settings")]
+        [SerializeField] private string headBoneName = "FollowTarget";
+
         private GameObject spawnedPlayer;
         private CharacterCustomizer spawnedCustomizer;
 
@@ -54,9 +57,61 @@ namespace Soulcast.SaveSystem
             }
 
             LoadSavedCharacterAppearance();
+            AssignPlayerToCamera();
 
             Debug.Log("Player spawned successfully.");
             return spawnedPlayer;
+        }
+
+        private void AssignPlayerToCamera()
+        {
+            UnityEngine.Camera mainCamera = UnityEngine.Camera.main;
+
+            if (mainCamera == null)
+            {
+                Debug.LogWarning("Main Camera not found. Camera will not follow player.");
+                return;
+            }
+
+            Soulcast.Camera.CameraFollowController cameraFollower = mainCamera.GetComponent<Soulcast.Camera.CameraFollowController>();
+
+            if (cameraFollower == null)
+            {
+                Debug.LogWarning("CameraFollowController not found on Main Camera. Camera will not follow player.");
+                return;
+            }
+
+            Transform headTransform = FindHeadBone(spawnedPlayer.transform);
+
+            if (headTransform != null)
+            {
+                cameraFollower.SetPlayerTarget(headTransform);
+                Debug.Log($"Camera target set to player head: {headTransform.name}");
+            }
+            else
+            {
+                cameraFollower.SetPlayerTarget(spawnedPlayer.transform);
+                Debug.LogWarning($"Head bone '{headBoneName}' not found. Using player root transform for camera target.");
+            }
+        }
+
+        private Transform FindHeadBone(Transform parent)
+        {
+            if (parent.name.Equals(headBoneName, System.StringComparison.OrdinalIgnoreCase))
+            {
+                return parent;
+            }
+
+            foreach (Transform child in parent)
+            {
+                Transform result = FindHeadBone(child);
+                if (result != null)
+                {
+                    return result;
+                }
+            }
+
+            return null;
         }
 
         private void AssignCustomizationDataToPlayer(CharacterCustomizer customizer)
