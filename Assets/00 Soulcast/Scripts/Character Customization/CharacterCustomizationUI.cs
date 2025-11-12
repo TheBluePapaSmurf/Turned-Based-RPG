@@ -9,6 +9,9 @@ namespace Soulcast.CharacterCustomization
         [Header("Character Reference")]
         [SerializeField] private CharacterCustomizer characterCustomizer;
 
+        [Header("Name Input Panel")]
+        [SerializeField] private CharacterNameInputPanel nameInputPanel;
+
         [Header("Gender Selection")]
         [SerializeField] private Button maleButton;
         [SerializeField] private Button femaleButton;
@@ -46,12 +49,14 @@ namespace Soulcast.CharacterCustomization
         private void OnEnable()
         {
             SetupButtonListeners();
+            SetupNamePanelListeners();
             UpdateAllLabels();
         }
 
         private void OnDisable()
         {
             RemoveButtonListeners();
+            RemoveNamePanelListeners();
         }
 
         private void SetupButtonListeners()
@@ -100,6 +105,24 @@ namespace Soulcast.CharacterCustomization
 
             if (randomizeButton != null) randomizeButton.onClick.RemoveListener(OnRandomizeButtonClicked);
             if (confirmButton != null) confirmButton.onClick.RemoveListener(OnConfirmButtonClicked);
+        }
+
+        private void SetupNamePanelListeners()
+        {
+            if (nameInputPanel != null)
+            {
+                nameInputPanel.onNameConfirmed.AddListener(OnNameConfirmed);
+                nameInputPanel.onNameCancelled.AddListener(OnNameCancelled);
+            }
+        }
+
+        private void RemoveNamePanelListeners()
+        {
+            if (nameInputPanel != null)
+            {
+                nameInputPanel.onNameConfirmed.RemoveListener(OnNameConfirmed);
+                nameInputPanel.onNameCancelled.RemoveListener(OnNameCancelled);
+            }
         }
 
         private void OnMaleButtonClicked()
@@ -152,8 +175,32 @@ namespace Soulcast.CharacterCustomization
 
         private void OnConfirmButtonClicked()
         {
+            if (nameInputPanel != null)
+            {
+                nameInputPanel.ShowPanel();
+            }
+            else
+            {
+                Debug.LogWarning("Name Input Panel is not assigned!");
+            }
+        }
+
+        private void OnNameConfirmed(string playerName)
+        {
             CharacterAppearanceData finalAppearance = characterCustomizer.GetCurrentAppearance();
-            Debug.Log($"Character creation confirmed: Gender={finalAppearance.gender}, Body={finalAppearance.bodyIndex}, Hair={finalAppearance.hairIndex}");
+            Debug.Log($"Character creation confirmed: Name={playerName}, Gender={finalAppearance.gender}, Body={finalAppearance.bodyIndex}");
+
+            FinalizeCharacterCreation(playerName, finalAppearance);
+        }
+
+        private void OnNameCancelled()
+        {
+            Debug.Log("Player cancelled name input, returning to character customization.");
+        }
+
+        private void FinalizeCharacterCreation(string playerName, CharacterAppearanceData appearance)
+        {
+            Debug.Log($"Character '{playerName}' created successfully!");
         }
 
         private void UpdateAllLabels()

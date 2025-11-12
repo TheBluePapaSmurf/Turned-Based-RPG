@@ -73,9 +73,13 @@ namespace Soulcast.CharacterCustomization.Editor
             confirmRect.offsetMin = Vector2.zero;
             confirmRect.offsetMax = Vector2.zero;
 
+            GameObject nameInputPanelObj = CreateNameInputPanel(canvasObj.transform);
+
             CharacterCustomizationUI uiController = canvasObj.AddComponent<CharacterCustomizationUI>();
 
             SerializedObject serializedUI = new SerializedObject(uiController);
+
+            SetComponentField(serializedUI, "nameInputPanel", nameInputPanelObj);
 
             SetButtonField(serializedUI, "maleButton", genderPrevBtn);
             SetButtonField(serializedUI, "femaleButton", genderNextBtn);
@@ -108,6 +112,157 @@ namespace Soulcast.CharacterCustomization.Editor
 
             Selection.activeGameObject = canvasObj;
             Debug.Log("Character Customization UI Created successfully!");
+            Debug.Log("Name Input Panel created and connected!");
+        }
+
+        private static GameObject CreateNameInputPanel(Transform canvasParent)
+        {
+            GameObject panelRoot = new GameObject("Name Input Panel");
+            panelRoot.transform.SetParent(canvasParent, false);
+
+            RectTransform rootRect = panelRoot.AddComponent<RectTransform>();
+            rootRect.anchorMin = Vector2.zero;
+            rootRect.anchorMax = Vector2.one;
+            rootRect.offsetMin = Vector2.zero;
+            rootRect.offsetMax = Vector2.zero;
+
+            GameObject background = new GameObject("Background");
+            background.transform.SetParent(panelRoot.transform, false);
+            Image bgImage = background.AddComponent<Image>();
+            bgImage.color = new Color(0, 0, 0, 0.8f);
+            RectTransform bgRect = background.GetComponent<RectTransform>();
+            bgRect.anchorMin = Vector2.zero;
+            bgRect.anchorMax = Vector2.one;
+            bgRect.offsetMin = Vector2.zero;
+            bgRect.offsetMax = Vector2.zero;
+
+            GameObject panel = new GameObject("Panel");
+            panel.transform.SetParent(panelRoot.transform, false);
+            Image panelImage = panel.AddComponent<Image>();
+            panelImage.color = new Color(0.15f, 0.15f, 0.15f, 1f);
+            RectTransform panelRect = panel.GetComponent<RectTransform>();
+            panelRect.anchorMin = new Vector2(0.3f, 0.35f);
+            panelRect.anchorMax = new Vector2(0.7f, 0.65f);
+            panelRect.offsetMin = Vector2.zero;
+            panelRect.offsetMax = Vector2.zero;
+
+            GameObject title = CreateText("Title", "Enter Your Name", panel.transform, 28);
+            RectTransform titleRect = title.GetComponent<RectTransform>();
+            titleRect.anchorMin = new Vector2(0.1f, 0.75f);
+            titleRect.anchorMax = new Vector2(0.9f, 0.9f);
+            titleRect.offsetMin = Vector2.zero;
+            titleRect.offsetMax = Vector2.zero;
+
+            GameObject inputFieldObj = CreateInputField("Name Input Field", "Enter name...", panel.transform);
+            RectTransform inputRect = inputFieldObj.GetComponent<RectTransform>();
+            inputRect.anchorMin = new Vector2(0.1f, 0.55f);
+            inputRect.anchorMax = new Vector2(0.9f, 0.7f);
+            inputRect.offsetMin = Vector2.zero;
+            inputRect.offsetMax = Vector2.zero;
+
+            GameObject errorText = CreateText("Error Message", "Error message here", panel.transform, 16);
+            TextMeshProUGUI errorTMP = errorText.GetComponent<TextMeshProUGUI>();
+            errorTMP.color = new Color(1f, 0.3f, 0.3f, 1f);
+            RectTransform errorRect = errorText.GetComponent<RectTransform>();
+            errorRect.anchorMin = new Vector2(0.1f, 0.45f);
+            errorRect.anchorMax = new Vector2(0.9f, 0.55f);
+            errorRect.offsetMin = Vector2.zero;
+            errorRect.offsetMax = Vector2.zero;
+            errorText.SetActive(false);
+
+            GameObject cancelBtn = CreateButton("Cancel Button", "Cancel", panel.transform);
+            RectTransform cancelRect = cancelBtn.GetComponent<RectTransform>();
+            cancelRect.anchorMin = new Vector2(0.1f, 0.15f);
+            cancelRect.anchorMax = new Vector2(0.45f, 0.35f);
+            cancelRect.offsetMin = Vector2.zero;
+            cancelRect.offsetMax = Vector2.zero;
+
+            GameObject confirmBtn = CreateButton("Confirm Button", "Confirm", panel.transform);
+            RectTransform confirmRect = confirmBtn.GetComponent<RectTransform>();
+            confirmRect.anchorMin = new Vector2(0.55f, 0.15f);
+            confirmRect.anchorMax = new Vector2(0.9f, 0.35f);
+            confirmRect.offsetMin = Vector2.zero;
+            confirmRect.offsetMax = Vector2.zero;
+
+            Image confirmBtnImage = confirmBtn.GetComponent<Image>();
+            confirmBtnImage.color = new Color(0.3f, 0.8f, 0.3f, 1f);
+
+            CharacterNameInputPanel nameInputPanel = panelRoot.AddComponent<CharacterNameInputPanel>();
+
+            SerializedObject serializedPanel = new SerializedObject(nameInputPanel);
+
+            SerializedProperty panelRootProp = serializedPanel.FindProperty("panelRoot");
+            if (panelRootProp != null) panelRootProp.objectReferenceValue = panelRoot;
+
+            SerializedProperty inputFieldProp = serializedPanel.FindProperty("nameInputField");
+            if (inputFieldProp != null) inputFieldProp.objectReferenceValue = inputFieldObj.GetComponent<TMP_InputField>();
+
+            SerializedProperty confirmBtnProp = serializedPanel.FindProperty("confirmButton");
+            if (confirmBtnProp != null) confirmBtnProp.objectReferenceValue = confirmBtn.GetComponent<Button>();
+
+            SerializedProperty cancelBtnProp = serializedPanel.FindProperty("cancelButton");
+            if (cancelBtnProp != null) cancelBtnProp.objectReferenceValue = cancelBtn.GetComponent<Button>();
+
+            SerializedProperty errorTextProp = serializedPanel.FindProperty("errorMessageText");
+            if (errorTextProp != null) errorTextProp.objectReferenceValue = errorText.GetComponent<TextMeshProUGUI>();
+
+            serializedPanel.ApplyModifiedProperties();
+
+            panelRoot.SetActive(false);
+
+            return panelRoot;
+        }
+
+        private static GameObject CreateInputField(string name, string placeholder, Transform parent)
+        {
+            GameObject inputFieldObj = new GameObject(name);
+            inputFieldObj.transform.SetParent(parent, false);
+
+            Image bgImage = inputFieldObj.AddComponent<Image>();
+            bgImage.color = new Color(0.25f, 0.25f, 0.25f, 1f);
+
+            TMP_InputField inputField = inputFieldObj.AddComponent<TMP_InputField>();
+
+            GameObject textArea = new GameObject("Text Area");
+            textArea.transform.SetParent(inputFieldObj.transform, false);
+            RectTransform textAreaRect = textArea.AddComponent<RectTransform>();
+            textAreaRect.anchorMin = Vector2.zero;
+            textAreaRect.anchorMax = Vector2.one;
+            textAreaRect.offsetMin = new Vector2(10, 5);
+            textAreaRect.offsetMax = new Vector2(-10, -5);
+            textArea.AddComponent<RectMask2D>();
+
+            GameObject placeholderObj = new GameObject("Placeholder");
+            placeholderObj.transform.SetParent(textArea.transform, false);
+            TextMeshProUGUI placeholderTMP = placeholderObj.AddComponent<TextMeshProUGUI>();
+            placeholderTMP.text = placeholder;
+            placeholderTMP.fontSize = 20;
+            placeholderTMP.color = new Color(0.5f, 0.5f, 0.5f, 0.7f);
+            placeholderTMP.fontStyle = FontStyles.Italic;
+            RectTransform placeholderRect = placeholderObj.GetComponent<RectTransform>();
+            placeholderRect.anchorMin = Vector2.zero;
+            placeholderRect.anchorMax = Vector2.one;
+            placeholderRect.offsetMin = Vector2.zero;
+            placeholderRect.offsetMax = Vector2.zero;
+
+            GameObject textObj = new GameObject("Text");
+            textObj.transform.SetParent(textArea.transform, false);
+            TextMeshProUGUI textTMP = textObj.AddComponent<TextMeshProUGUI>();
+            textTMP.text = "";
+            textTMP.fontSize = 20;
+            textTMP.color = Color.white;
+            RectTransform textRect = textObj.GetComponent<RectTransform>();
+            textRect.anchorMin = Vector2.zero;
+            textRect.anchorMax = Vector2.one;
+            textRect.offsetMin = Vector2.zero;
+            textRect.offsetMax = Vector2.zero;
+
+            inputField.textViewport = textAreaRect;
+            inputField.textComponent = textTMP;
+            inputField.placeholder = placeholderTMP;
+            inputField.characterLimit = 20;
+
+            return inputFieldObj;
         }
 
         private static void CreateCustomizationSection(Transform parent, string labelText, float yPosition, out GameObject prevButton, out GameObject nextButton, out GameObject label)
@@ -203,6 +358,15 @@ namespace Soulcast.CharacterCustomization.Editor
             if (prop != null)
             {
                 prop.objectReferenceValue = textObj.GetComponent<TextMeshProUGUI>();
+            }
+        }
+
+        private static void SetComponentField(SerializedObject obj, string fieldName, GameObject gameObject)
+        {
+            SerializedProperty prop = obj.FindProperty(fieldName);
+            if (prop != null)
+            {
+                prop.objectReferenceValue = gameObject.GetComponent<CharacterNameInputPanel>();
             }
         }
     }
