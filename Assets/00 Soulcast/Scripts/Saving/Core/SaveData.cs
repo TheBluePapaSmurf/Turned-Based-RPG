@@ -1,3 +1,4 @@
+using Soulcast.DialogueSystem;
 using System;
 
 namespace Soulcast.SaveSystem
@@ -9,11 +10,13 @@ namespace Soulcast.SaveSystem
         public string lastSaveTime;
 
         public PlayerCharacterData playerCharacter;
+        public DialogueHistoryData dialogueHistory;
 
         public SaveData()
         {
             lastSaveTime = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss");
             playerCharacter = new PlayerCharacterData();
+            dialogueHistory = new DialogueHistoryData();
         }
 
         public void UpdateTimestamp()
