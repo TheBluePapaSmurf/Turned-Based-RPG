@@ -54,6 +54,20 @@ namespace Soulcast.Player
             isRunning = context.ReadValueAsButton();
         }
 
+        public void StopMovement()
+        {
+            movementInput = Vector2.zero;
+            verticalVelocity = Vector3.zero;
+            currentAnimationSpeed = 0f;
+            animationSpeedVelocity = 0f;
+            isRunning = false;
+
+            if (animator != null)
+            {
+                animator.SetFloat(SpeedHash, 0f);
+            }
+        }
+
         private void ApplyMovement()
         {
             if (movementInput.sqrMagnitude < 0.01f)

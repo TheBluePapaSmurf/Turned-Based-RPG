@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 namespace Soulcast.DialogueSystem
 {
@@ -12,8 +13,18 @@ namespace Soulcast.DialogueSystem
         [SerializeField] private float autoAdvanceDelay = 0.5f;
         [SerializeField] private bool waitForTypewriterToFinish = true;
 
+        [Header("End Node Settings")]
+        [SerializeField] private float endNodeDisplayDelay = 2.0f;
+        [SerializeField] private bool waitForTypewriterOnEndNode = true;
+        [SerializeField] private bool allowSkipEndNode = true;
+        [SerializeField] private float endNodeSkipInputDelay = 0.3f;
+
         [Header("Input Protection")]
         [SerializeField] private float inputCooldownAfterDialogueEnd = 0.3f;
+
+        [Header("Player Control")]
+        [SerializeField] private bool disablePlayerMovement = true;
+        [SerializeField] private string playerTag = "Player";
 
         private static DialogueManager instance;
         public static DialogueManager Instance
@@ -37,7 +48,12 @@ namespace Soulcast.DialogueSystem
         private DialogueNode currentNode;
         private AudioSource voiceOverAudioSource;
         private Coroutine autoAdvanceCoroutine;
+        private Coroutine endNodeCoroutine;
         private float lastDialogueEndTime = -999f;
+        private bool isWaitingForEndNodeClose = false;
+        private float endNodeStartTime;
+        private MonoBehaviour playerMovementController;
+        private bool wasPlayerMovementEnabled = false;
 
         public bool IsDialogueActive { get; private set; }
 
@@ -67,6 +83,120 @@ namespace Soulcast.DialogueSystem
             voiceOverAudioSource.spatialBlend = 0f;
         }
 
+        private void Update()
+        {
+            if (isWaitingForEndNodeClose && allowSkipEndNode)
+            {
+                if (Time.time >= endNodeStartTime + endNodeSkipInputDelay && CheckSkipInput())
+                {
+                    Debug.Log("[DialogueManager] Player skipped end node display");
+                    if (endNodeCoroutine != null)
+                    {
+                        StopCoroutine(endNodeCoroutine);
+                        endNodeCoroutine = null;
+                    }
+                    isWaitingForEndNodeClose = false;
+                    EndDialogue();
+                }
+            }
+        }
+
+        private bool CheckSkipInput()
+        {
+            if (Keyboard.current != null)
+            {
+                if (Keyboard.current.spaceKey.wasPressedThisFrame ||
+                    Keyboard.current.enterKey.wasPressedThisFrame ||
+                    Keyboard.current.eKey.wasPressedThisFrame)
+                {
+                    return true;
+                }
+            }
+
+            if (Mouse.current != null &&
+                Mouse.current.leftButton.wasPressedThisFrame)
+            {
+                return true;
+            }
+
+            if (Gamepad.current != null &&
+                Gamepad.current.aButton.wasPressedThisFrame)
+            {
+                return true;
+            }
+
+            return false;
+        }
+
+        private void FindAndDisablePlayerMovement()
+        {
+            if (!disablePlayerMovement)
+            {
+                return;
+            }
+
+            GameObject player = GameObject.FindGameObjectWithTag(playerTag);
+
+            if (player == null)
+            {
+                player = GameObject.Find("Player");
+            }
+
+            if (player == null)
+            {
+                player = GameObject.Find("PlayerCharacter Variant");
+            }
+
+            if (player == null)
+            {
+                var playerInput = FindFirstObjectByType<PlayerInput>();
+                if (playerInput != null)
+                {
+                    player = playerInput.gameObject;
+                }
+            }
+
+            if (player != null)
+            {
+                playerMovementController = player.GetComponent(System.Type.GetType("Soulcast.Player.PlayerMovementController")) as MonoBehaviour;
+
+                if (playerMovementController != null)
+                {
+                    wasPlayerMovementEnabled = playerMovementController.enabled;
+
+                    System.Reflection.MethodInfo stopMovementMethod = playerMovementController.GetType().GetMethod("StopMovement");
+                    if (stopMovementMethod != null)
+                    {
+                        stopMovementMethod.Invoke(playerMovementController, null);
+                        Debug.Log($"[DialogueManager] Stopped player movement on {player.name}");
+                    }
+
+                    playerMovementController.enabled = false;
+                    Debug.Log($"[DialogueManager] Disabled PlayerMovementController on {player.name}");
+                }
+                else
+                {
+                    Debug.LogWarning($"[DialogueManager] Could not find PlayerMovementController on {player.name}");
+                }
+            }
+            else
+            {
+                Debug.LogWarning("[DialogueManager] Could not find Player object to disable movement");
+            }
+        }
+
+        private void RestorePlayerMovement()
+        {
+            if (playerMovementController != null && wasPlayerMovementEnabled)
+            {
+                playerMovementController.enabled = true;
+                Debug.Log($"[DialogueManager] Re-enabled PlayerMovementController");
+            }
+
+            playerMovementController = null;
+            wasPlayerMovementEnabled = false;
+        }
+
         public void StartDialogue(Dialogue dialogue)
         {
             if (dialogue == null)
@@ -83,6 +213,9 @@ namespace Soulcast.DialogueSystem
 
             currentDialogue = dialogue;
             IsDialogueActive = true;
+            isWaitingForEndNodeClose = false;
+
+            FindAndDisablePlayerMovement();
 
             DialogueNode startNode = dialogue.GetStartNode();
             if (startNode == null)
@@ -177,7 +310,15 @@ namespace Soulcast.DialogueSystem
 
             if (node.isEndNode)
             {
-                EndDialogue();
+                OnChoicesAvailable?.Invoke(new List<DialogueChoice>());
+
+                endNodeStartTime = Time.time;
+
+                if (endNodeCoroutine != null)
+                {
+                    StopCoroutine(endNodeCoroutine);
+                }
+                endNodeCoroutine = StartCoroutine(EndNodeDelayCoroutine());
                 return;
             }
 
@@ -204,6 +345,29 @@ namespace Soulcast.DialogueSystem
             {
                 OnChoicesAvailable?.Invoke(availableChoices);
             }
+        }
+
+        private IEnumerator EndNodeDelayCoroutine()
+        {
+            isWaitingForEndNodeClose = true;
+
+            if (waitForTypewriterOnEndNode)
+            {
+                TypewriterEffect typewriter = FindFirstObjectByType<TypewriterEffect>();
+                if (typewriter != null)
+                {
+                    while (typewriter.IsTyping)
+                    {
+                        yield return null;
+                    }
+                }
+            }
+
+            yield return new WaitForSeconds(endNodeDisplayDelay);
+
+            isWaitingForEndNodeClose = false;
+            EndDialogue();
+            endNodeCoroutine = null;
         }
 
         private IEnumerator AutoAdvanceCoroutine(DialogueChoice singleChoice)
@@ -264,6 +428,12 @@ namespace Soulcast.DialogueSystem
                 autoAdvanceCoroutine = null;
             }
 
+            if (endNodeCoroutine != null)
+            {
+                StopCoroutine(endNodeCoroutine);
+                endNodeCoroutine = null;
+            }
+
             if (currentDialogue != null)
             {
                 DialogueHistoryTracker.Instance.MarkDialogueCompleted(currentDialogue.dialogueId);
@@ -271,10 +441,12 @@ namespace Soulcast.DialogueSystem
             }
 
             StopVoiceOver();
+            RestorePlayerMovement();
 
             currentDialogue = null;
             currentNode = null;
             IsDialogueActive = false;
+            isWaitingForEndNodeClose = false;
             lastDialogueEndTime = Time.time;
         }
 
