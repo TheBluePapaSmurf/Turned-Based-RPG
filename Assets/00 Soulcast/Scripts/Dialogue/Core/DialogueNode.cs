@@ -22,6 +22,9 @@ namespace Soulcast.DialogueSystem
 
         public bool isEndNode = false;
 
+        [SerializeField, HideInInspector]
+        public Vector2 editorPosition;
+
         public bool AreConditionsMet(DialogueHistoryData historyData)
         {
             if (nodeConditions == null || nodeConditions.Count == 0)

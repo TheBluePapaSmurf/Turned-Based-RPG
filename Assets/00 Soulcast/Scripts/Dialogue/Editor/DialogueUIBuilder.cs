@@ -1,4 +1,4 @@
-#if UNITY_EDITOR
+﻿#if UNITY_EDITOR
 using UnityEngine;
 using UnityEditor;
 using UnityEngine.UI;
@@ -24,6 +24,7 @@ namespace Soulcast.DialogueSystem.Editor
 
             GameObject dialoguePanelObj = CreateDialoguePanel(canvasObj.transform);
             GameObject choiceButtonPrefab = CreateChoiceButtonPrefab();
+            GameObject selectionIndicator = CreateSelectionIndicator(canvasObj.transform);
 
             DialogueUI dialogueUI = canvasObj.AddComponent<DialogueUI>();
 
@@ -85,10 +86,22 @@ namespace Soulcast.DialogueSystem.Editor
                 choiceButtonPrefabProp.objectReferenceValue = choiceButtonPrefab;
             }
 
+            SerializedProperty selectionIndicatorProp = serializedUI.FindProperty("selectionIndicator");
+            if (selectionIndicatorProp != null)
+            {
+                selectionIndicatorProp.objectReferenceValue = selectionIndicator;
+            }
+
             SerializedProperty hideUIWhenInactiveProp = serializedUI.FindProperty("hideUIWhenInactive");
             if (hideUIWhenInactiveProp != null)
             {
                 hideUIWhenInactiveProp.boolValue = true;
+            }
+
+            SerializedProperty enableKeyboardNavigationProp = serializedUI.FindProperty("enableKeyboardNavigation");
+            if (enableKeyboardNavigationProp != null)
+            {
+                enableKeyboardNavigationProp.boolValue = true;
             }
 
             serializedUI.ApplyModifiedProperties();
@@ -96,6 +109,7 @@ namespace Soulcast.DialogueSystem.Editor
             Selection.activeGameObject = canvasObj;
             Debug.Log("Dialogue UI Canvas created successfully!");
             Debug.Log($"Choice Button Prefab created at: {AssetDatabase.GetAssetPath(choiceButtonPrefab)}");
+            Debug.Log("Selection Indicator created for keyboard navigation!");
         }
 
         private static GameObject CreateDialoguePanel(Transform canvasParent)
@@ -185,6 +199,45 @@ namespace Soulcast.DialogueSystem.Editor
             return panelObj;
         }
 
+        private static GameObject CreateSelectionIndicator(Transform canvasParent)
+        {
+            GameObject indicatorObj = new GameObject("Selection Indicator");
+            indicatorObj.transform.SetParent(canvasParent, false);
+
+            Image indicatorImage = indicatorObj.AddComponent<Image>();
+            indicatorImage.color = new Color(1f, 0.9f, 0.4f, 1f);
+
+            RectTransform indicatorRect = indicatorObj.GetComponent<RectTransform>();
+            indicatorRect.sizeDelta = new Vector2(40, 40);
+            indicatorRect.anchorMin = new Vector2(0, 0.5f);
+            indicatorRect.anchorMax = new Vector2(0, 0.5f);
+            indicatorRect.pivot = new Vector2(1f, 0.5f);
+
+            GameObject iconTextObj = new GameObject("Icon");
+            iconTextObj.transform.SetParent(indicatorObj.transform, false);
+
+            TextMeshProUGUI iconTMP = iconTextObj.AddComponent<TextMeshProUGUI>();
+            iconTMP.text = "▶";
+            iconTMP.fontSize = 32;
+            iconTMP.color = new Color(1f, 0.9f, 0.4f, 1f);
+            iconTMP.alignment = TextAlignmentOptions.Center;
+            iconTMP.fontStyle = FontStyles.Bold;
+
+            RectTransform iconRect = iconTextObj.GetComponent<RectTransform>();
+            iconRect.anchorMin = Vector2.zero;
+            iconRect.anchorMax = Vector2.one;
+            iconRect.offsetMin = Vector2.zero;
+            iconRect.offsetMax = Vector2.zero;
+
+            Shadow shadow = iconTextObj.AddComponent<Shadow>();
+            shadow.effectColor = new Color(0, 0, 0, 0.8f);
+            shadow.effectDistance = new Vector2(2, -2);
+
+            indicatorObj.SetActive(false);
+
+            return indicatorObj;
+        }
+
         private static GameObject CreateChoiceButtonPrefab()
         {
             GameObject choiceButtonObj = new GameObject("Choice Button");
@@ -220,7 +273,7 @@ namespace Soulcast.DialogueSystem.Editor
             RectTransform textRect = textObj.GetComponent<RectTransform>();
             textRect.anchorMin = Vector2.zero;
             textRect.anchorMax = Vector2.one;
-            textRect.offsetMin = new Vector2(15, 5);
+            textRect.offsetMin = new Vector2(50, 5);
             textRect.offsetMax = new Vector2(-15, -5);
 
             string prefabPath = "Assets/00 Soulcast/Prefabs/UI/DialogueChoiceButton.prefab";

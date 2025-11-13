@@ -1,0 +1,78 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4bbbf993c65245346a650c1b7e021928, type: 3}
+  m_Name: Test Dialogue
+  m_EditorClassIdentifier: Assembly-CSharp::Soulcast.DialogueSystem.Dialogue
+  dialogueId: Test Dialogue
+  dialogueDescription: Enter description here...
+  nodes:
+  - nodeId: 0
+    dialogueText: This is the start of the dialogue.
+    speakerName: Test spreker
+    voiceOverClip: {fileID: 0}
+    choices:
+    - choiceText: Continue
+      targetNodeId: 2
+      conditions: []
+      endsDialogue: 0
+      customActionFlags: []
+    nodeConditions: []
+    isEndNode: 0
+    editorPosition: {x: -172.52092, y: 148.00002}
+  - nodeId: 2
+    dialogueText: Enter dialogue text here...
+    speakerName: Speaker
+    voiceOverClip: {fileID: 0}
+    choices:
+    - choiceText: Continue
+      targetNodeId: 3
+      conditions: []
+      endsDialogue: 0
+      customActionFlags: []
+    - choiceText: Choice 2
+      targetNodeId: 4
+      conditions: []
+      endsDialogue: 0
+      customActionFlags: []
+    - choiceText: Choice 3
+      targetNodeId: 5
+      conditions: []
+      endsDialogue: 0
+      customActionFlags: []
+    nodeConditions: []
+    isEndNode: 0
+    editorPosition: {x: 155.41313, y: 332.19302}
+  - nodeId: 3
+    dialogueText: Enter dialogue text here...
+    speakerName: Speaker
+    voiceOverClip: {fileID: 0}
+    choices: []
+    nodeConditions: []
+    isEndNode: 1
+    editorPosition: {x: 442.7728, y: 630.6018}
+  - nodeId: 4
+    dialogueText: Dip shit
+    speakerName: Speaker
+    voiceOverClip: {fileID: 0}
+    choices: []
+    nodeConditions: []
+    isEndNode: 1
+    editorPosition: {x: 570.749, y: 134.77287}
+  - nodeId: 5
+    dialogueText: Oke
+    speakerName: Speaker
+    voiceOverClip: {fileID: 0}
+    choices: []
+    nodeConditions: []
+    isEndNode: 1
+    editorPosition: {x: 731.2063, y: 329.48212}
+  startNodeId: 0

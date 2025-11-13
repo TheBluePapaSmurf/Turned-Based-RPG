@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -6,6 +7,14 @@ namespace Soulcast.DialogueSystem
 {
     public class DialogueManager : MonoBehaviour
     {
+        [Header("Auto-Continue Settings")]
+        [SerializeField] private bool autoAdvanceSingleChoice = true;
+        [SerializeField] private float autoAdvanceDelay = 0.5f;
+        [SerializeField] private bool waitForTypewriterToFinish = true;
+
+        [Header("Input Protection")]
+        [SerializeField] private float inputCooldownAfterDialogueEnd = 0.3f;
+
         private static DialogueManager instance;
         public static DialogueManager Instance
         {
@@ -27,8 +36,15 @@ namespace Soulcast.DialogueSystem
         private Dialogue currentDialogue;
         private DialogueNode currentNode;
         private AudioSource voiceOverAudioSource;
+        private Coroutine autoAdvanceCoroutine;
+        private float lastDialogueEndTime = -999f;
 
         public bool IsDialogueActive { get; private set; }
+
+        public bool CanStartNewDialogue()
+        {
+            return !IsDialogueActive && Time.time >= lastDialogueEndTime + inputCooldownAfterDialogueEnd;
+        }
 
         public static event Action<Dialogue> OnDialogueStarted;
         public static event Action<Dialogue> OnDialogueEnded;
@@ -59,6 +75,12 @@ namespace Soulcast.DialogueSystem
                 return;
             }
 
+            if (!CanStartNewDialogue())
+            {
+                Debug.Log($"Cannot start dialogue: Still in cooldown period ({Time.time - lastDialogueEndTime:F2}s since last end)");
+                return;
+            }
+
             currentDialogue = dialogue;
             IsDialogueActive = true;
 
@@ -80,6 +102,12 @@ namespace Soulcast.DialogueSystem
             {
                 Debug.LogWarning("Cannot make choice: No active dialogue or current node");
                 return;
+            }
+
+            if (autoAdvanceCoroutine != null)
+            {
+                StopCoroutine(autoAdvanceCoroutine);
+                autoAdvanceCoroutine = null;
             }
 
             DialogueHistoryData historyData = DialogueHistoryTracker.Instance.GetHistoryData();
@@ -147,18 +175,95 @@ namespace Soulcast.DialogueSystem
                 PlayVoiceOver(node.voiceOverClip);
             }
 
-            if (node.isEndNode || node.choices.Count == 0)
+            if (node.isEndNode)
             {
                 EndDialogue();
                 return;
             }
 
             List<DialogueChoice> availableChoices = node.GetAvailableChoices(historyData);
-            OnChoicesAvailable?.Invoke(availableChoices);
+
+            if (availableChoices.Count == 0)
+            {
+                Debug.LogWarning($"Node {node.nodeId} has no choices and is not marked as end node. Auto-closing dialogue.");
+                EndDialogue();
+                return;
+            }
+
+            if (availableChoices.Count == 1 && autoAdvanceSingleChoice)
+            {
+                OnChoicesAvailable?.Invoke(new List<DialogueChoice>());
+
+                if (autoAdvanceCoroutine != null)
+                {
+                    StopCoroutine(autoAdvanceCoroutine);
+                }
+                autoAdvanceCoroutine = StartCoroutine(AutoAdvanceCoroutine(availableChoices[0]));
+            }
+            else
+            {
+                OnChoicesAvailable?.Invoke(availableChoices);
+            }
+        }
+
+        private IEnumerator AutoAdvanceCoroutine(DialogueChoice singleChoice)
+        {
+            if (waitForTypewriterToFinish)
+            {
+                TypewriterEffect typewriter = FindFirstObjectByType<TypewriterEffect>();
+                if (typewriter != null)
+                {
+                    while (typewriter.IsTyping)
+                    {
+                        yield return null;
+                    }
+                }
+            }
+
+            yield return new WaitForSeconds(autoAdvanceDelay);
+
+            if (IsDialogueActive && currentNode != null)
+            {
+                if (singleChoice.endsDialogue || singleChoice.targetNodeId == -1)
+                {
+                    EndDialogue();
+                    yield break;
+                }
+
+                DialogueNode nextNode = currentDialogue.GetNodeById(singleChoice.targetNodeId);
+                if (nextNode == null)
+                {
+                    Debug.LogError($"Target node {singleChoice.targetNodeId} not found");
+                    EndDialogue();
+                    yield break;
+                }
+
+                DialogueHistoryTracker.Instance.RecordChoice(
+                    currentDialogue.dialogueId,
+                    currentNode.nodeId,
+                    0,
+                    singleChoice.choiceText
+                );
+
+                foreach (string actionFlag in singleChoice.customActionFlags)
+                {
+                    DialogueHistoryTracker.Instance.SetCustomFlag(actionFlag, "true");
+                }
+
+                MoveToNode(nextNode);
+            }
+
+            autoAdvanceCoroutine = null;
         }
 
         public void EndDialogue()
         {
+            if (autoAdvanceCoroutine != null)
+            {
+                StopCoroutine(autoAdvanceCoroutine);
+                autoAdvanceCoroutine = null;
+            }
+
             if (currentDialogue != null)
             {
                 DialogueHistoryTracker.Instance.MarkDialogueCompleted(currentDialogue.dialogueId);
@@ -170,6 +275,7 @@ namespace Soulcast.DialogueSystem
             currentDialogue = null;
             currentNode = null;
             IsDialogueActive = false;
+            lastDialogueEndTime = Time.time;
         }
 
         private void PlayVoiceOver(AudioClip clip)
