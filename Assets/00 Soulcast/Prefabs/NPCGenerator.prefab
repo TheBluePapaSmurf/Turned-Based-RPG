@@ -1,0 +1,70 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &8797694029081893704
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 937998030996434222}
+  - component: {fileID: 747065290746026996}
+  m_Layer: 0
+  m_Name: NPCGenerator
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &937998030996434222
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8797694029081893704}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &747065290746026996
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8797694029081893704}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 538fcdce3056b6941a63755a4247be9b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Soulcast.NPCSystem.NPCGenerator
+  characterModelPrefab: {fileID: 8001354749718593143, guid: b419e164ab53516438da636332342da9, type: 3}
+  customizationData: {fileID: 11400000, guid: 19d0dc50d8c170f49b6f4365a84f73bb, type: 2}
+  npcDialogue: {fileID: 11400000, guid: 59277f7011b10ff45a30c6e6679946a9, type: 2}
+  interactionDistance: 3
+  colliderType: 0
+  capsuleCenter: {x: 0, y: 0.65, z: 0}
+  capsuleRadius: 0.25
+  capsuleHeight: 1.3
+  boxCenter: {x: 0, y: 1, z: 0}
+  boxSize: {x: 0.5, y: 2, z: 0.5}
+  npcName: Isabel
+  enableFacialHair: 0
+  weaponChance: 25
+  accessoryChance: 30
+  cloakChance: 35
+  useSpecificAppearance: 0
+  specificAppearance:
+    gender: 1
+    bodyIndex: 0
+    headIndex: 0
+    hairIndex: 0
+    eyeIndex: 0
+    mouthIndex: 0
+    eyebrowIndex: 0

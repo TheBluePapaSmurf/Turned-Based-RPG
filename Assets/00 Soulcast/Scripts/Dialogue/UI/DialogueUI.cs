@@ -249,7 +249,13 @@ namespace Soulcast.DialogueSystem
 
             if (npcNameText != null)
             {
-                npcNameText.text = node.speakerName;
+                string speakerName = DialogueManager.Instance.GetCurrentSpeakerName();
+                npcNameText.text = speakerName;
+
+                if (showDebugInfo && !string.IsNullOrEmpty(speakerName) && speakerName != node.speakerName)
+                {
+                    Debug.Log($"[DialogueUI] Using overridden speaker name: '{speakerName}' (original: '{node.speakerName}')");
+                }
             }
 
             if (typewriterEffect != null)
@@ -275,6 +281,7 @@ namespace Soulcast.DialogueSystem
 
             ClearChoices();
         }
+
 
         private void OnChoicesAvailable(List<DialogueChoice> choices)
         {

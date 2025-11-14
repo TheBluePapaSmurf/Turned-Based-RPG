@@ -9,6 +9,11 @@ namespace Soulcast.DialogueSystem
         [SerializeField] private Dialogue dialogue;
         [SerializeField] private bool triggerOnStart = false;
 
+        [Header("Speaker Override")]
+        [Tooltip("Override the speaker name in dialogue nodes with this name. Leave empty to use dialogue's original speaker names.")]
+        [SerializeField] private string speakerNameOverride = "";
+        [SerializeField] private bool autoUseSelfName = false;
+
         [Header("Interaction Settings")]
         [SerializeField] private float interactionDistance = 3f;
 
@@ -26,9 +31,16 @@ namespace Soulcast.DialogueSystem
         private float nextPlayerSearchTime = 0f;
         private bool hasTriggeredOnStart = false;
 
+        public string SpeakerNameOverride => autoUseSelfName ? gameObject.name : speakerNameOverride;
+
         private void Awake()
         {
             inputActions = new PlayerInputActions();
+
+            if (autoUseSelfName && string.IsNullOrEmpty(speakerNameOverride))
+            {
+                speakerNameOverride = gameObject.name;
+            }
         }
 
         private void OnEnable()
@@ -47,6 +59,11 @@ namespace Soulcast.DialogueSystem
             {
                 Debug.Log($"[DialogueTrigger] Starting on {gameObject.name}");
                 Debug.Log($"[DialogueTrigger] Dialogue assigned: {(dialogue != null ? dialogue.name : "NONE")}");
+
+                if (!string.IsNullOrEmpty(SpeakerNameOverride))
+                {
+                    Debug.Log($"[DialogueTrigger] Speaker name will be overridden to: {SpeakerNameOverride}");
+                }
             }
 
             FindPlayer();
@@ -192,7 +209,13 @@ namespace Soulcast.DialogueSystem
             Debug.Log($"[DialogueTrigger] Dialogue has {dialogue.nodes.Count} nodes");
             Debug.Log($"[DialogueTrigger] Start node ID: {dialogue.startNodeId}");
 
-            DialogueManager.Instance.StartDialogue(dialogue);
+            DialogueManager.Instance.StartDialogue(dialogue, SpeakerNameOverride);
+        }
+
+        public void SetSpeakerNameOverride(string name)
+        {
+            speakerNameOverride = name;
+            autoUseSelfName = false;
         }
 
         private void OnDrawGizmosSelected()

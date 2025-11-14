@@ -26,6 +26,7 @@ namespace Soulcast.DialogueSystem
         [SerializeField] private bool disablePlayerMovement = true;
         [SerializeField] private string playerTag = "Player";
 
+        private string currentSpeakerOverride = "";
         private static DialogueManager instance;
         public static DialogueManager Instance
         {
@@ -197,7 +198,7 @@ namespace Soulcast.DialogueSystem
             wasPlayerMovementEnabled = false;
         }
 
-        public void StartDialogue(Dialogue dialogue)
+        public void StartDialogue(Dialogue dialogue, string speakerNameOverride = "")
         {
             if (dialogue == null)
             {
@@ -212,6 +213,7 @@ namespace Soulcast.DialogueSystem
             }
 
             currentDialogue = dialogue;
+            currentSpeakerOverride = speakerNameOverride;
             IsDialogueActive = true;
             isWaitingForEndNodeClose = false;
 
@@ -227,6 +229,16 @@ namespace Soulcast.DialogueSystem
 
             OnDialogueStarted?.Invoke(dialogue);
             MoveToNode(startNode);
+        }
+
+        public string GetCurrentSpeakerName()
+        {
+            if (!string.IsNullOrEmpty(currentSpeakerOverride))
+            {
+                return currentSpeakerOverride;
+            }
+
+            return currentNode != null ? currentNode.speakerName : "";
         }
 
         public void MakeChoice(int choiceIndex)
@@ -445,6 +457,7 @@ namespace Soulcast.DialogueSystem
 
             currentDialogue = null;
             currentNode = null;
+            currentSpeakerOverride = "";
             IsDialogueActive = false;
             isWaitingForEndNodeClose = false;
             lastDialogueEndTime = Time.time;
