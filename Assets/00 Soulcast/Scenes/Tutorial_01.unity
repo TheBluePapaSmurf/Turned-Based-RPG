@@ -6555,8 +6555,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Soulcast.SaveSystem.SceneTransitionController
   fadeCanvasGroup: {fileID: 576262893}
   fadeDurationInSeconds: 1
+  sceneLoadDelayInSeconds: 0.5
   audioSource: {fileID: 1588043251}
-  transitionSoundEffect: {fileID: 0}
+  defaultTransitionSound: {fileID: 0}
 --- !u!1001 &579677596
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -10443,11 +10444,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 51d46c617cd03f848a758a48c8587a07, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Soulcast.DoorTrigger
-  doorIdentifier: DoorB
-  targetSceneName: Player house room
-  targetSpawnPointName: SpawnPointB
+  doorConfiguration: {fileID: 11400000, guid: 2d55d3b6804a82f4bbe31d294fc28fb3, type: 2}
   interactionKey: 101
-  requiresInteractionKey: 0
+  requiresInteraction: 0
+  interactionDistance: 3
+  interactionPrompt: {fileID: 0}
 --- !u!1001 &854719479
 PrefabInstance:
   m_ObjectHideFlags: 0
