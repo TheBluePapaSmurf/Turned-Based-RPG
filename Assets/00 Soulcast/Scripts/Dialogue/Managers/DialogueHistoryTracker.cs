@@ -1,11 +1,14 @@
-using UnityEngine;
 using Soulcast.SaveSystem;
+using System.Collections.Generic;
+using UnityEngine;
 
 namespace Soulcast.DialogueSystem
 {
     public class DialogueHistoryTracker : MonoBehaviour
     {
         private static DialogueHistoryTracker instance;
+        private HashSet<string> triggeredEvents = new HashSet<string>();
+
         public static DialogueHistoryTracker Instance
         {
             get
@@ -118,5 +121,24 @@ namespace Soulcast.DialogueSystem
         {
             return GetHistoryData().GetCustomFlag(flagName, defaultValue);
         }
+
+        public bool HasEventBeenTriggered(string eventId)
+        {
+            return triggeredEvents.Contains(eventId);
+        }
+
+        public void MarkEventTriggered(string eventId)
+        {
+            if (!triggeredEvents.Contains(eventId))
+            {
+                triggeredEvents.Add(eventId);
+            }
+        }
+
+        public void ClearEventTrigger(string eventId)
+        {
+            triggeredEvents.Remove(eventId);
+        }
+
     }
 }
