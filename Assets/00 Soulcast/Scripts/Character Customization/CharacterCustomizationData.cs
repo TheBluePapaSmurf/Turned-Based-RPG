@@ -37,7 +37,7 @@ namespace Soulcast.CharacterCustomization
         }
     }
 
-    [CreateAssetMenu(fileName = "CharacterCustomizationData", menuName = "Soulcast/Character Customization Data")]
+    [CreateAssetMenu(fileName = "CharacterCustomizationData", menuName = "Soul Casters/Character Customization Data")]
     public class CharacterCustomizationData : ScriptableObject
     {
         [Header("Head Parts Prefabs")]

@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Soulcast.DialogueSystem
 {
-    [CreateAssetMenu(fileName = "New Dialogue", menuName = "Soulcast/Dialogue System/Dialogue", order = 1)]
+    [CreateAssetMenu(fileName = "New Dialogue", menuName = "Soul Casters/Dialogue System/Dialogue", order = 1)]
     public class Dialogue : ScriptableObject
     {
         public string dialogueId;

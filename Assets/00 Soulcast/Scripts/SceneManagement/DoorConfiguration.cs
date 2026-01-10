@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Soulcast.SceneManagement
 {
-    [CreateAssetMenu(fileName = "New Door Configuration", menuName = "Soulcast/Scene Management/Door Configuration")]
+    [CreateAssetMenu(fileName = "New Door Configuration", menuName = "Soul Casters/Scene Management/Door Configuration")]
     public class DoorConfiguration : ScriptableObject
     {
         [Header("Door Identity")]
