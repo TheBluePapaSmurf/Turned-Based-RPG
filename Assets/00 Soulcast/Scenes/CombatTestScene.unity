@@ -2482,64 +2482,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 30882438}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1001 &1357538932
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 0}
-    m_Modifications:
-    - target: {fileID: 3925893185446731599, guid: 63202963dc6333d478f87a6e98e34a2c, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 3925893185446731599, guid: 63202963dc6333d478f87a6e98e34a2c, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 3925893185446731599, guid: 63202963dc6333d478f87a6e98e34a2c, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 3925893185446731599, guid: 63202963dc6333d478f87a6e98e34a2c, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 3925893185446731599, guid: 63202963dc6333d478f87a6e98e34a2c, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 3925893185446731599, guid: 63202963dc6333d478f87a6e98e34a2c, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 3925893185446731599, guid: 63202963dc6333d478f87a6e98e34a2c, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 3925893185446731599, guid: 63202963dc6333d478f87a6e98e34a2c, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 3925893185446731599, guid: 63202963dc6333d478f87a6e98e34a2c, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 3925893185446731599, guid: 63202963dc6333d478f87a6e98e34a2c, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5093301849020271738, guid: 63202963dc6333d478f87a6e98e34a2c, type: 3}
-      propertyPath: m_Name
-      value: Fairy Queen
-      objectReference: {fileID: 0}
-    m_RemovedComponents:
-    - {fileID: 4014833197049659433, guid: 63202963dc6333d478f87a6e98e34a2c, type: 3}
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: 63202963dc6333d478f87a6e98e34a2c, type: 3}
 --- !u!1 &1372739436
 GameObject:
   m_ObjectHideFlags: 0
@@ -3488,6 +3430,7 @@ GameObject:
   - component: {fileID: 1697441696}
   - component: {fileID: 1697441695}
   - component: {fileID: 1697441694}
+  - component: {fileID: 1697441699}
   m_Layer: 0
   m_Name: Combat Systems
   m_TagString: Untagged
@@ -3528,7 +3471,10 @@ MonoBehaviour:
   playerActionController: {fileID: 1697441695}
   skillPanel: {fileID: 1753274354}
   testPlayerMonsters:
-  - {fileID: 11400000, guid: 1287b831a79dafa4ebbb2e6f5dc97b0d, type: 2}
+  - {fileID: 11400000, guid: 3e82b48f4dffeaa41b2bb457b3125f29, type: 2}
+  - {fileID: 11400000, guid: c97cb3a195bdbad4bbef037c7e01fe20, type: 2}
+  - {fileID: 11400000, guid: c97cb3a195bdbad4bbef037c7e01fe20, type: 2}
+  - {fileID: 11400000, guid: c97cb3a195bdbad4bbef037c7e01fe20, type: 2}
   testEnemyMonsters:
   - {fileID: 11400000, guid: 08f9d9a189fb2194d82492df61a880e2, type: 2}
   - {fileID: 11400000, guid: d8c728c328a72bd429aef4096bb159b3, type: 2}
@@ -3603,6 +3549,21 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Soulcast.Combat.Core.CombatManager
   turnDelay: 0.5
   actionDelay: 1
+--- !u!114 &1697441699
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1697441692}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 391c97abc1869d1439a221ca900b467d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Soulcast.Combat.Debugging.CombatTurnOrderDebugger
+  combatManager: {fileID: 1697441698}
+  showDebugGUI: 1
+  logTurnOrderEveryTurn: 1
 --- !u!1 &1751674633
 GameObject:
   m_ObjectHideFlags: 0
@@ -4807,4 +4768,3 @@ SceneRoots:
   - {fileID: 711728530}
   - {fileID: 459827724}
   - {fileID: 1384116985}
-  - {fileID: 1357538932}

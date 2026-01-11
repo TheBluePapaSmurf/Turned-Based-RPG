@@ -3158,6 +3158,7 @@ GameObject:
   m_Component:
   - component: {fileID: 3925893185446731599}
   - component: {fileID: 8531068947849474792}
+  - component: {fileID: 6047413250777384755}
   m_Layer: 0
   m_Name: Fairy Queen
   m_TagString: Untagged
@@ -3213,6 +3214,22 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &6047413250777384755
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5093301849020271738}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bc9c60d677704b04a8c051503e3c0760, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Soulcast.Combat.Effects.SkillEffectController
+  handSpawnPoint: {fileID: 7874567475250533773}
+  bodySpawnPoint: {fileID: 924636409545915115}
+  effectLifetime: 5
+  autoFindHandBone: 1
 --- !u!1 &5105403982396099068
 GameObject:
   m_ObjectHideFlags: 0

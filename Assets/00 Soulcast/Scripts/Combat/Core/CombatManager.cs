@@ -253,7 +253,7 @@ namespace Soulcast.Combat.Core
             currentState = CombatState.ExecutingAction;
 
             Vector3? targetPosition = null;
-            if (skill.RangeType == SkillRangeType.Melee && targets.Count > 0)
+            if (targets.Count > 0)
             {
                 targetPosition = targets[0].GetPosition();
             }
@@ -264,6 +264,11 @@ namespace Soulcast.Combat.Core
                 {
                     yield return StartCoroutine(caster.AnimationController.MoveToTargetCoroutine(targetPosition.Value));
                     yield return new WaitForSeconds(0.15f);
+                }
+
+                if (targetPosition.HasValue)
+                {
+                    caster.AnimationController.SetTargetPosition(targetPosition.Value);
                 }
 
                 yield return StartCoroutine(caster.AnimationController.ExecuteAttackAnimationCoroutine(skill));

@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using Soulcast.Combat.Core;
 using Soulcast.Combat.Data;
+using Soulcast.Combat.Effects;
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -12,6 +13,7 @@ namespace Soulcast.Combat.Animation
         [Header("References")]
         [SerializeField] private Animator animator;
         [SerializeField] private NavMeshAgent navMeshAgent;
+        [SerializeField] private SkillEffectController effectController;
 
         [Header("Settings")]
         [SerializeField] private float movementSpeed = 3f;
@@ -22,6 +24,9 @@ namespace Soulcast.Combat.Animation
         private Quaternion spawnRotation;
         private bool isDead;
         private bool isAnimating;
+        
+        private SkillData currentSkill;
+        private Vector3 currentTargetPosition;
 
         private static readonly int IdleHash = Animator.StringToHash("Idle");
         private static readonly int BasicHash = Animator.StringToHash("Basic");
@@ -37,6 +42,11 @@ namespace Soulcast.Combat.Animation
         public bool IsAnimating => isAnimating;
         public bool IsDead => isDead;
 
+        public void SetTargetPosition(Vector3 targetPosition)
+        {
+            currentTargetPosition = targetPosition;
+        }
+
         private void Awake()
         {
             if (animator == null)
@@ -47,6 +57,15 @@ namespace Soulcast.Combat.Animation
             if (navMeshAgent == null)
             {
                 navMeshAgent = GetComponent<NavMeshAgent>();
+            }
+
+            if (effectController == null)
+            {
+                effectController = GetComponent<SkillEffectController>();
+                if (effectController == null)
+                {
+                    effectController = gameObject.AddComponent<SkillEffectController>();
+                }
             }
 
             spawnPosition = transform.position;
@@ -90,6 +109,8 @@ namespace Soulcast.Combat.Animation
             }
 
             isAnimating = true;
+            currentSkill = skill;
+            currentTargetPosition = targetPosition ?? transform.position;
 
             if (skill.RangeType == SkillRangeType.Melee && targetPosition.HasValue)
             {
@@ -105,6 +126,7 @@ namespace Soulcast.Combat.Animation
                 yield return StartCoroutine(ReturnToSpawnPosition());
             }
 
+            currentSkill = null;
             isAnimating = false;
             onAnimationComplete?.Invoke();
         }
@@ -117,7 +139,21 @@ namespace Soulcast.Combat.Animation
 
         public IEnumerator ExecuteAttackAnimationCoroutine(SkillData skill)
         {
+            currentSkill = skill;
+            
+            if (effectController != null)
+            {
+                effectController.SetCurrentSkill(skill, currentTargetPosition);
+            }
+            
             yield return StartCoroutine(ExecuteAttackAnimation(skill));
+            
+            if (effectController != null)
+            {
+                effectController.ClearCurrentSkill();
+            }
+            
+            currentSkill = null;
         }
 
         public IEnumerator ReturnToSpawnPositionCoroutine()
@@ -325,6 +361,30 @@ namespace Soulcast.Combat.Animation
             if (navMeshAgent != null)
             {
                 navMeshAgent.enabled = false;
+            }
+        }
+
+        public void OnSkillEffectEvent()
+        {
+            if (currentSkill != null && effectController != null)
+            {
+                effectController.SpawnSkillEffect(currentSkill, currentTargetPosition);
+            }
+        }
+
+        public void OnCastSoundEvent()
+        {
+            if (currentSkill != null && effectController != null)
+            {
+                effectController.PlayCastSound(currentSkill);
+            }
+        }
+
+        public void OnImpactSoundEvent()
+        {
+            if (currentSkill != null && effectController != null)
+            {
+                effectController.PlayImpactSound(currentSkill);
             }
         }
     }
