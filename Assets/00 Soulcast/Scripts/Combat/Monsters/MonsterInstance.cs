@@ -211,9 +211,9 @@ namespace Soulcast.Combat.Monsters
             stats.FullHeal();
         }
 
-        public bool ApplyStatusEffect(StatusEffectType effectType, int duration, float value, MonsterInstance caster = null)
+        public bool ApplyStatusEffect(StatusEffectType effectType, int duration, float value, MonsterInstance caster = null, int maxStacks = 1)
         {
-            return statusEffectManager.AddStatusEffect(effectType, duration, value, caster);
+            return statusEffectManager.AddStatusEffect(effectType, duration, value, caster, maxStacks);
         }
 
         public bool RemoveStatusEffect(StatusEffectType effectType)
@@ -235,6 +235,11 @@ namespace Soulcast.Combat.Monsters
         public void ClearAllBuffs()
         {
             statusEffectManager.ClearBuffs();
+        }
+
+        public void RemoveRandomDebuffs(int count)
+        {
+            statusEffectManager.RemoveRandomDebuffs(count);
         }
 
         public bool HasStatusEffect(StatusEffectType effectType)

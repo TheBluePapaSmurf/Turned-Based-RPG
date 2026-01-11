@@ -110,6 +110,10 @@ namespace Soulcast.Combat.Core
                 case EffectType.StatusEffect:
                     ApplyStatusEffect(caster, target, effect, result);
                     break;
+
+                case EffectType.Cleanse:
+                    ApplyCleanse(caster, target, effect, result);
+                    break;
             }
         }
 
@@ -310,6 +314,16 @@ namespace Soulcast.Combat.Core
                 (ElementType.Dark, ElementType.Light) => true,
                 _ => false
             };
+        }
+
+        private static void ApplyCleanse(
+            CombatantController caster,
+            CombatantController target,
+            SkillEffect effect,
+            SkillExecutionResult result)
+        {
+            int debuffsToRemove = Mathf.Max(1, Mathf.RoundToInt(effect.scalingMultiplier));
+            target.Monster.RemoveRandomDebuffs(debuffsToRemove);
         }
     }
 }

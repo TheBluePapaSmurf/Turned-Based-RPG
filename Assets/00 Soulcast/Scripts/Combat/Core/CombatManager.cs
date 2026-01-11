@@ -131,21 +131,27 @@ namespace Soulcast.Combat.Core
             
             if (currentCombatant == null || !currentCombatant.IsAlive)
             {
+                Debug.Log($"ExecuteTurn: Huidig combatant is null of niet levend. Advance turn.");
                 if (!turnController.AdvanceTurn())
                 {
+                    Debug.Log("ExecuteTurn: Einde van turn queue bereikt, start nieuwe ronde");
                     turnController.StartNewRound(allCombatants);
                     RegenerateEnergyForAllCombatants();
                 }
                 yield break;
             }
 
+            Debug.Log($"=== {currentCombatant.Name} ({currentCombatant.Team}) is aan de beurt (SPD: {currentCombatant.GetSpeed()}) ===");
+
             currentState = CombatState.TurnStart;
             yield return StartCoroutine(ProcessTurnStart(currentCombatant));
 
             if (!currentCombatant.IsAlive || !currentCombatant.Monster.CanAct())
             {
+                Debug.Log($"{currentCombatant.Name} kan niet handelen (Alive: {currentCombatant.IsAlive}, CanAct: {currentCombatant.Monster.CanAct()})");
                 if (!turnController.AdvanceTurn())
                 {
+                    Debug.Log("ExecuteTurn: Einde van turn queue bereikt na onbruikbare turn, start nieuwe ronde");
                     turnController.StartNewRound(allCombatants);
                     RegenerateEnergyForAllCombatants();
                 }
@@ -160,16 +166,15 @@ namespace Soulcast.Combat.Core
             }
             else
             {
-                CombatEvents.RaiseTurnStart(currentCombatant);
-                
-                yield return new WaitUntil(() => currentState != CombatState.SelectingAction);
+                Debug.Log($"Wachten op actie van {currentCombatant.Name}...");
+                yield return new WaitUntil(() => currentState == CombatState.TurnEnd);
+                Debug.Log($"Actie van {currentCombatant.Name} voltooid, ProcessTurnEnd start");
             }
-
-            currentState = CombatState.TurnEnd;
             yield return StartCoroutine(ProcessTurnEnd(currentCombatant));
 
             if (!turnController.AdvanceTurn())
             {
+                Debug.Log("ExecuteTurn: Einde van turn queue bereikt na normale turn, start nieuwe ronde");
                 turnController.StartNewRound(allCombatants);
                 RegenerateEnergyForAllCombatants();
             }
@@ -247,14 +252,51 @@ namespace Soulcast.Combat.Core
         {
             currentState = CombatState.ExecutingAction;
 
+            Vector3? targetPosition = null;
+            if (skill.RangeType == SkillRangeType.Melee && targets.Count > 0)
+            {
+                targetPosition = targets[0].GetPosition();
+            }
+
+            if (caster.AnimationController != null)
+            {
+                if (skill.RangeType == SkillRangeType.Melee && targetPosition.HasValue)
+                {
+                    yield return StartCoroutine(caster.AnimationController.MoveToTargetCoroutine(targetPosition.Value));
+                    yield return new WaitForSeconds(0.15f);
+                }
+
+                yield return StartCoroutine(caster.AnimationController.ExecuteAttackAnimationCoroutine(skill));
+            }
+
             var result = SkillExecutor.ExecuteSkill(caster, skill, targets);
 
-            yield return new WaitForSeconds(actionDelay);
+            List<Coroutine> deathCoroutines = new List<Coroutine>();
+            foreach (var target in targets)
+            {
+                if (!target.IsAlive && target.AnimationController != null && !target.AnimationController.IsDead)
+                {
+                    deathCoroutines.Add(StartCoroutine(target.AnimationController.PlayDeathAnimation()));
+                }
+            }
+
+            if (caster.AnimationController != null && skill.RangeType == SkillRangeType.Melee)
+            {
+                yield return new WaitForSeconds(0.2f);
+                yield return StartCoroutine(caster.AnimationController.ReturnToSpawnPositionCoroutine());
+            }
+
+            foreach (var coroutine in deathCoroutines)
+            {
+                yield return coroutine;
+            }
 
             if (!result.WasSuccess)
             {
-                Debug.Log($"Skill uitvoering mislukt: {result.FailReason}");
+                Debug.Log($"Skill uitvoering mislukt: {result.FailReason}\")");
             }
+            
+            yield return new WaitForSeconds(actionDelay);
             
             currentState = CombatState.TurnEnd;
         }
@@ -292,8 +334,28 @@ namespace Soulcast.Combat.Core
                 TargetType.Team => GetAllyTargets(caster),
                 TargetType.AllAllies => GetAllyTargets(caster),
                 TargetType.Everyone => allCombatants.Where(c => c.IsAlive).ToList(),
+                TargetType.LowestHPAlly => GetLowestHPAlly(caster),
+                TargetType.HighestHPAlly => GetHighestHPAlly(caster),
                 _ => new List<CombatantController>()
             };
+        }
+
+        private List<CombatantController> GetLowestHPAlly(CombatantController caster)
+        {
+            var allies = GetAllyTargets(caster);
+            if (allies.Count == 0) return new List<CombatantController>();
+            
+            var lowestHPAlly = allies.OrderBy(a => a.Monster.Stats.CurrentHP).First();
+            return new List<CombatantController> { lowestHPAlly };
+        }
+
+        private List<CombatantController> GetHighestHPAlly(CombatantController caster)
+        {
+            var allies = GetAllyTargets(caster);
+            if (allies.Count == 0) return new List<CombatantController>();
+            
+            var highestHPAlly = allies.OrderByDescending(a => a.Monster.Stats.CurrentHP).First();
+            return new List<CombatantController> { highestHPAlly };
         }
 
         private List<CombatantController> GetEnemyTargets(CombatantController caster)

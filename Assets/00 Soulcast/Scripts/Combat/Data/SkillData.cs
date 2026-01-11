@@ -12,6 +12,12 @@ namespace Soulcast.Combat.Data
         Special
     }
 
+    public enum SkillRangeType
+    {
+        Ranged,
+        Melee
+    }
+
     public enum TargetType
     {
         Enemy,
@@ -19,7 +25,9 @@ namespace Soulcast.Combat.Data
         Team,
         AllEnemies,
         AllAllies,
-        Everyone
+        Everyone,
+        LowestHPAlly,
+        HighestHPAlly
     }
 
     public enum EffectType
@@ -28,7 +36,8 @@ namespace Soulcast.Combat.Data
         Heal,
         Buff,
         Debuff,
-        StatusEffect
+        StatusEffect,
+        Cleanse
     }
 
     public enum StatScalingType
@@ -72,6 +81,10 @@ namespace Soulcast.Combat.Data
         [Range(0, 100)] public int baseChance = 100;
         public int turnDuration = 0;
         
+        [Header("Stacking")]
+        public bool canStack = false;
+        [Range(1, 99)] public int maxStacks = 1;
+        
         public bool IsValid()
         {
             if (effectType == EffectType.Buff && !statusEffect.IsBuff() && statusEffect != StatusEffectType.None)
@@ -106,6 +119,7 @@ namespace Soulcast.Combat.Data
         [Header("Targeting")]
         [SerializeField] private TargetType targetType;
         [SerializeField] private int numberOfTargets = 1;
+        [SerializeField] private SkillRangeType rangeType = SkillRangeType.Ranged;
 
         [Header("Energy")]
         [SerializeField] private int energyCost = 0;
@@ -136,6 +150,7 @@ namespace Soulcast.Combat.Data
         public string Description => description;
         public TargetType TargetType => targetType;
         public int NumberOfTargets => numberOfTargets;
+        public SkillRangeType RangeType => rangeType;
         public int EnergyCost => energyCost;
         public int EnergyRegenPerTurn => energyRegenPerTurn;
         public List<SkillEffect> Effects => effects;

@@ -18,6 +18,7 @@ MonoBehaviour:
   description: Basic dark attack
   targetType: 0
   numberOfTargets: 1
+  rangeType: 1
   energyCost: 0
   energyRegenPerTurn: 0
   effects:
@@ -27,6 +28,8 @@ MonoBehaviour:
     scalingStat: 0
     baseChance: 0
     turnDuration: 0
+    canStack: 0
+    maxStacks: 1
   requiresQTE: 0
   qteType: None
   qteDifficulty: 1

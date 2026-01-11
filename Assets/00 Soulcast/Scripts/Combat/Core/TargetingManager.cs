@@ -44,8 +44,36 @@ namespace Soulcast.Combat.Core
                 TargetType.AllEnemies => enemies,
                 TargetType.AllAllies => allies,
                 TargetType.Everyone => allies.Concat(enemies).ToList(),
+                TargetType.LowestHPAlly => GetLowestHPAlly(allies),
+                TargetType.HighestHPAlly => GetHighestHPAlly(allies),
                 _ => new List<CombatantController>()
             };
+        }
+
+        private static List<CombatantController> GetLowestHPAlly(List<CombatantController> allies)
+        {
+            if (allies == null || allies.Count == 0)
+                return new List<CombatantController>();
+            
+            var validAllies = allies.Where(a => a != null && a.IsAlive).ToList();
+            if (validAllies.Count == 0)
+                return new List<CombatantController>();
+            
+            var lowestHPAlly = validAllies.OrderBy(a => a.Monster.Stats.CurrentHP).First();
+            return new List<CombatantController> { lowestHPAlly };
+        }
+
+        private static List<CombatantController> GetHighestHPAlly(List<CombatantController> allies)
+        {
+            if (allies == null || allies.Count == 0)
+                return new List<CombatantController>();
+            
+            var validAllies = allies.Where(a => a != null && a.IsAlive).ToList();
+            if (validAllies.Count == 0)
+                return new List<CombatantController>();
+            
+            var highestHPAlly = validAllies.OrderByDescending(a => a.Monster.Stats.CurrentHP).First();
+            return new List<CombatantController> { highestHPAlly };
         }
 
         private static List<CombatantController> FilterValidTargets(
@@ -146,6 +174,8 @@ namespace Soulcast.Combat.Core
                 TargetType.AllEnemies => !isAlly,
                 TargetType.AllAllies => isAlly,
                 TargetType.Everyone => true,
+                TargetType.LowestHPAlly => isAlly,
+                TargetType.HighestHPAlly => isAlly,
                 _ => false
             };
         }

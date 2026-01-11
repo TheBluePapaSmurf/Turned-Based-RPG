@@ -7,140 +7,148 @@ namespace Soulcast.Combat.Editor
     [CustomEditor(typeof(SkillData))]
     public class SkillDataEditor : UnityEditor.Editor
     {
-        private SerializedProperty skillIdProp;
-        private SerializedProperty skillTypeProp;
-        private SerializedProperty passiveTriggerProp;
-        private SerializedProperty hpThresholdPercentProp;
-
-        private void OnEnable()
-        {
-            skillIdProp = serializedObject.FindProperty("skillId");
-            skillTypeProp = serializedObject.FindProperty("skillType");
-            passiveTriggerProp = serializedObject.FindProperty("passiveTrigger");
-            hpThresholdPercentProp = serializedObject.FindProperty("hpThresholdPercent");
-        }
-
         public override void OnInspectorGUI()
         {
             serializedObject.Update();
 
-            DrawSkillIdSection();
-            DrawDefaultInspector();
-            DrawPassiveTriggerHelp();
+            SkillData skillData = (SkillData)target;
+
+            DrawBasicInfo();
+            EditorGUILayout.Space(10);
+
+            DrawSkillConfiguration();
+            EditorGUILayout.Space(10);
+
+            DrawEffects();
+            EditorGUILayout.Space(10);
+
+            DrawQTESettings();
+            EditorGUILayout.Space(10);
+
+            DrawVisualAndAudio();
+            EditorGUILayout.Space(10);
+
+            DrawPassiveSettings();
 
             serializedObject.ApplyModifiedProperties();
         }
 
-        private void DrawSkillIdSection()
+        private void DrawBasicInfo()
         {
-            EditorGUILayout.Space();
-            EditorGUILayout.LabelField("Skill ID", EditorStyles.boldLabel);
-            
-            EditorGUILayout.BeginHorizontal();
-            GUI.enabled = false;
-            EditorGUILayout.TextField(skillIdProp.stringValue);
-            GUI.enabled = true;
-            
-            if (GUILayout.Button("Copy", GUILayout.Width(60)))
-            {
-                EditorGUIUtility.systemCopyBuffer = skillIdProp.stringValue;
-                Debug.Log($"Copied Skill ID: {skillIdProp.stringValue}");
-            }
-            EditorGUILayout.EndHorizontal();
+            EditorGUILayout.LabelField("Basic Information", EditorStyles.boldLabel);
+            EditorGUI.indentLevel++;
 
-            if (string.IsNullOrEmpty(skillIdProp.stringValue))
-            {
-                EditorGUILayout.HelpBox("Skill ID will be generated automatically when you save this asset.", MessageType.Info);
-            }
+            EditorGUILayout.PropertyField(serializedObject.FindProperty("skillId"));
+            EditorGUILayout.PropertyField(serializedObject.FindProperty("skillName"));
+            EditorGUILayout.PropertyField(serializedObject.FindProperty("skillType"));
+            EditorGUILayout.PropertyField(serializedObject.FindProperty("description"));
 
-            EditorGUILayout.Space();
+            EditorGUI.indentLevel--;
         }
 
-        private void DrawPassiveTriggerHelp()
+        private void DrawSkillConfiguration()
         {
+            EditorGUILayout.LabelField("Skill Configuration", EditorStyles.boldLabel);
+            EditorGUI.indentLevel++;
+
+            EditorGUILayout.PropertyField(serializedObject.FindProperty("targetType"));
+            EditorGUILayout.PropertyField(serializedObject.FindProperty("numberOfTargets"));
+            
+            SerializedProperty skillTypeProp = serializedObject.FindProperty("skillType");
             SkillType skillType = (SkillType)skillTypeProp.enumValueIndex;
             
             if (skillType != SkillType.Passive)
-                return;
+            {
+                EditorGUILayout.Space(5);
+                EditorGUILayout.LabelField("Combat Animation", EditorStyles.miniBoldLabel);
+                SerializedProperty rangeTypeProp = serializedObject.FindProperty("rangeType");
+                EditorGUILayout.PropertyField(rangeTypeProp, new GUIContent("Range Type"));
+                
+                SkillRangeType rangeType = (SkillRangeType)rangeTypeProp.enumValueIndex;
+                EditorGUILayout.HelpBox(
+                    rangeType == SkillRangeType.Ranged 
+                        ? "Ranged: Monster blijft op positie staan tijdens attack" 
+                        : "Melee: Monster loopt naar target, valt aan en keert terug naar spawn positie",
+                    MessageType.Info);
+                EditorGUILayout.Space(5);
+            }
 
-            EditorGUILayout.Space(10);
-            EditorGUILayout.LabelField("Passive Trigger Info", EditorStyles.boldLabel);
+            if (skillType != SkillType.Passive)
+            {
+                EditorGUILayout.PropertyField(serializedObject.FindProperty("energyCost"));
+            }
 
-            PassiveTriggerType trigger = (PassiveTriggerType)passiveTriggerProp.enumValueIndex;
-            SkillData skillData = (SkillData)target;
+            EditorGUILayout.PropertyField(serializedObject.FindProperty("energyRegenPerTurn"));
 
-            EditorGUILayout.HelpBox($"Trigger: {skillData.TriggerCondition}", MessageType.Info);
-
-            DrawTriggerGuidance(trigger);
+            EditorGUI.indentLevel--;
         }
 
-        private void DrawTriggerGuidance(PassiveTriggerType trigger)
+        private void DrawEffects()
         {
-            string guidance = trigger switch
+            EditorGUILayout.LabelField("Effects", EditorStyles.boldLabel);
+            EditorGUI.indentLevel++;
+
+            SerializedProperty effectsProp = serializedObject.FindProperty("effects");
+            EditorGUILayout.PropertyField(effectsProp, true);
+
+            EditorGUI.indentLevel--;
+        }
+
+        private void DrawQTESettings()
+        {
+            EditorGUILayout.LabelField("QTE Settings", EditorStyles.boldLabel);
+            EditorGUI.indentLevel++;
+
+            SerializedProperty requiresQTEProp = serializedObject.FindProperty("requiresQTE");
+            EditorGUILayout.PropertyField(requiresQTEProp);
+
+            if (requiresQTEProp.boolValue)
             {
-                PassiveTriggerType.AlwaysActive => 
-                    "✓ Permanent buff/aura\n" +
-                    "✓ Use turnDuration = 0\n" +
-                    "✓ Applied at battle start and stays active\n" +
-                    "Example: +5% team resistance",
+                EditorGUI.indentLevel++;
+                EditorGUILayout.PropertyField(serializedObject.FindProperty("qteType"));
+                EditorGUILayout.PropertyField(serializedObject.FindProperty("qteDifficulty"));
+                EditorGUILayout.PropertyField(serializedObject.FindProperty("qteTimeLimit"));
+                EditorGUI.indentLevel--;
+            }
 
-                PassiveTriggerType.WhenHPHigh => 
-                    "✓ Conditional buff when HP above threshold\n" +
-                    "✓ Checked every turn\n" +
-                    "✓ Automatically removed when condition not met\n" +
-                    "Example: +10% DEF when HP > 50%",
+            EditorGUI.indentLevel--;
+        }
 
-                PassiveTriggerType.WhenHPLow => 
-                    "✓ Conditional buff when HP below threshold\n" +
-                    "✓ Checked every turn\n" +
-                    "✓ Automatically removed when condition not met\n" +
-                    "Example: +20% ATK when HP < 30%",
+        private void DrawVisualAndAudio()
+        {
+            EditorGUILayout.LabelField("Visual & Audio", EditorStyles.boldLabel);
+            EditorGUI.indentLevel++;
 
-                PassiveTriggerType.WhenAttacked => 
-                    "✓ Reactive trigger on being hit\n" +
-                    "✓ Use baseChance for proc rate\n" +
-                    "✓ Effect targets the attacker or self\n" +
-                    "Example: 30% chance to Burn attacker",
+            EditorGUILayout.PropertyField(serializedObject.FindProperty("icon"));
+            EditorGUILayout.PropertyField(serializedObject.FindProperty("skillEffectPrefab"));
+            EditorGUILayout.PropertyField(serializedObject.FindProperty("castSound"));
+            EditorGUILayout.PropertyField(serializedObject.FindProperty("impactSound"));
 
-                PassiveTriggerType.WhenAttacking => 
-                    "✓ Reactive trigger on dealing damage\n" +
-                    "✓ Use baseChance for proc rate\n" +
-                    "✓ Effect targets the defender or self\n" +
-                    "Example: 20% chance to apply Bleed",
+            EditorGUI.indentLevel--;
+        }
 
-                PassiveTriggerType.OnBattleStart => 
-                    "✓ Triggers once at battle start\n" +
-                    "✓ Good for setup buffs\n" +
-                    "Example: Grant Shield for 3 turns",
+        private void DrawPassiveSettings()
+        {
+            SerializedProperty skillTypeProp = serializedObject.FindProperty("skillType");
+            SkillType skillType = (SkillType)skillTypeProp.enumValueIndex;
 
-                PassiveTriggerType.OnTurnStart => 
-                    "✓ Triggers at the start of this monster's turn\n" +
-                    "Example: Heal 5% HP each turn",
+            if (skillType == SkillType.Passive)
+            {
+                EditorGUILayout.LabelField("Passive Settings", EditorStyles.boldLabel);
+                EditorGUI.indentLevel++;
 
-                PassiveTriggerType.OnTurnEnd => 
-                    "✓ Triggers at the end of this monster's turn\n" +
-                    "Example: Gain energy",
+                SerializedProperty passiveTriggerProp = serializedObject.FindProperty("passiveTrigger");
+                EditorGUILayout.PropertyField(passiveTriggerProp);
 
-                PassiveTriggerType.OnKill => 
-                    "✓ Triggers when this monster kills an enemy\n" +
-                    "Example: Gain ATK buff for 2 turns",
+                PassiveTriggerType trigger = (PassiveTriggerType)passiveTriggerProp.enumValueIndex;
 
-                PassiveTriggerType.OnAllyDeath => 
-                    "✓ Triggers when an ally dies\n" +
-                    "Example: Enrage, gain 50% ATK",
+                if (trigger == PassiveTriggerType.WhenHPHigh || trigger == PassiveTriggerType.WhenHPLow)
+                {
+                    EditorGUILayout.PropertyField(serializedObject.FindProperty("hpThresholdPercent"));
+                }
 
-                PassiveTriggerType.WhenFullHP => 
-                    "✓ Active only when HP = 100%\n" +
-                    "Example: Immunity to debuffs",
-
-                PassiveTriggerType.WhenCriticalHP => 
-                    "✓ Active when HP < 25%\n" +
-                    "Example: Endure, survive 1 fatal hit",
-
-                _ => "Select a trigger type for guidance"
-            };
-
-            EditorGUILayout.HelpBox(guidance, MessageType.None);
+                EditorGUI.indentLevel--;
+            }
         }
     }
 }

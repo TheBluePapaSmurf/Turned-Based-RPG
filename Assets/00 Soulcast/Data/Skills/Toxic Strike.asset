@@ -20,6 +20,7 @@ MonoBehaviour:
     Break (2 beurten)."
   targetType: 0
   numberOfTargets: 1
+  rangeType: 1
   energyCost: 0
   energyRegenPerTurn: 0
   effects:
@@ -29,18 +30,24 @@ MonoBehaviour:
     scalingStat: 0
     baseChance: 100
     turnDuration: 0
+    canStack: 0
+    maxStacks: 1
   - effectType: 3
     statusEffect: 2
     scalingMultiplier: 0.4
     scalingStat: 0
     baseChance: 50
     turnDuration: 3
+    canStack: 0
+    maxStacks: 1
   - effectType: 3
     statusEffect: 11
     scalingMultiplier: 0.5
     scalingStat: 0
     baseChance: 25
     turnDuration: 2
+    canStack: 0
+    maxStacks: 1
   requiresQTE: 0
   qteType: None
   qteDifficulty: 1
@@ -49,4 +56,5 @@ MonoBehaviour:
   skillEffectPrefab: {fileID: 0}
   castSound: {fileID: 0}
   impactSound: {fileID: 0}
-  triggerCondition: 
+  passiveTrigger: 0
+  hpThresholdPercent: 50

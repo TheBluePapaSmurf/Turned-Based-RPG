@@ -13,6 +13,7 @@ namespace Soulcast.Combat.Core
         public static event Action<CombatantController, int> OnDamageTaken;
         public static event Action<CombatantController, int> OnHealingReceived;
         public static event Action<CombatantController> OnMonsterDefeated;
+        public static event Action<CombatantController> OnMonsterRevived;
         public static event Action<CombatTeam> OnVictory;
         public static event Action<CombatTeam> OnDefeat;
 
@@ -24,6 +25,7 @@ namespace Soulcast.Combat.Core
         public static void RaiseDamageTaken(CombatantController target, int damage) => OnDamageTaken?.Invoke(target, damage);
         public static void RaiseHealingReceived(CombatantController target, int healing) => OnHealingReceived?.Invoke(target, healing);
         public static void RaiseMonsterDefeated(CombatantController defeated) => OnMonsterDefeated?.Invoke(defeated);
+        public static void RaiseMonsterRevived(CombatantController revived) => OnMonsterRevived?.Invoke(revived);
         public static void RaiseVictory(CombatTeam winner) => OnVictory?.Invoke(winner);
         public static void RaiseDefeat(CombatTeam loser) => OnDefeat?.Invoke(loser);
 
@@ -37,6 +39,7 @@ namespace Soulcast.Combat.Core
             OnDamageTaken = null;
             OnHealingReceived = null;
             OnMonsterDefeated = null;
+            OnMonsterRevived = null;
             OnVictory = null;
             OnDefeat = null;
         }

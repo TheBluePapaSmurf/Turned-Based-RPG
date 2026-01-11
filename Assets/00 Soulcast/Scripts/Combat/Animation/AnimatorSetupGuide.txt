@@ -1,0 +1,181 @@
+═══════════════════════════════════════════════════════════════
+   COMBAT ANIMATOR CONTROLLER SETUP GUIDE
+═══════════════════════════════════════════════════════════════
+
+Voor elk monster Animator Controller heb je de volgende parameters nodig:
+
+┌─────────────────────────────────────────────────────────────┐
+│ TRIGGERS (voor animatie states)                             │
+├─────────────────────────────────────────────────────────────┤
+│ • Idle      - Terug naar idle animatie                      │
+│ • Basic     - Basic attack animatie (altijd beschikbaar)    │
+│ • Normal    - Normal skill animatie (kost energy)           │
+│ • Special   - Special skill animatie (kost meer energy)     │
+│ • Death     - Death/defeated animatie                       │
+└─────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────┐
+│ BOOLS (voor status effects en beweging)                     │
+├─────────────────────────────────────────────────────────────┤
+│ • IsMoving  - True wanneer monster aan het lopen is         │
+│ • Stun      - True wanneer monster gestunned is             │
+│ • Freeze    - True wanneer monster gefrozen is              │
+│              (animator speed wordt 0)                       │
+└─────────────────────────────────────────────────────────────┘
+
+═══════════════════════════════════════════════════════════════
+   ANIMATOR STATE MACHINE STRUCTUUR
+═══════════════════════════════════════════════════════════════
+
+Base Layer
+├── Idle (default state)
+│   └── Loop: true
+│
+├── Walk/Run (optioneel maar aanbevolen)
+│   ├── Transition FROM: Idle (when IsMoving = true)
+│   ├── Transition TO: Idle (when IsMoving = false)
+│   └── Loop: true
+│
+├── Basic Attack
+│   ├── Transition FROM: Any State (when Basic trigger)
+│   ├── Transition TO: Idle (when animation completes)
+│   └── Loop: false
+│
+├── Normal Attack
+│   ├── Transition FROM: Any State (when Normal trigger)
+│   ├── Transition TO: Idle (when animation completes)
+│   └── Loop: false
+│
+├── Special Attack
+│   ├── Transition FROM: Any State (when Special trigger)
+│   ├── Transition TO: Idle (when animation completes)
+│   └── Loop: false
+│
+├── Death
+│   ├── Transition FROM: Any State (when Death trigger)
+│   ├── Transition TO: (none - final state)
+│   └── Loop: false
+│
+└── Stun (optioneel)
+    ├── Transition FROM: Idle (when Stun = true)
+    ├── Transition TO: Idle (when Stun = false)
+    └── Loop: true
+
+═══════════════════════════════════════════════════════════════
+   SKILL TYPE → ANIMATOR TRIGGER MAPPING
+═══════════════════════════════════════════════════════════════
+
+SkillType.Basic    →  "Basic" trigger
+SkillType.Normal   →  "Normal" trigger  
+SkillType.Special  →  "Special" trigger
+SkillType.Passive  →  (geen animatie, altijd actief)
+
+═══════════════════════════════════════════════════════════════
+   VOORBEELD: ORC ANIMATOR SETUP
+═══════════════════════════════════════════════════════════════
+
+Parameters:
+┌──────────┬────────┬──────────────────────────────┐
+│ Name     │ Type   │ Description                  │
+├──────────┼────────┼──────────────────────────────┤
+│ Idle     │ Trigger│ IdleBattle_Orc_Anim          │
+│ Basic    │ Trigger│ Attack01_Orc_Anim            │
+│ Normal   │ Trigger│ Attack02_Orc_Anim            │
+│ Special  │ Trigger│ Taunting_Orc_Anim            │
+│ Death    │ Trigger│ Die_Orc_Anim                 │
+│ IsMoving │ Bool   │ Walk_Orc_Anim                │
+│ Stun     │ Bool   │ Dizzy_Orc_Anim               │
+│ Freeze   │ Bool   │ (pause current animation)    │
+└──────────┴────────┴──────────────────────────────┘
+
+States:
+• Idle          → IdleBattle_Orc_Anim
+• Walk/Run      → Walk_Orc_Anim
+• Basic Attack  → Attack01_Orc_Anim
+• Normal Attack → Attack02_Orc_Anim  
+• Special Skill → Taunting_Orc_Anim
+• Death         → Die_Orc_Anim
+• Stunned       → Dizzy_Orc_Anim
+
+═══════════════════════════════════════════════════════════════
+   TRANSITION SETTINGS
+═══════════════════════════════════════════════════════════════
+
+Van Any State → Attack States:
+• Has Exit Time: NO
+• Transition Duration: 0.1s
+• Interruption Source: None
+
+Van Attack States → Idle:
+• Has Exit Time: YES
+• Exit Time: 0.95 (95% door animatie)
+• Transition Duration: 0.2s
+
+Van Any State → Death:
+• Has Exit Time: NO
+• Transition Duration: 0.1s
+• Interruption Source: None
+• Can Transition To Self: NO
+
+═══════════════════════════════════════════════════════════════
+   ANIMATIE FLOW VOORBEELDEN
+═══════════════════════════════════════════════════════════════
+
+BASIC ATTACK (Ranged):
+1. Trigger "Basic" wordt gezet
+2. Speelt Attack01 animatie
+3. Bij 95% → transition naar Idle
+4. Damage wordt toegepast tijdens animatie
+
+SPECIAL ATTACK (Melee):
+1. Monster loopt naar target (IsMoving = true, Walk anim speelt)
+2. Monster stopt op attackDistance (IsMoving = false)
+3. Trigger "Special" wordt gezet
+4. Speelt Taunting animatie
+5. Bij 95% → transition naar Idle
+6. Monster loopt terug naar spawn (IsMoving = true)
+7. Monster arriveert (IsMoving = false)
+8. Damage wordt toegepast tijdens animatie
+9. Volgende monster krijgt pas beurt als deze volledig terug is
+
+DEATH:
+1. HP <= 0
+2. Trigger "Death" wordt gezet
+3. Speelt Die animatie volledig
+4. GameObject wordt uitgezet
+5. Blijft uitgeschakeld tot revival
+
+FREEZE:
+1. Freeze debuff actief
+2. Bool "Freeze" = true
+3. Animator.speed = 0 (animatie pauzeert)
+4. Monster blijft in huidige pose
+5. Bij einde Freeze: Animator.speed = 1
+
+═══════════════════════════════════════════════════════════════
+   TROUBLESHOOTING
+═══════════════════════════════════════════════════════════════
+
+Q: Animatie speelt niet af
+A: Check of de trigger naam EXACT overeenkomt (hoofdlettergevoelig)
+   Basic != basic
+   
+Q: Monster blijft in attack pose
+A: Check "Has Exit Time" = YES op transition naar Idle
+   Check Exit Time waarde (tussen 0.9 - 0.95)
+
+Q: Verkeerde animatie speelt af
+A: Verify Skill Type in SkillData asset:
+   • SkillType.Basic → Basic trigger
+   • SkillType.Normal → Normal trigger
+   • SkillType.Special → Special trigger
+
+Q: Death animatie herhaalt zich
+A: Death state moet GEEN transitions hebben naar andere states
+   (behalve van Any State → Death)
+
+Q: Freeze werkt niet
+A: Check of "Freeze" bool parameter bestaat
+   Check of UpdateStatusEffectAnimations() wordt aangeroepen
+
+═══════════════════════════════════════════════════════════════

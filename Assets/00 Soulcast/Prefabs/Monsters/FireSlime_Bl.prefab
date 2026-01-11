@@ -57,7 +57,7 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 9100000, guid: 3fea75eaafe6db04ba0e0e077ad02af4, type: 2}
     - target: {fileID: 6704464608868696054, guid: a7f18d741ac9f744c8c7f0297a736a22, type: 3}
-      propertyPath: m_Materials.Array.data[0]
+      propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: ddfdc79d500c454429d92ec9dc94ed98, type: 2}
     m_RemovedComponents: []
@@ -75,7 +75,7 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
 --- !u!95 &1594079586717895372
 Animator:
-  serializedVersion: 5
+  serializedVersion: 7
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -89,6 +89,7 @@ Animator:
   m_ApplyRootMotion: 0
   m_LinearVelocityBlending: 0
   m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
   m_WarningMessage: 
   m_HasTransformHierarchy: 1
   m_AllowConstantClipSamplingOptimization: 1

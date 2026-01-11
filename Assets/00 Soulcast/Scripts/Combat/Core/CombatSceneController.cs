@@ -101,6 +101,11 @@ namespace Soulcast.Combat.Core
             List<GameObject> enemyVisuals = monsterSpawner.SpawnEnemyTeam(enemyMonsters, out _);
 
             combatManager.StartCombat(playerMonsters, enemyMonsters, playerVisuals, enemyVisuals);
+            
+            monsterSpawner.UpdateHealthBarControllers(
+                new List<CombatantController>(combatManager.PlayerTeam),
+                new List<CombatantController>(combatManager.EnemyTeam)
+            );
 
             Debug.Log($"✓ Combat gestart: {playerMonsters.Count} vs {enemyMonsters.Count}");
         }

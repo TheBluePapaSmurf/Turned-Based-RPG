@@ -15,24 +15,35 @@ namespace Soulcast.Combat.UI
         [SerializeField] private TextMeshProUGUI skillNameText;
         [SerializeField] private TextMeshProUGUI energyCostText;
         [SerializeField] private GameObject tooltipPanel;
-        [SerializeField] private TextMeshProUGUI tooltipText;
+        [SerializeField] private TextMeshProUGUI tooltipTitleText;
+        [SerializeField] private TextMeshProUGUI tooltipDescriptionText;
+        [SerializeField] private TextMeshProUGUI tooltipEnergyCostText;
         [SerializeField] private GameObject disabledOverlay;
 
         [Header("Colors")]
         [SerializeField] private Color availableColor = Color.white;
         [SerializeField] private Color unavailableColor = Color.gray;
+        [SerializeField] private Color passiveColor = new Color(0.7f, 0.9f, 1f, 1f);
 
         private SkillData skill;
         private CombatantController caster;
         private bool isUsable = false;
+        private bool isPassive = false;
 
         public SkillData Skill => skill;
         public System.Action<SkillData> OnSkillSelected;
+
+        public void SetAsPassive(bool passive)
+        {
+            isPassive = passive;
+        }
 
         public void Initialize(SkillData skillData, CombatantController combatant)
         {
             skill = skillData;
             caster = combatant;
+
+            Debug.Log($"SkillButton.Initialize: GameObject={gameObject.name}, Skill={skill.SkillName}");
 
             if (button == null)
             {
@@ -41,6 +52,7 @@ namespace Soulcast.Combat.UI
 
             if (button != null)
             {
+                button.onClick.RemoveAllListeners();
                 button.onClick.AddListener(OnButtonClicked);
             }
 
@@ -102,21 +114,43 @@ namespace Soulcast.Combat.UI
             if (caster == null || skill == null)
                 return;
 
-            isUsable = caster.CanUseSkill(skill);
-
-            if (button != null)
+            if (isPassive)
             {
-                button.interactable = isUsable;
+                isUsable = false;
+
+                if (button != null)
+                {
+                    button.interactable = false;
+                }
+
+                if (iconImage != null)
+                {
+                    iconImage.color = passiveColor;
+                }
+
+                if (disabledOverlay != null)
+                {
+                    disabledOverlay.SetActive(false);
+                }
             }
-
-            if (iconImage != null)
+            else
             {
-                iconImage.color = isUsable ? availableColor : unavailableColor;
-            }
+                isUsable = caster.CanUseSkill(skill);
 
-            if (disabledOverlay != null)
-            {
-                disabledOverlay.SetActive(!isUsable);
+                if (button != null)
+                {
+                    button.interactable = isUsable;
+                }
+
+                if (iconImage != null)
+                {
+                    iconImage.color = isUsable ? availableColor : unavailableColor;
+                }
+
+                if (disabledOverlay != null)
+                {
+                    disabledOverlay.SetActive(!isUsable);
+                }
             }
 
             UpdateTooltip();
@@ -124,16 +158,45 @@ namespace Soulcast.Combat.UI
 
         private void UpdateTooltip()
         {
-            if (tooltipText != null && skill != null)
+            if (skill == null)
+                return;
+
+            if (tooltipTitleText != null)
+            {
+                tooltipTitleText.text = skill.SkillName;
+            }
+
+            if (tooltipEnergyCostText != null)
+            {
+                if (isPassive || skill.EnergyCost == 0)
+                {
+                    tooltipEnergyCostText.text = "";
+                }
+                else
+                {
+                    tooltipEnergyCostText.text = skill.EnergyCost.ToString();
+                }
+            }
+
+            if (tooltipDescriptionText != null)
             {
                 string tooltip = $"<b>{skill.SkillName}</b>\n\n";
                 tooltip += $"{skill.Description}\n\n";
-                tooltip += $"Type: {skill.SkillType}\n";
-                tooltip += $"Target: {skill.TargetType}\n";
-
-                if (skill.EnergyCost > 0)
+                
+                if (isPassive)
                 {
-                    tooltip += $"Energy Cost: {skill.EnergyCost}\n";
+                    tooltip += "<color=#88DDFF>PASSIVE</color>\n";
+                    tooltip += $"Trigger: {GetPassiveTriggerText(skill.PassiveTrigger)}\n";
+                }
+                else
+                {
+                    tooltip += $"Type: {skill.SkillType}\n";
+                    tooltip += $"Target: {skill.TargetType}\n";
+
+                    if (skill.EnergyCost > 0)
+                    {
+                        tooltip += $"Energy Cost: {skill.EnergyCost}\n";
+                    }
                 }
 
                 if (skill.Effects != null && skill.Effects.Count > 0)
@@ -145,7 +208,7 @@ namespace Soulcast.Combat.UI
                     }
                 }
 
-                if (!isUsable && caster != null)
+                if (!isPassive && !isUsable && caster != null)
                 {
                     int currentEnergy = caster.CurrentEnergy;
                     if (currentEnergy < skill.EnergyCost)
@@ -158,7 +221,7 @@ namespace Soulcast.Combat.UI
                     }
                 }
 
-                tooltipText.text = tooltip;
+                tooltipDescriptionText.text = tooltip;
             }
         }
 
@@ -167,16 +230,16 @@ namespace Soulcast.Combat.UI
             if (isUsable)
             {
                 OnSkillSelected?.Invoke(skill);
-                Debug.Log($"Skill selected: {skill.SkillName}");
             }
         }
 
         public void OnPointerEnter(PointerEventData eventData)
         {
-            if (tooltipPanel != null)
+            if (tooltipPanel != null && skill != null)
             {
                 UpdateTooltip();
                 tooltipPanel.SetActive(true);
+                Debug.Log($"Showing tooltip for {skill.SkillName}");
             }
         }
 
@@ -186,6 +249,34 @@ namespace Soulcast.Combat.UI
             {
                 tooltipPanel.SetActive(false);
             }
+        }
+
+        public void HideTooltip()
+        {
+            if (tooltipPanel != null)
+            {
+                tooltipPanel.SetActive(false);
+            }
+        }
+
+        private string GetPassiveTriggerText(PassiveTriggerType trigger)
+        {
+            return trigger switch
+            {
+                PassiveTriggerType.AlwaysActive => "Always Active",
+                PassiveTriggerType.OnBattleStart => "At Battle Start",
+                PassiveTriggerType.OnTurnStart => "At Turn Start",
+                PassiveTriggerType.OnTurnEnd => "At Turn End",
+                PassiveTriggerType.WhenAttacked => "When Attacked",
+                PassiveTriggerType.WhenAttacking => "When Attacking",
+                PassiveTriggerType.OnKill => "On Kill",
+                PassiveTriggerType.OnAllyDeath => "When Ally Dies",
+                PassiveTriggerType.WhenHPHigh => "When HP High",
+                PassiveTriggerType.WhenHPLow => "When HP Low",
+                PassiveTriggerType.WhenFullHP => "When Full HP",
+                PassiveTriggerType.WhenCriticalHP => "When Critical HP",
+                _ => trigger.ToString()
+            };
         }
     }
 }

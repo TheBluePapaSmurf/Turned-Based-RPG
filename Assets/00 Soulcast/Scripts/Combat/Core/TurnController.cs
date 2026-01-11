@@ -29,6 +29,12 @@ namespace Soulcast.Combat.Core
                 .ToList();
 
             currentTurnIndex = 0;
+            
+            UnityEngine.Debug.Log("=== Turn Order Geïnitialiseerd ===");
+            for (int i = 0; i < turnQueue.Count; i++)
+            {
+                UnityEngine.Debug.Log($"{i + 1}. {turnQueue[i].Name} (Team: {turnQueue[i].Team}, SPD: {turnQueue[i].GetSpeed()})");
+            }
         }
 
         public void RecalculateTurnOrder(List<CombatantController> allCombatants)
@@ -76,6 +82,12 @@ namespace Soulcast.Combat.Core
                 .ToList();
 
             currentTurnIndex = 0;
+            
+            UnityEngine.Debug.Log("=== Nieuwe Ronde Begonnen - Turn Order ===");
+            for (int i = 0; i < turnQueue.Count; i++)
+            {
+                UnityEngine.Debug.Log($"{i + 1}. {turnQueue[i].Name} (Team: {turnQueue[i].Team}, SPD: {turnQueue[i].GetSpeed()})");
+            }
         }
 
         public List<CombatantController> GetTurnOrder(int upcomingTurns = 5)

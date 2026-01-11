@@ -1,6 +1,8 @@
 using System.Collections.Generic;
 using Soulcast.Combat.Data;
 using Soulcast.Combat.Monsters;
+using Soulcast.Combat.Animation;
+using Soulcast.Combat.UI;
 using UnityEngine;
 
 namespace Soulcast.Combat.Core
@@ -12,6 +14,8 @@ namespace Soulcast.Combat.Core
         private int currentEnergy;
         private bool hasActedThisTurn;
         private GameObject visualRepresentation;
+        private CombatAnimationController animationController;
+        private FloatingHealthBar healthBar;
 
         public MonsterInstance Monster => monsterInstance;
         public CombatTeam Team => team;
@@ -19,8 +23,10 @@ namespace Soulcast.Combat.Core
         public int MaxEnergy => monsterInstance.MonsterData.MaxEnergy;
         public bool HasActedThisTurn => hasActedThisTurn;
         public GameObject VisualRepresentation => visualRepresentation;
+        public CombatAnimationController AnimationController => animationController;
         public bool IsAlive => monsterInstance.Stats.CurrentHealth > 0;
         public string Name => monsterInstance.MonsterName;
+        public FloatingHealthBar HealthBar => healthBar;
 
         public CombatantController(MonsterInstance monster, CombatTeam team, GameObject visual = null)
         {
@@ -28,20 +34,43 @@ namespace Soulcast.Combat.Core
             this.team = team;
             this.visualRepresentation = visual;
             
+            if (visual != null)
+            {
+                animationController = visual.GetComponent<CombatAnimationController>();
+                if (animationController == null)
+                {
+                    animationController = visual.AddComponent<CombatAnimationController>();
+                }
+                animationController.Initialize(this);
+            }
+            
             InitializeEnergy();
         }
 
         private void InitializeEnergy()
         {
-            currentEnergy = 0;
+            if (monsterInstance == null || monsterInstance.MonsterData == null)
+            {
+                Debug.LogError("InitializeEnergy: MonsterInstance of MonsterData is null!");
+                currentEnergy = 0;
+                return;
+            }
+
+            int maxEnergy = monsterInstance.MonsterData.MaxEnergy;
+            currentEnergy = maxEnergy;
+            
+            Debug.Log($"InitializeEnergy: {monsterInstance.MonsterName} start met {currentEnergy}/{maxEnergy} energy");
         }
 
         public void RegenerateEnergy()
         {
             int maxEnergy = monsterInstance.MonsterData.MaxEnergy;
             int regenAmount = monsterInstance.MonsterData.EnergyRegenPerTurn;
+            int previousEnergy = currentEnergy;
             
             currentEnergy = Mathf.Min(currentEnergy + regenAmount, maxEnergy);
+            
+            Debug.Log($"RegenerateEnergy: {monsterInstance.MonsterName} regenereert {regenAmount} energy ({previousEnergy} → {currentEnergy})");
         }
 
         public bool CanUseSkill(SkillData skill)
@@ -57,9 +86,13 @@ namespace Soulcast.Combat.Core
         {
             if (currentEnergy >= amount)
             {
+                int previousEnergy = currentEnergy;
                 currentEnergy -= amount;
+                Debug.Log($"ConsumeEnergy: {monsterInstance.MonsterName} gebruikt {amount} energy ({previousEnergy} → {currentEnergy})");
                 return true;
             }
+            
+            Debug.LogWarning($"ConsumeEnergy: {monsterInstance.MonsterName} heeft onvoldoende energy! Nodig: {amount}, Heeft: {currentEnergy}");
             return false;
         }
 
@@ -71,13 +104,19 @@ namespace Soulcast.Combat.Core
 
         public void ResetEnergy()
         {
-            currentEnergy = 0;
+            currentEnergy = monsterInstance.MonsterData.MaxEnergy;
+            Debug.Log($"ResetEnergy: {monsterInstance.MonsterName} energy reset naar {currentEnergy}");
         }
 
         public void StartTurn()
         {
             hasActedThisTurn = false;
             monsterInstance.ProcessStatusEffects();
+            
+            if (animationController != null)
+            {
+                animationController.UpdateStatusEffectAnimations();
+            }
             
             CombatEvents.RaiseTurnStart(this);
         }
@@ -93,7 +132,7 @@ namespace Soulcast.Combat.Core
             monsterInstance.Stats.TakeDamage(damage);
             CombatEvents.RaiseDamageTaken(this, damage);
             
-            if (!IsAlive)
+            if (!IsAlive && animationController != null)
             {
                 CombatEvents.RaiseMonsterDefeated(this);
             }
@@ -141,6 +180,44 @@ namespace Soulcast.Combat.Core
             monsterInstance.ResetHealth();
             ResetEnergy();
             hasActedThisTurn = false;
+            
+            if (animationController != null)
+            {
+                animationController.Revive();
+                animationController.SetIdleState();
+            }
+
+            ShowHealthBar();
+        }
+
+        public Vector3 GetPosition()
+        {
+            if (visualRepresentation != null)
+            {
+                return visualRepresentation.transform.position;
+            }
+            return Vector3.zero;
+        }
+
+        public void SetHealthBar(FloatingHealthBar bar)
+        {
+            healthBar = bar;
+        }
+
+        public void HideHealthBar()
+        {
+            if (healthBar != null)
+            {
+                healthBar.Hide();
+            }
+        }
+
+        public void ShowHealthBar()
+        {
+            if (healthBar != null)
+            {
+                healthBar.Show();
+            }
         }
     }
 }

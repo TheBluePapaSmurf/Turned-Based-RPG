@@ -29,7 +29,8 @@ namespace Soulcast.Combat.Systems
             StatusEffectType type,
             int duration,
             float value,
-            MonsterInstance caster = null)
+            MonsterInstance caster = null,
+            int maxStacks = 1)
         {
             if (owner.IsImmune(type))
             {
@@ -44,7 +45,7 @@ namespace Soulcast.Combat.Systems
                 return HandleExistingEffect(existingEffect, duration, value);
             }
 
-            var newEffect = new StatusEffect(type, duration, value, caster);
+            var newEffect = new StatusEffect(type, duration, value, caster, maxStacks);
             activeEffects.Add(newEffect);
 
             OnEffectAdded?.Invoke(newEffect);
@@ -58,11 +59,19 @@ namespace Soulcast.Combat.Systems
         {
             if (existingEffect.Type.CanStack())
             {
-                existingEffect.TryStack();
+                bool stacked = existingEffect.TryStack();
                 existingEffect.RefreshDuration(duration);
                 OnEffectsChanged?.Invoke();
-                Debug.Log($"{owner.MonsterName} stacked {existingEffect.Type} (x{existingEffect.StackCount})");
-                return true;
+                
+                if (stacked)
+                {
+                    Debug.Log($"{owner.MonsterName} stacked {existingEffect.Type} (x{existingEffect.StackCount})");
+                }
+                else
+                {
+                    Debug.Log($"{owner.MonsterName} reached max stacks for {existingEffect.Type} (x{existingEffect.MaxStacks})");
+                }
+                return stacked;
             }
             else
             {
@@ -218,6 +227,33 @@ namespace Soulcast.Combat.Systems
             {
                 OnEffectsChanged?.Invoke();
                 Debug.Log($"{owner.MonsterName} cleared all buffs");
+            }
+        }
+
+        public void RemoveRandomDebuffs(int count)
+        {
+            var debuffs = activeEffects.Where(e => e.Type.IsDebuff()).ToList();
+            
+            if (debuffs.Count == 0)
+                return;
+
+            int debuffsToRemove = Mathf.Min(count, debuffs.Count);
+            
+            for (int i = 0; i < debuffsToRemove; i++)
+            {
+                int randomIndex = UnityEngine.Random.Range(0, debuffs.Count);
+                var debuffToRemove = debuffs[randomIndex];
+                
+                activeEffects.Remove(debuffToRemove);
+                OnEffectRemoved?.Invoke(debuffToRemove);
+                debuffs.RemoveAt(randomIndex);
+                
+                Debug.Log($"{owner.MonsterName} had {debuffToRemove.Type} cleansed");
+            }
+
+            if (debuffsToRemove > 0)
+            {
+                OnEffectsChanged?.Invoke();
             }
         }
 

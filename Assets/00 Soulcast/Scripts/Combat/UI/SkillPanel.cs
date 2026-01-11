@@ -10,6 +10,7 @@ namespace Soulcast.Combat.UI
     public class SkillPanel : MonoBehaviour
     {
         [Header("Skill Buttons")]
+        [SerializeField] private SkillButton passiveButton;
         [SerializeField] private SkillButton skillButton1;
         [SerializeField] private SkillButton skillButton2;
         [SerializeField] private SkillButton skillButton3;
@@ -46,12 +47,29 @@ namespace Soulcast.Combat.UI
             
             Debug.Log($"SkillPanel: Showing skills for {combatant.Name} - Found {skills.Count} skills");
 
+            if (passiveButton != null)
+            {
+                if (combatant.Monster.MonsterData.PassiveSkill != null)
+                {
+                    passiveButton.gameObject.SetActive(true);
+                    passiveButton.Initialize(combatant.Monster.MonsterData.PassiveSkill, combatant);
+                    passiveButton.SetAsPassive(true);
+                    passiveButton.UpdateButton();
+                    Debug.Log($"SkillPanel: Passive skill initialized - {combatant.Monster.MonsterData.PassiveSkill.SkillName}");
+                }
+                else
+                {
+                    passiveButton.gameObject.SetActive(false);
+                }
+            }
+
             for (int i = 0; i < skillButtons.Count; i++)
             {
                 if (i < skills.Count && skills[i] != null)
                 {
                     skillButtons[i].gameObject.SetActive(true);
                     skillButtons[i].Initialize(skills[i], combatant);
+                    skillButtons[i].SetAsPassive(false);
                     
                     if (actionController != null)
                     {
@@ -104,11 +122,32 @@ namespace Soulcast.Combat.UI
 
         public void UpdateButtons()
         {
+            if (passiveButton != null && passiveButton.gameObject.activeSelf)
+            {
+                passiveButton.UpdateButton();
+            }
+
             foreach (var button in skillButtons)
             {
                 if (button.gameObject.activeSelf)
                 {
                     button.UpdateButton();
+                }
+            }
+        }
+
+        public void HideAllTooltips()
+        {
+            if (passiveButton != null)
+            {
+                passiveButton.HideTooltip();
+            }
+
+            foreach (var button in skillButtons)
+            {
+                if (button != null)
+                {
+                    button.HideTooltip();
                 }
             }
         }

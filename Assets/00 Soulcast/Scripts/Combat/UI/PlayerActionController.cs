@@ -133,6 +133,12 @@ namespace Soulcast.Combat.UI
 
             pendingSkill = skill;
 
+            if (skillPanel != null)
+            {
+                skillPanel.HideAllTooltips();
+                skillPanel.gameObject.SetActive(false);
+            }
+
             if (targetSelector != null)
             {
                 targetSelector.Initialize(combatManager);
@@ -175,6 +181,11 @@ namespace Soulcast.Combat.UI
         {
             ShowSelectionPrompt(false);
             pendingSkill = null;
+
+            if (skillPanel != null && isWaitingForAction)
+            {
+                skillPanel.gameObject.SetActive(true);
+            }
 
             Debug.Log("Selectie geannuleerd - kies een andere skill");
         }

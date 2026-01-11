@@ -146,6 +146,7 @@ namespace Soulcast.Combat.Core
             {
                 healthBar.Initialize(controller, monsterTransform);
                 activeHealthBars.Add(healthBar);
+                controller.SetHealthBar(healthBar);
             }
         }
 
@@ -165,6 +166,27 @@ namespace Soulcast.Combat.Core
             }
 
             return spawnPoints;
+        }
+
+        public void UpdateHealthBarControllers(List<CombatantController> playerControllers, List<CombatantController> enemyControllers)
+        {
+            List<CombatantController> allControllers = new List<CombatantController>();
+            allControllers.AddRange(playerControllers);
+            allControllers.AddRange(enemyControllers);
+
+            if (activeHealthBars.Count != allControllers.Count)
+            {
+                Debug.LogWarning($"UpdateHealthBarControllers: Aantal health bars ({activeHealthBars.Count}) komt niet overeen met controllers ({allControllers.Count})");
+            }
+
+            for (int i = 0; i < Mathf.Min(activeHealthBars.Count, allControllers.Count); i++)
+            {
+                if (activeHealthBars[i] != null && allControllers[i] != null)
+                {
+                    activeHealthBars[i].Initialize(allControllers[i], allControllers[i].VisualRepresentation.transform);
+                    allControllers[i].SetHealthBar(activeHealthBars[i]);
+                }
+            }
         }
 
         public void ClearAllMonsters()

@@ -3,38 +3,38 @@ namespace Soulcast.Combat
     public enum StatusEffectType
     {
         None,
-        
-        Burn,
-        Poison,
+
         Bleed,
-        Freeze,
-        Stun,
-        Sleep,
-        Silence,
         Blind,
-        Slow,
-        Weaken,
+        BrandOfDeath,
+        Burn,
+        ContinuousDamage,
+        DecreaseAttackBar,
         DefenseBreak,
-        Provoke,
+        Freeze,
         Oblivion,
-        
+        Poison,
+        Provoke,
+        Silence,
+        Sleep,
+        Slow,
+        Stun,
+        Weaken,
+
         AttackBuff,
-        DefenseBuff,
-        SpeedBuff,
-        CritRateBuff,
-        CritDamageBuff,
-        Immunity,
-        Shield,
-        Invincibility,
         Counterattack,
+        CritDamageBuff,
+        CritRateBuff,
+        DefenseBuff,
+        Endure,
+        Immunity,
+        IncreaseAttackBar,
+        Invincibility,
         Reflect,
         Regeneration,
-        Endure,
         Revive,
-        IncreaseAttackBar,
-        DecreaseAttackBar,
-        ContinuousDamage,
-        BrandOfDeath,
+        Shield,
+        SpeedBuff,
         Vampire
     }
 
@@ -208,7 +208,12 @@ namespace Soulcast.Combat
                 StatusEffectType.Burn or
                 StatusEffectType.Poison or
                 StatusEffectType.Bleed or
-                StatusEffectType.ContinuousDamage => true,
+                StatusEffectType.ContinuousDamage or
+                StatusEffectType.AttackBuff or
+                StatusEffectType.DefenseBuff or
+                StatusEffectType.SpeedBuff or
+                StatusEffectType.CritRateBuff or
+                StatusEffectType.CritDamageBuff => true,
                 _ => false
             };
         }

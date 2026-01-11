@@ -10,19 +10,22 @@ namespace Soulcast.Combat.Systems
         public float EffectValue { get; private set; }
         public MonsterInstance Caster { get; private set; }
         public int StackCount { get; private set; }
+        public int MaxStacks { get; private set; }
         public bool IsActive => RemainingTurns > 0;
 
         public StatusEffect(
             StatusEffectType type, 
             int duration, 
             float value, 
-            MonsterInstance caster = null)
+            MonsterInstance caster = null,
+            int maxStacks = 1)
         {
             Type = type;
             RemainingTurns = duration;
             EffectValue = value;
             Caster = caster;
             StackCount = 1;
+            MaxStacks = maxStacks;
         }
 
         public void DecrementDuration()
@@ -46,6 +49,9 @@ namespace Soulcast.Combat.Systems
         public bool TryStack()
         {
             if (!Type.CanStack())
+                return false;
+
+            if (StackCount >= MaxStacks)
                 return false;
 
             StackCount++;
@@ -74,31 +80,32 @@ namespace Soulcast.Combat.Systems
         public BaseStats GetStatModifier()
         {
             var modifier = new BaseStats(0, 0, 0, 0);
+            int stackMultiplier = Type.CanStack() ? StackCount : 1;
 
             switch (Type)
             {
                 case StatusEffectType.AttackBuff:
-                    modifier = new BaseStats(0, Mathf.RoundToInt(EffectValue), 0, 0);
+                    modifier = new BaseStats(0, Mathf.RoundToInt(EffectValue * stackMultiplier), 0, 0);
                     break;
 
                 case StatusEffectType.DefenseBuff:
-                    modifier = new BaseStats(0, 0, Mathf.RoundToInt(EffectValue), 0);
+                    modifier = new BaseStats(0, 0, Mathf.RoundToInt(EffectValue * stackMultiplier), 0);
                     break;
 
                 case StatusEffectType.SpeedBuff:
-                    modifier = new BaseStats(0, 0, 0, Mathf.RoundToInt(EffectValue));
+                    modifier = new BaseStats(0, 0, 0, Mathf.RoundToInt(EffectValue * stackMultiplier));
                     break;
 
                 case StatusEffectType.Weaken:
-                    modifier = new BaseStats(0, -Mathf.RoundToInt(EffectValue), 0, 0);
+                    modifier = new BaseStats(0, -Mathf.RoundToInt(EffectValue * stackMultiplier), 0, 0);
                     break;
 
                 case StatusEffectType.DefenseBreak:
-                    modifier = new BaseStats(0, 0, -Mathf.RoundToInt(EffectValue), 0);
+                    modifier = new BaseStats(0, 0, -Mathf.RoundToInt(EffectValue * stackMultiplier), 0);
                     break;
 
                 case StatusEffectType.Slow:
-                    modifier = new BaseStats(0, 0, 0, -Mathf.RoundToInt(EffectValue));
+                    modifier = new BaseStats(0, 0, 0, -Mathf.RoundToInt(EffectValue * stackMultiplier));
                     break;
             }
 

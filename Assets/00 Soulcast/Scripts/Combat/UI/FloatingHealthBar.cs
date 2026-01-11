@@ -9,14 +9,21 @@ namespace Soulcast.Combat.UI
     public class FloatingHealthBar : MonoBehaviour
     {
         [Header("References")]
+        [SerializeField] private Slider hpSlider;
+        [SerializeField] private Slider energySlider;
         [SerializeField] private Image hpFillImage;
         [SerializeField] private Image energyFillImage;
         [SerializeField] private TextMeshProUGUI levelText;
+        [SerializeField] private TextMeshProUGUI hpText;
+        [SerializeField] private TextMeshProUGUI energyText;
         [SerializeField] private Canvas canvas;
+        [SerializeField] private StatusEffectIconManager effectIconManager;
 
         [Header("Settings")]
         [SerializeField] private Vector3 offset = new Vector3(0, 2.5f, 0);
         [SerializeField] private bool rotateToCamera = true;
+        [SerializeField] private bool smoothTransition = true;
+        [SerializeField] private float transitionSpeed = 5f;
 
         private CombatantController combatant;
         private Transform targetTransform;
@@ -39,8 +46,39 @@ namespace Soulcast.Combat.UI
 
             if (combatant != null && combatant.Monster != null)
             {
+                InitializeSliders();
                 SubscribeToEvents();
                 UpdateDisplay();
+                UpdateEffectIcons();
+            }
+        }
+
+        private void InitializeSliders()
+        {
+            if (hpSlider != null && combatant != null)
+            {
+                hpSlider.minValue = 0;
+                hpSlider.maxValue = combatant.Monster.Stats.MaxHealth;
+                hpSlider.value = combatant.Monster.Stats.CurrentHealth;
+                hpSlider.interactable = false;
+
+                if (hpFillImage == null && hpSlider.fillRect != null)
+                {
+                    hpFillImage = hpSlider.fillRect.GetComponent<Image>();
+                }
+            }
+
+            if (energySlider != null && combatant != null)
+            {
+                energySlider.minValue = 0;
+                energySlider.maxValue = combatant.MaxEnergy;
+                energySlider.value = combatant.CurrentEnergy;
+                energySlider.interactable = false;
+
+                if (energyFillImage == null && energySlider.fillRect != null)
+                {
+                    energyFillImage = energySlider.fillRect.GetComponent<Image>();
+                }
             }
         }
 
@@ -48,6 +86,7 @@ namespace Soulcast.Combat.UI
         {
             combatant.Monster.StatusEffects.OnEffectAdded += (effect) => UpdateDisplay();
             combatant.Monster.StatusEffects.OnEffectRemoved += (effect) => UpdateDisplay();
+            combatant.Monster.StatusEffects.OnEffectsChanged += UpdateEffectIcons;
         }
 
         private void LateUpdate()
@@ -71,29 +110,72 @@ namespace Soulcast.Combat.UI
             if (combatant == null || combatant.Monster == null) return;
 
             MonsterStats stats = combatant.Monster.Stats;
+            int currentHP = stats.CurrentHealth;
+            int maxHP = stats.MaxHealth;
+            float hpPercent = stats.GetHealthPercentage();
 
-            if (hpFillImage != null)
+            if (hpSlider != null)
             {
-                float hpPercent = stats.GetHealthPercentage();
-                hpFillImage.fillAmount = hpPercent;
-
-                if (hpPercent > 0.5f)
-                    hpFillImage.color = Color.green;
-                else if (hpPercent > 0.25f)
-                    hpFillImage.color = Color.yellow;
+                if (smoothTransition)
+                {
+                    hpSlider.value = Mathf.Lerp(hpSlider.value, currentHP, Time.deltaTime * transitionSpeed);
+                }
                 else
-                    hpFillImage.color = Color.red;
+                {
+                    hpSlider.value = currentHP;
+                }
+
+                if (hpFillImage != null)
+                {
+                    if (hpPercent > 0.5f)
+                        hpFillImage.color = Color.green;
+                    else if (hpPercent > 0.25f)
+                        hpFillImage.color = Color.yellow;
+                    else
+                        hpFillImage.color = Color.red;
+                }
             }
 
-            if (energyFillImage != null)
+            if (energySlider != null)
             {
-                float energyPercent = (float)combatant.CurrentEnergy / combatant.MaxEnergy;
-                energyFillImage.fillAmount = energyPercent;
+                float targetEnergy = combatant.CurrentEnergy;
+                
+                if (smoothTransition)
+                {
+                    energySlider.value = Mathf.Lerp(energySlider.value, targetEnergy, Time.deltaTime * transitionSpeed);
+                }
+                else
+                {
+                    energySlider.value = targetEnergy;
+                }
+                
+                if (Time.frameCount % 60 == 0)
+                {
+                    Debug.Log($"FloatingHealthBar [{combatant.Name}]: Energy slider - Current: {combatant.CurrentEnergy}, Max: {combatant.MaxEnergy}, SliderValue: {energySlider.value}, SliderMax: {energySlider.maxValue}");
+                }
             }
 
             if (levelText != null)
             {
                 levelText.text = combatant.Monster.CurrentLevel.ToString();
+            }
+
+            if (hpText != null)
+            {
+                hpText.text = $"{currentHP}/{maxHP}";
+            }
+
+            if (energyText != null)
+            {
+                energyText.text = $"{combatant.CurrentEnergy}/{combatant.MaxEnergy}";
+            }
+        }
+
+        private void UpdateEffectIcons()
+        {
+            if (effectIconManager != null && combatant != null && combatant.Monster != null)
+            {
+                effectIconManager.UpdateIcons(combatant.Monster.StatusEffects.ActiveEffects);
             }
         }
 
@@ -103,6 +185,31 @@ namespace Soulcast.Combat.UI
             {
                 combatant.Monster.StatusEffects.OnEffectAdded -= (effect) => UpdateDisplay();
                 combatant.Monster.StatusEffects.OnEffectRemoved -= (effect) => UpdateDisplay();
+                combatant.Monster.StatusEffects.OnEffectsChanged -= UpdateEffectIcons;
+            }
+        }
+
+        public void Hide()
+        {
+            if (canvas != null)
+            {
+                canvas.gameObject.SetActive(false);
+            }
+            else
+            {
+                gameObject.SetActive(false);
+            }
+        }
+
+        public void Show()
+        {
+            if (canvas != null)
+            {
+                canvas.gameObject.SetActive(true);
+            }
+            else
+            {
+                gameObject.SetActive(true);
             }
         }
     }
