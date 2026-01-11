@@ -1,0 +1,110 @@
+using UnityEngine;
+using UnityEngine.UI;
+using TMPro;
+using Soulcast.Combat.Data;
+using Soulcast.Combat.Monsters;
+
+namespace Soulcast.Inventory.UI
+{
+    public class MonsterItem : MonoBehaviour
+    {
+        [Header("UI References")]
+        [SerializeField] private Image iconImage;
+        [SerializeField] private Image elementIcon;
+        [SerializeField] private TextMeshProUGUI levelText;
+        
+        [Header("Star Display")]
+        [SerializeField] private Transform starsContainer;
+        [SerializeField] private GameObject starPrefab;
+
+        private MonsterInstance monsterInstance;
+
+        public void Setup(MonsterInstance monster)
+        {
+            monsterInstance = monster;
+            UpdateDisplay();
+        }
+
+        private void UpdateDisplay()
+        {
+            if (monsterInstance == null || monsterInstance.MonsterData == null)
+            {
+                Debug.LogWarning("[MonsterItem] Monster instance or data is null!");
+                return;
+            }
+
+            MonsterData data = monsterInstance.MonsterData;
+
+            Debug.Log($"[MonsterItem] Updating display for {data.MonsterName}. Icon: {monsterInstance.Icon}, IconImage assigned: {iconImage != null}");
+
+            if (iconImage != null)
+            {
+                iconImage.sprite = monsterInstance.Icon;
+                Debug.Log($"[MonsterItem] Set icon sprite to: {iconImage.sprite}. Enabled: {iconImage.enabled}");
+            }
+            else
+            {
+                Debug.LogWarning("[MonsterItem] iconImage is not assigned in the prefab!");
+            }
+
+            if (levelText != null)
+            {
+                levelText.text = $"Lv.{monsterInstance.CurrentLevel}";
+            }
+
+            UpdateStarDisplay(monsterInstance.CurrentStars);
+            UpdateElementIcon(data.Element);
+        }
+
+        private void UpdateStarDisplay(int starCount)
+        {
+            if (starsContainer == null)
+            {
+                Debug.LogWarning("[MonsterItem] Stars container is not assigned!");
+                return;
+            }
+
+            foreach (Transform child in starsContainer)
+            {
+                Destroy(child.gameObject);
+            }
+
+            if (starPrefab == null)
+            {
+                Debug.LogWarning("[MonsterItem] Star prefab is not assigned!");
+                return;
+            }
+
+            for (int i = 0; i < starCount; i++)
+            {
+                Instantiate(starPrefab, starsContainer);
+            }
+        }
+
+        private void UpdateElementIcon(ElementData elementData)
+        {
+            if (elementIcon == null)
+            {
+                return;
+            }
+
+            if (elementData != null && elementData.Icon != null)
+            {
+                elementIcon.sprite = elementData.Icon;
+                elementIcon.enabled = true;
+            }
+            else
+            {
+                elementIcon.enabled = false;
+            }
+        }
+
+        public void OnClick()
+        {
+            if (monsterInstance != null)
+            {
+                InventoryUI.Instance?.ShowMonsterDetails(monsterInstance);
+            }
+        }
+    }
+}

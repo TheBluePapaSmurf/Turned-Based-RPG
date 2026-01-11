@@ -16,6 +16,7 @@ namespace Soulcast.Combat.Monsters
         private MonsterStats stats;
         private bool isLocked;
         private StatusEffectManager statusEffectManager;
+        private string instanceId;
 
         public MonsterData MonsterData => monsterData;
         public int CurrentLevel => currentLevel;
@@ -30,6 +31,8 @@ namespace Soulcast.Combat.Monsters
         public MonsterRole Role => monsterData.Role;
         public StatusEffectManager StatusEffects => statusEffectManager;
         public IReadOnlyList<StatusEffect> ActiveStatusEffects => statusEffectManager.ActiveEffects;
+        public string InstanceId => instanceId;
+        public Sprite Icon => monsterData.Portrait;
 
         public MonsterInstance(MonsterData data, int level = 1, int stars = -1)
         {
@@ -40,6 +43,7 @@ namespace Soulcast.Combat.Monsters
             equippedRunes = new RuneData[6];
             isLocked = false;
             statusEffectManager = new StatusEffectManager(this);
+            instanceId = System.Guid.NewGuid().ToString();
 
             RecalculateStats();
         }

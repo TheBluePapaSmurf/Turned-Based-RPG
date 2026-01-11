@@ -80,6 +80,8 @@ namespace Soulcast.Combat.Data
     public class RuneData : ScriptableObject
     {
         [Header("Identity")]
+        [ReadOnly]
+        [SerializeField] private string runeId;
         [SerializeField] private string runeName;
         [SerializeField] private RuneSlot slot;
         [SerializeField] private RuneSetType setType;
@@ -99,6 +101,7 @@ namespace Soulcast.Combat.Data
         [Header("Visuals")]
         [SerializeField] private Sprite icon;
 
+        public string RuneId => runeId;
         public string RuneName => runeName;
         public RuneSlot Slot => slot;
         public RuneSetType SetType => setType;
@@ -159,12 +162,30 @@ namespace Soulcast.Combat.Data
 
         private void OnValidate()
         {
+            if (string.IsNullOrEmpty(runeId))
+            {
+                GenerateUniqueId();
+            }
+
             if (string.IsNullOrEmpty(runeName))
             {
                 runeName = $"{setType} Rune - Slot {(int)slot}";
             }
 
             level = Mathf.Clamp(level, 0, maxLevel);
+        }
+
+        private void Reset()
+        {
+            GenerateUniqueId();
+        }
+
+        private void GenerateUniqueId()
+        {
+            runeId = $"RUNE_{System.Guid.NewGuid().ToString().ToUpper().Replace("-", "")}";
+#if UNITY_EDITOR
+            UnityEditor.EditorUtility.SetDirty(this);
+#endif
         }
     }
 }
