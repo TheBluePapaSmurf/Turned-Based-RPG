@@ -229,5 +229,17 @@ namespace Soulcast.Combat
         {
             return effect.IsDebuff();
         }
+
+        public static bool IsDamageOverTime(this StatusEffectType effect)
+        {
+            return effect switch
+            {
+                StatusEffectType.Burn or
+                StatusEffectType.Poison or
+                StatusEffectType.Bleed or
+                StatusEffectType.ContinuousDamage => true,
+                _ => false
+            };
+        }
     }
 }

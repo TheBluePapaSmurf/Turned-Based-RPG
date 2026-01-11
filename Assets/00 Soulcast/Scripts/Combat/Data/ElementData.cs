@@ -6,6 +6,8 @@ namespace Soulcast.Combat.Data
     public class ElementData : ScriptableObject
     {
         [Header("Identity")]
+        [ReadOnly]
+        [SerializeField] private string elementId;
         [SerializeField] private string elementName;
         [SerializeField] private ElementType elementType;
         [SerializeField] [TextArea(3, 5)] private string description;
@@ -20,6 +22,7 @@ namespace Soulcast.Combat.Data
         [SerializeField] private AudioClip skillCastSound;
         [SerializeField] private AudioClip hitSound;
 
+        public string ElementId => elementId;
         public string ElementName => elementName;
         public ElementType ElementType => elementType;
         public string Description => description;
@@ -32,6 +35,11 @@ namespace Soulcast.Combat.Data
 
         private void OnValidate()
         {
+            if (string.IsNullOrEmpty(elementId))
+            {
+                GenerateUniqueId();
+            }
+
             if (string.IsNullOrEmpty(elementName))
             {
                 elementName = elementType.ToString();
@@ -41,6 +49,19 @@ namespace Soulcast.Combat.Data
             {
                 primaryColor = elementType.GetElementColor();
             }
+        }
+
+        private void Reset()
+        {
+            GenerateUniqueId();
+        }
+
+        private void GenerateUniqueId()
+        {
+            elementId = $"ELEMENT_{System.Guid.NewGuid().ToString().ToUpper().Replace("-", "")}";
+#if UNITY_EDITOR
+            UnityEditor.EditorUtility.SetDirty(this);
+#endif
         }
     }
 }

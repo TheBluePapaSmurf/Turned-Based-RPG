@@ -4,10 +4,10 @@ namespace Soulcast.Combat
     {
         public static class Energy
         {
-            public const int MinEnergy = 0;
-            public const int MaxEnergy = 100;
-            public const int DefaultMaxEnergy = 100;
-            public const int DefaultRegenPerTurn = 20;
+            public const int MinEnergy = 5;
+            public const int MaxEnergy = 12;
+            public const int DefaultMaxEnergy = 10;
+            public const int DefaultRegenPerTurn = 2;
         }
 
         public static class Stats
@@ -93,6 +93,29 @@ namespace Soulcast.Combat
             
             public const int Set2PieceRequirement = 2;
             public const int Set4PieceRequirement = 4;
+            
+            public const float EnergySetHPBonus = 15f;
+            public const float GuardSetDefenseBonus = 15f;
+            public const float SwiftSetSpeedBonus = 25f;
+            public const float BladeSetCritRateBonus = 12f;
+            public const float RageSetCritDamageBonus = 40f;
+            public const float FocusSetAccuracyBonus = 20f;
+            public const float EndureSetResistanceBonus = 20f;
+            public const float FatalSetAttackBonus = 35f;
+            public const float VampireSetLifesteal = 35f;
+            public const float ViolentSetExtraTurnChance = 22f;
+            public const float NemesisSetAttackBarBonus = 4f;
+            public const float WillSetImmunityTurns = 1f;
+            public const float ShieldSetShieldPercent = 15f;
+            public const float RevengeSetCounterChance = 15f;
+            public const float DespairSetStunChance = 25f;
+            public const float DestroySetMaxHPReduction = 30f;
+            
+            public const float FightSetAttackBonus = 8f;
+            public const float DeterminationSetDefenseBonus = 8f;
+            public const float EnhanceSetHPBonus = 8f;
+            public const float AccuracySetAccuracyBonus = 10f;
+            public const float ToleranceSetResistanceBonus = 10f;
         }
 
         public static class Combat

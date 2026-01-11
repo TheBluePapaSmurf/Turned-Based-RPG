@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 950ca1aeb5e5a6242b34fba2e44a2bcf, type: 3}
+  m_Name: Dark Slime
+  m_EditorClassIdentifier: Assembly-CSharp::Soulcast.Combat.Data.MonsterData
+  monsterId: MONSTER_1CC80E526FC04FDA86E947F5276C9270
+  monsterName: Dark Slime
+  element: {fileID: 11400000, guid: 1f4e07694408014418b0b3d53dfeb32f, type: 2}
+  role: 4
+  description: 
+  baseStars: 2
+  baseStats:
+    healthPoints: 874
+    attack: 115
+    defense: 83
+    speed: 114
+    criticalRate: 20
+    criticalDamage: 50
+    accuracy: 30
+    resistance: 15
+  levelScalingFactor: 1.05
+  starScalingFactor: 1.15
+  maxEnergy: 10
+  energyRegenPerTurn: 2
+  passiveSkill: {fileID: 11400000, guid: 1fafac189a7e9fc47a39852b1097888c, type: 2}
+  basicSkill: {fileID: 11400000, guid: d04303177e34c9543a396c437910e0c3, type: 2}
+  normalSkill: {fileID: 11400000, guid: 9aec72248e0023342a4aae697891a655, type: 2}
+  specialSkill: {fileID: 0}
+  portrait: {fileID: 21300000, guid: 3e6ac603f26a43e4d85e42ae8bad77ad, type: 3}
+  modelPrefab: {fileID: 100635073312717395, guid: 6bfe4f19dade1dc45b28e1e3394b95d7, type: 3}
+  animatorController: {fileID: 9100000, guid: 9ca9494ef70ce664a8dc94afa2522ad1, type: 2}

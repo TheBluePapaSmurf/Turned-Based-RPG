@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using Soulcast.Combat;
 
 namespace Soulcast.Combat.Data
 {
@@ -7,6 +8,7 @@ namespace Soulcast.Combat.Data
     public class MonsterData : ScriptableObject
     {
         [Header("Identity")]
+        [ReadOnly]
         [SerializeField] private string monsterId;
         [SerializeField] private string monsterName;
         [SerializeField] private ElementData element;
@@ -63,6 +65,7 @@ namespace Soulcast.Combat.Data
         public Sprite Portrait => portrait;
         public GameObject ModelPrefab => modelPrefab;
         public RuntimeAnimatorController AnimatorController => animatorController;
+        public List<SkillData> Skills => GetAllSkills();
 
         public List<SkillData> GetAllSkills()
         {
@@ -78,10 +81,46 @@ namespace Soulcast.Combat.Data
         {
             if (string.IsNullOrEmpty(monsterId))
             {
-                monsterId = System.Guid.NewGuid().ToString();
+                GenerateUniqueId();
             }
 
             baseStars = Mathf.Clamp(baseStars, GameConstants.Stars.MinStars, GameConstants.Stars.MaxStars);
+
+#if UNITY_EDITOR
+            UpdateBaseStats();
+#endif
+        }
+
+        private void Reset()
+        {
+            GenerateUniqueId();
+#if UNITY_EDITOR
+            UpdateBaseStats();
+#endif
+        }
+
+#if UNITY_EDITOR
+        private int previousBaseStars = -1;
+        private MonsterRole previousRole;
+
+        private void UpdateBaseStats()
+        {
+            if (previousBaseStars != baseStars || previousRole != role)
+            {
+                baseStats = MonsterStatGenerator.GenerateStatsForRole(role, baseStars);
+                previousBaseStars = baseStars;
+                previousRole = role;
+                UnityEditor.EditorUtility.SetDirty(this);
+            }
+        }
+#endif
+
+        private void GenerateUniqueId()
+        {
+            monsterId = $"MONSTER_{System.Guid.NewGuid().ToString().ToUpper().Replace("-", "")}";
+#if UNITY_EDITOR
+            UnityEditor.EditorUtility.SetDirty(this);
+#endif
         }
     }
 }

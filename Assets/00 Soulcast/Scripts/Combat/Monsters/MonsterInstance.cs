@@ -15,7 +15,7 @@ namespace Soulcast.Combat.Monsters
         private RuneData[] equippedRunes;
         private MonsterStats stats;
         private bool isLocked;
-        private List<StatusEffect> activeStatusEffects;
+        private StatusEffectManager statusEffectManager;
 
         public MonsterData MonsterData => monsterData;
         public int CurrentLevel => currentLevel;
@@ -28,7 +28,8 @@ namespace Soulcast.Combat.Monsters
         public string MonsterName => monsterData.MonsterName;
         public ElementType Element => monsterData.Element?.ElementType ?? ElementType.Neutral;
         public MonsterRole Role => monsterData.Role;
-        public IReadOnlyList<StatusEffect> ActiveStatusEffects => activeStatusEffects.AsReadOnly();
+        public StatusEffectManager StatusEffects => statusEffectManager;
+        public IReadOnlyList<StatusEffect> ActiveStatusEffects => statusEffectManager.ActiveEffects;
 
         public MonsterInstance(MonsterData data, int level = 1, int stars = -1)
         {
@@ -38,7 +39,7 @@ namespace Soulcast.Combat.Monsters
             currentExperience = 0;
             equippedRunes = new RuneData[6];
             isLocked = false;
-            activeStatusEffects = new List<StatusEffect>();
+            statusEffectManager = new StatusEffectManager(this);
 
             RecalculateStats();
         }
@@ -212,126 +213,95 @@ namespace Soulcast.Combat.Monsters
 
         public bool ApplyStatusEffect(StatusEffectType effectType, int duration, float value, MonsterInstance caster = null)
         {
-            if (HasImmunity() && effectType.IsDebuff())
-            {
-                return false;
-            }
-
-            if (HasStatusEffect(StatusEffectType.Oblivion) && effectType.IsBuff())
-            {
-                return false;
-            }
-
-            var existingEffect = activeStatusEffects.FirstOrDefault(e => e.Type == effectType);
-            
-            if (existingEffect != null)
-            {
-                if (effectType.CanStack())
-                {
-                    existingEffect.TryStack();
-                }
-                else
-                {
-                    existingEffect.RefreshDuration(duration);
-                }
-            }
-            else
-            {
-                activeStatusEffects.Add(new StatusEffect(effectType, duration, value, caster));
-            }
-
-            return true;
+            return statusEffectManager.AddStatusEffect(effectType, duration, value, caster);
         }
 
         public bool RemoveStatusEffect(StatusEffectType effectType)
         {
-            var effect = activeStatusEffects.FirstOrDefault(e => e.Type == effectType);
-            if (effect != null)
-            {
-                activeStatusEffects.Remove(effect);
-                return true;
-            }
-            return false;
+            statusEffectManager.RemoveStatusEffect(effectType);
+            return true;
         }
 
         public void ClearAllStatusEffects()
         {
-            activeStatusEffects.Clear();
+            statusEffectManager.ClearAllEffects();
         }
 
         public void ClearAllDebuffs()
         {
-            activeStatusEffects.RemoveAll(e => e.Type.IsDebuff());
+            statusEffectManager.ClearDebuffs();
         }
 
         public void ClearAllBuffs()
         {
-            activeStatusEffects.RemoveAll(e => e.Type.IsBuff());
+            statusEffectManager.ClearBuffs();
         }
 
         public bool HasStatusEffect(StatusEffectType effectType)
         {
-            return activeStatusEffects.Any(e => e.Type == effectType && e.IsActive);
+            return statusEffectManager.HasEffect(effectType);
+        }
+
+        public bool IsImmune(StatusEffectType effectType)
+        {
+            return statusEffectManager.IsImmune();
         }
 
         public bool HasImmunity()
         {
-            return activeStatusEffects.Any(e => e.ProvidesImmunity() && e.IsActive);
+            return statusEffectManager.IsImmune();
         }
 
         public bool CanAct()
         {
-            return !activeStatusEffects.Any(e => e.PreventsAction() && e.IsActive);
+            return statusEffectManager.CanAct();
         }
 
         public bool CanUseSkill()
         {
-            return !activeStatusEffects.Any(e => e.PreventsSkillUse() && e.IsActive);
+            return statusEffectManager.CanUseSkills();
         }
 
         public bool CanReceiveHealing()
         {
-            return !activeStatusEffects.Any(e => e.PreventsHealing() && e.IsActive);
+            return statusEffectManager.CanReceiveHealing();
         }
 
         public bool CanReceiveBuffs()
         {
-            return !activeStatusEffects.Any(e => e.PreventsBuffs() && e.IsActive);
+            return statusEffectManager.CanReceiveBuffs();
         }
 
         public void ProcessStatusEffects()
         {
-            for (int i = activeStatusEffects.Count - 1; i >= 0; i--)
-            {
-                var effect = activeStatusEffects[i];
-                
-                effect.ApplyEffect(stats);
-                
-                effect.DecrementDuration();
-                
-                if (!effect.IsActive)
-                {
-                    activeStatusEffects.RemoveAt(i);
-                }
-            }
+            statusEffectManager.UpdateEffects();
+            RecalculateStats();
         }
 
         public BaseStats GetTotalStatModifiers()
         {
-            var totalModifier = new BaseStats(0, 0, 0, 0);
-            
-            foreach (var effect in activeStatusEffects.Where(e => e.IsActive))
-            {
-                totalModifier += effect.GetStatModifier();
-            }
-            
-            return totalModifier;
+            return statusEffectManager.CalculateStatModifiers();
         }
 
         public int GetStatusEffectCount(StatusEffectType effectType)
         {
-            var effect = activeStatusEffects.FirstOrDefault(e => e.Type == effectType && e.IsActive);
+            var effect = statusEffectManager.GetEffect(effectType);
             return effect?.StackCount ?? 0;
+        }
+
+        public List<RuneSetType> GetActiveRuneSets()
+        {
+            return StatsCalculator.GetActiveRuneSets(equippedRunes);
+        }
+
+        public Dictionary<RuneSetType, RuneSetEffectType> GetActiveRuneSetEffects()
+        {
+            return StatsCalculator.GetActiveRuneSetEffects(equippedRunes);
+        }
+
+        public bool HasRuneSetActive(RuneSetType setType)
+        {
+            return GetActiveRuneSets().Contains(setType);
         }
 
         public void ResetEnergy()

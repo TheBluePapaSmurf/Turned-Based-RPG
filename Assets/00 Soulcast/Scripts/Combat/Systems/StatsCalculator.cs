@@ -1,4 +1,7 @@
+using Soulcast.Combat;
 using Soulcast.Combat.Data;
+using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 namespace Soulcast.Combat.Systems
@@ -22,6 +25,7 @@ namespace Soulcast.Combat.Systems
             if (equippedRunes != null)
             {
                 stats = ApplyRuneModifiers(stats, equippedRunes);
+                stats = ApplyRuneSetBonuses(stats, equippedRunes);
             }
 
             return stats;
@@ -101,6 +105,126 @@ namespace Soulcast.Combat.Systems
             );
         }
 
+        private static BaseStats ApplyRuneSetBonuses(BaseStats baseStats, RuneData[] runes)
+        {
+            var activeSets = GetActiveRuneSets(runes);
+            
+            int hpBonus = 0, atkBonus = 0, defBonus = 0, spdBonus = 0;
+            int critRate = 0, critDmg = 0, accuracy = 0, resistance = 0;
+
+            foreach (var setType in activeSets)
+            {
+                var bonus = RuneSetBonus.GetSetBonus(setType);
+                
+                if (RuneSetBonus.IsPercentageBonus(setType))
+                {
+                    switch (setType)
+                    {
+                        case RuneSetType.Energy:
+                        case RuneSetType.Enhance:
+                            hpBonus += Mathf.RoundToInt(baseStats.healthPoints * bonus.effectValue / 100f);
+                            break;
+                        case RuneSetType.Fatal:
+                        case RuneSetType.Fight:
+                            atkBonus += Mathf.RoundToInt(baseStats.attack * bonus.effectValue / 100f);
+                            break;
+                        case RuneSetType.Guard:
+                        case RuneSetType.Determination:
+                            defBonus += Mathf.RoundToInt(baseStats.defense * bonus.effectValue / 100f);
+                            break;
+                        case RuneSetType.Swift:
+                            spdBonus += Mathf.RoundToInt(baseStats.speed * bonus.effectValue / 100f);
+                            break;
+                    }
+                }
+                
+                critRate += bonus.statBonus.criticalRate;
+                critDmg += bonus.statBonus.criticalDamage;
+                accuracy += bonus.statBonus.accuracy;
+                resistance += bonus.statBonus.resistance;
+            }
+
+            return new BaseStats(
+                baseStats.healthPoints + hpBonus,
+                baseStats.attack + atkBonus,
+                baseStats.defense + defBonus,
+                baseStats.speed + spdBonus,
+                Mathf.Clamp(baseStats.criticalRate + critRate, 
+                    GameConstants.Stats.MinCriticalRate, 
+                    GameConstants.Stats.MaxCriticalRate),
+                Mathf.Clamp(baseStats.criticalDamage + critDmg, 
+                    GameConstants.Stats.MinCriticalDamage, 
+                    GameConstants.Stats.MaxCriticalDamage),
+                Mathf.Clamp(baseStats.accuracy + accuracy, 
+                    GameConstants.Stats.MinAccuracy, 
+                    GameConstants.Stats.MaxAccuracy),
+                Mathf.Clamp(baseStats.resistance + resistance, 
+                    GameConstants.Stats.MinResistance, 
+                    GameConstants.Stats.MaxResistance)
+            );
+        }
+
+        public static List<RuneSetType> GetActiveRuneSets(RuneData[] runes)
+        {
+            var activeSets = new List<RuneSetType>();
+            
+            if (runes == null || runes.Length == 0)
+                return activeSets;
+
+            var setTypeCounts = new Dictionary<RuneSetType, int>();
+            
+            foreach (var rune in runes)
+            {
+                if (rune == null || rune.SetType == RuneSetType.None)
+                    continue;
+
+                if (!setTypeCounts.ContainsKey(rune.SetType))
+                    setTypeCounts[rune.SetType] = 0;
+                
+                setTypeCounts[rune.SetType]++;
+            }
+
+            foreach (var kvp in setTypeCounts)
+            {
+                var setType = kvp.Key;
+                var count = kvp.Value;
+                
+                if (runes[0] == null)
+                    continue;
+
+                var requirement = runes.First(r => r != null && r.SetType == setType)?.GetSetBonusRequirement() ?? 0;
+                
+                if (requirement == 0)
+                    continue;
+
+                int completedSets = count / requirement;
+                
+                for (int i = 0; i < completedSets; i++)
+                {
+                    activeSets.Add(setType);
+                }
+            }
+
+            return activeSets;
+        }
+
+        public static Dictionary<RuneSetType, RuneSetEffectType> GetActiveRuneSetEffects(RuneData[] runes)
+        {
+            var effects = new Dictionary<RuneSetType, RuneSetEffectType>();
+            var activeSets = GetActiveRuneSets(runes);
+
+            foreach (var setType in activeSets)
+            {
+                var bonus = RuneSetBonus.GetSetBonus(setType);
+                if (bonus.effectType != RuneSetEffectType.None)
+                {
+                    effects[setType] = bonus.effectType;
+                }
+            }
+
+            return effects;
+        }
+
         private static void ApplyRuneStat(
             RuneStat stat, int value,
             ref int hpFlat, ref int atkFlat, ref int defFlat, ref int spdFlat,
@@ -125,23 +249,7 @@ namespace Soulcast.Combat.Systems
 
         public static BaseStats GetSetBonus(RuneSetType setType)
         {
-            return setType switch
-            {
-                RuneSetType.Energy => new BaseStats(0, 0, 0, 0),
-                RuneSetType.Guard => new BaseStats(0, 0, 45, 0),
-                RuneSetType.Swift => new BaseStats(0, 0, 0, 25),
-                RuneSetType.Blade => new BaseStats(0, 0, 0, 0, 12, 0, 0, 0),
-                RuneSetType.Rage => new BaseStats(0, 0, 0, 0, 0, 40, 0, 0),
-                RuneSetType.Focus => new BaseStats(0, 0, 0, 0, 0, 0, 20, 0),
-                RuneSetType.Endure => new BaseStats(0, 0, 0, 0, 0, 0, 0, 20),
-                RuneSetType.Fatal => new BaseStats(0, 35, 0, 0),
-                RuneSetType.Fight => new BaseStats(0, 8, 0, 0),
-                RuneSetType.Determination => new BaseStats(0, 0, 8, 0),
-                RuneSetType.Enhance => new BaseStats(0, 0, 0, 0, 0, 0, 10, 0),
-                RuneSetType.Accuracy => new BaseStats(0, 0, 0, 0, 0, 0, 10, 0),
-                RuneSetType.Tolerance => new BaseStats(0, 0, 0, 0, 0, 0, 0, 10),
-                _ => new BaseStats(0, 0, 0, 0)
-            };
+            return RuneSetBonus.GetSetBonus(setType).statBonus;
         }
     }
 }

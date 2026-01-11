@@ -1,0 +1,315 @@
+using System.Collections.Generic;
+using Soulcast.Combat.Data;
+using UnityEngine;
+
+namespace Soulcast.Combat.Core
+{
+    public static class SkillExecutor
+    {
+        public static SkillExecutionResult ExecuteSkill(
+            CombatantController caster,
+            SkillData skill,
+            List<CombatantController> targets)
+        {
+            var result = new SkillExecutionResult(skill, caster, targets);
+
+            if (!ValidateSkillExecution(caster, skill, targets, result))
+            {
+                return result;
+            }
+
+            if (!caster.ConsumeEnergy(skill.EnergyCost))
+            {
+                result.SetFailed("Onvoldoende energie");
+                return result;
+            }
+
+            foreach (var target in targets)
+            {
+                if (target == null || !target.IsAlive)
+                    continue;
+
+                ApplySkillEffects(caster, target, skill, result);
+            }
+
+            CombatEvents.RaiseSkillExecuted(caster, result);
+            
+            return result;
+        }
+
+        private static bool ValidateSkillExecution(
+            CombatantController caster,
+            SkillData skill,
+            List<CombatantController> targets,
+            SkillExecutionResult result)
+        {
+            if (!caster.IsAlive)
+            {
+                result.SetFailed("Caster is niet meer in leven");
+                return false;
+            }
+
+            if (!caster.Monster.CanAct())
+            {
+                result.SetFailed("Caster kan niet handelen");
+                return false;
+            }
+
+            if (!caster.CanUseSkill(skill))
+            {
+                result.SetFailed("Kan skill niet gebruiken");
+                return false;
+            }
+
+            if (targets == null || targets.Count == 0)
+            {
+                result.SetFailed("Geen geldig doelwit");
+                return false;
+            }
+
+            return true;
+        }
+
+        private static void ApplySkillEffects(
+            CombatantController caster,
+            CombatantController target,
+            SkillData skill,
+            SkillExecutionResult result)
+        {
+            foreach (var effect in skill.Effects)
+            {
+                ApplyEffect(caster, target, effect, skill, result);
+            }
+        }
+
+        private static void ApplyEffect(
+            CombatantController caster,
+            CombatantController target,
+            SkillEffect effect,
+            SkillData skill,
+            SkillExecutionResult result)
+        {
+            switch (effect.effectType)
+            {
+                case EffectType.Damage:
+                    ApplyDamage(caster, target, effect, result);
+                    break;
+
+                case EffectType.Heal:
+                    ApplyHealing(caster, target, effect, result);
+                    break;
+
+                case EffectType.Buff:
+                    ApplyBuff(caster, target, effect, result);
+                    break;
+
+                case EffectType.Debuff:
+                    ApplyDebuff(caster, target, effect, result);
+                    break;
+
+                case EffectType.StatusEffect:
+                    ApplyStatusEffect(caster, target, effect, result);
+                    break;
+            }
+        }
+
+        private static void ApplyDamage(
+            CombatantController caster,
+            CombatantController target,
+            SkillEffect effect,
+            SkillExecutionResult result)
+        {
+            float baseDamage = CalculateBaseDamage(caster, effect);
+            
+            bool isCritical = RollCriticalHit(caster);
+            if (isCritical)
+            {
+                baseDamage *= 1f + (caster.Monster.Stats.FinalStats.criticalDamage / 100f);
+                result.SetCritical(true);
+            }
+
+            float elementMultiplier = CalculateElementMultiplier(caster, target);
+            baseDamage *= elementMultiplier;
+
+            float defense = target.Monster.Stats.FinalStats.defense;
+            float damageReduction = defense / (defense + 1000f);
+            float finalDamage = baseDamage * (1f - damageReduction);
+
+            int damage = Mathf.Max(1, Mathf.RoundToInt(finalDamage));
+            
+            target.TakeDamage(damage);
+            result.AddDamage(damage);
+        }
+
+        private static void ApplyHealing(
+            CombatantController caster,
+            CombatantController target,
+            SkillEffect effect,
+            SkillExecutionResult result)
+        {
+            if (!target.Monster.CanReceiveHealing())
+            {
+                return;
+            }
+
+            float baseHealing = CalculateBaseHealing(caster, effect);
+            int healing = Mathf.Max(1, Mathf.RoundToInt(baseHealing));
+            
+            target.Heal(healing);
+            result.AddHealing(healing);
+        }
+
+        private static void ApplyBuff(
+            CombatantController caster,
+            CombatantController target,
+            SkillEffect effect,
+            SkillExecutionResult result)
+        {
+            if (!target.Monster.CanReceiveBuffs() || effect.statusEffect == StatusEffectType.None)
+            {
+                return;
+            }
+
+            target.Monster.ApplyStatusEffect(
+                effect.statusEffect,
+                effect.turnDuration,
+                effect.scalingMultiplier,
+                caster.Monster
+            );
+        }
+
+        private static void ApplyDebuff(
+            CombatantController caster,
+            CombatantController target,
+            SkillEffect effect,
+            SkillExecutionResult result)
+        {
+            if (effect.statusEffect == StatusEffectType.None)
+            {
+                return;
+            }
+
+            if (RollAccuracyCheck(caster, target, effect))
+            {
+                target.Monster.ApplyStatusEffect(
+                    effect.statusEffect,
+                    effect.turnDuration,
+                    effect.scalingMultiplier,
+                    caster.Monster
+                );
+            }
+        }
+
+        private static void ApplyStatusEffect(
+            CombatantController caster,
+            CombatantController target,
+            SkillEffect effect,
+            SkillExecutionResult result)
+        {
+            if (effect.statusEffect == StatusEffectType.None)
+            {
+                return;
+            }
+
+            bool requiresAccuracyCheck = effect.statusEffect.IsDebuff();
+            
+            if (requiresAccuracyCheck && !RollAccuracyCheck(caster, target, effect))
+            {
+                return;
+            }
+
+            target.Monster.ApplyStatusEffect(
+                effect.statusEffect,
+                effect.turnDuration,
+                effect.scalingMultiplier,
+                caster.Monster
+            );
+        }
+
+        private static float CalculateBaseDamage(CombatantController caster, SkillEffect effect)
+        {
+            float statValue = effect.scalingStat switch
+            {
+                StatScalingType.Attack => caster.Monster.Stats.FinalStats.attack,
+                StatScalingType.Defense => caster.Monster.Stats.FinalStats.defense,
+                StatScalingType.Health => caster.Monster.Stats.FinalStats.healthPoints,
+                StatScalingType.Speed => caster.Monster.Stats.FinalStats.speed,
+                _ => caster.Monster.Stats.FinalStats.attack
+            };
+
+            return statValue * effect.scalingMultiplier;
+        }
+
+        private static float CalculateBaseHealing(CombatantController caster, SkillEffect effect)
+        {
+            float statValue = effect.scalingStat switch
+            {
+                StatScalingType.Attack => caster.Monster.Stats.FinalStats.attack,
+                StatScalingType.Defense => caster.Monster.Stats.FinalStats.defense,
+                StatScalingType.Health => caster.Monster.Stats.FinalStats.healthPoints,
+                StatScalingType.Speed => caster.Monster.Stats.FinalStats.speed,
+                _ => caster.Monster.Stats.FinalStats.attack
+            };
+
+            return statValue * effect.scalingMultiplier;
+        }
+
+        private static bool RollCriticalHit(CombatantController caster)
+        {
+            float critRate = caster.Monster.Stats.FinalStats.criticalRate;
+            return Random.value * 100f < critRate;
+        }
+
+        private static bool RollAccuracyCheck(
+            CombatantController caster,
+            CombatantController target,
+            SkillEffect effect)
+        {
+            float accuracy = caster.Monster.Stats.FinalStats.accuracy;
+            float resistance = target.Monster.Stats.FinalStats.resistance;
+            
+            float hitChance = Mathf.Clamp(effect.baseChance + accuracy - resistance, 0f, 100f);
+            
+            return Random.value * 100f < hitChance;
+        }
+
+        private static float CalculateElementMultiplier(
+            CombatantController caster,
+            CombatantController target)
+        {
+            var casterElement = caster.Monster.Element;
+            var targetElement = target.Monster.Element;
+
+            if (casterElement == ElementType.Neutral || targetElement == ElementType.Neutral)
+            {
+                return GameConstants.Elements.NeutralMultiplier;
+            }
+
+            if (HasElementAdvantage(casterElement, targetElement))
+            {
+                return GameConstants.Elements.AdvantageMultiplier;
+            }
+
+            if (HasElementAdvantage(targetElement, casterElement))
+            {
+                return GameConstants.Elements.DisadvantageMultiplier;
+            }
+
+            return GameConstants.Elements.NeutralMultiplier;
+        }
+
+        private static bool HasElementAdvantage(ElementType attacker, ElementType defender)
+        {
+            return (attacker, defender) switch
+            {
+                (ElementType.Fire, ElementType.Wind) => true,
+                (ElementType.Water, ElementType.Fire) => true,
+                (ElementType.Earth, ElementType.Water) => true,
+                (ElementType.Wind, ElementType.Earth) => true,
+                (ElementType.Light, ElementType.Dark) => true,
+                (ElementType.Dark, ElementType.Light) => true,
+                _ => false
+            };
+        }
+    }
+}

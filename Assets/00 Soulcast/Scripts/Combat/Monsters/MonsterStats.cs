@@ -11,8 +11,10 @@ namespace Soulcast.Combat.Monsters
 
         public BaseStats FinalStats => finalStats;
         public int CurrentHealth => currentHealth;
+        public int CurrentHP => currentHealth;
         public int CurrentEnergy => currentEnergy;
         public int MaxHealth => finalStats.healthPoints;
+        public float HPPercent => GetHealthPercentage() * 100f;
         public bool IsAlive => currentHealth > 0;
 
         public MonsterStats(BaseStats stats, int maxEnergy)

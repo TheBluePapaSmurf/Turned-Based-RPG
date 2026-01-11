@@ -1,0 +1,44 @@
+using System;
+using Soulcast.Combat.Monsters;
+
+namespace Soulcast.Combat.Core
+{
+    public static class CombatEvents
+    {
+        public static event Action OnCombatStart;
+        public static event Action<CombatTeam> OnCombatEnd;
+        public static event Action<CombatantController> OnTurnStart;
+        public static event Action<CombatantController> OnTurnEnd;
+        public static event Action<CombatantController, SkillExecutionResult> OnSkillExecuted;
+        public static event Action<CombatantController, int> OnDamageTaken;
+        public static event Action<CombatantController, int> OnHealingReceived;
+        public static event Action<CombatantController> OnMonsterDefeated;
+        public static event Action<CombatTeam> OnVictory;
+        public static event Action<CombatTeam> OnDefeat;
+
+        public static void RaiseCombatStart() => OnCombatStart?.Invoke();
+        public static void RaiseCombatEnd(CombatTeam winner) => OnCombatEnd?.Invoke(winner);
+        public static void RaiseTurnStart(CombatantController combatant) => OnTurnStart?.Invoke(combatant);
+        public static void RaiseTurnEnd(CombatantController combatant) => OnTurnEnd?.Invoke(combatant);
+        public static void RaiseSkillExecuted(CombatantController caster, SkillExecutionResult result) => OnSkillExecuted?.Invoke(caster, result);
+        public static void RaiseDamageTaken(CombatantController target, int damage) => OnDamageTaken?.Invoke(target, damage);
+        public static void RaiseHealingReceived(CombatantController target, int healing) => OnHealingReceived?.Invoke(target, healing);
+        public static void RaiseMonsterDefeated(CombatantController defeated) => OnMonsterDefeated?.Invoke(defeated);
+        public static void RaiseVictory(CombatTeam winner) => OnVictory?.Invoke(winner);
+        public static void RaiseDefeat(CombatTeam loser) => OnDefeat?.Invoke(loser);
+
+        public static void ClearAllEvents()
+        {
+            OnCombatStart = null;
+            OnCombatEnd = null;
+            OnTurnStart = null;
+            OnTurnEnd = null;
+            OnSkillExecuted = null;
+            OnDamageTaken = null;
+            OnHealingReceived = null;
+            OnMonsterDefeated = null;
+            OnVictory = null;
+            OnDefeat = null;
+        }
+    }
+}

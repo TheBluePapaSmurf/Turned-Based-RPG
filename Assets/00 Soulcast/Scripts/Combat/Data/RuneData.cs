@@ -141,6 +141,22 @@ namespace Soulcast.Combat.Data
             };
         }
 
+#if UNITY_EDITOR
+        public void SetRuneProperties(string name, RuneSlot runeSlot, RuneSetType runeSetType, RuneRarity runeRarity,
+            RuneStat runeMainStat, int runeMainStatValue, RuneSubStat[] runeSubStats, Sprite runeIcon)
+        {
+            runeName = name;
+            slot = runeSlot;
+            setType = runeSetType;
+            rarity = runeRarity;
+            mainStat = runeMainStat;
+            mainStatValue = runeMainStatValue;
+            subStats = runeSubStats;
+            icon = runeIcon;
+            level = 0;
+        }
+#endif
+
         private void OnValidate()
         {
             if (string.IsNullOrEmpty(runeName))

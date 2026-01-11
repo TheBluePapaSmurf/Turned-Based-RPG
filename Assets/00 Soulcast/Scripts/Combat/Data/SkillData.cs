@@ -39,6 +39,22 @@ namespace Soulcast.Combat.Data
         Speed
     }
 
+    public enum PassiveTriggerType
+    {
+        AlwaysActive,
+        OnBattleStart,
+        OnTurnStart,
+        OnTurnEnd,
+        WhenAttacked,
+        WhenAttacking,
+        OnKill,
+        OnAllyDeath,
+        WhenHPHigh,
+        WhenHPLow,
+        WhenFullHP,
+        WhenCriticalHP
+    }
+
     [Serializable]
     public class SkillEffect
     {
@@ -81,6 +97,8 @@ namespace Soulcast.Combat.Data
     public class SkillData : ScriptableObject
     {
         [Header("Identity")]
+        [ReadOnly]
+        [SerializeField] private string skillId;
         [SerializeField] private string skillName;
         [SerializeField] private SkillType skillType;
         [SerializeField] [TextArea(3, 5)] private string description;
@@ -109,8 +127,10 @@ namespace Soulcast.Combat.Data
         [SerializeField] private AudioClip impactSound;
 
         [Header("Passive Trigger (Passive Skills Only)")]
-        [SerializeField] private string triggerCondition;
+        [SerializeField] private PassiveTriggerType passiveTrigger = PassiveTriggerType.AlwaysActive;
+        [SerializeField] [Range(0, 100)] private int hpThresholdPercent = 50;
 
+        public string SkillId => skillId;
         public string SkillName => skillName;
         public SkillType SkillType => skillType;
         public string Description => description;
@@ -127,7 +147,31 @@ namespace Soulcast.Combat.Data
         public GameObject SkillEffectPrefab => skillEffectPrefab;
         public AudioClip CastSound => castSound;
         public AudioClip ImpactSound => impactSound;
-        public string TriggerCondition => triggerCondition;
+        public PassiveTriggerType PassiveTrigger => passiveTrigger;
+        public int HpThresholdPercent => hpThresholdPercent;
+
+        public string TriggerCondition
+        {
+            get
+            {
+                return passiveTrigger switch
+                {
+                    PassiveTriggerType.WhenHPHigh => $"When HP > {hpThresholdPercent}%",
+                    PassiveTriggerType.WhenHPLow => $"When HP < {hpThresholdPercent}%",
+                    PassiveTriggerType.AlwaysActive => "Always Active",
+                    PassiveTriggerType.OnBattleStart => "At Battle Start",
+                    PassiveTriggerType.OnTurnStart => "At Turn Start",
+                    PassiveTriggerType.OnTurnEnd => "At Turn End",
+                    PassiveTriggerType.WhenAttacked => "When Attacked",
+                    PassiveTriggerType.WhenAttacking => "When Attacking",
+                    PassiveTriggerType.OnKill => "On Kill",
+                    PassiveTriggerType.OnAllyDeath => "On Ally Death",
+                    PassiveTriggerType.WhenFullHP => "When HP = 100%",
+                    PassiveTriggerType.WhenCriticalHP => "When HP < 25%",
+                    _ => "Unknown"
+                };
+            }
+        }
 
         public bool CanUseSkill(int currentEnergy)
         {
@@ -139,6 +183,11 @@ namespace Soulcast.Combat.Data
 
         private void OnValidate()
         {
+            if (string.IsNullOrEmpty(skillId))
+            {
+                GenerateUniqueId();
+            }
+
             if (skillType == SkillType.Passive)
             {
                 energyCost = 0;
@@ -148,6 +197,19 @@ namespace Soulcast.Combat.Data
             {
                 energyCost = 0;
             }
+        }
+
+        private void Reset()
+        {
+            GenerateUniqueId();
+        }
+
+        private void GenerateUniqueId()
+        {
+            skillId = $"SKILL_{System.Guid.NewGuid().ToString().ToUpper().Replace("-", "")}";
+#if UNITY_EDITOR
+            UnityEditor.EditorUtility.SetDirty(this);
+#endif
         }
     }
 }

@@ -12,19 +12,33 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 01bd3be97db100a4ab9fb21d14984f34, type: 3}
   m_Name: Fireball
   m_EditorClassIdentifier: Assembly-CSharp::Soulcast.Combat.Data.SkillData
-  skillName: 
-  skillType: 0
-  description: 
+  skillId: SKILL_6283A383D0674081B7BBDCCD3C595529
+  skillName: Fireball
+  skillType: 2
+  description: "Vuur een krachtige vuurbal af die zware schade toebrengt aan \xE9\xE9n
+    vijand.\nHeeft 75% kans om Burn toe te passen voor 2 beurten."
   targetType: 0
   numberOfTargets: 1
-  energyCost: 0
+  energyCost: 2
   energyRegenPerTurn: 0
-  effects: []
+  effects:
+  - effectType: 0
+    statusEffect: 0
+    scalingMultiplier: 3.5
+    scalingStat: 0
+    baseChance: 80
+    turnDuration: 0
+  - effectType: 3
+    statusEffect: 1
+    scalingMultiplier: 0.8
+    scalingStat: 0
+    baseChance: 75
+    turnDuration: 2
   requiresQTE: 0
   qteType: None
   qteDifficulty: 1
   qteTimeLimit: 2
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: c58c99394e54fb34e87946b3c44ec32b, type: 3}
   skillEffectPrefab: {fileID: 0}
   castSound: {fileID: 0}
   impactSound: {fileID: 0}
