@@ -96,7 +96,7 @@ namespace Soulcast.Combat.Data
         [SerializeField] private int mainStatValue;
 
         [Header("Sub Stats")]
-        [SerializeField] private RuneSubStat[] subStats = new RuneSubStat[4];
+        [SerializeField] private RuneSubStat[] subStats = new RuneSubStat[0];
 
         [Header("Visuals")]
         [SerializeField] private Sprite icon;
@@ -122,8 +122,201 @@ namespace Soulcast.Combat.Data
         {
             if (CanUpgrade())
             {
+                int oldValue = mainStatValue;
                 level++;
+                UpdateMainStatValue();
+                
+                if (level % GameConstants.Runes.SubStatUpgradeInterval == 0)
+                {
+                    ProcessSubStatMilestone();
+                }
+                
+                #if UNITY_EDITOR
+                UnityEngine.Debug.Log($"[RuneData] Upgraded {runeName} to level {level}. Main stat: {oldValue} → {mainStatValue}");
+                #endif
             }
+        }
+
+        private void UpdateMainStatValue()
+        {
+            float growthRate = GameConstants.Runes.MainStatGrowthRatePerLevel;
+            mainStatValue = Mathf.RoundToInt(mainStatValue * growthRate);
+        }
+
+        private void ProcessSubStatMilestone()
+        {
+            int currentSubStatCount = GetCurrentSubStatCount();
+            
+            if (currentSubStatCount < GameConstants.Runes.MaxSubStats)
+            {
+                AddNewSubStat();
+            }
+            else
+            {
+                UpgradeRandomSubStat();
+            }
+        }
+
+        private int GetCurrentSubStatCount()
+        {
+            if (subStats == null) return 0;
+            
+            int count = 0;
+            foreach (var subStat in subStats)
+            {
+                if (subStat != null && subStat.value > 0)
+                {
+                    count++;
+                }
+            }
+            return count;
+        }
+
+        private void AddNewSubStat()
+        {
+            var usedStats = new System.Collections.Generic.List<RuneStat>();
+            usedStats.Add(mainStat);
+            
+            foreach (var subStat in subStats)
+            {
+                if (subStat != null && subStat.value > 0)
+                {
+                    usedStats.Add(subStat.stat);
+                }
+            }
+            
+            var availableStats = new System.Collections.Generic.List<RuneStat>();
+            foreach (RuneStat stat in System.Enum.GetValues(typeof(RuneStat)))
+            {
+                if (!usedStats.Contains(stat))
+                {
+                    availableStats.Add(stat);
+                }
+            }
+            
+            if (availableStats.Count == 0)
+            {
+                #if UNITY_EDITOR
+                UnityEngine.Debug.LogWarning($"[RuneData] {runeName} has no available stats to add!");
+                #endif
+                return;
+            }
+            
+            int randomIndex = UnityEngine.Random.Range(0, availableStats.Count);
+            RuneStat newStat = availableStats[randomIndex];
+            int newValue = GetSubStatValueForRarity(newStat);
+            
+            var newSubStatsList = new System.Collections.Generic.List<RuneSubStat>();
+            if (subStats != null)
+            {
+                foreach (var subStat in subStats)
+                {
+                    if (subStat != null && subStat.value > 0)
+                    {
+                        newSubStatsList.Add(subStat);
+                    }
+                }
+            }
+            
+            newSubStatsList.Add(new RuneSubStat(newStat, newValue));
+            subStats = newSubStatsList.ToArray();
+            
+            #if UNITY_EDITOR
+            UnityEngine.Debug.Log($"[RuneData] ✨ Level {level} milestone! Added new substat '{newStat}': {newValue} (Total substats: {newSubStatsList.Count}/4)");
+            UnityEditor.EditorUtility.SetDirty(this);
+            #endif
+        }
+
+        private int GetSubStatValueForRarity(RuneStat stat)
+        {
+            bool isPercentage = stat == RuneStat.AttackPercent || stat == RuneStat.DefensePercent || 
+                                stat == RuneStat.HealthPointsPercent;
+            bool isCritRate = stat == RuneStat.CriticalRate;
+            bool isCritDmg = stat == RuneStat.CriticalDamage;
+            bool isAccRes = stat == RuneStat.Accuracy || stat == RuneStat.Resistance;
+            bool isSpeed = stat == RuneStat.SpeedFlat;
+            bool isHPFlat = stat == RuneStat.HealthPointsFlat;
+            bool isATKFlat = stat == RuneStat.AttackFlat;
+            bool isDEFFlat = stat == RuneStat.DefenseFlat;
+
+            int baseValue = 0;
+            int rarityBonus = (int)rarity;
+
+            if (isPercentage)
+            {
+                baseValue = UnityEngine.Random.Range(4, 9);
+                return baseValue + (rarityBonus * 1);
+            }
+            else if (isCritRate)
+            {
+                baseValue = UnityEngine.Random.Range(3, 7);
+                return baseValue + (rarityBonus * 1);
+            }
+            else if (isCritDmg)
+            {
+                baseValue = UnityEngine.Random.Range(4, 8);
+                return baseValue + (rarityBonus * 1);
+            }
+            else if (isAccRes)
+            {
+                baseValue = UnityEngine.Random.Range(4, 8);
+                return baseValue + (rarityBonus * 1);
+            }
+            else if (isSpeed)
+            {
+                baseValue = UnityEngine.Random.Range(3, 7);
+                return baseValue + rarityBonus;
+            }
+            else if (isHPFlat)
+            {
+                baseValue = UnityEngine.Random.Range(135, 376);
+                return baseValue + (rarityBonus * 50);
+            }
+            else if (isATKFlat || isDEFFlat)
+            {
+                baseValue = UnityEngine.Random.Range(14, 38);
+                return baseValue + (rarityBonus * 5);
+            }
+
+            return baseValue;
+        }
+
+        private void UpgradeRandomSubStat()
+        {
+            if (subStats == null || subStats.Length == 0)
+            {
+                #if UNITY_EDITOR
+                UnityEngine.Debug.LogWarning($"[RuneData] {runeName} has no substats to upgrade!");
+                #endif
+                return;
+            }
+
+            var availableSubStats = new System.Collections.Generic.List<RuneSubStat>();
+            for (int i = 0; i < subStats.Length; i++)
+            {
+                if (subStats[i] != null && subStats[i].value > 0)
+                {
+                    availableSubStats.Add(subStats[i]);
+                }
+            }
+
+            if (availableSubStats.Count == 0)
+            {
+                #if UNITY_EDITOR
+                UnityEngine.Debug.LogWarning($"[RuneData] {runeName} has no valid substats to upgrade!");
+                #endif
+                return;
+            }
+
+            int randomIndex = UnityEngine.Random.Range(0, availableSubStats.Count);
+            RuneSubStat selectedSubStat = availableSubStats[randomIndex];
+            
+            int oldSubStatValue = selectedSubStat.value;
+            selectedSubStat.value = Mathf.RoundToInt(selectedSubStat.value * GameConstants.Runes.SubStatGrowthRate);
+            
+            #if UNITY_EDITOR
+            UnityEngine.Debug.Log($"[RuneData] 🌟 Level {level} milestone! Upgraded substat '{selectedSubStat.stat}': {oldSubStatValue} → {selectedSubStat.value}");
+            #endif
         }
 
         public int GetSetBonusRequirement()
@@ -140,6 +333,19 @@ namespace Soulcast.Combat.Data
                 RuneSetType.Fight or RuneSetType.Determination or
                 RuneSetType.Enhance or RuneSetType.Accuracy or RuneSetType.Tolerance => GameConstants.Runes.Set2PieceRequirement,
 
+                _ => 0
+            };
+        }
+
+        public int GetMaxSubStatsForRarity()
+        {
+            return rarity switch
+            {
+                RuneRarity.Common => 0,
+                RuneRarity.Rare => 1,
+                RuneRarity.Heroic => 2,
+                RuneRarity.Legendary => 3,
+                RuneRarity.Ancient => 4,
                 _ => 0
             };
         }

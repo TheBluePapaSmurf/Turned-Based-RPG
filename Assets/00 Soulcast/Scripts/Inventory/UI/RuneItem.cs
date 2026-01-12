@@ -4,6 +4,7 @@ using Soulcast.Combat.Data;
 
 namespace Soulcast.Inventory.UI
 {
+    [RequireComponent(typeof(Button))]
     public class RuneItem : MonoBehaviour
     {
         [Header("UI References")]
@@ -14,10 +15,22 @@ namespace Soulcast.Inventory.UI
         [SerializeField] private RuneRarityDatabase rarityDatabase;
 
         private RuneData runeData;
+        private string runeInstanceId;
+        private Button button;
 
-        public void Setup(RuneData rune)
+        private void Awake()
+        {
+            button = GetComponent<Button>();
+            if (button != null)
+            {
+                button.onClick.AddListener(OnClick);
+            }
+        }
+
+        public void Setup(RuneData rune, string instanceId)
         {
             runeData = rune;
+            runeInstanceId = instanceId;
             UpdateDisplay();
         }
 
@@ -57,7 +70,30 @@ namespace Soulcast.Inventory.UI
 
         public void OnClick()
         {
-            Debug.Log($"[RuneItem] Clicked rune: {runeData.RuneName}");
+            Debug.Log($"[RuneItem] OnClick called! RuneData: {runeData?.RuneId}, InstanceId: {runeInstanceId}");
+            
+            if (runeData == null)
+            {
+                Debug.LogWarning("[RuneItem] Cannot open popup: RuneData is null!");
+                return;
+            }
+
+            if (RunePopupManager.Instance == null)
+            {
+                Debug.LogError("[RuneItem] RunePopupManager.Instance is null! Make sure RunePopupManager exists in the scene.");
+                return;
+            }
+
+            Debug.Log($"[RuneItem] Opening popup for rune: {runeData.RuneId}");
+            RunePopupManager.Instance.ShowRunePopup(runeData, runeInstanceId);
+        }
+
+        private void OnDestroy()
+        {
+            if (button != null)
+            {
+                button.onClick.RemoveListener(OnClick);
+            }
         }
     }
 }

@@ -138,9 +138,9 @@ namespace Soulcast.Editor
                    "Crit Rate: 15-22, 23-30, 31-38, 39-46, 47-57%\n" +
                    "Crit Dmg: 25-39, 40-54, 55-69, 70-84, 85-99%\n" +
                    "Speed: 10-16, 17-23, 24-30, 31-37, 38-44\n\n" +
-                   "Sub-Stats Count:\n" +
-                   "• Common: 0-2 | Rare: 1-3 | Heroic: 3\n" +
-                   "• Legendary: 4 | Ancient: 4";
+                   "Sub-Stats Count (Fixed by Rarity):\n" +
+                   "• Common: 0 | Rare: 1 | Heroic: 2\n" +
+                   "• Legendary: 3 | Ancient: 4";
         }
 
         private void GenerateRunes()
@@ -350,15 +350,20 @@ namespace Soulcast.Editor
         {
             int subStatCount = rarity switch
             {
-                RuneRarity.Common => Random.Range(0, 3),
-                RuneRarity.Rare => Random.Range(1, 4),
-                RuneRarity.Heroic => 3,
-                RuneRarity.Legendary => 4,
+                RuneRarity.Common => 0,
+                RuneRarity.Rare => 1,
+                RuneRarity.Heroic => 2,
+                RuneRarity.Legendary => 3,
                 RuneRarity.Ancient => 4,
                 _ => 0
             };
 
-            RuneSubStat[] subStats = new RuneSubStat[4];
+            if (subStatCount == 0)
+            {
+                return new RuneSubStat[0];
+            }
+
+            RuneSubStat[] subStats = new RuneSubStat[subStatCount];
             List<RuneStat> availableStats = new List<RuneStat>();
             
             foreach (RuneStat stat in System.Enum.GetValues(typeof(RuneStat)))

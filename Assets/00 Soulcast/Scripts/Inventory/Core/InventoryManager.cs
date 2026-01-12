@@ -312,6 +312,11 @@ namespace Soulcast.Inventory
             return runeInstances.Values.ToList();
         }
 
+        public Dictionary<string, RuneData> GetAllRunesWithInstanceIds()
+        {
+            return new Dictionary<string, RuneData>(runeInstances);
+        }
+
         public bool AddMaterial(MaterialData material, int amount)
         {
             if (material == null)

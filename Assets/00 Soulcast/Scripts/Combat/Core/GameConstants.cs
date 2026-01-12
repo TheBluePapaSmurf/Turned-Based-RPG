@@ -1,3 +1,5 @@
+using Soulcast.Combat.Data;
+
 namespace Soulcast.Combat
 {
     public static class GameConstants
@@ -90,9 +92,26 @@ namespace Soulcast.Combat
         {
             public const int TotalRuneSlots = 6;
             public const int MaxRuneLevel = 15;
+            public const int MaxSubStats = 4;
+            public const float MainStatGrowthRatePerLevel = 1.05f;
+            public const int SubStatUpgradeInterval = 3;
+            public const float SubStatGrowthRate = 1.2f;
             
             public const int Set2PieceRequirement = 2;
             public const int Set4PieceRequirement = 4;
+            
+            public static int GetMaxSubStatsForRarity(RuneRarity rarity)
+            {
+                return rarity switch
+                {
+                    RuneRarity.Common => 0,
+                    RuneRarity.Rare => 1,
+                    RuneRarity.Heroic => 2,
+                    RuneRarity.Legendary => 3,
+                    RuneRarity.Ancient => 4,
+                    _ => 0
+                };
+            }
             
             public const float EnergySetHPBonus = 15f;
             public const float GuardSetDefenseBonus = 15f;

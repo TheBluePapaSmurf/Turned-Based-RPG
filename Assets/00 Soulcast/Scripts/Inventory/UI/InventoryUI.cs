@@ -248,14 +248,14 @@ namespace Soulcast.Inventory.UI
             }
             runeListItems.Clear();
 
-            var runes = InventoryManager.Instance.GetAllRunes();
-            foreach (var rune in runes)
+            var runesWithIds = InventoryManager.Instance.GetAllRunesWithInstanceIds();
+            foreach (var kvp in runesWithIds)
             {
-                CreateRuneListItem(rune);
+                CreateRuneListItem(kvp.Value, kvp.Key);
             }
         }
 
-        private void CreateRuneListItem(RuneData rune)
+        private void CreateRuneListItem(RuneData rune, string instanceId)
         {
             if (runeItemPrefab == null)
             {
@@ -269,7 +269,7 @@ namespace Soulcast.Inventory.UI
             RuneItem runeItem = item.GetComponent<RuneItem>();
             if (runeItem != null)
             {
-                runeItem.Setup(rune);
+                runeItem.Setup(rune, instanceId);
             }
             else
             {

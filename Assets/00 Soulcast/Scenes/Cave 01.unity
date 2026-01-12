@@ -15983,7 +15983,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: 0.000013783003}
+  m_AnchoredPosition: {x: 0, y: 0.00024395643}
   m_SizeDelta: {x: 0, y: 300}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &575440023
@@ -52132,6 +52132,7 @@ GameObject:
   - component: {fileID: 1884687463}
   - component: {fileID: 1884687462}
   - component: {fileID: 1884687461}
+  - component: {fileID: 1884687466}
   m_Layer: 0
   m_Name: InventoryCanvas
   m_TagString: Untagged
@@ -52236,6 +52237,20 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0, y: 0}
+--- !u!114 &1884687466
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1884687460}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c296c07fb7fdab943b03f2ab1b5e75e2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Soulcast.Inventory.UI.RunePopupManager
+  runePopupPrefab: {fileID: 4619224769244890109, guid: 5e932926ca2bf22469706022ffa3c6fa, type: 3}
+  popupParent: {fileID: 1884687465}
 --- !u!1001 &1887776563
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -54377,7 +54392,7 @@ MonoBehaviour:
   m_HandleRect: {fileID: 412322051}
   m_Direction: 2
   m_Value: 0
-  m_Size: 0.9999967
+  m_Size: 0.99998975
   m_NumberOfSteps: 0
   m_OnValueChanged:
     m_PersistentCalls:
