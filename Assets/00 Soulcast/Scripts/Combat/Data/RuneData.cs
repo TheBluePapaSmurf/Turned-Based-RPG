@@ -118,6 +118,64 @@ namespace Soulcast.Combat.Data
             return level < maxLevel;
         }
 
+        public float GetUpgradeSuccessChance()
+        {
+            return level switch
+            {
+                0 => 1.0f,
+                1 => 1.0f,
+                2 => 1.0f,
+                3 => 0.95f,
+                4 => 0.90f,
+                5 => 0.85f,
+                6 => 0.80f,
+                7 => 0.75f,
+                8 => 0.70f,
+                9 => 0.65f,
+                10 => 0.60f,
+                11 => 0.55f,
+                12 => 0.50f,
+                13 => 0.45f,
+                14 => 0.40f,
+                _ => 0.40f
+            };
+        }
+
+        public bool TryUpgradeLevel()
+        {
+            if (!CanUpgrade())
+            {
+                return false;
+            }
+
+            float successChance = GetUpgradeSuccessChance();
+            float roll = UnityEngine.Random.Range(0f, 1f);
+
+            #if UNITY_EDITOR
+            UnityEngine.Debug.Log($"[RuneData] Upgrade attempt for {runeName} (Level {level}): {(roll <= successChance ? "SUCCESS" : "FAILED")} (Chance: {successChance:P0}, Roll: {roll:F2})");
+            #endif
+
+            if (roll <= successChance)
+            {
+                int oldValue = mainStatValue;
+                level++;
+                UpdateMainStatValue();
+                
+                if (level % GameConstants.Runes.SubStatUpgradeInterval == 0)
+                {
+                    ProcessSubStatMilestone();
+                }
+                
+                #if UNITY_EDITOR
+                UnityEngine.Debug.Log($"[RuneData] Upgraded {runeName} to level {level}. Main stat: {oldValue} → {mainStatValue}");
+                #endif
+
+                return true;
+            }
+
+            return false;
+        }
+
         public void UpgradeLevel()
         {
             if (CanUpgrade())

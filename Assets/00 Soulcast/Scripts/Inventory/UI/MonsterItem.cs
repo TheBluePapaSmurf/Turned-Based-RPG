@@ -6,6 +6,7 @@ using Soulcast.Combat.Monsters;
 
 namespace Soulcast.Inventory.UI
 {
+    [RequireComponent(typeof(Button))]
     public class MonsterItem : MonoBehaviour
     {
         [Header("UI References")]
@@ -18,6 +19,16 @@ namespace Soulcast.Inventory.UI
         [SerializeField] private GameObject starPrefab;
 
         private MonsterInstance monsterInstance;
+        private Button button;
+
+        private void Awake()
+        {
+            button = GetComponent<Button>();
+            if (button != null)
+            {
+                button.onClick.AddListener(OnClick);
+            }
+        }
 
         public void Setup(MonsterInstance monster)
         {

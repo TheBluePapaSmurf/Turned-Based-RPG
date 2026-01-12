@@ -3,7 +3,10 @@ using UnityEngine.UI;
 using TMPro;
 using Soulcast.Combat.Data;
 using Soulcast.Combat;
+using Soulcast.Audio;
 using System;
+using System.Collections;
+using DG.Tweening;
 
 namespace Soulcast.Inventory.UI
 {
@@ -34,6 +37,29 @@ namespace Soulcast.Inventory.UI
         [SerializeField] private TMP_Text currentCoinsText;
         [SerializeField] private TMP_Text upgradeCostText;
         
+        [Header("Upgrade Progress")]
+        [SerializeField] private GameObject upgradeProgressPanel;
+        [SerializeField] private Slider upgradeProgressSlider;
+        
+        [Header("Animation Settings")]
+        [SerializeField] private float fillToNinetyDuration = 1.0f;
+        [SerializeField] private float waitAtNinetyDuration = 2.0f;
+        [SerializeField] private float successFillDuration = 0.3f;
+        [SerializeField] private float successWaitDuration = 0.5f;
+        [SerializeField] private float failDrainDuration = 0.5f;
+        [SerializeField] private float failWaitDuration = 1.0f;
+        [SerializeField] private Ease fillEase = Ease.OutCubic;
+        [SerializeField] private Ease successEase = Ease.OutBack;
+        [SerializeField] private Ease failEase = Ease.InCubic;
+        [SerializeField] private bool enablePulseAtNinety = true;
+        [SerializeField] private float pulseAmount = 0.05f;
+        [SerializeField] private float pulseSpeed = 0.5f;
+        
+        [Header("Audio")]
+        [SerializeField] private AudioClip calculationSound;
+        [SerializeField] private AudioClip successSound;
+        [SerializeField] private AudioClip failSound;
+        
         [Header("Buttons")]
         [SerializeField] private Button powerUpButton;
         [SerializeField] private Button powerUp10xButton;
@@ -45,6 +71,7 @@ namespace Soulcast.Inventory.UI
         
         private RuneData currentRune;
         private string currentRuneInstanceId;
+        private bool isUpgrading = false;
         
         private void Awake()
         {
@@ -74,11 +101,21 @@ namespace Soulcast.Inventory.UI
             {
                 popupPanel.SetActive(false);
             }
+            
+            if (upgradeProgressPanel != null)
+            {
+                upgradeProgressPanel.SetActive(false);
+            }
         }
         
         private void OnDestroy()
         {
             InventoryManager.OnCurrencyChanged -= OnCurrencyUpdated;
+            
+            if (upgradeProgressSlider != null)
+            {
+                upgradeProgressSlider.DOKill();
+            }
         }
         
         public void ShowPopup(RuneData rune, string runeInstanceId)
@@ -251,28 +288,202 @@ namespace Soulcast.Inventory.UI
         {
             bool canAffordUpgrade = CanAffordUpgrade(1);
             bool canUpgrade = currentRune.CanUpgrade();
+            bool notUpgrading = !isUpgrading;
             
             if (powerUpButton != null)
             {
-                powerUpButton.interactable = canUpgrade && canAffordUpgrade;
+                powerUpButton.interactable = canUpgrade && canAffordUpgrade && notUpgrading;
             }
             
             if (powerUp10xButton != null)
             {
                 bool canAfford10x = CanAffordUpgrade(10);
                 bool canUpgrade10x = (currentRune.Level + 10) <= currentRune.MaxLevel;
-                powerUp10xButton.interactable = canUpgrade10x && canAfford10x;
+                powerUp10xButton.interactable = canUpgrade10x && canAfford10x && notUpgrading;
+            }
+            
+            if (sellButton != null)
+            {
+                sellButton.interactable = notUpgrading;
+            }
+            
+            if (closeButton != null)
+            {
+                closeButton.interactable = notUpgrading;
             }
         }
         
         private void OnPowerUpClicked()
         {
-            UpgradeRune(1);
+            if (!isUpgrading)
+            {
+                StartCoroutine(UpgradeRuneWithChance());
+            }
         }
         
         private void OnPowerUp10xClicked()
         {
             UpgradeRune(10);
+        }
+        
+        private IEnumerator UpgradeRuneWithChance()
+        {
+            if (currentRune == null || string.IsNullOrEmpty(currentRuneInstanceId))
+            {
+                Debug.LogWarning("[RunePopup] Cannot upgrade: No rune selected!");
+                yield break;
+            }
+            
+            if (!currentRune.CanUpgrade())
+            {
+                Debug.LogWarning("[RunePopup] Rune is already at max level!");
+                yield break;
+            }
+            
+            int cost = CalculateUpgradeCost();
+            
+            if (!InventoryManager.Instance.HasCurrency(CurrencyType.SoulCoins, cost))
+            {
+                Debug.LogWarning($"[RunePopup] Not enough Soul Coins! Need {cost}, have {InventoryManager.Instance.GetCurrency(CurrencyType.SoulCoins)}");
+                yield break;
+            }
+            
+            if (!InventoryManager.Instance.SpendCurrency(CurrencyType.SoulCoins, cost))
+            {
+                Debug.LogError("[RunePopup] Failed to spend currency!");
+                yield break;
+            }
+            
+            isUpgrading = true;
+            UpdateButtons();
+            
+            if (upgradeProgressPanel != null)
+            {
+                upgradeProgressPanel.SetActive(true);
+            }
+            
+            bool upgradeSuccess = currentRune.TryUpgradeLevel();
+            
+            yield return StartCoroutine(AnimateUpgradeBar(upgradeSuccess));
+            
+            if (upgradeProgressPanel != null)
+            {
+                upgradeProgressPanel.SetActive(false);
+            }
+            
+            isUpgrading = false;
+            UpdateDisplay();
+        }
+        
+        private IEnumerator AnimateUpgradeBar(bool success)
+        {
+            if (upgradeProgressSlider == null)
+            {
+                Debug.LogError("[RunePopup] UpgradeProgressSlider is null!");
+                yield break;
+            }
+            
+            upgradeProgressSlider.DOKill();
+            upgradeProgressSlider.value = 0f;
+            
+            float maxSliderValue = upgradeProgressSlider.maxValue;
+            float targetValue = 0.9f * maxSliderValue;
+            
+            PlaySound(calculationSound);
+            
+            Sequence animSequence = DOTween.Sequence();
+            animSequence.SetUpdate(true);
+            
+            animSequence.Append(
+                DOTween.To(
+                    () => upgradeProgressSlider.value,
+                    x => upgradeProgressSlider.value = x,
+                    targetValue,
+                    fillToNinetyDuration
+                ).SetEase(fillEase)
+            );
+            
+            if (enablePulseAtNinety)
+            {
+                float pulseMin = targetValue * (1f - pulseAmount);
+                float pulseMax = targetValue * (1f + pulseAmount);
+                int pulseCount = Mathf.CeilToInt(waitAtNinetyDuration / pulseSpeed);
+                
+                for (int i = 0; i < pulseCount; i++)
+                {
+                    animSequence.Append(
+                        DOTween.To(
+                            () => upgradeProgressSlider.value,
+                            x => upgradeProgressSlider.value = x,
+                            pulseMax,
+                            pulseSpeed * 0.5f
+                        ).SetEase(Ease.InOutSine)
+                    );
+                    
+                    animSequence.Append(
+                        DOTween.To(
+                            () => upgradeProgressSlider.value,
+                            x => upgradeProgressSlider.value = x,
+                            pulseMin,
+                            pulseSpeed * 0.5f
+                        ).SetEase(Ease.InOutSine)
+                    );
+                }
+                
+                animSequence.Append(
+                    DOTween.To(
+                        () => upgradeProgressSlider.value,
+                        x => upgradeProgressSlider.value = x,
+                        targetValue,
+                        pulseSpeed * 0.25f
+                    ).SetEase(Ease.InOutSine)
+                );
+            }
+            else
+            {
+                animSequence.AppendInterval(waitAtNinetyDuration);
+            }
+            
+            if (success)
+            {
+                animSequence.AppendCallback(() => PlaySound(successSound));
+                
+                animSequence.Append(
+                    DOTween.To(
+                        () => upgradeProgressSlider.value,
+                        x => upgradeProgressSlider.value = x,
+                        maxSliderValue,
+                        successFillDuration
+                    ).SetEase(successEase)
+                );
+                
+                animSequence.AppendInterval(successWaitDuration);
+            }
+            else
+            {
+                animSequence.AppendCallback(() => PlaySound(failSound));
+                
+                animSequence.Append(
+                    DOTween.To(
+                        () => upgradeProgressSlider.value,
+                        x => upgradeProgressSlider.value = x,
+                        0f,
+                        failDrainDuration
+                    ).SetEase(failEase)
+                );
+                
+                animSequence.AppendInterval(failWaitDuration);
+            }
+            
+            yield return animSequence.WaitForCompletion();
+        }
+        
+        private void PlaySound(AudioClip clip)
+        {
+            if (clip != null && AudioManager.Instance != null)
+            {
+                AudioManager.Instance.PlayUI(clip);
+            }
         }
         
         private void UpgradeRune(int times)

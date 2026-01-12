@@ -46,11 +46,7 @@ namespace Soulcast.Inventory.UI
         [SerializeField] private GameObject materialItemPrefab;
 
         [Header("Monster Details")]
-        [SerializeField] private GameObject monsterDetailsPanel;
-        [SerializeField] private TextMeshProUGUI monsterNameText;
-        [SerializeField] private TextMeshProUGUI monsterLevelText;
-        [SerializeField] private TextMeshProUGUI monsterStarsText;
-        [SerializeField] private Image monsterIconImage;
+        [SerializeField] private MonsterRightPanelController monsterRightPanelController;
 
         private List<GameObject> monsterListItems = new List<GameObject>();
         private List<GameObject> skillListItems = new List<GameObject>();
@@ -100,6 +96,20 @@ namespace Soulcast.Inventory.UI
             RefreshAllLists();
             UpdateCurrencyDisplay(CurrencyType.SoulCoins, InventoryManager.Instance.GetCurrency(CurrencyType.SoulCoins));
             UpdateCurrencyDisplay(CurrencyType.Crystals, InventoryManager.Instance.GetCurrency(CurrencyType.Crystals));
+            
+            if (monsterRightPanelController == null)
+            {
+                monsterRightPanelController = GetComponentInChildren<MonsterRightPanelController>(true);
+                if (monsterRightPanelController == null)
+                {
+                    Debug.LogWarning("[InventoryUI] MonsterRightPanelController not found! Make sure it exists in the scene hierarchy.");
+                }
+            }
+
+            if (monsterRightPanelController != null)
+            {
+                monsterRightPanelController.gameObject.SetActive(false);
+            }
         }
 
         private void SetupTabButtons()
@@ -126,6 +136,9 @@ namespace Soulcast.Inventory.UI
             runesPanel.SetActive(false);
             materialsPanel.SetActive(false);
             RefreshSkillList();
+            
+            if (monsterRightPanelController != null)
+                monsterRightPanelController.gameObject.SetActive(false);
         }
 
         private void ShowRunesTab()
@@ -135,6 +148,9 @@ namespace Soulcast.Inventory.UI
             runesPanel.SetActive(true);
             materialsPanel.SetActive(false);
             RefreshRuneList();
+            
+            if (monsterRightPanelController != null)
+                monsterRightPanelController.gameObject.SetActive(false);
         }
 
         private void ShowMaterialsTab()
@@ -144,6 +160,9 @@ namespace Soulcast.Inventory.UI
             runesPanel.SetActive(false);
             materialsPanel.SetActive(true);
             RefreshMaterialList();
+            
+            if (monsterRightPanelController != null)
+                monsterRightPanelController.gameObject.SetActive(false);
         }
 
         private void UpdateCurrencyDisplay(CurrencyType type, int amount)
@@ -330,14 +349,14 @@ namespace Soulcast.Inventory.UI
 
         public void ShowMonsterDetails(MonsterInstance monster)
         {
-            if (monsterDetailsPanel == null) return;
+            if (monsterRightPanelController == null)
+            {
+                Debug.LogWarning("[InventoryUI] MonsterRightPanelController is not assigned!");
+                return;
+            }
 
-            monsterDetailsPanel.SetActive(true);
-
-            if (monsterNameText != null) monsterNameText.text = monster.MonsterName;
-            if (monsterLevelText != null) monsterLevelText.text = $"Level {monster.CurrentLevel}";
-            if (monsterStarsText != null) monsterStarsText.text = new string('★', monster.CurrentStars);
-            if (monsterIconImage != null && monster.Icon != null) monsterIconImage.sprite = monster.Icon;
+            monsterRightPanelController.gameObject.SetActive(true);
+            monsterRightPanelController.SetMonster(monster);
         }
 
         private void OnMonsterChanged(MonsterInstance monster)
@@ -351,8 +370,8 @@ namespace Soulcast.Inventory.UI
             if (selectedMonster?.InstanceId == instanceId)
             {
                 selectedMonster = null;
-                if (monsterDetailsPanel != null)
-                    monsterDetailsPanel.SetActive(false);
+                if (monsterRightPanelController != null)
+                    monsterRightPanelController.gameObject.SetActive(false);
             }
         }
 

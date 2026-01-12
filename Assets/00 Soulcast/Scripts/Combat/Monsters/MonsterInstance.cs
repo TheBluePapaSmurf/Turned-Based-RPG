@@ -67,6 +67,16 @@ namespace Soulcast.Combat.Monsters
             }
         }
 
+        public BaseStats GetBaseStatsWithoutRunes()
+        {
+            return StatsCalculator.CalculateFinalStats(
+                monsterData,
+                currentLevel,
+                currentStars,
+                null
+            );
+        }
+
         public bool CanLevelUp()
         {
             return currentLevel < GetMaxLevel();
