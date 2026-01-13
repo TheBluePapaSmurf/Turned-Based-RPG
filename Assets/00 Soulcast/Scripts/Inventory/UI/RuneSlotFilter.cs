@@ -43,9 +43,16 @@ namespace Soulcast.Inventory.UI
 
         public void SetFilter(RuneSlot? slot)
         {
-            currentFilter = slot;
-            UpdateButtonHighlights();
-            OnSlotFilterChanged?.Invoke(currentFilter);
+            if (currentFilter.HasValue && slot.HasValue && currentFilter.Value == slot.Value)
+            {
+                ResetFilter();
+            }
+            else
+            {
+                currentFilter = slot;
+                UpdateButtonHighlights();
+                OnSlotFilterChanged?.Invoke(currentFilter);
+            }
         }
 
         public RuneSlot? GetCurrentFilter() => currentFilter;

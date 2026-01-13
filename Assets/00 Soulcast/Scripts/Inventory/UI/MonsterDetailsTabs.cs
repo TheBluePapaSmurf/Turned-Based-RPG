@@ -36,6 +36,10 @@ namespace Soulcast.Inventory.UI
         [SerializeField] private GameObject awakenHighlight;
         [SerializeField] private GameObject runeHighlight;
 
+        [Header("Rune Tab Specific Panels")]
+        [SerializeField] private GameObject monsterRuneSlots;
+        [SerializeField] private GameObject leftPanel;
+
         [Header("Animation Settings")]
         [SerializeField] private float fadeDuration = 0.2f;
         [SerializeField] private Ease fadeEase = Ease.OutCubic;
@@ -45,6 +49,8 @@ namespace Soulcast.Inventory.UI
         private CanvasGroup skillCanvasGroup;
         private CanvasGroup awakenCanvasGroup;
         private CanvasGroup runeCanvasGroup;
+        private CanvasGroup monsterRuneSlotsCanvasGroup;
+        private CanvasGroup leftPanelCanvasGroup;
 
         private void Awake()
         {
@@ -59,6 +65,8 @@ namespace Soulcast.Inventory.UI
             skillCanvasGroup = GetOrAddCanvasGroup(skillPanel);
             awakenCanvasGroup = GetOrAddCanvasGroup(awakenPanel);
             runeCanvasGroup = GetOrAddCanvasGroup(runePanel);
+            monsterRuneSlotsCanvasGroup = GetOrAddCanvasGroup(monsterRuneSlots);
+            leftPanelCanvasGroup = GetOrAddCanvasGroup(leftPanel);
         }
 
         private CanvasGroup GetOrAddCanvasGroup(GameObject panel)
@@ -96,6 +104,7 @@ namespace Soulcast.Inventory.UI
 
             UpdateTabHighlights();
             AnimatePanelSwitch(newTab, instant);
+            UpdateRuneTabSpecificPanels(newTab, instant);
 
             OnTabChanged?.Invoke(newTab);
         }
@@ -170,6 +179,22 @@ namespace Soulcast.Inventory.UI
             }
         }
 
+        private void UpdateRuneTabSpecificPanels(TabType newTab, bool instant)
+        {
+            bool isRuneTab = newTab == TabType.Rune;
+
+            if (isRuneTab)
+            {
+                ShowPanel(monsterRuneSlotsCanvasGroup, monsterRuneSlots, instant);
+                HidePanel(leftPanelCanvasGroup, leftPanel, true, instant);
+            }
+            else
+            {
+                HidePanel(monsterRuneSlotsCanvasGroup, monsterRuneSlots, true, instant);
+                ShowPanel(leftPanelCanvasGroup, leftPanel, instant);
+            }
+        }
+
         public TabType GetCurrentTab()
         {
             return currentTab;
@@ -181,6 +206,8 @@ namespace Soulcast.Inventory.UI
             if (skillCanvasGroup != null) skillCanvasGroup.DOKill();
             if (awakenCanvasGroup != null) awakenCanvasGroup.DOKill();
             if (runeCanvasGroup != null) runeCanvasGroup.DOKill();
+            if (monsterRuneSlotsCanvasGroup != null) monsterRuneSlotsCanvasGroup.DOKill();
+            if (leftPanelCanvasGroup != null) leftPanelCanvasGroup.DOKill();
         }
     }
 }

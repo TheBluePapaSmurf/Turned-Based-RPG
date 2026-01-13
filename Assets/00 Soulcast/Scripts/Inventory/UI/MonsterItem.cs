@@ -112,10 +112,22 @@ namespace Soulcast.Inventory.UI
 
         public void OnClick()
         {
+            MonsterSelectionItem selectionItem = GetComponent<MonsterSelectionItem>();
+            
+            if (selectionItem != null)
+            {
+                return;
+            }
+            
             if (monsterInstance != null)
             {
                 InventoryUI.Instance?.ShowMonsterDetails(monsterInstance);
             }
+        }
+
+        public MonsterInstance GetMonsterInstance()
+        {
+            return monsterInstance;
         }
     }
 }

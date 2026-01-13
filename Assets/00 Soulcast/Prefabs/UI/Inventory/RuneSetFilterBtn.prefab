@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 3629054161900786335}
   - component: {fileID: 4246477806935710315}
   - component: {fileID: 6457764673400179783}
+  - component: {fileID: 2192704550812326857}
   m_Layer: 0
   m_Name: RuneSetFilterBtn
   m_TagString: Untagged
@@ -122,6 +123,44 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &2192704550812326857
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 219320467800487674}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a6174070aab2c9a419d59000e9d1c0e7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Soulcast.Inventory.UI.RuneSetFilterButton
+  setIcon: {fileID: 5078739890969465502}
+  setNameText: {fileID: 2869640302528279095}
+  setBonusText: {fileID: 8578098122967145874}
+  runeCountText: {fileID: 2126720098599584054}
+  background: {fileID: 4246477806935710315}
+  accuracyIcon: {fileID: 21300000, guid: fda271c0f9db86440b9b47261abec659, type: 3}
+  bladeIcon: {fileID: 21300000, guid: 68ec0545d4421694cacd594ce7fbea45, type: 3}
+  destroyIcon: {fileID: 21300000, guid: fdb1300ddfbf3464ea976d24e17719d1, type: 3}
+  despairIcon: {fileID: 21300000, guid: 3489d7eab4e3b0a4d91a88d705d25ce1, type: 3}
+  determinationIcon: {fileID: 21300000, guid: 4399ea8ba1534fa429ffbc45c1bdb140, type: 3}
+  endureIcon: {fileID: 21300000, guid: e201b30a8f3dc444194d2cd6cbb6b62b, type: 3}
+  energyIcon: {fileID: 21300000, guid: c43cd219d95a13749a3fa6bd16ea4529, type: 3}
+  enhanceIcon: {fileID: 21300000, guid: 0253d90703d77524a9b2556f83d0f6c3, type: 3}
+  fatalIcon: {fileID: 21300000, guid: b94510dfa030a86429a3b4e726be1acb, type: 3}
+  fightIcon: {fileID: 21300000, guid: 60dedef4344c5ff448ff497df3ca89a4, type: 3}
+  focusIcon: {fileID: 21300000, guid: 8c0b0d53822dd814abdf2c373fcfee8c, type: 3}
+  guardIcon: {fileID: 21300000, guid: 33b4169333852754dbad1009e33c7d7c, type: 3}
+  nemesisIcon: {fileID: 21300000, guid: 5d6cd48f892636a4bb1749559134e100, type: 3}
+  rageIcon: {fileID: 21300000, guid: 87c6037dd9b4ba2438fad5a3c6c8396f, type: 3}
+  revengeIcon: {fileID: 21300000, guid: 57bd74df1448e4a4fab464b87ec360b9, type: 3}
+  shieldIcon: {fileID: 21300000, guid: 4506d6aec2a18dc4299fe9de438151cd, type: 3}
+  swiftIcon: {fileID: 21300000, guid: 340804951b5dc40449e7cdc849c182b9, type: 3}
+  toleranceIcon: {fileID: 21300000, guid: cb5b05fff35048741a0cdbd000d52940, type: 3}
+  vampireIcon: {fileID: 21300000, guid: c8f7dcc2af3f84d43b09427e248e82e1, type: 3}
+  violentIcon: {fileID: 21300000, guid: 88fe89ff28c52f142ae8d902cf48de37, type: 3}
+  willIcon: {fileID: 21300000, guid: c212490de4c1a304da62d4d0fe75330c, type: 3}
 --- !u!1 &2256754980137348861
 GameObject:
   m_ObjectHideFlags: 0

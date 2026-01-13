@@ -21,16 +21,8 @@ namespace Soulcast.Inventory.UI
         [SerializeField] private Color normalColor = new Color(0.3f, 0.3f, 0.3f, 1f);
 
         private RuneSetType? currentFilter = null;
-        private Dictionary<RuneSetType, FilterButtonUI> filterButtons = new Dictionary<RuneSetType, FilterButtonUI>();
+        private Dictionary<RuneSetType, RuneSetFilterButton> filterButtons = new Dictionary<RuneSetType, RuneSetFilterButton>();
         private Dictionary<RuneSetType, int> runeCounts = new Dictionary<RuneSetType, int>();
-
-        private class FilterButtonUI
-        {
-            public Button button;
-            public TextMeshProUGUI label;
-            public TextMeshProUGUI count;
-            public Image background;
-        }
 
         public void Initialize(Dictionary<RuneSetType, int> counts)
         {
@@ -48,6 +40,10 @@ namespace Soulcast.Inventory.UI
             {
                 if (setType == RuneSetType.None) continue;
 
+                int count = runeCounts.ContainsKey(setType) ? runeCounts[setType] : 0;
+                
+                if (count <= 0) continue;
+
                 GameObject buttonObj = CreateFilterButton(setType);
                 if (buttonObj != null)
                 {
@@ -60,59 +56,32 @@ namespace Soulcast.Inventory.UI
         {
             if (filterButtonPrefab == null)
             {
-                GameObject buttonObj = new GameObject(setType.ToString() + "Button");
-                RectTransform rt = buttonObj.AddComponent<RectTransform>();
-                rt.sizeDelta = new Vector2(0, 50);
-
-                Image bg = buttonObj.AddComponent<Image>();
-                bg.color = normalColor;
-
-                Button btn = buttonObj.AddComponent<Button>();
-
-                GameObject textObj = new GameObject("Text");
-                textObj.transform.SetParent(buttonObj.transform, false);
-                RectTransform textRt = textObj.AddComponent<RectTransform>();
-                textRt.anchorMin = Vector2.zero;
-                textRt.anchorMax = Vector2.one;
-                textRt.sizeDelta = Vector2.zero;
-
-                TextMeshProUGUI label = textObj.AddComponent<TextMeshProUGUI>();
-                label.text = GetSetTypeName(setType);
-                label.alignment = TextAlignmentOptions.Left;
-                label.margin = new Vector4(10, 0, 40, 0);
-                label.fontSize = 16;
-
-                GameObject countObj = new GameObject("Count");
-                countObj.transform.SetParent(buttonObj.transform, false);
-                RectTransform countRt = countObj.AddComponent<RectTransform>();
-                countRt.anchorMin = new Vector2(1, 0);
-                countRt.anchorMax = new Vector2(1, 1);
-                countRt.pivot = new Vector2(1, 0.5f);
-                countRt.sizeDelta = new Vector2(40, 0);
-                countRt.anchoredPosition = new Vector2(-5, 0);
-
-                TextMeshProUGUI countText = countObj.AddComponent<TextMeshProUGUI>();
-                countText.alignment = TextAlignmentOptions.Right;
-                countText.fontSize = 14;
-                countText.color = new Color(0.7f, 0.7f, 0.7f, 1f);
-
-                FilterButtonUI filterUI = new FilterButtonUI
-                {
-                    button = btn,
-                    label = label,
-                    count = countText,
-                    background = bg
-                };
-
-                filterButtons[setType] = filterUI;
-                btn.onClick.AddListener(() => SetFilter(setType));
-
-                UpdateFilterButtonCount(setType);
-
-                return buttonObj;
+                Debug.LogError("[RuneSetTypeFilter] filterButtonPrefab is not assigned!");
+                return null;
             }
 
-            return null;
+            GameObject buttonObj = Instantiate(filterButtonPrefab, filterButtonsContainer);
+            
+            RuneSetFilterButton filterButton = buttonObj.GetComponent<RuneSetFilterButton>();
+            if (filterButton == null)
+            {
+                Debug.LogError("[RuneSetTypeFilter] RuneSetFilterButton component missing on prefab!");
+                Destroy(buttonObj);
+                return null;
+            }
+
+            int count = runeCounts.ContainsKey(setType) ? runeCounts[setType] : 0;
+            filterButton.Setup(setType, count);
+
+            Button btn = buttonObj.GetComponent<Button>();
+            if (btn != null)
+            {
+                btn.onClick.AddListener(() => SetFilter(setType));
+            }
+
+            filterButtons[setType] = filterButton;
+
+            return buttonObj;
         }
 
         private void ClearExistingButtons()
@@ -123,8 +92,35 @@ namespace Soulcast.Inventory.UI
             {
                 for (int i = filterButtonsContainer.childCount - 1; i >= 0; i--)
                 {
-                    DestroyImmediate(filterButtonsContainer.GetChild(i).gameObject);
+                    Destroy(filterButtonsContainer.GetChild(i).gameObject);
                 }
+            }
+        }
+
+        private void AddFilterButton(RuneSetType setType)
+        {
+            GameObject buttonObj = CreateFilterButton(setType);
+            if (buttonObj != null)
+            {
+                buttonObj.transform.SetParent(filterButtonsContainer, false);
+            }
+        }
+
+        private void RemoveFilterButton(RuneSetType setType)
+        {
+            if (!filterButtons.ContainsKey(setType)) return;
+
+            RuneSetFilterButton filterButton = filterButtons[setType];
+            if (filterButton != null && filterButton.gameObject != null)
+            {
+                Destroy(filterButton.gameObject);
+            }
+
+            filterButtons.Remove(setType);
+
+            if (currentFilter.HasValue && currentFilter.Value == setType)
+            {
+                ResetFilter();
             }
         }
 
@@ -132,9 +128,32 @@ namespace Soulcast.Inventory.UI
         {
             runeCounts = counts ?? new Dictionary<RuneSetType, int>();
 
-            foreach (RuneSetType setType in filterButtons.Keys)
+            List<RuneSetType> setTypesToRemove = new List<RuneSetType>();
+            foreach (var kvp in filterButtons)
             {
-                UpdateFilterButtonCount(setType);
+                int newCount = runeCounts.ContainsKey(kvp.Key) ? runeCounts[kvp.Key] : 0;
+                
+                if (newCount <= 0)
+                {
+                    setTypesToRemove.Add(kvp.Key);
+                }
+                else
+                {
+                    UpdateFilterButtonCount(kvp.Key);
+                }
+            }
+
+            foreach (RuneSetType setType in setTypesToRemove)
+            {
+                RemoveFilterButton(setType);
+            }
+
+            foreach (var kvp in runeCounts)
+            {
+                if (kvp.Value > 0 && !filterButtons.ContainsKey(kvp.Key) && kvp.Key != RuneSetType.None)
+                {
+                    AddFilterButton(kvp.Key);
+                }
             }
         }
 
@@ -143,19 +162,26 @@ namespace Soulcast.Inventory.UI
             if (!filterButtons.ContainsKey(setType)) return;
 
             int count = runeCounts.ContainsKey(setType) ? runeCounts[setType] : 0;
-            FilterButtonUI filterUI = filterButtons[setType];
+            RuneSetFilterButton filterButton = filterButtons[setType];
 
-            if (filterUI.count != null)
+            if (filterButton != null)
             {
-                filterUI.count.text = count.ToString();
+                filterButton.UpdateCount(count);
             }
         }
 
         public void SetFilter(RuneSetType? setType)
         {
-            currentFilter = setType;
-            UpdateButtonHighlights();
-            OnSetTypeFilterChanged?.Invoke(currentFilter);
+            if (currentFilter.HasValue && setType.HasValue && currentFilter.Value == setType.Value)
+            {
+                ResetFilter();
+            }
+            else
+            {
+                currentFilter = setType;
+                UpdateButtonHighlights();
+                OnSetTypeFilterChanged?.Invoke(currentFilter);
+            }
         }
 
         public RuneSetType? GetCurrentFilter() => currentFilter;
@@ -170,40 +196,11 @@ namespace Soulcast.Inventory.UI
             foreach (var kvp in filterButtons)
             {
                 bool isSelected = currentFilter.HasValue && currentFilter.Value == kvp.Key;
-                if (kvp.Value.background != null)
+                if (kvp.Value != null)
                 {
-                    kvp.Value.background.color = isSelected ? selectedColor : normalColor;
+                    kvp.Value.SetHighlight(isSelected, selectedColor, normalColor);
                 }
             }
-        }
-
-        private string GetSetTypeName(RuneSetType setType)
-        {
-            return setType switch
-            {
-                RuneSetType.Guard => "Guard",
-                RuneSetType.Blade => "Blade",
-                RuneSetType.Rage => "Rage",
-                RuneSetType.Fatal => "Fatal",
-                RuneSetType.Swift => "Swift",
-                RuneSetType.Focus => "Focus",
-                RuneSetType.Endure => "Endure",
-                RuneSetType.Energy => "Energy",
-                RuneSetType.Vampire => "Vampire",
-                RuneSetType.Violent => "Violent",
-                RuneSetType.Nemesis => "Nemesis",
-                RuneSetType.Will => "Will",
-                RuneSetType.Shield => "Shield",
-                RuneSetType.Revenge => "Revenge",
-                RuneSetType.Despair => "Despair",
-                RuneSetType.Destroy => "Destroy",
-                RuneSetType.Fight => "Fight",
-                RuneSetType.Determination => "Determination",
-                RuneSetType.Enhance => "Enhance",
-                RuneSetType.Accuracy => "Accuracy",
-                RuneSetType.Tolerance => "Tolerance",
-                _ => setType.ToString()
-            };
         }
     }
 }

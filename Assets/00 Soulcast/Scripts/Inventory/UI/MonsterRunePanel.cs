@@ -12,7 +12,6 @@ namespace Soulcast.Inventory.UI
     public class MonsterRunePanel : MonoBehaviour
     {
         public event Action<int> OnRuneSlotClicked;
-        public event Action<RuneData, string> OnRuneItemClicked;
 
         [Header("Monster Rune Slots (6)")]
         [SerializeField] private MonsterRuneSlot[] runeSlots = new MonsterRuneSlot[6];
@@ -182,12 +181,15 @@ namespace Soulcast.Inventory.UI
                 string instanceId = GetInstanceIdForRune(rune, allRunesWithIds);
 
                 GameObject runeItemObj = Instantiate(runeItemPrefab, runeGridContent);
-                RuneItemDisplay itemDisplay = runeItemObj.GetComponent<RuneItemDisplay>();
+                RuneItem runeItem = runeItemObj.GetComponent<RuneItem>();
 
-                if (itemDisplay != null)
+                if (runeItem != null)
                 {
-                    itemDisplay.Setup(rune, instanceId, false);
-                    itemDisplay.OnRuneClicked += HandleRuneItemClicked;
+                    runeItem.Setup(rune, instanceId);
+                }
+                else
+                {
+                    Debug.LogError("[MonsterRunePanel] RuneItemPrefab missing RuneItem component!");
                 }
 
                 spawnedRuneItems.Add(runeItemObj);
@@ -249,11 +251,6 @@ namespace Soulcast.Inventory.UI
             {
                 if (item != null)
                 {
-                    RuneItemDisplay itemDisplay = item.GetComponent<RuneItemDisplay>();
-                    if (itemDisplay != null)
-                    {
-                        itemDisplay.OnRuneClicked -= HandleRuneItemClicked;
-                    }
                     Destroy(item);
                 }
             }
@@ -439,12 +436,6 @@ namespace Soulcast.Inventory.UI
         {
             currentSetTypeFilter = setType;
             UpdateRuneGrid();
-        }
-
-        private void HandleRuneItemClicked(RuneData rune, string instanceId)
-        {
-            OnRuneItemClicked?.Invoke(rune, instanceId);
-            Debug.Log($"Rune clicked: {rune.RuneName} (ID: {instanceId})");
         }
 
         private void OnDisassembleClicked()
