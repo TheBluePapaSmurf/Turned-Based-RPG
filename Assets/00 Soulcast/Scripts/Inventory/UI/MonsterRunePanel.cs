@@ -56,6 +56,8 @@ namespace Soulcast.Inventory.UI
                 {
                     int slotIndex = i;
                     runeSlots[i].OnSlotClicked += () => HandleSlotClicked(slotIndex);
+                    
+                    runeSlots[i].SetDragPreviewPrefab(runeItemPrefab);
                 }
             }
         }
@@ -186,6 +188,16 @@ namespace Soulcast.Inventory.UI
                 if (runeItem != null)
                 {
                     runeItem.Setup(rune, instanceId);
+                    
+                    if (runeItemObj.GetComponent<RuneItemEquipInteraction>() == null)
+                    {
+                        runeItemObj.AddComponent<RuneItemEquipInteraction>();
+                    }
+
+                    if (runeItemObj.GetComponent<CanvasGroup>() == null)
+                    {
+                        runeItemObj.AddComponent<CanvasGroup>();
+                    }
                 }
                 else
                 {

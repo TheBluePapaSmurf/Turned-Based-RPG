@@ -200,6 +200,11 @@ namespace Soulcast.Inventory.UI
             return currentTab;
         }
 
+        public void ResetToDefaultTab()
+        {
+            SwitchToTab(TabType.Info, instant: true);
+        }
+
         private void OnDestroy()
         {
             if (infoCanvasGroup != null) infoCanvasGroup.DOKill();

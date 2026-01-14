@@ -34,6 +34,14 @@ namespace Soulcast.Inventory.UI
             RefreshCurrentPanel();
         }
 
+        public void ResetToDefaultState()
+        {
+            if (tabsController != null)
+            {
+                tabsController.ResetToDefaultTab();
+            }
+        }
+
         private void HandleTabChanged(MonsterDetailsTabs.TabType newTab)
         {
             RefreshCurrentPanel();
@@ -77,6 +85,9 @@ namespace Soulcast.Inventory.UI
         public void ClearMonster()
         {
             currentMonster = null;
+            
+            if (tabsController != null)
+                tabsController.ResetToDefaultTab();
             
             if (infoPanel != null)
                 infoPanel.UpdateMonsterInfo(null);

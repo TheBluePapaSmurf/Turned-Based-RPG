@@ -47,6 +47,8 @@ namespace Soulcast.Inventory.UI
 
         [Header("Monster Details")]
         [SerializeField] private MonsterRightPanelController monsterRightPanelController;
+        [SerializeField] private GameObject monsterLeftPanel;
+        [SerializeField] private GameObject monsterRuneSlots;
 
         private List<GameObject> monsterListItems = new List<GameObject>();
         private List<GameObject> skillListItems = new List<GameObject>();
@@ -127,6 +129,35 @@ namespace Soulcast.Inventory.UI
             runesPanel.SetActive(false);
             materialsPanel.SetActive(false);
             RefreshMonsterList();
+            
+            if (monsterLeftPanel != null)
+            {
+                monsterLeftPanel.SetActive(true);
+                CanvasGroup leftPanelCanvasGroup = monsterLeftPanel.GetComponent<CanvasGroup>();
+                if (leftPanelCanvasGroup != null)
+                {
+                    leftPanelCanvasGroup.alpha = 1f;
+                    leftPanelCanvasGroup.interactable = true;
+                    leftPanelCanvasGroup.blocksRaycasts = true;
+                }
+            }
+            
+            if (monsterRuneSlots != null)
+                monsterRuneSlots.SetActive(false);
+            
+            if (monsterRightPanelController != null)
+            {
+                if (selectedMonster != null)
+                {
+                    monsterRightPanelController.gameObject.SetActive(true);
+                    monsterRightPanelController.ResetToDefaultState();
+                    monsterRightPanelController.SetMonster(selectedMonster);
+                }
+                else
+                {
+                    monsterRightPanelController.gameObject.SetActive(false);
+                }
+            }
         }
 
         private void ShowSkillsTab()
@@ -356,6 +387,7 @@ namespace Soulcast.Inventory.UI
             }
 
             monsterRightPanelController.gameObject.SetActive(true);
+            monsterRightPanelController.ResetToDefaultState();
             monsterRightPanelController.SetMonster(monster);
         }
 

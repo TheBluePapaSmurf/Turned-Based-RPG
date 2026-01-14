@@ -18,13 +18,12 @@ namespace Soulcast.Inventory.UI
         private string runeInstanceId;
         private Button button;
 
+        public RuneData RuneData => runeData;
+        public string RuneInstanceId => runeInstanceId;
+
         private void Awake()
         {
             button = GetComponent<Button>();
-            if (button != null)
-            {
-                button.onClick.AddListener(OnClick);
-            }
         }
 
         public void Setup(RuneData rune, string instanceId)
@@ -59,40 +58,11 @@ namespace Soulcast.Inventory.UI
                 if (raritySprite != null)
                 {
                     rarityBackground.sprite = raritySprite;
-                    Debug.Log($"[RuneItem] Set rarity background for {runeData.Slot} {runeData.Rarity}: {raritySprite.name}");
                 }
                 else
                 {
                     Debug.LogWarning($"[RuneItem] Could not load rarity sprite for Slot {(int)runeData.Slot} {runeData.Rarity}");
                 }
-            }
-        }
-
-        public void OnClick()
-        {
-            Debug.Log($"[RuneItem] OnClick called! RuneData: {runeData?.RuneId}, InstanceId: {runeInstanceId}");
-            
-            if (runeData == null)
-            {
-                Debug.LogWarning("[RuneItem] Cannot open popup: RuneData is null!");
-                return;
-            }
-
-            if (RunePopupManager.Instance == null)
-            {
-                Debug.LogError("[RuneItem] RunePopupManager.Instance is null! Make sure RunePopupManager exists in the scene.");
-                return;
-            }
-
-            Debug.Log($"[RuneItem] Opening popup for rune: {runeData.RuneId}");
-            RunePopupManager.Instance.ShowRunePopup(runeData, runeInstanceId);
-        }
-
-        private void OnDestroy()
-        {
-            if (button != null)
-            {
-                button.onClick.RemoveListener(OnClick);
             }
         }
     }
