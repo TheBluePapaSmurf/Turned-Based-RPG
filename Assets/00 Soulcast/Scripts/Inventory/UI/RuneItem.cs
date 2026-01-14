@@ -24,6 +24,10 @@ namespace Soulcast.Inventory.UI
         private void Awake()
         {
             button = GetComponent<Button>();
+            if (button != null)
+            {
+                button.onClick.AddListener(OnRuneItemClicked);
+            }
         }
 
         public void Setup(RuneData rune, string instanceId)
@@ -63,6 +67,34 @@ namespace Soulcast.Inventory.UI
                 {
                     Debug.LogWarning($"[RuneItem] Could not load rarity sprite for Slot {(int)runeData.Slot} {runeData.Rarity}");
                 }
+            }
+        }
+
+        private void OnRuneItemClicked()
+        {
+            Debug.Log($"[RuneItem] Clicked! RuneData: {(runeData != null ? runeData.RuneName : "NULL")}, Instance: {(RuneDetailsPopup.Instance != null ? "Found" : "NULL")}");
+
+            if (runeData == null)
+            {
+                Debug.LogWarning("[RuneItem] Cannot show details - RuneData is null!");
+                return;
+            }
+
+            if (RuneDetailsPopup.Instance != null)
+            {
+                RuneDetailsPopup.Instance.ShowRuneDetails(runeData, runeInstanceId, isEquipped: false);
+            }
+            else
+            {
+                Debug.LogWarning("[RuneItem] RuneDetailsPopup.Instance is null. Make sure RuneDetailsPopup exists in the scene.");
+            }
+        }
+
+        private void OnDestroy()
+        {
+            if (button != null)
+            {
+                button.onClick.RemoveListener(OnRuneItemClicked);
             }
         }
     }

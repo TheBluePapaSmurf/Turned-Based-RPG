@@ -104,7 +104,7 @@ namespace Soulcast.Inventory.UI
             if (tooltipRect == null || slotRect == null) return;
 
             Vector3 slotPosition = slotRect.position;
-            tooltipRect.position = slotPosition + new Vector3(200f, 0f, 0f);
+            tooltipRect.position = slotPosition + new Vector3(-200f, 100f, 0f);
         }
 
         private void OnDestroy()

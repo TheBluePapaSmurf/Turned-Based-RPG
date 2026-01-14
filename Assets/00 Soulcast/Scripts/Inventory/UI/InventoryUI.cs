@@ -94,7 +94,6 @@ namespace Soulcast.Inventory.UI
         private void Start()
         {
             SetupTabButtons();
-            ShowMonstersTab();
             RefreshAllLists();
             UpdateCurrencyDisplay(CurrencyType.SoulCoins, InventoryManager.Instance.GetCurrency(CurrencyType.SoulCoins));
             UpdateCurrencyDisplay(CurrencyType.Crystals, InventoryManager.Instance.GetCurrency(CurrencyType.Crystals));
@@ -108,10 +107,12 @@ namespace Soulcast.Inventory.UI
                 }
             }
 
-            if (monsterRightPanelController != null)
-            {
-                monsterRightPanelController.gameObject.SetActive(false);
-            }
+            ShowMonstersTab();
+        }
+
+        public void OnInventoryOpened()
+        {
+            ShowMonstersTab();
         }
 
         private void SetupTabButtons()
@@ -145,19 +146,7 @@ namespace Soulcast.Inventory.UI
             if (monsterRuneSlots != null)
                 monsterRuneSlots.SetActive(false);
             
-            if (monsterRightPanelController != null)
-            {
-                if (selectedMonster != null)
-                {
-                    monsterRightPanelController.gameObject.SetActive(true);
-                    monsterRightPanelController.ResetToDefaultState();
-                    monsterRightPanelController.SetMonster(selectedMonster);
-                }
-                else
-                {
-                    monsterRightPanelController.gameObject.SetActive(false);
-                }
-            }
+            SelectFirstMonster();
         }
 
         private void ShowSkillsTab()
@@ -386,9 +375,53 @@ namespace Soulcast.Inventory.UI
                 return;
             }
 
+            selectedMonster = monster;
             monsterRightPanelController.gameObject.SetActive(true);
             monsterRightPanelController.ResetToDefaultState();
             monsterRightPanelController.SetMonster(monster);
+            HighlightSelectedMonsterInList(monster);
+        }
+
+        private void SelectFirstMonster()
+        {
+            var monsters = InventoryManager.Instance.GetAllMonsters();
+            
+            if (monsters.Count > 0)
+            {
+                selectedMonster = monsters[0];
+                ShowMonsterDetails(selectedMonster);
+                HighlightSelectedMonsterInList(selectedMonster);
+            }
+            else
+            {
+                selectedMonster = null;
+                if (monsterRightPanelController != null)
+                {
+                    monsterRightPanelController.gameObject.SetActive(false);
+                }
+            }
+        }
+
+        private void HighlightSelectedMonsterInList(MonsterInstance monster)
+        {
+            if (monster == null) return;
+
+            foreach (var item in monsterListItems)
+            {
+                if (item == null) continue;
+
+                MonsterItem monsterItem = item.GetComponent<MonsterItem>();
+                if (monsterItem != null)
+                {
+                    bool isSelected = monsterItem.GetMonsterInstance()?.InstanceId == monster.InstanceId;
+                    
+                    Image background = item.GetComponent<Image>();
+                    if (background != null)
+                    {
+                        background.color = isSelected ? new Color(0.4f, 0.6f, 1f, 1f) : new Color(0.2f, 0.2f, 0.25f, 1f);
+                    }
+                }
+            }
         }
 
         private void OnMonsterChanged(MonsterInstance monster)

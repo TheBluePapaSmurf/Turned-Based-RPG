@@ -12,6 +12,7 @@ namespace Soulcast.Inventory.UI
         [SerializeField] private MonsterInfoPanel infoPanel;
         [SerializeField] private MonsterSkillPanel skillPanel;
         [SerializeField] private MonsterRunePanel runePanel;
+        [SerializeField] private RunePanelMonsterSelector runePanelMonsterSelector;
 
         private MonsterInstance currentMonster;
 
@@ -31,6 +32,12 @@ namespace Soulcast.Inventory.UI
         public void SetMonster(MonsterInstance monster)
         {
             currentMonster = monster;
+            
+            if (runePanelMonsterSelector != null)
+            {
+                runePanelMonsterSelector.SyncWithSelectedMonster(monster);
+            }
+            
             RefreshCurrentPanel();
         }
 

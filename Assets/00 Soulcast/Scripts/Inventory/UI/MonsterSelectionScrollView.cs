@@ -111,6 +111,15 @@ namespace Soulcast.Inventory.UI
             OnMonsterSelected?.Invoke(monster);
         }
 
+        public void SelectMonsterSilently(MonsterInstance monster)
+        {
+            if (monster == null) return;
+
+            currentlySelectedMonster = monster;
+
+            UpdateSelectionVisuals();
+        }
+
         private void UpdateSelectionVisuals()
         {
             foreach (var itemObj in spawnedMonsterItems)

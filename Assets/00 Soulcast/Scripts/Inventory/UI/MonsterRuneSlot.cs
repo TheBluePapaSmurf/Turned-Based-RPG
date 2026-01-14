@@ -4,6 +4,7 @@ using UnityEngine.EventSystems;
 using TMPro;
 using System;
 using Soulcast.Combat.Data;
+using Soulcast.Combat.Monsters;
 
 namespace Soulcast.Inventory.UI
 {
@@ -122,7 +123,40 @@ namespace Soulcast.Inventory.UI
 
         public void OnPointerClick(PointerEventData eventData)
         {
+            if (!IsEmpty)
+            {
+                ShowRuneDetails();
+            }
+            
             OnSlotClicked?.Invoke();
+        }
+
+        private void ShowRuneDetails()
+        {
+            if (RuneDetailsPopup.Instance != null)
+            {
+                MonsterInstance currentMonster = GetCurrentMonster();
+                RuneDetailsPopup.Instance.ShowRuneDetails(currentRune, "", isEquipped: true, currentMonster);
+            }
+            else
+            {
+                Debug.LogWarning("[MonsterRuneSlot] RuneDetailsPopup.Instance is null. Make sure RuneDetailsPopup exists in the scene.");
+            }
+        }
+
+        private MonsterInstance GetCurrentMonster()
+        {
+            MonsterRunePanel runePanel = GetComponentInParent<MonsterRunePanel>();
+            if (runePanel != null)
+            {
+                RunePanelMonsterSelector selector = FindFirstObjectByType<RunePanelMonsterSelector>();
+                if (selector != null)
+                {
+                    return selector.GetCurrentlySelectedMonster();
+                }
+            }
+
+            return null;
         }
 
         public void OnBeginDrag(PointerEventData eventData)

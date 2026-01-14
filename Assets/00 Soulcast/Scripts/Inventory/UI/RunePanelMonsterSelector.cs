@@ -39,6 +39,16 @@ namespace Soulcast.Inventory.UI
             }
         }
 
+        public void SyncWithSelectedMonster(MonsterInstance monster)
+        {
+            if (monsterScrollView != null && monster != null)
+            {
+                monsterScrollView.SelectMonsterSilently(monster);
+                UpdateMonsterHeader(monster);
+                UpdateRunePanel(monster);
+            }
+        }
+
         private void OnMonsterSelected(MonsterInstance monster)
         {
             if (monster == null)
@@ -49,6 +59,12 @@ namespace Soulcast.Inventory.UI
 
             UpdateMonsterHeader(monster);
             UpdateRunePanel(monster);
+
+            MonsterRightPanelController panelController = GetComponentInParent<MonsterRightPanelController>();
+            if (panelController != null)
+            {
+                panelController.SetMonster(monster);
+            }
 
             Debug.Log($"[RunePanelMonsterSelector] Selected: {monster.MonsterData.MonsterName} - Lv.{monster.CurrentLevel}");
         }

@@ -81,6 +81,11 @@ namespace Soulcast.Inventory.UI
         private void OnInventoryOpened()
         {
             Time.timeScale = 0f;
+            
+            if (InventoryUI.Instance != null)
+            {
+                InventoryUI.Instance.OnInventoryOpened();
+            }
         }
 
         private void OnInventoryClosed()
