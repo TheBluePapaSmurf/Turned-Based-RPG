@@ -20,12 +20,14 @@ namespace Soulcast.Inventory.UI
         [SerializeField] private Button monstersTabButton;
         [SerializeField] private Button skillsTabButton;
         [SerializeField] private Button runesTabButton;
+        [SerializeField] private Button summonTabButton;
         [SerializeField] private Button materialsTabButton;
 
         [Header("Tab Panels")]
         [SerializeField] private GameObject monstersPanel;
         [SerializeField] private GameObject skillsPanel;
         [SerializeField] private GameObject runesPanel;
+        [SerializeField] private GameObject summonPanel;
         [SerializeField] private GameObject materialsPanel;
 
         [Header("Monster List")]
@@ -120,6 +122,7 @@ namespace Soulcast.Inventory.UI
             monstersTabButton.onClick.AddListener(ShowMonstersTab);
             skillsTabButton.onClick.AddListener(ShowSkillsTab);
             runesTabButton.onClick.AddListener(ShowRunesTab);
+            summonTabButton.onClick.AddListener(ShowSummonTab);
             materialsTabButton.onClick.AddListener(ShowMaterialsTab);
         }
 
@@ -128,6 +131,7 @@ namespace Soulcast.Inventory.UI
             monstersPanel.SetActive(true);
             skillsPanel.SetActive(false);
             runesPanel.SetActive(false);
+            summonPanel.SetActive(false);
             materialsPanel.SetActive(false);
             RefreshMonsterList();
             
@@ -154,6 +158,7 @@ namespace Soulcast.Inventory.UI
             monstersPanel.SetActive(false);
             skillsPanel.SetActive(true);
             runesPanel.SetActive(false);
+            summonPanel.SetActive(false);
             materialsPanel.SetActive(false);
             RefreshSkillList();
             
@@ -166,8 +171,21 @@ namespace Soulcast.Inventory.UI
             monstersPanel.SetActive(false);
             skillsPanel.SetActive(false);
             runesPanel.SetActive(true);
+            summonPanel.SetActive(false);
             materialsPanel.SetActive(false);
             RefreshRuneList();
+            
+            if (monsterRightPanelController != null)
+                monsterRightPanelController.gameObject.SetActive(false);
+        }
+
+        private void ShowSummonTab()
+        {
+            monstersPanel.SetActive(false);
+            skillsPanel.SetActive(false);
+            runesPanel.SetActive(false);
+            summonPanel.SetActive(true);
+            materialsPanel.SetActive(false);
             
             if (monsterRightPanelController != null)
                 monsterRightPanelController.gameObject.SetActive(false);
@@ -178,6 +196,7 @@ namespace Soulcast.Inventory.UI
             monstersPanel.SetActive(false);
             skillsPanel.SetActive(false);
             runesPanel.SetActive(false);
+            summonPanel.SetActive(false);
             materialsPanel.SetActive(true);
             RefreshMaterialList();
             

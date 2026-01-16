@@ -34,11 +34,15 @@ namespace Soulcast.Inventory
         [SerializeField] private RuneDatabase runeDatabase;
         [SerializeField] private MaterialDatabase materialDatabase;
 
+        [Header("Soul Stones")]
+        [SerializeField] private List<SoulStoneData> availableSoulStones;
+
         private InventoryData inventoryData;
         private Dictionary<string, MonsterInstance> monsterInstances;
         private Dictionary<string, RuneData> runeInstances;
 
         public static event Action<CurrencyType, int> OnCurrencyChanged;
+        public static event Action<SoulStoneData, int> OnSoulStoneChanged;
         public static event Action<MonsterInstance> OnMonsterAdded;
         public static event Action<string> OnMonsterRemoved;
         public static event Action<string> OnSkillCollected;
@@ -51,6 +55,8 @@ namespace Soulcast.Inventory
         public IReadOnlyCollection<string> CollectedSkills => inventoryData.collectedSkillIds;
         public IReadOnlyCollection<RuneData> Runes => runeInstances.Values;
         public IReadOnlyDictionary<string, int> Materials => inventoryData.materials;
+        public MonsterDatabase MonsterDatabase => monsterDatabase;
+        public IReadOnlyList<SoulStoneData> AvailableSoulStones => availableSoulStones;
 
         private void Awake()
         {
@@ -395,6 +401,105 @@ namespace Soulcast.Inventory
         public MaterialDatabase GetMaterialDatabase()
         {
             return materialDatabase;
+        }
+
+        public int GetSoulStone(SoulStoneData soulStone)
+        {
+            if (soulStone == null)
+                return 0;
+
+            if (inventoryData == null || inventoryData.soulStones == null)
+            {
+                Debug.LogWarning("[InventoryManager] inventoryData or soulStones list is null!");
+                return 0;
+            }
+
+            var stack = inventoryData.soulStones.Find(s => s != null && s.soulStoneId == soulStone.name);
+            return stack?.count ?? 0;
+        }
+
+        public bool AddSoulStone(SoulStoneData soulStone, int amount)
+        {
+            if (soulStone == null)
+            {
+                Debug.LogError("Cannot add null soul stone.");
+                return false;
+            }
+
+            if (amount < 0)
+            {
+                Debug.LogWarning("Cannot add negative soul stone amount.");
+                return false;
+            }
+
+            var stack = inventoryData.soulStones.Find(s => s.soulStoneId == soulStone.name);
+            if (stack == null)
+            {
+                stack = new SoulStoneStack(soulStone.name, 0);
+                inventoryData.soulStones.Add(stack);
+            }
+
+            stack.count += amount;
+            OnSoulStoneChanged?.Invoke(soulStone, stack.count);
+            return true;
+        }
+
+        public bool SpendSoulStone(SoulStoneData soulStone, int amount)
+        {
+            if (soulStone == null)
+            {
+                Debug.LogError("Cannot spend null soul stone.");
+                return false;
+            }
+
+            if (amount < 0)
+            {
+                Debug.LogWarning("Cannot spend negative soul stone amount.");
+                return false;
+            }
+
+            int currentAmount = GetSoulStone(soulStone);
+            if (currentAmount < amount)
+            {
+                Debug.LogWarning($"Not enough {soulStone.StoneName}. Required: {amount}, Available: {currentAmount}");
+                return false;
+            }
+
+            var stack = inventoryData.soulStones.Find(s => s.soulStoneId == soulStone.name);
+            if (stack != null)
+            {
+                stack.count -= amount;
+                OnSoulStoneChanged?.Invoke(soulStone, stack.count);
+                return true;
+            }
+
+            return false;
+        }
+
+        public bool HasSoulStone(SoulStoneData soulStone, int amount)
+        {
+            return GetSoulStone(soulStone) >= amount;
+        }
+
+        public SoulStoneData GetSoulStoneByName(string stoneName)
+        {
+            return availableSoulStones?.Find(s => s.name == stoneName);
+        }
+
+        public List<(SoulStoneData stone, int count)> GetAllSoulStones()
+        {
+            var result = new List<(SoulStoneData, int)>();
+
+            if (availableSoulStones == null)
+                return result;
+
+            foreach (var soulStone in availableSoulStones)
+            {
+                int count = GetSoulStone(soulStone);
+                result.Add((soulStone, count));
+            }
+
+            return result;
         }
 
         private void OnDestroy()

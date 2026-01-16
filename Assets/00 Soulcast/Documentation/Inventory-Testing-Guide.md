@@ -21,6 +21,10 @@ Het `InventoryManager` houdt automatisch bij welke monsters, runes, skills en ma
    ├── ✓ Clear Existing Inventory
    ├── Starter Soul Coins: 5000
    ├── Starter Crystals: 250
+   ├── Starter Soul Stones:
+   │   ├── Normal Soul Stone: 15
+   │   ├── Mythical Soul Stone: 8
+   │   └── Legendary Soul Stone: 3
    ├── Starter Monsters: [Sleep 3-5 MonsterData assets hier]
    ├── Default Monster Level: 5
    ├── Default Monster Stars: 3
@@ -45,6 +49,9 @@ Het `InventoryManager` houdt automatisch bij welke monsters, runes, skills en ma
 [StarterInventory] Giving starter inventory...
 [StarterInventory] Added 5000 Soul Coins
 [StarterInventory] Added 250 Crystals
+[StarterInventory] Added 15x Normal Soul Stone
+[StarterInventory] Added 8x Mythical Soul Stone
+[StarterInventory] Added 3x Legendary Soul Stone
 [StarterInventory] Added monster: Fire Slime (Lv.5, 3★)
 [StarterInventory] Added monster: Water Slime (Lv.5, 3★)
 [StarterInventory] Added rune: Blade of Swiftness

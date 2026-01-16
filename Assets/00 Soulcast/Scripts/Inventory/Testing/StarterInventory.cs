@@ -13,6 +13,14 @@ namespace Soulcast.Inventory.Testing
         [SerializeField] private int starterSoulCoins = 5000;
         [SerializeField] private int starterCrystals = 250;
 
+        [Header("Starter Soul Stones")]
+        [SerializeField] private SoulStoneGrant[] starterSoulStones = new SoulStoneGrant[]
+        {
+            new SoulStoneGrant { amount = 10 },
+            new SoulStoneGrant { amount = 5 },
+            new SoulStoneGrant { amount = 2 }
+        };
+
         [Header("Starter Monsters")]
         [SerializeField] private MonsterData[] starterMonsters;
         [SerializeField] private int defaultMonsterLevel = 5;
@@ -32,6 +40,13 @@ namespace Soulcast.Inventory.Testing
             "HEAL",
             "SHIELD"
         };
+
+        [System.Serializable]
+        public class SoulStoneGrant
+        {
+            public SoulStoneData soulStone;
+            public int amount = 10;
+        }
 
         private void Start()
         {
@@ -58,6 +73,7 @@ namespace Soulcast.Inventory.Testing
             Debug.Log("[StarterInventory] Giving starter inventory...");
 
             GiveStarterCurrency();
+            GiveStarterSoulStones();
             GiveStarterMonsters();
             GiveStarterRunes();
             GiveStarterMaterials();
@@ -78,6 +94,24 @@ namespace Soulcast.Inventory.Testing
             {
                 InventoryManager.Instance.AddCurrency(CurrencyType.Crystals, starterCrystals);
                 Debug.Log($"[StarterInventory] Added {starterCrystals} Crystals");
+            }
+        }
+
+        private void GiveStarterSoulStones()
+        {
+            if (starterSoulStones == null || starterSoulStones.Length == 0)
+            {
+                Debug.LogWarning("[StarterInventory] No starter soul stones configured");
+                return;
+            }
+
+            foreach (var grant in starterSoulStones)
+            {
+                if (grant.soulStone == null) continue;
+                if (grant.amount <= 0) continue;
+
+                InventoryManager.Instance.AddSoulStone(grant.soulStone, grant.amount);
+                Debug.Log($"[StarterInventory] Added {grant.amount}x {grant.soulStone.StoneName}");
             }
         }
 
@@ -158,12 +192,48 @@ namespace Soulcast.Inventory.Testing
         [ContextMenu("Auto-Assign Random Test Data")]
         private void AutoAssignRandomTestData()
         {
+            AssignRandomSoulStones();
             AssignRandomMonsters();
             AssignRandomRunes();
             AssignRandomMaterials();
 
             UnityEditor.EditorUtility.SetDirty(this);
             Debug.Log("[StarterInventory] Auto-assigned random test data!");
+        }
+
+        private void AssignRandomSoulStones()
+        {
+            string[] soulStoneGuids = UnityEditor.AssetDatabase.FindAssets("t:SoulStoneData");
+            
+            if (soulStoneGuids.Length == 0)
+            {
+                Debug.LogWarning("No SoulStoneData assets found!");
+                return;
+            }
+
+            starterSoulStones = new SoulStoneGrant[soulStoneGuids.Length];
+
+            for (int i = 0; i < soulStoneGuids.Length; i++)
+            {
+                string path = UnityEditor.AssetDatabase.GUIDToAssetPath(soulStoneGuids[i]);
+                SoulStoneData soulStone = UnityEditor.AssetDatabase.LoadAssetAtPath<SoulStoneData>(path);
+                
+                int defaultAmount = soulStone.Rarity switch
+                {
+                    SoulStoneRarity.Normal => 15,
+                    SoulStoneRarity.Mythical => 8,
+                    SoulStoneRarity.Legendary => 3,
+                    _ => 10
+                };
+
+                starterSoulStones[i] = new SoulStoneGrant
+                {
+                    soulStone = soulStone,
+                    amount = defaultAmount
+                };
+            }
+
+            Debug.Log($"Assigned {starterSoulStones.Length} starter soul stones");
         }
 
         private void AssignRandomMonsters()

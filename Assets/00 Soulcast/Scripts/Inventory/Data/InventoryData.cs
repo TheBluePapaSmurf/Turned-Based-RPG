@@ -8,6 +8,7 @@ namespace Soulcast.Inventory
     public class InventoryData
     {
         public Dictionary<CurrencyType, int> currencies;
+        public List<SoulStoneStack> soulStones;
         public List<SerializableMonsterInstance> monsters;
         public List<string> collectedSkillIds;
         public List<SerializableRuneInstance> runes;
@@ -20,10 +21,24 @@ namespace Soulcast.Inventory
                 { CurrencyType.SoulCoins, 0 },
                 { CurrencyType.Crystals, 0 }
             };
+            soulStones = new List<SoulStoneStack>();
             monsters = new List<SerializableMonsterInstance>();
             collectedSkillIds = new List<string>();
             runes = new List<SerializableRuneInstance>();
             materials = new Dictionary<string, int>();
+        }
+    }
+
+    [Serializable]
+    public class SoulStoneStack
+    {
+        public string soulStoneId;
+        public int count;
+
+        public SoulStoneStack(string id, int amount)
+        {
+            soulStoneId = id;
+            count = amount;
         }
     }
 
