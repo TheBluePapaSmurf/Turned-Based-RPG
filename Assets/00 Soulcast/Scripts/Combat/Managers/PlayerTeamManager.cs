@@ -1,0 +1,160 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using UnityEngine;
+using Soulcast.Combat.Monsters;
+using Soulcast.SaveSystem;
+
+namespace Soulcast.Combat.Managers
+{
+    public class PlayerTeamManager : MonoBehaviour, ISaveable
+    {
+        private static PlayerTeamManager instance;
+        public static PlayerTeamManager Instance
+        {
+            get
+            {
+                if (instance == null)
+                {
+                    instance = FindFirstObjectByType<PlayerTeamManager>();
+                    if (instance == null)
+                    {
+                        GameObject managerObject = new GameObject("PlayerTeamManager");
+                        instance = managerObject.AddComponent<PlayerTeamManager>();
+                    }
+                }
+                return instance;
+            }
+        }
+        
+        public static event Action<List<MonsterInstance>> OnTeamChanged;
+        
+        [SerializeField] private int maxTeamSize = 4;
+        
+        private List<string> activeTeamMonsterIds = new List<string>();
+        
+        public int MaxTeamSize => maxTeamSize;
+        
+        private void Awake()
+        {
+            if (instance != null && instance != this)
+            {
+                Destroy(gameObject);
+                return;
+            }
+            
+            instance = this;
+            DontDestroyOnLoad(gameObject);
+            
+            RegisterSaveSystem();
+        }
+        
+        private void RegisterSaveSystem()
+        {
+            SaveManager.OnBeforeSave += () => SaveState(SaveManager.Instance.GetCurrentSaveData());
+            SaveManager.OnAfterLoad += () => LoadState(SaveManager.Instance.GetCurrentSaveData());
+        }
+        
+        public void SetActiveTeam(List<MonsterInstance> team)
+        {
+            activeTeamMonsterIds.Clear();
+            
+            if (team != null)
+            {
+                int count = Mathf.Min(team.Count, maxTeamSize);
+                for (int i = 0; i < count; i++)
+                {
+                    if (team[i] != null)
+                    {
+                        activeTeamMonsterIds.Add(team[i].InstanceId);
+                    }
+                }
+            }
+            
+            OnTeamChanged?.Invoke(GetActiveTeam());
+            
+            if (SaveManager.Instance != null)
+            {
+                SaveManager.Instance.SaveGame();
+            }
+            
+            Debug.Log($"[PlayerTeamManager] Active team set with {activeTeamMonsterIds.Count} monsters");
+        }
+        
+        public List<MonsterInstance> GetActiveTeam()
+        {
+            List<MonsterInstance> team = new List<MonsterInstance>();
+            
+            if (Soulcast.Inventory.InventoryManager.Instance == null)
+            {
+                return team;
+            }
+            
+            var allMonsters = Soulcast.Inventory.InventoryManager.Instance.GetAllMonsters();
+            
+            foreach (var monsterId in activeTeamMonsterIds)
+            {
+                var monster = allMonsters.FirstOrDefault(m => m.InstanceId == monsterId);
+                if (monster != null)
+                {
+                    team.Add(monster);
+                }
+            }
+            
+            return team;
+        }
+        
+        public bool IsMonsterInActiveTeam(MonsterInstance monster)
+        {
+            if (monster == null) return false;
+            return activeTeamMonsterIds.Contains(monster.InstanceId);
+        }
+        
+        public void ClearActiveTeam()
+        {
+            activeTeamMonsterIds.Clear();
+            OnTeamChanged?.Invoke(new List<MonsterInstance>());
+            
+            if (SaveManager.Instance != null)
+            {
+                SaveManager.Instance.SaveGame();
+            }
+            
+            Debug.Log("[PlayerTeamManager] Active team cleared");
+        }
+        
+        public void SaveState(SaveData saveData)
+        {
+            if (saveData.playerTeamData == null)
+            {
+                saveData.playerTeamData = new PlayerTeamData();
+            }
+            
+            saveData.playerTeamData.activeTeamMonsterIds = new List<string>(activeTeamMonsterIds);
+        }
+        
+        public void LoadState(SaveData saveData)
+        {
+            if (saveData.playerTeamData != null && saveData.playerTeamData.activeTeamMonsterIds != null)
+            {
+                activeTeamMonsterIds = new List<string>(saveData.playerTeamData.activeTeamMonsterIds);
+                OnTeamChanged?.Invoke(GetActiveTeam());
+                Debug.Log($"[PlayerTeamManager] Loaded team with {activeTeamMonsterIds.Count} monsters");
+            }
+        }
+        
+        private void OnDestroy()
+        {
+            if (instance == this)
+            {
+                instance = null;
+            }
+        }
+    }
+    
+    [Serializable]
+    public class PlayerTeamData
+    {
+        public List<string> activeTeamMonsterIds = new List<string>();
+    }
+}

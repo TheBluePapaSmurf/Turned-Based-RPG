@@ -262,6 +262,51 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 539a1f4994c1fc946b737967aa9fb2a6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Soulcast.SaveSystem.SaveManager
+--- !u!1 &823435425
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 823435426}
+  - component: {fileID: 823435427}
+  m_Layer: 0
+  m_Name: PlayerTeamManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &823435426
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 823435425}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 880809601}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &823435427
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 823435425}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e1b72019d6fb23d4f9e6724245b69817, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Soulcast.Combat.Managers.PlayerTeamManager
+  maxTeamSize: 4
 --- !u!1 &839018082
 GameObject:
   m_ObjectHideFlags: 0
@@ -339,6 +384,7 @@ Transform:
   - {fileID: 1565347336}
   - {fileID: 23893837}
   - {fileID: 839018083}
+  - {fileID: 823435426}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1565347335
@@ -400,6 +446,7 @@ MonoBehaviour:
   starterMonsters:
   - {fileID: 11400000, guid: 1287b831a79dafa4ebbb2e6f5dc97b0d, type: 2}
   - {fileID: 11400000, guid: 3e82b48f4dffeaa41b2bb457b3125f29, type: 2}
+  - {fileID: 11400000, guid: 9d3563ec452ddbd4086c0ac4e303ce94, type: 2}
   defaultMonsterLevel: 5
   defaultMonsterStars: 3
   starterRunes:

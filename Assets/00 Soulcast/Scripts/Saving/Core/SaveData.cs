@@ -1,5 +1,6 @@
 using Soulcast.DialogueSystem;
 using Soulcast.Inventory;
+using Soulcast.Combat.Managers;
 using System;
 
 namespace Soulcast.SaveSystem
@@ -13,6 +14,7 @@ namespace Soulcast.SaveSystem
         public PlayerCharacterData playerCharacter;
         public DialogueHistoryData dialogueHistory;
         public InventoryData inventoryData;
+        public PlayerTeamData playerTeamData;
 
         public SaveData()
         {
@@ -20,6 +22,7 @@ namespace Soulcast.SaveSystem
             playerCharacter = new PlayerCharacterData();
             dialogueHistory = new DialogueHistoryData();
             inventoryData = new InventoryData();
+            playerTeamData = new PlayerTeamData();
         }
 
         public void UpdateTimestamp()

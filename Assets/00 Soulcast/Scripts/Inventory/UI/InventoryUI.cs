@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using Soulcast.Combat;
 using Soulcast.Combat.Monsters;
 using Soulcast.Combat.Data;
+using Soulcast.UI;
 
 namespace Soulcast.Inventory.UI
 {
@@ -22,6 +23,7 @@ namespace Soulcast.Inventory.UI
         [SerializeField] private Button runesTabButton;
         [SerializeField] private Button summonTabButton;
         [SerializeField] private Button materialsTabButton;
+        [SerializeField] private Button teamTabButton;
 
         [Header("Tab Panels")]
         [SerializeField] private GameObject monstersPanel;
@@ -29,6 +31,7 @@ namespace Soulcast.Inventory.UI
         [SerializeField] private GameObject runesPanel;
         [SerializeField] private GameObject summonPanel;
         [SerializeField] private GameObject materialsPanel;
+        [SerializeField] private TeamCompositionUI teamPanel;
 
         [Header("Monster List")]
         [SerializeField] private Transform monsterListContent;
@@ -124,6 +127,9 @@ namespace Soulcast.Inventory.UI
             runesTabButton.onClick.AddListener(ShowRunesTab);
             summonTabButton.onClick.AddListener(ShowSummonTab);
             materialsTabButton.onClick.AddListener(ShowMaterialsTab);
+            
+            if (teamTabButton != null)
+                teamTabButton.onClick.AddListener(ShowTeamTab);
         }
 
         private void ShowMonstersTab()
@@ -133,6 +139,10 @@ namespace Soulcast.Inventory.UI
             runesPanel.SetActive(false);
             summonPanel.SetActive(false);
             materialsPanel.SetActive(false);
+            
+            if (teamPanel != null)
+                teamPanel.gameObject.SetActive(false);
+            
             RefreshMonsterList();
             
             if (monsterLeftPanel != null)
@@ -160,6 +170,10 @@ namespace Soulcast.Inventory.UI
             runesPanel.SetActive(false);
             summonPanel.SetActive(false);
             materialsPanel.SetActive(false);
+            
+            if (teamPanel != null)
+                teamPanel.gameObject.SetActive(false);
+            
             RefreshSkillList();
             
             if (monsterRightPanelController != null)
@@ -173,6 +187,10 @@ namespace Soulcast.Inventory.UI
             runesPanel.SetActive(true);
             summonPanel.SetActive(false);
             materialsPanel.SetActive(false);
+            
+            if (teamPanel != null)
+                teamPanel.gameObject.SetActive(false);
+            
             RefreshRuneList();
             
             if (monsterRightPanelController != null)
@@ -187,6 +205,9 @@ namespace Soulcast.Inventory.UI
             summonPanel.SetActive(true);
             materialsPanel.SetActive(false);
             
+            if (teamPanel != null)
+                teamPanel.gameObject.SetActive(false);
+            
             if (monsterRightPanelController != null)
                 monsterRightPanelController.gameObject.SetActive(false);
         }
@@ -198,10 +219,32 @@ namespace Soulcast.Inventory.UI
             runesPanel.SetActive(false);
             summonPanel.SetActive(false);
             materialsPanel.SetActive(true);
+            
+            if (teamPanel != null)
+                teamPanel.gameObject.SetActive(false);
+            
             RefreshMaterialList();
             
             if (monsterRightPanelController != null)
                 monsterRightPanelController.gameObject.SetActive(false);
+        }
+
+        private void ShowTeamTab()
+        {
+            monstersPanel.SetActive(false);
+            skillsPanel.SetActive(false);
+            runesPanel.SetActive(false);
+            summonPanel.SetActive(false);
+            materialsPanel.SetActive(false);
+            
+            if (monsterRightPanelController != null)
+                monsterRightPanelController.gameObject.SetActive(false);
+            
+            if (teamPanel != null)
+            {
+                teamPanel.gameObject.SetActive(true);
+                teamPanel.Show();
+            }
         }
 
         private void UpdateCurrencyDisplay(CurrencyType type, int amount)
