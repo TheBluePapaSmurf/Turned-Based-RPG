@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 950ca1aeb5e5a6242b34fba2e44a2bcf, type: 3}
+  m_Name: Mushroom
+  m_EditorClassIdentifier: Assembly-CSharp::Soulcast.Combat.Data.MonsterData
+  monsterId: MONSTER_CBB4E7A3A084469D87540348F6C5F1C2
+  monsterName: Mushroom
+  element: {fileID: 0}
+  role: 4
+  description: Een giftige paddenstoel die sporen verspreidt om vijanden te verzwakken.
+    Groeit sterker naarmate de battle langer duurt en de grond met sporen bedekt
+    raakt.
+  baseStars: 3
+  baseStats:
+    healthPoints: 1005
+    attack: 132
+    defense: 95
+    speed: 131
+    criticalRate: 20
+    criticalDamage: 50
+    accuracy: 30
+    resistance: 15
+  levelScalingFactor: 1.05
+  starScalingFactor: 1.15
+  maxEnergy: 10
+  energyRegenPerTurn: 1
+  passiveSkill: {fileID: 11400000, guid: 1d354711df50d4b4c9a14f8112ca8fe7, type: 2}
+  basicSkill: {fileID: 11400000, guid: 50a10e34a25bcff47883d2a9169f6eeb, type: 2}
+  normalSkill: {fileID: 11400000, guid: c197f98005b20d947b0c8329899a2c19, type: 2}
+  specialSkill: {fileID: 11400000, guid: d497dad46e90e124daa4933748d341b4, type: 2}
+  portrait: {fileID: 21300000, guid: 3aededad0bf0a724bba18db738acb5cd, type: 3}
+  modelPrefab: {fileID: 4771699917620103785, guid: d49b1c2df97ddbb409948225a9fe1045, type: 3}
+  animatorController: {fileID: 9100000, guid: e802a33833acec34b9c2deaf9c1bb43b, type: 2}

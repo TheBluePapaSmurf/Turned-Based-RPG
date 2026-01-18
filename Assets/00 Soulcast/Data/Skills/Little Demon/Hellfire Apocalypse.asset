@@ -1,0 +1,59 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 01bd3be97db100a4ab9fb21d14984f34, type: 3}
+  m_Name: Hellfire Apocalypse
+  m_EditorClassIdentifier: Assembly-CSharp::Soulcast.Combat.Data.SkillData
+  skillId: SKILL_2E99F11B0C7342E29720AC3C5E30B3F4
+  skillName: Hellfire Apocalypse
+  skillType: 3
+  description: Roept een helse inferno op alle vijanden. Doet extra schade op basis
+    van debuffs (+15% per debuff). Gegarandeerd Burn en 75% kans voor Defense Break.
+  targetType: 3
+  numberOfTargets: 1
+  rangeType: 0
+  energyCost: 8
+  energyRegenPerTurn: 0
+  effects:
+  - effectType: 0
+    statusEffect: 0
+    scalingMultiplier: 2
+    scalingStat: 0
+    baseChance: 100
+    turnDuration: 0
+    canStack: 0
+    maxStacks: 0
+  - effectType: 3
+    statusEffect: 4
+    scalingMultiplier: 0.3
+    scalingStat: 0
+    baseChance: 100
+    turnDuration: 0
+    canStack: 1
+    maxStacks: 5
+  - effectType: 3
+    statusEffect: 7
+    scalingMultiplier: 0
+    scalingStat: 0
+    baseChance: 75
+    turnDuration: 0
+    canStack: 1
+    maxStacks: 5
+  requiresQTE: 0
+  qteType: None
+  qteDifficulty: 1
+  qteTimeLimit: 2
+  icon: {fileID: 21300000, guid: 1e1260b9f94015749b3221ff62aff43f, type: 3}
+  skillEffectPrefab: {fileID: 0}
+  castSound: {fileID: 0}
+  impactSound: {fileID: 0}
+  passiveTrigger: 0
+  hpThresholdPercent: 50

@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 950ca1aeb5e5a6242b34fba2e44a2bcf, type: 3}
+  m_Name: Little Demon
+  m_EditorClassIdentifier: Assembly-CSharp::Soulcast.Combat.Data.MonsterData
+  monsterId: MONSTER_605A83FB169B444296B03BE502C63591
+  monsterName: Little Demon
+  element: {fileID: 11400000, guid: 0e6918560d5541d409fa1c985282e7dd, type: 2}
+  role: 0
+  description: Een kleine maar kwaadaardige demon uit de helse dimensie. Groeit sterker
+    naarmate vijanden lijden en geniet van chaos. Veroorzaakt enorme burst damage
+    met helse vlammen.
+  baseStars: 5
+  baseStats:
+    healthPoints: 1189
+    attack: 227
+    defense: 112
+    speed: 173
+    criticalRate: 25
+    criticalDamage: 70
+    accuracy: 20
+    resistance: 15
+  levelScalingFactor: 1.05
+  starScalingFactor: 1.15
+  maxEnergy: 14
+  energyRegenPerTurn: 2
+  passiveSkill: {fileID: 11400000, guid: b851d7bfdbb10ba43b2ee35a1de84b77, type: 2}
+  basicSkill: {fileID: 11400000, guid: 47c8de686ca6ade40987fd84948dc8ab, type: 2}
+  normalSkill: {fileID: 11400000, guid: a55620a9168eb3342b20f3c77412ae58, type: 2}
+  specialSkill: {fileID: 11400000, guid: 578515902a4680f4ea878733f9a2e741, type: 2}
+  portrait: {fileID: 21300000, guid: 43352fd2ed04d0749ad1978c163c5e37, type: 3}
+  modelPrefab: {fileID: 1145832366602418456, guid: 899b7348470e34a478a7eeaed5ff2bea, type: 3}
+  animatorController: {fileID: 9100000, guid: 21d09b06e97b1a449a2aa8cb783aedf8, type: 2}

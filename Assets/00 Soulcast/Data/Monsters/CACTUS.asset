@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 950ca1aeb5e5a6242b34fba2e44a2bcf, type: 3}
+  m_Name: CACTUS
+  m_EditorClassIdentifier: Assembly-CSharp::Soulcast.Combat.Data.MonsterData
+  monsterId: MONSTER_2ACC477697664C26AB8B3424DCBC5D7A
+  monsterName: Cactus
+  element: {fileID: 11400000, guid: db75065245658414baab174af99edd57, type: 2}
+  role: 1
+  description: Een kleine, taaie cactus uit de droge woestijn. Beschermt zichzelf
+    met scherpe stekels die aanvallers verwonden. Groeit langzaam maar is ongelooflijk
+    veerkrachtig.
+  baseStars: 2
+  baseStats:
+    healthPoints: 1288
+    attack: 80
+    defense: 129
+    speed: 83
+    criticalRate: 10
+    criticalDamage: 50
+    accuracy: 15
+    resistance: 30
+  levelScalingFactor: 1.05
+  starScalingFactor: 1.15
+  maxEnergy: 10
+  energyRegenPerTurn: 1
+  passiveSkill: {fileID: 0}
+  basicSkill: {fileID: 0}
+  normalSkill: {fileID: 0}
+  specialSkill: {fileID: 0}
+  portrait: {fileID: 21300000, guid: 40e0d4112493caa4cad260275216ae1f, type: 3}
+  modelPrefab: {fileID: 3080675586211374788, guid: 8d74644bc25c1bf468138b76ee9afac5, type: 3}
+  animatorController: {fileID: 9100000, guid: 9567959c6f6c45bfb9cda93bfd55fe06, type: 2}

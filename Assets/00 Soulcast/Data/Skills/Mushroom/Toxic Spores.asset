@@ -1,0 +1,59 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 01bd3be97db100a4ab9fb21d14984f34, type: 3}
+  m_Name: Toxic Spores
+  m_EditorClassIdentifier: Assembly-CSharp::Soulcast.Combat.Data.SkillData
+  skillId: SKILL_827BEDE14D6D4A61B9C5B58500C87A24
+  skillName: Toxic Spores
+  skillType: 2
+  description: Verspreidt giftige sporen over het hele vijandelijke team. 70% kans
+    voor Poison en 60% voor Heal Block.
+  targetType: 3
+  numberOfTargets: 1
+  rangeType: 0
+  energyCost: 3
+  energyRegenPerTurn: 0
+  effects:
+  - effectType: 0
+    statusEffect: 0
+    scalingMultiplier: 1.2
+    scalingStat: 0
+    baseChance: 100
+    turnDuration: 0
+    canStack: 0
+    maxStacks: 0
+  - effectType: 3
+    statusEffect: 10
+    scalingMultiplier: 0.2
+    scalingStat: 0
+    baseChance: 70
+    turnDuration: 3
+    canStack: 1
+    maxStacks: 0
+  - effectType: 3
+    statusEffect: 12
+    scalingMultiplier: 0
+    scalingStat: 0
+    baseChance: 60
+    turnDuration: 3
+    canStack: 1
+    maxStacks: 0
+  requiresQTE: 0
+  qteType: None
+  qteDifficulty: 1
+  qteTimeLimit: 2
+  icon: {fileID: 21300000, guid: dd9908a2f2800394b9d1a8f22675ab37, type: 3}
+  skillEffectPrefab: {fileID: 0}
+  castSound: {fileID: 0}
+  impactSound: {fileID: 0}
+  passiveTrigger: 0
+  hpThresholdPercent: 50
