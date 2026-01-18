@@ -23,10 +23,38 @@ namespace Soulcast.Combat.Core
         private void Start()
         {
             InitializeSystems();
-
-            if (startCombatOnAwake)
+            
+            if (CombatTransitionEffect.Instance != null)
+            {
+                CombatTransitionEffect.Instance.FadeIn(0.5f);
+            }
+            
+            if (CombatTransitionManager.Instance.HasPendingCombat)
+            {
+                LoadPendingCombat();
+            }
+            else if (startCombatOnAwake)
             {
                 StartTestCombat();
+            }
+        }
+        
+        private void LoadPendingCombat()
+        {
+            CombatTransitionManager.Instance.GetPendingCombatData(
+                out List<MonsterInstance> playerTeam,
+                out List<MonsterInstance> enemyTeam
+            );
+            
+            if (playerTeam != null && enemyTeam != null)
+            {
+                Debug.Log($"[CombatSceneController] Laden van pending combat: {playerTeam.Count} vs {enemyTeam.Count}");
+                StartCombat(playerTeam, enemyTeam);
+                CombatTransitionManager.Instance.ClearPendingCombat();
+            }
+            else
+            {
+                Debug.LogWarning("[CombatSceneController] Pending combat data is ongeldig!");
             }
         }
 

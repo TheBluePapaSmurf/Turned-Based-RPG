@@ -1,0 +1,241 @@
+╔══════════════════════════════════════════════════════════════╗
+║      PLAYER WEAPON ATTACK SYSTEM - QUICK REFERENCE           ║
+╚══════════════════════════════════════════════════════════════╝
+
+
+COMPONENTS CHECKLIST
+════════════════════
+
+PlayerOpenWorld (root):
+☐ Player Attack Controller
+☐ Player Input (Attack event → OnAttack)
+☐ Animator (met Attack trigger parameter)
+
+Weapon GameObject (bijv. OHS03_Sword):
+☐ Box Collider (Is Trigger = ON)
+☐ Player Weapon Collision
+
+
+ANIMATOR SETUP
+══════════════
+
+Parameters:
+├─ Attack (Trigger)  ← NIEUW
+└─ Speed (Float)     ← Bestaat al
+
+States:
+├─ Movement/Idle (Default)
+└─ Attack
+    └─ Motion: Combo01_InPlace_SingleSword
+
+Transitions:
+├─ Movement → Attack (Trigger: Attack, No Exit Time)
+└─ Attack → Movement (Exit Time: 0.95)
+
+
+ANIMATION EVENTS
+════════════════
+
+Combo01_InPlace_SingleSword moet 2 events hebben:
+
+Event 1: OnWeaponSwingStart      (~35%)
+Event 2: OnAttackAnimationComplete (~95%)
+
+
+INPUT BINDING
+═════════════
+
+PlayerInputActions:
+├─ Action Map: Player
+├─ Action: Attack (Button)
+└─ Binding: <Mouse>/leftButton (Left Mouse Button)
+
+Player Input Component:
+└─ Events > Player > Attack > OnAttack
+    └─ PlayerAttackController.OnAttack
+
+
+ATTACK FLOW
+═══════════
+
+Left Mouse Button
+    ↓
+OnAttack(context)
+    ↓
+TryAttack()
+    ↓
+PerformAttack()
+    ↓
+Animator: Attack trigger
+    ↓
+~35%: OnWeaponSwingStart → Weapon ACTIEF (cyan)
+    ↓
+Weapon raakt enemy? → COMBAT SEQUENCE 🎯
+    ↓
+~95%: OnAttackAnimationComplete → Weapon UIT (grijs)
+    ↓
+Cooldown 0.5s
+    ↓
+Klaar voor volgende attack
+
+
+LAYER SETUP
+═══════════
+
+┌────────────────────┬──────────────────────────┐
+│ Layer              │ Used For                 │
+├────────────────────┼──────────────────────────┤
+│ Player (3)         │ PlayerOpenWorld          │
+│ Default (0)        │ Enemies, Weapon          │
+└────────────────────┴──────────────────────────┘
+
+Weapon Target Layer Mask = "Default" (raakt enemies)
+
+
+DEBUG CONSOLE OUTPUT
+════════════════════
+
+Attack Input:
+──────────────
+[PlayerAttackController] Attack triggered!
+
+Weapon Activation:
+──────────────────
+[PlayerAttackController] Weapon swing started - collision detection active
+[OHS03_Sword] Player weapon ACTIVATED - Ready to hit
+
+Weapon Hit:
+───────────
+[PLAYER WEAPON HIT] Player weapon hit: OrcEnemy at position (1.2, 0.5, 3.4)
+[PLAYER COMBAT SEQUENCE] Player hit target: OrcEnemy - Starting combat sequence!
+[OHS03_Sword] Player weapon DEACTIVATED
+
+Attack Complete:
+────────────────
+[PlayerAttackController] Attack animation complete - ready for next attack
+
+
+VISUAL GIZMOS
+═════════════
+
+Scene View tijdens Play:
+
+Weapon Collider:
+┌────────────┬────────────────────────┐
+│ Grijs      │ Weapon NIET actief    │
+│ Cyan       │ Weapon ACTIEF         │
+└────────────┴────────────────────────┘
+
+
+PARAMETERS
+══════════
+
+PlayerAttackController:
+├─ Attack Cooldown: 0.5
+├─ Weapon Collision: [weapon GameObject]
+├─ Animator: [auto]
+├─ Use Animations: ✓
+└─ Debug Mode: ✓
+
+PlayerWeaponCollision:
+├─ Target Layer Mask: Default
+└─ Debug Mode: ✓
+
+Box Collider (weapon):
+├─ Is Trigger: ✓
+├─ Center: (0, 0.5, 0)  ← Pas aan
+└─ Size: (0.2, 1.0, 0.2) ← Pas aan
+
+
+METHODS OVERVIEW
+════════════════
+
+PlayerAttackController:
+┌──────────────────────────────────────────────────────────┐
+│ OnAttack(context)           → Input System callback     │
+│ TryAttack()                 → Cooldown & state check    │
+│ PerformAttack()             → Trigger attack animation  │
+│ OnWeaponSwingStart()        → Activeer weapon collider  │
+│ OnWeaponHitTarget(GameObject)→ Combat sequence start    │
+│ OnAttackAnimationComplete() → Reset attack state        │
+└──────────────────────────────────────────────────────────┘
+
+PlayerWeaponCollision:
+┌──────────────────────────────────────────────────────────┐
+│ ActivateWeapon()   → isWeaponActive = true (CYAN)      │
+│ DeactivateWeapon() → isWeaponActive = false (GRIJS)    │
+│ OnTriggerEnter()   → Check collision met enemy         │
+│ OnWeaponHit()      → Roep controller aan bij hit       │
+└──────────────────────────────────────────────────────────┘
+
+
+TIMING
+══════
+
+Attack Cooldown: 0.5s (snel, actiegericht)
+Weapon Active: ~30-95% van animatie (swing duur)
+Event Timing:
+├─ OnWeaponSwingStart: 35% (weapon begint te bewegen)
+└─ OnAttackAnimationComplete: 95% (einde animatie)
+
+
+TROUBLESHOOTING QUICK FIX
+═════════════════════════
+
+Attack werkt niet:
+→ Check Player Input Attack event binding
+→ Check Animator Attack trigger parameter
+→ Check Attack transition exists
+
+Weapon raakt niet:
+→ Check Box Collider Is Trigger = ON
+→ Check Target Layer Mask = Default
+→ Check OnWeaponSwingStart event exists
+→ Check enemy is on Default layer
+
+Console logs missing:
+→ Set Debug Mode = true
+→ Recompile scripts
+
+
+WEAPON ANIMATION ASSETS
+═══════════════════════
+
+Beschikbare Single Sword animaties:
+├─ Combo01_InPlace_SingleSword ✓ (gebruikt)
+├─ Combo02_InPlace_SingleSword
+├─ Combo03_InPlace_SingleSword
+├─ Combo04_InPlace_SingleSword
+└─ Combo05_InPlace_SingleSword
+
+Locatie:
+/Assets/RPGTinyHeroWavePBR/Animation/SingleSword/InPlace/
+
+
+ALTERNATIVE WEAPONS
+═══════════════════
+
+Player heeft meerdere weapon types:
+├─ Single Sword (OHS03-OHS16) ✓
+├─ Two Hand Sword (THS01-THS07)
+├─ Bow and Arrow
+├─ Magic Wand
+├─ Spear
+├─ Shield (defensief)
+└─ Double Sword
+
+Elk weapon type heeft eigen animaties in:
+/Assets/RPGTinyHeroWavePBR/Animation/[WeaponType]/
+
+
+NEXT STEPS
+══════════
+
+☐ Add Animation Events to attack animation
+☐ Setup Box Collider on active weapon
+☐ Test in Play Mode with Left Mouse Button
+☐ Verify console logs appear
+☐ Observe weapon gizmos (cyan when active)
+☐ Test hitting enemy
+
+Voor complete setup: Zie PLAYER_ATTACK_SETUP_GUIDE.txt

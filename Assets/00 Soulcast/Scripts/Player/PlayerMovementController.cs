@@ -23,18 +23,23 @@ namespace Soulcast.Player
         private Vector2 movementInput;
         private Vector3 verticalVelocity;
         private UnityEngine.Camera mainCamera;
+        private PlayerInputActions playerInputActions;
 
         private float currentAnimationSpeed;
         private float animationSpeedVelocity;
         private bool isRunning;
 
         private static readonly int SpeedHash = Animator.StringToHash("Speed");
+        private static readonly int AttackHash = Animator.StringToHash("Attack");
 
         private void Awake()
         {
             characterController = GetComponent<CharacterController>();
             animator = GetComponent<Animator>();
             mainCamera = UnityEngine.Camera.main;
+
+            playerInputActions = new PlayerInputActions();
+            playerInputActions.Player.Attack.performed += OnAttackPerformed;
         }
 
         private void Update()
@@ -42,6 +47,16 @@ namespace Soulcast.Player
             ApplyMovement();
             ApplyGravity();
             UpdateAnimations();
+        }
+
+        private void OnEnable()
+        {
+            playerInputActions.Player.Enable();
+        }
+
+        private void OnDisable()
+        {
+            playerInputActions.Player.Disable();
         }
 
         public void OnMove(InputAction.CallbackContext context)
@@ -66,6 +81,11 @@ namespace Soulcast.Player
             {
                 animator.SetFloat(SpeedHash, 0f);
             }
+        }
+
+        private void OnAttackPerformed(InputAction.CallbackContext context)
+        {
+            animator.SetTrigger(AttackHash);
         }
 
         private void ApplyMovement()

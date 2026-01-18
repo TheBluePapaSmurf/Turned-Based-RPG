@@ -1,0 +1,276 @@
+╔══════════════════════════════════════════════════════════════╗
+║        ENEMY WEAPON COLLISION SYSTEM - QUICK REFERENCE       ║
+╚══════════════════════════════════════════════════════════════╝
+
+
+ANIMATION EVENTS VEREIST
+════════════════════════
+
+Attack01_Orc_Anim moet 2 events hebben:
+
+Event 1: OnWeaponSwingStart      (bij ~25% - weapon begint te bewegen)
+Event 2: OnAttackAnimationComplete (bij ~95% - einde animatie)
+
+
+ATTACK FLOW DIAGRAM
+═══════════════════
+
+┌─────────────────────────────────────────────────────────────┐
+│                     ATTACK SEQUENCE                         │
+└─────────────────────────────────────────────────────────────┘
+
+   Speler binnen 2.0m
+         │
+         ▼
+   ┌─────────────┐
+   │ TryAttack() │  Cooldown check (1.5s)
+   └──────┬──────┘
+          │ ✓
+          ▼
+   ┌──────────────────┐
+   │ PerformAttack()  │  Set isAttacking = true
+   └────────┬─────────┘
+            │
+            ▼
+   ┌──────────────────────────┐
+   │ Animator: Attack trigger │  Start animatie
+   └────────┬─────────────────┘
+            │
+            │  (~25% van animatie)
+            │
+            ▼
+   ┌─────────────────────────────┐
+   │ ⚡ OnWeaponSwingStart       │  Animation Event
+   └────────┬────────────────────┘
+            │
+            ▼
+   ┌─────────────────────────────┐
+   │ ActivateWeapon()            │  Weapon collider ON
+   │ isWeaponActive = true       │  (ROOD in Scene)
+   └────────┬────────────────────┘
+            │
+            │  (weapon zwaait)
+            │
+            ▼
+   ┌─────────────────────────────┐
+   │ OnTriggerEnter (speler)?    │─── NEE ──┐
+   └────────┬────────────────────┘          │
+            │ JA                             │
+            ▼                                │
+   ┌─────────────────────────────┐          │
+   │ OnWeaponHit(speler)         │          │
+   │ → OnWeaponHitTarget()       │          │
+   │ 🎯 COMBAT SEQUENCE START    │          │
+   │ DeactivateWeapon()          │          │
+   └────────┬────────────────────┘          │
+            │                                │
+            │  (~95% van animatie)           │
+            ▼                                │
+   ┌─────────────────────────────┐          │
+   │ ⚡ OnAttackAnimationComplete│◄─────────┘
+   └────────┬────────────────────┘
+            │
+            ▼
+   ┌─────────────────────────────┐
+   │ DeactivateWeapon()          │  Weapon collider OFF
+   │ isAttacking = false         │  (GRIJS in Scene)
+   └────────┬────────────────────┘
+            │
+            │  Wacht cooldown (1.5s)
+            │
+            ▼
+   Speler nog in range? ──── NEE ──► Stop attacking
+            │
+            │ JA
+            │
+            └───────► Herhaal vanaf TryAttack()
+
+
+COMPONENT OVERZICHT
+═══════════════════
+
+OrcEnemy
+├─ EnemyChaseController
+│  ├─ Attack Distance: 2.0
+│  ├─ Attack Cooldown: 1.5
+│  ├─ Weapon Collision: → Weapon01
+│  └─ Debug Mode: ✓
+│
+└─ Body > ... > Hand_R > Weapon01
+   ├─ Box Collider (Trigger)
+   │  ├─ Center: (0, 0.5, 0)
+   │  └─ Size: (0.3, 1.0, 0.3)
+   │
+   └─ EnemyWeaponCollision
+      ├─ Target Layer Mask: Player
+      └─ Debug Mode: ✓
+
+
+METHODS OVERZICHT
+═════════════════
+
+EnemyChaseController:
+┌──────────────────────────────────────────────────────────┐
+│ PerformAttack()              → Trigger attack animatie  │
+│ OnWeaponSwingStart()         → Activeer weapon collider │
+│ OnWeaponHitTarget(GameObject)→ Combat sequence start    │
+│ OnAttackAnimationComplete()  → Reset attack state       │
+└──────────────────────────────────────────────────────────┘
+
+EnemyWeaponCollision:
+┌──────────────────────────────────────────────────────────┐
+│ ActivateWeapon()    → isWeaponActive = true (ROOD)     │
+│ DeactivateWeapon()  → isWeaponActive = false (GRIJS)   │
+│ OnTriggerEnter()    → Check collision met speler       │
+│ OnWeaponHit()       → Roep controller aan bij hit      │
+└──────────────────────────────────────────────────────────┘
+
+
+STATE DIAGRAM
+═════════════
+
+isWeaponActive Flag:
+┌─────────┐  OnWeaponSwingStart   ┌─────────┐
+│  FALSE  │ ─────────────────────►│  TRUE   │
+│ (Grijs) │                        │ (Rood)  │
+└─────────┘◄───────────────────── └─────────┘
+         OnWeaponHit of
+         OnAttackAnimationComplete
+
+isAttacking Flag:
+┌─────────┐  PerformAttack()      ┌─────────┐
+│  FALSE  │ ─────────────────────►│  TRUE   │
+└─────────┘◄───────────────────── └─────────┘
+         OnAttackAnimationComplete
+
+
+LAYER SETUP
+═══════════
+
+VEREIST:
+┌────────────────────┬──────────────────────────┐
+│ Layer Name         │ Used For                 │
+├────────────────────┼──────────────────────────┤
+│ Player             │ Speler GameObject        │
+│ Default            │ Enemy & Weapon           │
+└────────────────────┴──────────────────────────┘
+
+Weapon01 Target Layer Mask = "Player"
+  └─► Raakt alleen objecten op Player layer
+
+
+DEBUG CONSOLE OUTPUT
+════════════════════
+
+Attack Start:
+──────────────
+[EnemyChaseController] Weapon swing started - collision detection active
+[Weapon01] Weapon ACTIVATED - Ready to hit
+
+Weapon Hit:
+───────────
+[WEAPON HIT] Enemy weapon hit: PlayerCharacter at position (1.2, 0.5, 3.4)
+[COMBAT SEQUENCE] Enemy hit target: PlayerCharacter - Starting combat sequence!
+[Weapon01] Weapon DEACTIVATED
+
+Attack Complete:
+────────────────
+[EnemyChaseController] Attack animation complete - ready for next attack
+[Weapon01] Weapon DEACTIVATED
+
+
+VISUAL GIZMOS
+═════════════
+
+Scene View tijdens Play:
+
+Weapon Collider:
+┌────────────┬────────────────────────┐
+│ Grijs      │ Weapon NIET actief    │
+│ Rood       │ Weapon ACTIEF         │
+└────────────┴────────────────────────┘
+
+Enemy Ranges:
+┌────────────┬────────────────────────┐
+│ Geel cirkel│ Chase stop (1.5m)     │
+│ Magenta    │ Attack range (2.0m)   │
+└────────────┴────────────────────────┘
+
+
+TROUBLESHOOTING
+═══════════════
+
+Q: Weapon raakt niet
+A: ☐ Speler op "Player" layer?
+   ☐ Box Collider groot genoeg?
+   ☐ OnWeaponSwingStart event bestaat?
+   ☐ Target Layer Mask = "Player"?
+
+Q: Weapon raakt meerdere keren per attack
+A: ☐ DeactivateWeapon() bij eerste hit?
+   ☐ OnAttackAnimationComplete event?
+
+Q: Enemy stopt na 1 attack
+A: ☐ isAttacking wordt gereset?
+   ☐ OnAttackAnimationComplete event?
+   ☐ Transition Attack→Movement werkt?
+
+Q: Weapon is altijd actief
+A: ☐ DeactivateWeapon() in Awake()?
+   ☐ OnAttackAnimationComplete event?
+
+Q: Console logs verschijnen niet
+A: ☐ Debug Mode = true?
+   ☐ Scripts gecompileerd zonder errors?
+
+
+TIMING TIPS
+═══════════
+
+OnWeaponSwingStart Positie:
+┌────────────────┬─────────────────────────┐
+│ Te vroeg (10%) │ Weapon hit lucht eerst  │
+│ Perfect (25%)  │ Hit tijdens swing       │
+│ Te laat (40%)  │ Weapon mist vaak        │
+└────────────────┴─────────────────────────┘
+
+Attack Cooldown:
+┌────────────┬──────────────────────────────┐
+│ 0.5s       │ Heel snel - spammy          │
+│ 1.5s       │ Normaal - gebalanceerd ✓    │
+│ 3.0s       │ Langzaam - veel tijd ontsnap│
+└────────────┴──────────────────────────────┘
+
+
+PARAMETERS SUMMARY
+══════════════════
+
+EnemyChaseController:
+├─ Attack Distance: 2.0      (hoe dichtbij voor attack)
+├─ Attack Cooldown: 1.5      (seconden tussen attacks)
+└─ Debug Mode: true          (console logging)
+
+EnemyWeaponCollision:
+├─ Target Layer Mask: Player (wie kan geraakt worden)
+└─ Debug Mode: true          (console logging)
+
+Box Collider:
+├─ Is Trigger: true          (geen physics collision)
+├─ Center: (0, 0.5, 0)      (positie t.o.v. weapon)
+└─ Size: (0.3, 1.0, 0.3)    (grootte hitbox)
+
+
+NEXT STEPS
+══════════
+
+Nu weapon detection werkt, voeg toe:
+☐ Damage berekening
+☐ Health system koppeling
+☐ Hit particles/effects
+☐ Hit sounds
+☐ Knockback force
+☐ Camera shake
+☐ Damage numbers UI
+☐ Combat feedback
+
+Zie ANIMATION_EVENTS_SETUP.txt voor details!

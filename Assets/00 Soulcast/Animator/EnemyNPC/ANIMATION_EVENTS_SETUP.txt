@@ -1,0 +1,326 @@
+═══════════════════════════════════════════════════════════════
+   ENEMY WEAPON COLLISION & ANIMATION EVENTS - SETUP GUIDE
+═══════════════════════════════════════════════════════════════
+
+
+🎯 OVERZICHT
+════════════
+
+Het systeem werkt met Animation Events om te detecteren wanneer
+de weapon collider actief moet zijn tijdens de attack animatie.
+
+WORKFLOW:
+┌────────────────────────────────────────────────────────────┐
+│ 1. Attack animatie start                                   │
+│ 2. Event: "OnWeaponSwingStart" → Weapon collider AAN      │
+│ 3. Weapon raakt speler → Combat sequence start            │
+│ 4. Event: "OnAttackAnimationComplete" → Weapon collider UIT│
+│ 5. Enemy kan weer aanvallen na cooldown                   │
+└────────────────────────────────────────────────────────────┘
+
+
+📦 COMPONENTS OVERZICHT
+═══════════════════════
+
+1. EnemyWeaponCollision (op Weapon01 GameObject)
+   └─ Detecteert collisions met speler tijdens attack
+   
+2. EnemyChaseController (op OrcEnemy GameObject)
+   └─ Coördineert attacks en weapon activation
+
+
+█████████████████████████████████████████████████████████████
+█  STAP 1: ANIMATION EVENTS TOEVOEGEN                        █
+█████████████████████████████████████████████████████████████
+
+A) Event 1: OnWeaponSwingStart
+   ─────────────────────────────
+
+Dit event ACTIVEERT de weapon collider op het moment dat de
+weapon begint te zwaaien.
+
+1. Selecteer Attack01_Orc_Anim in Project
+   Locatie: Assets/00 Soulcast/Animator/Orc/Attack01_Orc_Anim
+
+2. Open Animation window
+   Window > Animation > Animation
+
+3. Bekijk de animatie en bepaal wanneer de weapon BEGINT te zwaaien
+   - Dit is meestal rond 20-30% van de animatie
+   - Speel de animatie af om het juiste moment te vinden
+   - Zoek het frame waar de weapon begint te bewegen naar de speler
+
+4. Klik op de timeline op dat moment (bijv. 25%)
+
+   ┌─────────────────────────────────────────────────────┐
+   │ Attack01_Orc_Anim                                   │
+   ├─────────────────────────────────────────────────────┤
+   │ 0:00    0:30    1:00    1:30    2:00              │
+   │ ├───────┼───────┼───────┼───────┼────────►         │
+   │         ▲                                           │
+   │         │                                           │
+   │    Klik hier (~25%)                                 │
+   └─────────────────────────────────────────────────────┘
+
+5. Klik op Animation Event button (rechts van timeline)
+
+6. In Inspector:
+   ┌───────────────────────────────────────┐
+   │ Animation Event                       │
+   ├───────────────────────────────────────┤
+   │ Function: OnWeaponSwingStart          │
+   │                                       │
+   │ (geen parameters nodig)               │
+   └───────────────────────────────────────┘
+
+
+B) Event 2: OnAttackAnimationComplete
+   ───────────────────────────────────
+
+Dit event DEACTIVEERT de weapon collider en reset de attack state.
+
+1. Klik op timeline bij ~95% (einde van animatie)
+
+   ┌─────────────────────────────────────────────────────┐
+   │ 0:00    0:30    1:00    1:30    2:00              │
+   │ ├───────┼───────┼───────┼───────┼────────►         │
+   │                                    ▲                │
+   │                                    │                │
+   │                               Klik hier (95%)       │
+   └─────────────────────────────────────────────────────┘
+
+2. Klik op Animation Event button
+
+3. In Inspector:
+   ┌───────────────────────────────────────┐
+   │ Animation Event                       │
+   ├───────────────────────────────────────┤
+   │ Function: OnAttackAnimationComplete   │
+   │                                       │
+   │ (geen parameters nodig)               │
+   └───────────────────────────────────────┘
+
+
+RESULTAAT:
+──────────
+Je moet nu 2 events zien op de timeline:
+
+┌─────────────────────────────────────────────────────┐
+│ Attack01_Orc_Anim                                   │
+├─────────────────────────────────────────────────────┤
+│       ⚡                              ⚡            │
+│       │                               │             │
+│   Swing Start                    Complete          │
+│   (~25%)                         (~95%)            │
+│ ├───────┼───────┼───────┼───────┼────────►         │
+└─────────────────────────────────────────────────────┘
+
+
+█████████████████████████████████████████████████████████████
+█  STAP 2: WEAPON COLLIDER CONFIGUREREN (OPTIONEEL)          █
+█████████████████████████████████████████████████████████████
+
+De weapon collider is al ingesteld, maar je kunt deze aanpassen:
+
+1. Selecteer Weapon01 in Hierarchy:
+   OrcEnemy > Body > Spine01 > Spine02 > Spine03 > 
+   UpperArm_R > LowerArm_R > Hand_R > Weapon01
+
+2. In Inspector zie je:
+   ┌───────────────────────────────────────┐
+   │ ⚙ Box Collider                       │
+   ├───────────────────────────────────────┤
+   │ ☑ Is Trigger                         │
+   │ Center: X:0  Y:0.5  Z:0              │
+   │ Size:   X:0.3 Y:1.0 Z:0.3           │
+   └───────────────────────────────────────┘
+
+3. Pas Size/Center aan zodat het de weapon omvat
+   - Gebruik Scene Gizmos (groene lijnen) om te zien
+   - Weapon moet volledig in de box zitten
+
+   TIP: Klik "Edit Collider" om visueel aan te passen
+
+
+█████████████████████████████████████████████████████████████
+█  HOE HET WERKT - TECHNISCHE FLOW                           █
+█████████████████████████████████████████████████████████████
+
+1. ATTACK START
+   ─────────────
+   Enemy binnen attackDistance (2.0m)
+   └─► EnemyChaseController.PerformAttack()
+       └─► Animator.SetTrigger("Attack")
+           └─► Attack01_Orc_Anim begint
+
+
+2. WEAPON SWING (~25% van animatie)
+   ─────────────────────────────────
+   Animation Event: OnWeaponSwingStart
+   └─► EnemyChaseController.OnWeaponSwingStart()
+       └─► EnemyWeaponCollision.ActivateWeapon()
+           └─► isWeaponActive = true
+               └─► Weapon collider is nu ACTIEF
+
+
+3. COLLISION DETECTION
+   ───────────────────
+   Als Weapon01 (trigger) raakt speler:
+   └─► EnemyWeaponCollision.OnTriggerEnter()
+       └─► Is weapon actief? JA
+           └─► Is target op "Player" layer? JA
+               └─► OnWeaponHit(speler)
+                   └─► EnemyChaseController.OnWeaponHitTarget()
+                       └─► 🎯 START COMBAT SEQUENCE
+                       └─► DeactivateWeapon() (voorkomt dubbele hits)
+
+
+4. ATTACK END (~95% van animatie)
+   ──────────────────────────────
+   Animation Event: OnAttackAnimationComplete
+   └─► EnemyChaseController.OnAttackAnimationComplete()
+       └─► isAttacking = false
+       └─► EnemyWeaponCollision.DeactivateWeapon()
+           └─► isWeaponActive = false
+
+
+5. VOLGENDE ATTACK
+   ───────────────
+   Enemy nog steeds binnen attackDistance?
+   └─► Wacht attackCooldown (1.5 sec)
+       └─► JA: Herhaal vanaf stap 1
+       └─► NEE: Blijf chasen
+
+
+█████████████████████████████████████████████████████████████
+█  DEBUG LOGGING                                             █
+█████████████████████████████████████████████████████████████
+
+Met Debug Mode AAN zie je in de Console:
+
+Start Attack:
+[EnemyChaseController] Weapon swing started - collision detection active
+
+Weapon Hit:
+[WEAPON HIT] Enemy weapon hit: PlayerCharacter at position (1.2, 0.5, 3.4)
+[COMBAT SEQUENCE] Enemy hit target: PlayerCharacter - Starting combat sequence!
+
+Attack Complete:
+[EnemyChaseController] Attack animation complete - ready for next attack
+
+
+█████████████████████████████████████████████████████████████
+█  TESTING CHECKLIST                                         █
+█████████████████████████████████████████████████████████████
+
+Voor Play Mode:
+☐ 2 Animation Events toegevoegd aan Attack01_Orc_Anim
+☐ OnWeaponSwingStart bij ~25%
+☐ OnAttackAnimationComplete bij ~95%
+☐ Weapon01 heeft Box Collider (Is Trigger = ON)
+☐ Weapon01 heeft EnemyWeaponCollision component
+☐ OrcEnemy heeft Weapon Collision reference ingesteld
+
+Tijdens Play Mode:
+☐ Enemy start attack als speler dichtbij is
+☐ Console: "Weapon swing started" bij attack start
+☐ Weapon collider (grijs → rood) tijdens swing
+☐ Console: "WEAPON HIT" als weapon speler raakt
+☐ Console: "COMBAT SEQUENCE" bij hit
+☐ Console: "Attack animation complete" bij einde
+☐ Enemy blijft attacken als speler in range blijft
+☐ Attack cooldown van 1.5 sec werkt
+
+
+█████████████████████████████████████████████████████████████
+█  WEAPON COLLISION VISUALISATIE                             █
+█████████████████████████████████████████████████████████████
+
+In Scene view tijdens Play mode:
+
+WEAPON COLLIDER GIZMOS:
+┌────────────────────────────────────────┐
+│ Grijs  = Weapon niet actief           │
+│ Rood   = Weapon ACTIEF (kan damage)   │
+└────────────────────────────────────────┘
+
+Let op de kleur verandering:
+1. Attack start → Weapon blijft grijs
+2. OnWeaponSwingStart event → Weapon wordt ROOD
+3. Hit geregistreerd → Weapon wordt grijs
+4. Attack complete → Weapon blijft grijs
+
+
+█████████████████████████████████████████████████████████████
+█  FINE-TUNING TIPS                                          █
+█████████████████████████████████████████████████████████════
+
+Weapon raakt te vroeg:
+→ Verschuif OnWeaponSwingStart event later (bijv. 30%)
+
+Weapon raakt te laat:
+→ Verschuif OnWeaponSwingStart event vroeger (bijv. 20%)
+
+Weapon mist altijd:
+→ Vergroot Box Collider size
+→ Check of speler op "Player" layer staat
+→ Check of attack distance groot genoeg is (2.0m)
+
+Weapon raakt meerdere keren:
+→ DeactivateWeapon() wordt aangeroepen bij eerste hit
+→ Check of OnAttackAnimationComplete event bestaat
+
+Enemy stopt met attacken:
+→ Check attack cooldown (1.5 sec is normaal)
+→ Check of isAttacking correct wordt gereset
+→ Kijk in Animator of Attack→Movement transition werkt
+
+
+█████████████████████████████████████████████████████████████
+█  VOLGENDE STAP: COMBAT SEQUENCE IMPLEMENTATIE              █
+█████████████████████████████████████████████████████████════
+
+Wanneer OnWeaponHitTarget() wordt aangeroepen, kun je:
+
+1. Damage toepassen aan speler
+   - Health component van speler ophalen
+   - Damage berekenen o.b.v. enemy stats
+   - Health verlagen
+
+2. Hit effects afspelen
+   - Particle effect op hit positie
+   - Hit sound effect
+   - Camera shake
+
+3. Knockback toepassen
+   - Force in richting van hit
+   - Ragdoll activeren (optioneel)
+
+4. UI updaten
+   - Health bar verlagen
+   - Damage numbers tonen
+
+Voor nu: Debug log toont wanneer combat sequence moet starten!
+
+
+EXAMPLE CODE VOOR COMBAT SEQUENCE:
+───────────────────────────────────
+
+public void OnWeaponHitTarget(GameObject target)
+{
+    if (debugMode)
+    {
+        Debug.Log($"<color=green>[COMBAT SEQUENCE]</color> Starting!");
+    }
+    
+    // TODO: Implement actual combat logic
+    // var health = target.GetComponent<PlayerHealth>();
+    // if (health != null)
+    // {
+    //     health.TakeDamage(attackDamage);
+    // }
+    
+    // TODO: Play hit effects
+    // TODO: Apply knockback
+    // TODO: Update UI
+}

@@ -1,0 +1,432 @@
+═══════════════════════════════════════════════════════════════
+   PLAYER WEAPON ATTACK SYSTEM - COMPLETE SETUP GUIDE
+═══════════════════════════════════════════════════════════════
+
+
+🎯 OVERZICHT
+════════════
+
+Player attack systeem met Input System (Left Mouse Button) en weapon
+collision detection via Animation Events.
+
+WORKFLOW:
+┌────────────────────────────────────────────────────────────┐
+│ 1. Speler drukt Left Mouse Button                         │
+│ 2. PlayerInputActions trigger Attack action                │
+│ 3. PlayerAttackController.OnAttack() → Attack animatie    │
+│ 4. Event: "OnWeaponSwingStart" → Weapon collider AAN     │
+│ 5. Weapon raakt enemy → Combat sequence start            │
+│ 6. Event: "OnAttackAnimationComplete" → Weapon UIT       │
+│ 7. Cooldown 0.5s → Speler kan weer attacken              │
+└────────────────────────────────────────────────────────────┘
+
+
+📦 COMPONENTS OVERZICHT
+═══════════════════════
+
+1. PlayerAttackController (op PlayerOpenWorld root)
+   └─ Luistert naar Attack input action
+   └─ Triggert animator
+   └─ Coördineert weapon activation
+
+2. PlayerWeaponCollision (op weapon GameObject)
+   └─ Detecteert collisions met enemies
+   └─ Layer mask filtering (Default layer voor enemies)
+
+
+█████████████████████████████████████████████████████████████
+█  STAP 1: INPUT SYSTEM - ATTACK ACTION INSTELLEN           █
+█████████████████████████████████████████████████████████████
+
+De Attack action bestaat al in PlayerInputActions:
+✓ Action naam: "Attack"
+✓ Binding: Left Mouse Button (<Mouse>/leftButton)
+✓ Type: Button
+
+Je hoeft hier NIETS te wijzigen - dit is al klaar!
+
+
+█████████████████████████████████████████████████████████████
+█  STAP 2: COMPONENTS TOEVOEGEN AAN PLAYER                   █
+█████████████████████████████████████████████████████████████
+
+A) PlayerAttackController Component
+   ────────────────────────────────
+
+1. Selecteer PlayerOpenWorld in Hierarchy (of prefab)
+
+2. Add Component > Player Attack Controller
+
+3. Configureer in Inspector:
+   ┌───────────────────────────────────────┐
+   │ Player Attack Controller              │
+   ├───────────────────────────────────────┤
+   │ Attack Cooldown: 0.5                  │
+   │ Weapon Collision: [Sleep hier]        │ ← Zie stap C
+   │ Animator: [Auto-gevuld]               │
+   │ Use Animations: ✓                     │
+   │ Debug Mode: ✓                         │
+   └───────────────────────────────────────┘
+
+
+B) Player Input Component koppelen
+   ───────────────────────────────
+
+1. Selecteer PlayerOpenWorld
+
+2. Vind de Player Input component
+
+3. Scroll naar "Events" sectie
+
+4. Vouw "Player" action map uit
+
+5. Vind "Attack [Button]"
+
+6. Klik "+" om event toe te voegen
+
+7. Sleep PlayerOpenWorld GameObject naar object veld
+
+8. Dropdown: Kies PlayerAttackController > OnAttack
+
+
+   Visueel:
+   ┌──────────────────────────────────────────┐
+   │ Player Input                             │
+   │                                          │
+   │ Events ▼                                 │
+   │   Player ▼                               │
+   │     Move [Vector2]                       │
+   │     Run [Button]                         │
+   │     Attack [Button]                      │ ← Klik "+"
+   │       Runtime Only                       │
+   │       ┌────────┬──────────────────────┐ │
+   │       │ Player │ PlayerAttackController│ │
+   │       │ OpenW. │ OnAttack              │ │
+   │       └────────┴──────────────────────┘ │
+   └──────────────────────────────────────────┘
+
+
+C) Weapon Collider Setup
+   ─────────────────────
+
+Kies EEN weapon om actief te maken (bijvoorbeeld OHS03_Sword):
+
+1. Vind weapon in Hierarchy:
+   PlayerOpenWorld > root > pelvis > spine_01 > spine_02 > 
+   spine_03 > clavicle_r > upperarm_r > lowerarm_r > hand_r >
+   weapon_r > OHS03_Sword
+
+2. Activeer alleen deze weapon (disable alle andere)
+
+3. Add Component > Box Collider
+   ┌───────────────────────────────────────┐
+   │ Box Collider                          │
+   ├───────────────────────────────────────┤
+   │ ☑ Is Trigger                         │
+   │ Center: X:0  Y:0.5  Z:0              │ ← Pas aan
+   │ Size:   X:0.2 Y:1.0 Z:0.2           │ ← Pas aan
+   └───────────────────────────────────────┘
+
+4. Add Component > Player Weapon Collision
+   ┌───────────────────────────────────────┐
+   │ Player Weapon Collision               │
+   ├───────────────────────────────────────┤
+   │ Target Layer Mask: Default            │ ← Enemies
+   │ Debug Mode: ✓                         │
+   └───────────────────────────────────────┘
+
+5. Ga terug naar PlayerOpenWorld root
+
+6. Vind Player Attack Controller component
+
+7. Sleep OHS03_Sword naar "Weapon Collision" veld
+
+
+█████████████████████████████████████████████████████████████
+█  STAP 3: ANIMATOR CONTROLLER SETUP                         █
+█████████████████████████████████████████████████████████████
+
+A) Animator Parameters
+   ───────────────────
+
+Open de Animator Controller van PlayerOpenWorld:
+
+1. Parameters tab (linksboven)
+
+2. Voeg toe:
+   - Trigger parameter: "Attack"
+
+   (Speed parameter bestaat al voor movement)
+
+
+B) Attack State Maken
+   ───────────────────
+
+1. Rechtsklik in grid > Create State > Empty
+
+2. Noem het "Attack"
+
+3. Selecteer Attack state
+
+4. In Inspector:
+   Motion: Combo01_InPlace_SingleSword
+   Locatie: Assets/RPGTinyHeroWavePBR/Animation/SingleSword/InPlace/
+
+
+C) Transitions
+   ───────────
+
+Idle/Movement → Attack:
+├─ Rechtsklik op Idle of Movement blend tree
+├─ Make Transition > Sleep naar Attack
+├─ Settings:
+│  ├─ Has Exit Time: ✗ (OFF)
+│  ├─ Transition Duration: 0.1
+│  └─ Conditions: Attack (Trigger)
+
+Attack → Idle/Movement:
+├─ Rechtsklik Attack > Make Transition
+├─ Sleep naar Idle/Movement
+├─ Settings:
+│  ├─ Has Exit Time: ✓ (ON)
+│  ├─ Exit Time: 0.95
+│  └─ Transition Duration: 0.2
+
+
+█████████████████████████████████████████████████████████████
+█  STAP 4: ANIMATION EVENTS (BELANGRIJK!)                    █
+█████████████████████████████████████████████████████████████
+
+A) Event 1: OnWeaponSwingStart
+   ───────────────────────────
+
+1. Selecteer Combo01_InPlace_SingleSword.fbx
+
+2. Open Animation window
+
+3. Speel animatie af en bepaal wanneer weapon begint te zwaaien
+   (Meestal rond 30-40%)
+
+4. Klik op timeline bij dat moment
+
+5. Add Animation Event
+
+6. Function: OnWeaponSwingStart
+
+
+B) Event 2: OnAttackAnimationComplete
+   ───────────────────────────────────
+
+1. Klik op timeline bij ~95%
+
+2. Add Animation Event
+
+3. Function: OnAttackAnimationComplete
+
+
+Timeline overzicht:
+┌─────────────────────────────────────────────────────┐
+│ Combo01_InPlace_SingleSword                         │
+├─────────────────────────────────────────────────────┤
+│           ⚡                            ⚡          │
+│           │                             │           │
+│      Swing Start                   Complete        │
+│       (~35%)                        (~95%)         │
+│ ├───────┼───────┼───────┼───────┼────────►         │
+└─────────────────────────────────────────────────────┘
+
+
+█████████████████████████████████████████████████████████████
+█  TESTING                                                   █
+█████████████████████████████████████████████████████████████
+
+1. Start Play Mode
+
+2. Druk op Left Mouse Button
+
+3. Verwachte Console logs:
+   [PlayerAttackController] Attack triggered!
+   [OHS03_Sword] Player weapon ACTIVATED - Ready to hit
+   [PLAYER WEAPON HIT] Player weapon hit: OrcEnemy at position (x,y,z)
+   [PLAYER COMBAT SEQUENCE] Player hit target: OrcEnemy - Starting combat sequence!
+   [PlayerAttackController] Attack animation complete - ready for next attack
+
+4. Visual feedback in Scene view:
+   - Weapon collider wordt CYAN tijdens swing
+   - Weapon collider wordt GRIJS na hit/complete
+
+
+█████████████████████████████████████████████████████████████
+█  VOLLEDIGE SYSTEEM FLOW                                    █
+█████████████████████████████████████████████████████████════
+
+INPUT SYSTEM:
+─────────────
+Speler drukt Left Mouse Button
+  ↓
+PlayerInputActions → "Attack" action triggered
+  ↓
+PlayerInput component → Event: OnAttack()
+  ↓
+PlayerAttackController.OnAttack(context)
+
+
+ATTACK LOGIC:
+─────────────
+TryAttack()
+  ├─ Is attacking? → Ignore
+  ├─ Cooldown active? → Ignore
+  └─ OK → PerformAttack()
+      ↓
+      Animator.SetTrigger("Attack")
+      ↓
+      Attack animatie speelt
+
+
+WEAPON ACTIVATION:
+──────────────────
+~35% van animatie
+  ↓
+Animation Event: OnWeaponSwingStart
+  ↓
+PlayerAttackController.OnWeaponSwingStart()
+  ↓
+PlayerWeaponCollision.ActivateWeapon()
+  ↓
+Weapon collider ACTIEF (cyan gizmos)
+
+
+COLLISION DETECTION:
+────────────────────
+Weapon trigger raakt enemy?
+  ↓
+OnTriggerEnter(enemy)
+  ├─ Is weapon active? YES
+  ├─ Is enemy on target layer? YES
+  └─ OnWeaponHit(enemy)
+      ↓
+      PlayerAttackController.OnWeaponHitTarget(enemy)
+      ↓
+      🎯 COMBAT SEQUENCE START
+      ↓
+      DeactivateWeapon() (voorkom dubbele hits)
+
+
+ATTACK END:
+───────────
+~95% van animatie
+  ↓
+Animation Event: OnAttackAnimationComplete
+  ↓
+PlayerAttackController.OnAttackAnimationComplete()
+  ├─ isAttacking = false
+  └─ DeactivateWeapon()
+      ↓
+      Weapon collider INACTIEF (grijs gizmos)
+
+
+NEXT ATTACK:
+────────────
+Cooldown timer (0.5s)
+  ↓
+Speler drukt weer Left Mouse Button?
+  ↓
+Herhaal vanaf INPUT SYSTEM
+
+
+█████████████████████████████████████████████████████████████
+█  PARAMETERS OVERZICHT                                      █
+█████████████████████████████████████████████████████████════
+
+PlayerAttackController:
+├─ Attack Cooldown: 0.5      (seconden tussen attacks)
+├─ Weapon Collision: weapon  (referentie naar weapon GameObject)
+├─ Animator: [auto]          (automatisch gevonden)
+├─ Use Animations: true      (schakel animaties in)
+└─ Debug Mode: true          (console logging)
+
+PlayerWeaponCollision:
+├─ Target Layer Mask: Default (enemies zijn op Default layer)
+└─ Debug Mode: true           (console logging)
+
+Box Collider (op weapon):
+├─ Is Trigger: true
+├─ Center: pas aan voor jouw weapon model
+└─ Size: pas aan voor jouw weapon model
+
+
+█████████████████████████████████████████████████████████████
+█  TROUBLESHOOTING                                           █
+█████████████████████████████████████████████████████████════
+
+Q: Attack triggert niet bij Left Mouse Button
+A: ☐ Player Input component heeft Attack event?
+   ☐ Event wijst naar PlayerAttackController.OnAttack?
+   ☐ PlayerInputActions asset is correct?
+
+Q: Animatie speelt niet
+A: ☐ Animator heeft "Attack" trigger parameter?
+   ☐ Transition van Movement→Attack bestaat?
+   ☐ Transition heeft Attack condition?
+   ☐ Motion is toegewezen aan Attack state?
+
+Q: Weapon raakt niet
+A: ☐ Box Collider op weapon?
+   ☐ Box Collider Is Trigger = ON?
+   ☐ Enemy op Default layer?
+   ☐ OnWeaponSwingStart event bestaat?
+   ☐ Weapon Collision reference ingesteld?
+
+Q: Console logs verschijnen niet
+A: ☐ Debug Mode = true?
+   ☐ Scripts compiled zonder errors?
+
+Q: Attack blijft hangen
+A: ☐ OnAttackAnimationComplete event bestaat?
+   ☐ Event op 95% van animatie?
+   ☐ Transition Attack→Movement heeft Exit Time?
+
+
+█████████████████████████████████████████████████████████████
+█  GEAVANCEERDE OPTIES                                       █
+█████████████████████████████████████████████████████════════
+
+Meerdere Weapons:
+─────────────────
+- Maak script om actieve weapon te detecteren
+- Activeer/deactiveer weapon colliders runtime
+- Switch weapon collision referentie dynamisch
+
+Combo System:
+─────────────
+- Gebruik meerdere attack states (Combo01, Combo02, etc.)
+- Counter voor aantal clicks
+- Timer voor combo window
+
+Damage Systeem:
+───────────────
+In OnWeaponHitTarget():
+- Get enemy health component
+- Apply damage based on weapon stats
+- Trigger hit effects/sounds
+
+Movement tijdens Attack:
+────────────────────────
+- Disable PlayerMovementController tijdens attack
+- Root motion voor attack animations
+- Re-enable na OnAttackAnimationComplete
+
+
+KLAAR!
+══════
+
+Je player attack systeem is nu compleet opgezet!
+
+Test door:
+1. Play Mode starten
+2. Left Mouse Button drukken
+3. Naar enemy lopen en aanvallen
+4. Console logs bekijken
+5. Weapon gizmos observeren (cyan = actief)
+
+Voor vragen: Check de console logs met Debug Mode ON!

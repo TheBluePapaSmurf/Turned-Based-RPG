@@ -1,0 +1,382 @@
+╔══════════════════════════════════════════════════════════════════╗
+║         NPC ORC ANIMATOR - STAP-VOOR-STAP VISUELE GUIDE         ║
+╚══════════════════════════════════════════════════════════════════╝
+
+
+█████████████████████████████████████████████████████████████████
+█  STAP 1: ANIMATOR WINDOW OPENEN                                █
+█████████████████████████████████████████████████████████████████
+
+1. Selecteer NpcOrc_AC.controller in Project window
+   Locatie: Assets/00 Soulcast/Animator/EnemyNPC/NpcOrc_AC.controller
+
+2. Open Animator window:
+   Window > Animation > Animator (of dubbel-klik op controller)
+
+
+█████████████████████████████████████████████████████████████████
+█  STAP 2: PARAMETERS TOEVOEGEN                                  █
+█████████████████████████████████████████████████████████████████
+
+In Animator window, linksboven:
+
+┌─────────────────────────────┐
+│ ⚙ Parameters                │
+├─────────────────────────────┤
+│                             │
+│  [+] ▼  Klik hier!          │
+│                             │
+└─────────────────────────────┘
+
+Voeg toe:
+1. Klik [+] > Float
+   - Naam wijzigen naar: "Speed"
+   - Default value: 0
+
+2. Klik [+] > Trigger
+   - Naam wijzigen naar: "Attack"
+
+Result:
+┌─────────────────────────────┐
+│ ⚙ Parameters                │
+├─────────────────────────────┤
+│ ▶ Speed       Float    0    │
+│ ▶ Attack      Trigger       │
+└─────────────────────────────┘
+
+
+█████████████████████████████████████████████████████████████████
+█  STAP 3: MOVEMENT BLEND TREE MAKEN                             █
+█████████████████████████████████████████████████████████████████
+
+In Animator grid (groot vak rechts):
+
+1. Rechtsklik op lege ruimte
+2. Kies: Create State > From New Blend Tree
+3. Nieuwe state verschijnt - noem het "Movement"
+
+┌────────────────────────────────────┐
+│  Grid                              │
+│                                    │
+│   ┌──────────────┐                │
+│   │  Movement    │ ← Dubbel-klik! │
+│   └──────────────┘                │
+│                                    │
+└────────────────────────────────────┘
+
+4. Dubbel-klik op "Movement" state
+   → Je komt nu IN de blend tree
+
+5. Klik op "Blend Tree" in center (grote grijze node)
+
+6. In Inspector (rechts):
+   ┌──────────────────────────────┐
+   │ Blend Tree                   │
+   ├──────────────────────────────┤
+   │ Blend Type: [1D          ▼] │
+   │ Parameter:  [Speed       ▼] │
+   │                              │
+   │ ☐ Automate Thresholds       │
+   │                              │
+   │ Motion                       │
+   │  [+] [−]                     │
+   └──────────────────────────────┘
+
+7. Klik [+] drie keer
+8. Configureer elke motion:
+
+   ┌────────┬───────────────────────────┬───────────┐
+   │  #     │ Motion (Sleep animation)  │ Threshold │
+   ├────────┼───────────────────────────┼───────────┤
+   │  1     │ IdleNormal_Orc_Anim      │    0      │
+   │  2     │ WalkFWD_Orc_Anim         │    2      │
+   │  3     │ RunFWD_Orc_Anim          │    4      │
+   └────────┴───────────────────────────┴───────────┘
+
+   TIP: Sleep animaties vanuit Project window naar Motion veld!
+
+9. Test de blend tree:
+   - Versleep de preview slider onderaan
+   - Bij 0 = idle, bij 2 = walk, bij 4 = run
+
+10. Klik "Base Layer" bovenaan om terug te gaan
+
+
+█████████████████████████████████████████████████████████████████
+█  STAP 4: ATTACK STATE MAKEN                                    █
+█████████████████████████████████████████████████████████████████
+
+Terug in Base Layer grid:
+
+1. Rechtsklik op lege ruimte
+2. Kies: Create State > Empty
+3. Noem het "Attack"
+
+┌────────────────────────────────────┐
+│  Grid                              │
+│                                    │
+│   ┌──────────────┐                │
+│   │  Movement    │                │
+│   └──────────────┘                │
+│                                    │
+│   ┌──────────────┐                │
+│   │  Attack      │ ← Selecteer!   │
+│   └──────────────┘                │
+│                                    │
+└────────────────────────────────────┘
+
+4. Selecteer Attack state
+5. In Inspector:
+   ┌──────────────────────────────┐
+   │ Attack                       │
+   ├──────────────────────────────┤
+   │ Motion: [None            ▼] │ ← Klik hier
+   │                              │
+   └──────────────────────────────┘
+
+6. Sleep Attack01_Orc_Anim naar Motion veld
+   Locatie: Assets/00 Soulcast/Animator/Orc/Attack01_Orc_Anim
+
+
+█████████████████████████████████████████████████████████████████
+█  STAP 5: TRANSITIONS MAKEN                                     █
+█████████████████████████████████████████████████████████████████
+
+A) Movement → Attack:
+   ───────────────────
+
+1. Rechtsklik op "Movement" state
+2. Kies: Make Transition
+3. Sleep de pijl naar "Attack" state
+
+   ┌──────────────┐
+   │  Movement    │────►┌──────────────┐
+   └──────────────┘     │  Attack      │
+                        └──────────────┘
+
+4. Klik op de PIJL (niet de state)
+5. In Inspector configureer:
+
+   ┌───────────────────────────────────────┐
+   │ Movement → Attack                     │
+   ├───────────────────────────────────────┤
+   │ ☐ Has Exit Time                   ← OFF! │
+   │                                       │
+   │ Conditions:                           │
+   │  [+] [−]                             │
+   │   Attack                             │ ← Klik [+]
+   │                                       │
+   │ Settings ▼                           │
+   │  Transition Duration: 0.1            │
+   │  Interruption Source: None       ▼  │
+   └───────────────────────────────────────┘
+
+
+B) Attack → Movement:
+   ──────────────────
+
+1. Rechtsklik op "Attack" state
+2. Kies: Make Transition
+3. Sleep de pijl naar "Movement" state
+
+   ┌──────────────┐     ┌──────────────┐
+   │  Movement    │◄────│  Attack      │
+   └──────────────┘     └──────────────┘
+
+4. Klik op de PIJL
+5. In Inspector configureer:
+
+   ┌───────────────────────────────────────┐
+   │ Attack → Movement                     │
+   ├───────────────────────────────────────┤
+   │ ☑ Has Exit Time                   ← ON!  │
+   │  Exit Time: 0.95                     │
+   │                                       │
+   │ Conditions:                           │
+   │  (none)                              │
+   │                                       │
+   │ Settings ▼                           │
+   │  Transition Duration: 0.2            │
+   └───────────────────────────────────────┘
+
+
+█████████████████████████████████████████████████████████████████
+█  STAP 6: DEFAULT STATE INSTELLEN                               █
+█████████████████████████████████████████████████████████████████
+
+1. Rechtsklik op "Movement" state
+2. Kies: "Set as Layer Default State"
+
+   Movement state wordt nu ORANJE:
+
+   ┌──────────────┐
+   │  Movement    │ ← Oranje = default
+   └──────────────┘
+
+
+█████████████████████████████████████████████████████████████████
+█  STAP 7: ANIMATION EVENT TOEVOEGEN (BELANGRIJK!)               █
+█████████████████████████████████████████████████████████████████
+
+1. Selecteer Attack01_Orc_Anim in Project
+   Locatie: Assets/00 Soulcast/Animator/Orc/Attack01_Orc_Anim
+
+2. Open Animation window:
+   Window > Animation > Animation
+
+3. Timeline verschijnt onderaan:
+
+   ┌─────────────────────────────────────────────────────┐
+   │ Attack01_Orc_Anim                                   │
+   ├─────────────────────────────────────────────────────┤
+   │ 0:00    0:30    1:00    1:30    2:00              │
+   │ ├───────┼───────┼───────┼───────┼────────►         │
+   │                                    ▲                │
+   │                                    │                │
+   │                               Klik hier (95%)       │
+   └─────────────────────────────────────────────────────┘
+
+4. Klik op timeline bij ongeveer 95% (einde van animatie)
+
+5. Klik op Animation Event button:
+   (Kleine icoon rechts van Add Property knop)
+
+6. In Inspector:
+   ┌───────────────────────────────────────┐
+   │ Animation Event                       │
+   ├───────────────────────────────────────┤
+   │ Function: [________________]      ▼  │
+   │                                       │
+   │ Type Function name:                   │
+   │ OnAttackAnimationComplete             │
+   └───────────────────────────────────────┘
+
+7. Event verschijnt als wit icoontje op timeline
+
+   ┌─────────────────────────────────────────────────────┐
+   │                                    ⚡ ← Event marker │
+   │ ├───────┼───────┼───────┼───────┼────────►         │
+   └─────────────────────────────────────────────────────┘
+
+
+█████████████████████████████████████████████████████████████████
+█  STAP 8: ANIMATOR KOPPELEN AAN ORC ENEMY                       █
+█████████████████████████████████████████████████████████████████
+
+1. Selecteer OrcEnemy in Hierarchy
+
+2. In Inspector, vind Animator component:
+   ┌───────────────────────────────────────┐
+   │ ⚙ Animator                           │
+   ├───────────────────────────────────────┤
+   │ Controller: [None               ▼]   │ ← Sleep hier
+   │ Avatar:     [OrcAvatar          ▼]   │
+   │ ...                                   │
+   └───────────────────────────────────────┘
+
+3. Sleep NpcOrc_AC naar Controller veld
+
+
+█████████████████████████████████████████████████████████████████
+█  EINDRESULTAAT - COMPLETE ANIMATOR STRUCTUUR                   █
+█████████████████████████████████████████████████████████████████
+
+Parameters:
+├─ Speed (Float)
+└─ Attack (Trigger)
+
+Base Layer:
+┌──────────────────────────────────────────────────────┐
+│                                                      │
+│   ┌──────────────┐                                  │
+│   │  Movement    │ ← ORANJE (Default State)        │
+│   │ [Blend Tree] │                                  │
+│   │              │                                  │
+│   │  • Idle  (0) │                                  │
+│   │  • Walk  (2) │                                  │
+│   │  • Run   (4) │                                  │
+│   └──────┬───────┘                                  │
+│          │                                           │
+│     Attack│Trigger                   Exit Time      │
+│     (No Exit Time)                   (0.95)         │
+│          │                                           │
+│          ▼                                           │
+│   ┌──────────────┐                                  │
+│   │   Attack     │                                  │
+│   │              │                                  │
+│   │ Attack01_Orc │                                  │
+│   │              │                                  │
+│   │ Event: OnAttackAnimationComplete()             │
+│   └──────────────┘                                  │
+│                                                      │
+└──────────────────────────────────────────────────────┘
+
+
+█████████████████████████████████████████████████████████████████
+█  TEST IN PLAY MODE                                             █
+█████████████████████████████████████████████████████████████████
+
+1. Druk op Play ▶
+
+2. Open Animator window terwijl game loopt
+
+3. Observeer:
+   ┌────────────────────────┬───────────────────────┐
+   │ Wat gebeurt er         │ Animator toont        │
+   ├────────────────────────┼───────────────────────┤
+   │ Enemy patrouillert     │ Movement (Speed ~2)   │
+   │ Enemy bij waypoint     │ Movement (Speed ~0)   │
+   │ Enemy ziet speler      │ Movement (Speed ~4)   │
+   │ Enemy bij speler       │ Attack state actief   │
+   │ Na attack              │ Terug naar Movement   │
+   └────────────────────────┴───────────────────────┘
+
+4. Check in Animator Parameters tab:
+   - Speed waarde verandert automatisch
+   - Attack trigger flitst op bij aanval
+
+
+█████████████████████████████████████████████████████████████████
+█  TROUBLESHOOTING VISUEEL                                       █
+█████████████████████████████████████████████████████████████████
+
+Probleem: Animaties spelen niet
+─────────────────────────────────
+✓ Check: NpcOrc_AC in Animator.Controller veld?
+✓ Check: Motions toegewezen in Blend Tree?
+✓ Check: Parameters bestaan (Speed, Attack)?
+
+Probleem: Attack speelt niet af
+────────────────────────────────
+✓ Check: Attack transition heeft Attack trigger condition?
+✓ Check: Has Exit Time is UIT bij Movement→Attack?
+✓ Check: Attack Distance = 2.0 in EnemyChaseController?
+
+Probleem: Blijft hangen in Attack
+───────────────────────────────────
+✓ Check: Attack→Movement Has Exit Time is AAN?
+✓ Check: Exit Time = 0.95?
+✓ Check: Animation Event bestaat op Attack01_Orc_Anim?
+✓ Check: Event naam = "OnAttackAnimationComplete"?
+
+Probleem: Verkeerde animatie speelt
+────────────────────────────────────
+In Animator window tijdens Play:
+✓ Check: Welke state is blauw gemarkeerd?
+✓ Check: Speed parameter waarde in Parameters tab
+✓ Check: Is waarde correct voor huidige gedrag?
+
+
+█████████████████████████████████████████████████████████████████
+█  KLAAR!                                                        █
+█████████████████████████████████████████████████████████████████
+
+Je Animator Controller is nu compleet geconfigureerd!
+
+Next steps:
+□ Maak NavMesh (Window > AI > Navigation > Bake)
+□ Maak Patrol Path met LinearPathBehaviour
+□ Zet Player op "Player" layer
+□ Test in Play mode
+
+Veel succes! 🎮

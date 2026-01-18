@@ -1,0 +1,237 @@
+ANIMATOR CONTROLLER SETUP - NPC ORC
+===================================
+
+ANIMATOR PARAMETERS
+-------------------
+Je hebt de volgende parameters nodig in NpcOrc_AC:
+
+1. Speed (Float) - Voor movement animations
+2. Attack (Trigger) - Voor attack animation
+
+
+STAP-VOOR-STAP SETUP
+--------------------
+
+STAP 1: ANIMATOR PARAMETERS TOEVOEGEN
+--------------------------------------
+1. Open NpcOrc_AC.controller in Animator window
+2. Ga naar Parameters tab (linksboven)
+3. Klik op "+"
+4. Voeg toe:
+   - Float parameter: "Speed"
+   - Trigger parameter: "Attack"
+
+
+STAP 2: MOVEMENT BLEND TREE MAKEN
+----------------------------------
+1. Rechtsklik in Animator > Create State > From New Blend Tree
+2. Noem het "Movement"
+3. Dubbelklik op Movement state
+4. Selecteer de Blend Tree
+5. In Inspector:
+   - Blend Type: 1D
+   - Parameter: Speed
+6. Klik "+" > Add Motion Field (3x toevoegen)
+7. Configureer de motions:
+
+   Motion 1:
+   - Motion: IdleNormal_Orc_Anim
+   - Threshold: 0
+
+   Motion 2:
+   - Motion: WalkFWD_Orc_Anim
+   - Threshold: 2
+
+   Motion 3:
+   - Motion: RunFWD_Orc_Anim
+   - Threshold: 4
+
+
+STAP 3: ATTACK STATE TOEVOEGEN
+-------------------------------
+1. Ga terug naar Base Layer (klik "Base Layer" bovenaan)
+2. Rechtsklik in grid > Create State > Empty
+3. Noem het "Attack"
+4. Selecteer Attack state
+5. In Inspector:
+   - Motion: Attack01_Orc_Anim
+
+
+STAP 4: TRANSITIONS MAKEN
+--------------------------
+
+Movement → Attack:
+1. Rechtsklik Movement > Make Transition
+2. Sleep naar Attack state
+3. Selecteer de transition pijl
+4. In Inspector:
+   - Has Exit Time: UIT (unchecked)
+   - Conditions: + > Attack
+   - Settings:
+     * Transition Duration: 0.1
+     * Interruption Source: None
+
+Attack → Movement:
+1. Rechtsklik Attack > Make Transition
+2. Sleep naar Movement state
+3. Selecteer de transition pijl
+4. In Inspector:
+   - Has Exit Time: AAN (checked)
+   - Exit Time: 0.95
+   - Settings:
+     * Transition Duration: 0.2
+     * Interruption Source: None
+
+
+STAP 5: ANIMATION EVENTS (BELANGRIJK!)
+---------------------------------------
+1. Selecteer Attack01_Orc_Anim in Project
+2. Ga naar Animation tab
+3. Klik op de timeline bij het einde van de animatie (bijv. 95%)
+4. Klik op Animation Event knop (rechts van timeline)
+5. Voeg event toe:
+   - Function: OnAttackAnimationComplete
+   - Dit event moet de EnemyChaseController aanroepen
+
+
+STAP 6: DEFAULT STATE INSTELLEN
+--------------------------------
+1. Ga naar Base Layer
+2. Rechtsklik Movement state
+3. Kies "Set as Layer Default State"
+4. Movement moet oranje worden
+
+
+VOLLEDIGE ANIMATOR STRUCTUUR
+-----------------------------
+
+Base Layer:
+├── Movement (Default State) [Blend Tree]
+│   ├── Idle (Speed = 0)
+│   ├── Walk (Speed = 2)
+│   └── Run (Speed = 4)
+└── Attack
+    └── Attack01_Orc_Anim
+
+Transitions:
+- Movement → Attack (Trigger: Attack, No Exit Time)
+- Attack → Movement (Exit Time: 0.95)
+
+
+SPEED WAARDEN UITLEG
+--------------------
+De AI scripts stellen Speed automatisch in:
+
+Speed = 0.0  → Idle
+  - Enemy staat stil
+  - Bij waypoint wachten
+  - Binnen attack range zonder te bewegen
+
+Speed ≈ 2.0  → Walk
+  - Patrol gedrag
+  - NavMeshAgent.speed = patrolSpeed (2.0)
+
+Speed ≈ 4.0  → Run
+  - Chase gedrag
+  - NavMeshAgent.speed = chaseSpeed (4.0)
+
+Speed ≈ 3.0  → Run (langzamer)
+  - Return to patrol gedrag
+  - NavMeshAgent.speed = returnToPatrolSpeed (3.0)
+
+
+ATTACK TRIGGER UITLEG
+---------------------
+De AI triggert Attack automatisch:
+- Als speler binnen attackDistance (2.0m)
+- Na attackCooldown (1.5 seconden)
+- Enemy staat stil tijdens attack
+- Na animatie: terugkeer naar Movement
+
+
+ANIMATOR SETTINGS CHECKLIST
+---------------------------
+☐ Parameters aangemaakt (Speed, Attack)
+☐ Movement Blend Tree met 3 motions
+☐ Attack state met Attack01_Orc_Anim
+☐ Movement → Attack transition (trigger, no exit time)
+☐ Attack → Movement transition (exit time 0.95)
+☐ Movement is default state (oranje)
+☐ Animation Event op Attack animatie
+
+
+OPTIONELE VERBETERINGEN
+-----------------------
+
+Meerdere Attack Variaties:
+1. Maak Sub-State Machine genaamd "Attacks"
+2. Voeg Attack01 en Attack02 toe
+3. Random transitions tussen attacks
+4. Of gebruik Random State
+
+Idle Battle vs Normal:
+1. Voeg Bool parameter "InCombat" toe
+2. Maak 2 blend trees: "Patrol Movement" en "Combat Movement"
+3. Gebruik IdleNormal tijdens patrol
+4. Gebruik IdleBattle tijdens chase
+5. Schakel met InCombat parameter
+
+
+TESTING
+-------
+1. Start Play mode
+2. Patrol: Speed moet rond 2.0 zijn (walk)
+3. Bij waypoint: Speed moet 0.0 zijn (idle)
+4. Speler detecteren: Speed moet rond 4.0 zijn (run)
+5. Bij speler: Attack trigger moet afgaan
+6. Check in Animator window welke state actief is
+
+
+VEELVOORKOMENDE PROBLEMEN
+-------------------------
+
+Q: Animaties spelen niet af
+A: - Check of motions correct zijn toegewezen
+   - Check of Speed parameter bestaat
+   - Check of transitions correct zijn
+
+Q: Attack speelt niet af
+A: - Check of Attack trigger parameter bestaat
+   - Check of transition van Movement naar Attack correct is
+   - Check of attackDistance (2.0) correct is ingesteld
+
+Q: Enemy blijft in attack hangen
+A: - Check of "Has Exit Time" AAN staat bij Attack→Movement
+   - Check of OnAttackAnimationComplete event bestaat
+   - Check of Exit Time rond 0.95 is
+
+Q: Transitions zijn niet smooth
+A: - Verlaag Transition Duration (bijv. 0.1 - 0.2)
+   - Check of animaties compatible zijn (pose matching)
+
+Q: Speed waarden kloppen niet
+A: - Check in Animator window de Speed parameter tijdens runtime
+   - Check of NavMeshAgent velocity correct is
+   - Print navMeshAgent.velocity.magnitude in code
+
+
+GEAVANCEERDE TIPS
+-----------------
+
+Root Motion:
+- Als je Root Motion wilt gebruiken
+- Zet Animator.applyRootMotion = true
+- NavMeshAgent.updatePosition = false
+- NavMeshAgent.updateRotation = false
+
+Animation Layers:
+- Maak extra layer voor Upper Body
+- Attack animaties op Upper Body layer
+- Movement blijft op Base Layer
+- Enemy kan lopen EN aanvallen tegelijk
+
+Hit Reactions:
+- Voeg GetHit_Orc_Anim toe als state
+- Trigger parameter "Hit"
+- Any State → GetHit transition
+- GetHit → Movement met Exit Time

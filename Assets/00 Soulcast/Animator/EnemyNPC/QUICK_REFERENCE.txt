@@ -1,0 +1,212 @@
+═══════════════════════════════════════════════════════════
+   NPC ORC ANIMATOR CONTROLLER - QUICK REFERENCE
+═══════════════════════════════════════════════════════════
+
+PARAMETERS NEEDED
+━━━━━━━━━━━━━━━━━
+┌─────────────┬──────────┬──────────────────────────────┐
+│ Parameter   │ Type     │ Description                  │
+├─────────────┼──────────┼──────────────────────────────┤
+│ Speed       │ Float    │ 0=Idle, 2=Walk, 4=Run       │
+│ Attack      │ Trigger  │ Triggers attack animation    │
+└─────────────┴──────────┴──────────────────────────────┘
+
+
+ANIMATOR STATE DIAGRAM
+━━━━━━━━━━━━━━━━━━━━━━
+
+                    ┌──────────────────────────┐
+                    │   MOVEMENT (Default)     │
+                    │    [Blend Tree]          │
+                    │                          │
+                    │ ┌─────────────────────┐  │
+                    │ │ Idle   (Speed=0)   │  │
+                    │ │ Walk   (Speed=2)   │  │
+                    │ │ Run    (Speed=4)   │  │
+                    │ └─────────────────────┘  │
+                    └──────────┬───────────────┘
+                               │
+                   Trigger:    │    Exit Time
+                   Attack      │    (0.95)
+                   No Exit     │
+                   Time        │
+                               ▼
+                    ┌──────────────────────────┐
+                    │      ATTACK              │
+                    │                          │
+                    │  Attack01_Orc_Anim      │
+                    │                          │
+                    │  → Event at 95%:        │
+                    │    OnAttackAnimation     │
+                    │    Complete()            │
+                    └──────────────────────────┘
+
+
+BLEND TREE SETUP
+━━━━━━━━━━━━━━━━
+
+Movement Blend Tree (1D):
+┌──────────┬─────────────────────────┬───────────┐
+│ Speed    │ Animation               │ State     │
+├──────────┼─────────────────────────┼───────────┤
+│  0.0     │ IdleNormal_Orc_Anim    │ Standing  │
+│  2.0     │ WalkFWD_Orc_Anim       │ Patrol    │
+│  4.0     │ RunFWD_Orc_Anim        │ Chase     │
+└──────────┴─────────────────────────┴───────────┘
+
+Blend Type: 1D
+Parameter: Speed
+Auto Compute Thresholds: OFF
+
+
+TRANSITION SETTINGS
+━━━━━━━━━━━━━━━━━━━
+
+Movement → Attack:
+├─ Has Exit Time: ✗ (OFF)
+├─ Transition Duration: 0.1
+├─ Interruption Source: None
+└─ Conditions: Attack (Trigger)
+
+Attack → Movement:
+├─ Has Exit Time: ✓ (ON)
+├─ Exit Time: 0.95
+├─ Transition Duration: 0.2
+└─ Conditions: None
+
+
+AI BEHAVIOR & SPEED VALUES
+━━━━━━━━━━━━━━━━━━━━━━━━━
+
+┌─────────────────┬─────────┬──────────────────────────┐
+│ AI State        │ Speed   │ What Happens             │
+├─────────────────┼─────────┼──────────────────────────┤
+│ Patrol          │ ~2.0    │ Walk animation plays     │
+│ Waiting         │  0.0    │ Idle animation plays     │
+│ Chase           │ ~4.0    │ Run animation plays      │
+│ Return to Path  │ ~3.0    │ Run animation plays      │
+│ Attack Range    │  0.0    │ Idle → Attack trigger    │
+└─────────────────┴─────────┴──────────────────────────┘
+
+
+ATTACK BEHAVIOR
+━━━━━━━━━━━━━━━
+
+Trigger Conditions:
+- Player within attackDistance (2.0m)
+- attackCooldown elapsed (1.5 sec)
+- Enemy faces player
+
+Animation Flow:
+1. Speed → 0 (enemy stops)
+2. Attack trigger fires
+3. Attack01_Orc_Anim plays
+4. Event at 95%: OnAttackAnimationComplete()
+5. Transition back to Movement
+6. Cooldown timer resets
+
+
+AVAILABLE ANIMATIONS
+━━━━━━━━━━━━━━━━━━━
+
+Movement:
+├─ IdleNormal_Orc_Anim          ✓ (Used in Blend Tree)
+├─ IdleBattle_Orc_Anim          ○ (Optional)
+├─ WalkFWD_Orc_Anim             ✓ (Used in Blend Tree)
+├─ WalkBWD_Orc_Anim             ○
+├─ WalkLeft_Orc_Anim            ○
+├─ WalkRight_Orc_Anim           ○
+└─ RunFWD_Orc_Anim              ✓ (Used in Blend Tree)
+
+Combat:
+├─ Attack01_Orc_Anim            ✓ (Used in Attack state)
+├─ Attack02_Orc_Anim            ○ (Optional variation)
+├─ GetHit_Orc_Anim              ○ (Future: damage reaction)
+└─ Dizzy_Orc_Anim               ○ (Future: stun state)
+
+Other:
+├─ SenseSomethingST_Orc_Anim    ○ (Future: detection)
+├─ SenseSomethingRPT_Orc_Anim   ○
+├─ Taunting_Orc_Anim            ○
+├─ Victory_Orc_Anim             ○
+└─ Die_Orc_Anim                 ○ (Future: death)
+
+Legend: ✓ = Currently Used, ○ = Available for expansion
+
+
+ANIMATION EVENT SETUP
+━━━━━━━━━━━━━━━━━━━━━
+
+Required Event on Attack01_Orc_Anim:
+┌────────────────────────────────────────────────────┐
+│ Time: 95% of animation length                      │
+│ Function: OnAttackAnimationComplete                │
+│ Calls: EnemyChaseController.OnAttackAnimation      │
+│        Complete()                                   │
+│                                                     │
+│ Purpose: Resets isAttacking flag so enemy can      │
+│          attack again after cooldown               │
+└────────────────────────────────────────────────────┘
+
+
+TESTING CHECKLIST
+━━━━━━━━━━━━━━━━━
+
+In Editor (Before Play):
+□ Parameters created (Speed, Attack)
+□ Blend Tree configured with 3 motions
+□ Attack state has Attack01_Orc_Anim
+□ Transitions configured correctly
+□ Movement is default state (orange)
+□ Animation event added to attack
+
+During Play Mode:
+□ Idle animation plays when stationary
+□ Walk animation plays during patrol
+□ Run animation plays during chase
+□ Attack triggers when near player
+□ Returns to movement after attack
+□ Attack cooldown working (1.5s)
+
+In Animator Window (Runtime):
+□ Speed value updates correctly
+□ Current state highlights properly
+□ Transitions occur smoothly
+□ Attack trigger activates
+
+
+COMPONENT SETTINGS REFERENCE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+EnemyChaseController:
+├─ Chase Speed: 4.0
+├─ Chase Stop Distance: 1.5
+├─ Attack Distance: 2.0              ← Important!
+├─ Attack Cooldown: 1.5              ← Important!
+├─ Lose Target Time: 3.0
+├─ Update Path Interval: 0.25
+├─ Animator: [Drag OrcEnemy Animator]
+└─ Use Animations: ✓
+
+
+TROUBLESHOOTING
+━━━━━━━━━━━━━━━
+
+Animation doesn't play:
+→ Check motion is assigned in Blend Tree
+→ Check Speed parameter value in Animator window
+→ Check if animator controller is assigned to Animator component
+
+Attack doesn't trigger:
+→ Check Attack parameter exists (Trigger type)
+→ Check attackDistance setting (default: 2.0)
+→ Check transition Movement→Attack has Attack condition
+
+Stuck in attack animation:
+→ Check Attack→Movement has Exit Time enabled
+→ Check Exit Time is ~0.95
+→ Check OnAttackAnimationComplete event exists
+
+Transitions not smooth:
+→ Reduce Transition Duration to 0.1-0.2
+→ Check animation poses are compatible
