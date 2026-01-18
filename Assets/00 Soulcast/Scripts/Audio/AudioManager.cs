@@ -1,4 +1,5 @@
 using UnityEngine;
+using System.Collections;
 
 namespace Soulcast.Audio
 {
@@ -99,6 +100,45 @@ namespace Soulcast.Audio
             musicSource.clip = clip;
             musicSource.loop = loop;
             musicSource.Play();
+        }
+
+        public void PlayMusicWithFade(AudioClip clip, float fadeDuration = 2f, bool loop = true)
+        {
+            if (musicSource == null || clip == null) return;
+
+            if (musicSource.clip == clip && musicSource.isPlaying)
+                return;
+
+            StartCoroutine(FadeMusic(clip, fadeDuration, loop));
+        }
+
+        private IEnumerator FadeMusic(AudioClip newClip, float fadeDuration, bool loop)
+        {
+            float startVolume = musicSource.volume;
+
+            if (musicSource.isPlaying)
+            {
+                while (musicSource.volume > 0)
+                {
+                    musicSource.volume -= startVolume * Time.deltaTime / (fadeDuration * 0.5f);
+                    yield return null;
+                }
+
+                musicSource.Stop();
+            }
+
+            musicSource.clip = newClip;
+            musicSource.loop = loop;
+            musicSource.volume = 0f;
+            musicSource.Play();
+
+            while (musicSource.volume < startVolume)
+            {
+                musicSource.volume += startVolume * Time.deltaTime / (fadeDuration * 0.5f);
+                yield return null;
+            }
+
+            musicSource.volume = startVolume;
         }
 
         public void StopMusic()

@@ -1,0 +1,72 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 88639aaaf59907d4b8685c7346963b47, type: 3}
+  m_Name: Water or Mud
+  m_EditorClassIdentifier: Assembly-CSharp::Soulcast.Audio.SurfaceTypeData
+  surfaceType: 7
+  physicMaterial: {fileID: 0}
+  bareFootClips:
+    softClips:
+    - {fileID: 8300000, guid: 875ee4b4198cea04e8eb141f490607a1, type: 3}
+    - {fileID: 8300000, guid: 2a3e5d21569e20a4fa2d41967c305c0a, type: 3}
+    - {fileID: 8300000, guid: dabe0a91f55d8a14eb5942eea86e784e, type: 3}
+    - {fileID: 8300000, guid: 361168a5e0476c64db33da0bff02b38b, type: 3}
+    - {fileID: 8300000, guid: 4afb7d4e0dbb1fb4f851cfc7b51d9baa, type: 3}
+    mediumClips:
+    - {fileID: 8300000, guid: a6b65e50278d8d74d89fe8d4ba83c00c, type: 3}
+    - {fileID: 8300000, guid: f0955abd0cb41bf499e02548ce016534, type: 3}
+    - {fileID: 8300000, guid: 1ad85a269fafb9c47b4f1c9591c21b32, type: 3}
+    - {fileID: 8300000, guid: 6da847b4f841c7744890a3dba086ff43, type: 3}
+    - {fileID: 8300000, guid: 98b6edb3580b98347a9bc223338d4799, type: 3}
+    hardClips:
+    - {fileID: 8300000, guid: 7f44411ff8d9f6f45aaed6eb0921f068, type: 3}
+    - {fileID: 8300000, guid: 89721f1f07a679740924b379d0df2248, type: 3}
+    - {fileID: 8300000, guid: e47d6afb65ecfe443a490ce990897ee8, type: 3}
+    - {fileID: 8300000, guid: d50b6107ef995c949a85198a3f9c8e3a, type: 3}
+    - {fileID: 8300000, guid: 9c88c65e55260d241a27c531834dc5a6, type: 3}
+    jumpClips:
+    - {fileID: 8300000, guid: db300be4dc1939a42ae063604940401c, type: 3}
+    - {fileID: 8300000, guid: c658d8888ab295944b8dd834bb413408, type: 3}
+    landClips:
+    - {fileID: 8300000, guid: 6f030ff89b4731c45a0b6da3d5a0395d, type: 3}
+    - {fileID: 8300000, guid: 1eeeccac6c3bd1a41bae0810eb1794a2, type: 3}
+    scuffClips:
+    - {fileID: 8300000, guid: 37e63524ff2985e4eb6fd1ad4a68aafb, type: 3}
+    - {fileID: 8300000, guid: 47ea050dec90e8e43913176cf75aa8dc, type: 3}
+  shoeClips:
+    softClips:
+    - {fileID: 8300000, guid: c0eed7b6c1ef7474da4c0569593f49a5, type: 3}
+    - {fileID: 8300000, guid: 481f0a89f373c6f4e89ed7f2c2721f38, type: 3}
+    - {fileID: 8300000, guid: cab374f9d71619d48a8072a169369ab5, type: 3}
+    - {fileID: 8300000, guid: 3235dfaf333ce43409ebe6fde2d2b96a, type: 3}
+    - {fileID: 8300000, guid: d033d8bcfd40a324bbd961d2a3614940, type: 3}
+    mediumClips:
+    - {fileID: 8300000, guid: e2f69c05e3679e64280159892c3e56e4, type: 3}
+    - {fileID: 8300000, guid: f310128b39188c044ac0373628278c34, type: 3}
+    - {fileID: 8300000, guid: bbb74406405140f4d9c2d0f6c45f983b, type: 3}
+    - {fileID: 8300000, guid: d66d47df7a0459c47a1dae2a32464c29, type: 3}
+    - {fileID: 8300000, guid: 774ab3a5b3b2c714e8b700c5c0055474, type: 3}
+    hardClips:
+    - {fileID: 8300000, guid: c8b2a0bf891abbc4cb8ef42bd236cd78, type: 3}
+    - {fileID: 8300000, guid: 59eb3a80c844404408a77802cb3f8af9, type: 3}
+    - {fileID: 8300000, guid: 2e9b2b4543438724abedd9dc1856b08f, type: 3}
+    - {fileID: 8300000, guid: ffdf85195e1155646956e9ccbf02faab, type: 3}
+    - {fileID: 8300000, guid: a72fe3e6bab0208479439a3a4acb5ec6, type: 3}
+    jumpClips:
+    - {fileID: 8300000, guid: db300be4dc1939a42ae063604940401c, type: 3}
+    - {fileID: 8300000, guid: c658d8888ab295944b8dd834bb413408, type: 3}
+    landClips:
+    - {fileID: 8300000, guid: 6f030ff89b4731c45a0b6da3d5a0395d, type: 3}
+    - {fileID: 8300000, guid: 1eeeccac6c3bd1a41bae0810eb1794a2, type: 3}
+    scuffClips:
+    - {fileID: 8300000, guid: 37e63524ff2985e4eb6fd1ad4a68aafb, type: 3}
+    - {fileID: 8300000, guid: 47ea050dec90e8e43913176cf75aa8dc, type: 3}

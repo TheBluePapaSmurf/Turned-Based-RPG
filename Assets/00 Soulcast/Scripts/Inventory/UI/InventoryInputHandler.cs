@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using Soulcast.Audio;
 
 namespace Soulcast.Inventory.UI
 {
@@ -81,6 +82,11 @@ namespace Soulcast.Inventory.UI
         private void OnInventoryOpened()
         {
             Time.timeScale = 0f;
+
+            if (UIInventorySound.Instance != null)
+            {
+                UIInventorySound.Instance.PlayInventoryOpen();
+            }
             
             if (InventoryUI.Instance != null)
             {
@@ -91,6 +97,11 @@ namespace Soulcast.Inventory.UI
         private void OnInventoryClosed()
         {
             Time.timeScale = 1f;
+
+            if (UIInventorySound.Instance != null)
+            {
+                UIInventorySound.Instance.PlayInventoryClose();
+            }
         }
 
         public bool IsInventoryOpen => isInventoryOpen;

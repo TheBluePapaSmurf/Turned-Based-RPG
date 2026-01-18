@@ -2,6 +2,7 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using Soulcast.Combat.Monsters;
 using Soulcast.Combat.Data;
+using Soulcast.Audio;
 
 namespace Soulcast.Inventory.UI
 {
@@ -103,6 +104,11 @@ namespace Soulcast.Inventory.UI
             if (success)
             {
                 Debug.Log($"[RuneEquipManager] Equipped {rune.RuneName} to {monster.MonsterName} in slot {rune.Slot}");
+
+                if (UIInventorySound.Instance != null)
+                {
+                    UIInventorySound.Instance.PlayRuneEquip();
+                }
                 
                 if (runePanel != null)
                 {
@@ -138,6 +144,11 @@ namespace Soulcast.Inventory.UI
             if (success)
             {
                 Debug.Log($"[RuneEquipManager] Unequipped {equippedRune.RuneName} from {selectedMonster.MonsterName} slot {slot}");
+
+                if (UIInventorySound.Instance != null)
+                {
+                    UIInventorySound.Instance.PlayRuneUnequip();
+                }
                 
                 if (runePanel != null)
                 {

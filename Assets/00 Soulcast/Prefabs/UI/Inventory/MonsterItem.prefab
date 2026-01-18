@@ -308,6 +308,7 @@ GameObject:
   - component: {fileID: 3522189306961585151}
   - component: {fileID: 8582495608830356582}
   - component: {fileID: 4320496274657910961}
+  - component: {fileID: 2592513101956772804}
   m_Layer: 0
   m_Name: MonsterItem
   m_TagString: Untagged
@@ -420,7 +421,19 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 3522189306961585151}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 2592513101956772804}
+        m_TargetAssemblyTypeName: Soulcast.Audio.UIButtonSound, Assembly-CSharp
+        m_MethodName: SetClickSound
+        m_Mode: 2
+        m_Arguments:
+          m_ObjectArgument: {fileID: 8300000, guid: e8038b7b607b9d54089d897aa1995954, type: 3}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.AudioClip, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!114 &4320496274657910961
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -438,6 +451,23 @@ MonoBehaviour:
   levelText: {fileID: 147449432810895522}
   starsContainer: {fileID: 5325956858296791602}
   starPrefab: {fileID: 5473873715617949625, guid: e94ff5de6764e3a4ea0554c28bef2ca1, type: 3}
+--- !u!114 &2592513101956772804
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6786751742616583563}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b508f4e7edd12f9469ba97c8cc0c24c6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Soulcast.Audio.UIButtonSound
+  hoverSound: {fileID: 0}
+  clickSound: {fileID: 8300000, guid: e8038b7b607b9d54089d897aa1995954, type: 3}
+  hoverVolume: 1
+  clickVolume: 1
+  playOnlyWhenInteractable: 1
 --- !u!1 &7743548173687105882
 GameObject:
   m_ObjectHideFlags: 0
