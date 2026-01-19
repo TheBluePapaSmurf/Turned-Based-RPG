@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using Soulcast.Combat.QTE;
 
 namespace Soulcast.Combat.Data
 {
@@ -130,7 +131,7 @@ namespace Soulcast.Combat.Data
 
         [Header("QTE Configuration")]
         [SerializeField] private bool requiresQTE = false;
-        [SerializeField] private string qteType = "None";
+        [SerializeField] private QTEType qteType = QTEType.None;
         [Range(1, 5)] [SerializeField] private int qteDifficulty = 1;
         [SerializeField] private float qteTimeLimit = 2f;
 
@@ -155,7 +156,7 @@ namespace Soulcast.Combat.Data
         public int EnergyRegenPerTurn => energyRegenPerTurn;
         public List<SkillEffect> Effects => effects;
         public bool RequiresQTE => requiresQTE;
-        public string QteType => qteType;
+        public QTEType QteType => qteType;
         public int QteDifficulty => qteDifficulty;
         public float QteTimeLimit => qteTimeLimit;
         public Sprite Icon => icon;
@@ -206,11 +207,40 @@ namespace Soulcast.Combat.Data
             if (skillType == SkillType.Passive)
             {
                 energyCost = 0;
+                requiresQTE = false;
             }
 
             if (skillType == SkillType.Basic)
             {
                 energyCost = 0;
+            }
+
+            if (!requiresQTE)
+            {
+                qteType = QTEType.None;
+            }
+            else if (qteType == QTEType.None && requiresQTE)
+            {
+                qteType = QTEType.Tapping;
+            }
+
+            if (requiresQTE)
+            {
+                switch (skillType)
+                {
+                    case SkillType.Basic:
+                        qteDifficulty = Mathf.Clamp(qteDifficulty, 1, 2);
+                        qteTimeLimit = Mathf.Max(qteTimeLimit, 2f);
+                        break;
+                    case SkillType.Normal:
+                        qteDifficulty = Mathf.Clamp(qteDifficulty, 1, 3);
+                        qteTimeLimit = Mathf.Max(qteTimeLimit, 2.5f);
+                        break;
+                    case SkillType.Special:
+                        qteDifficulty = Mathf.Clamp(qteDifficulty, 2, 5);
+                        qteTimeLimit = Mathf.Max(qteTimeLimit, 3f);
+                        break;
+                }
             }
         }
 

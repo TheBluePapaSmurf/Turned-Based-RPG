@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Soulcast.Combat.Data;
 using Soulcast.Combat.Monsters;
+using Soulcast.Combat.QTE;
 using UnityEngine;
 
 namespace Soulcast.Combat.Core
@@ -262,8 +263,10 @@ namespace Soulcast.Combat.Core
             {
                 if (skill.RangeType == SkillRangeType.Melee && targetPosition.HasValue)
                 {
+                    Debug.Log($"[ExecuteAction] Starting move to target: {targetPosition.Value}");
                     yield return StartCoroutine(caster.AnimationController.MoveToTargetCoroutine(targetPosition.Value));
                     yield return new WaitForSeconds(0.15f);
+                    Debug.Log($"[ExecuteAction] Move to target complete");
                 }
 
                 if (targetPosition.HasValue)
@@ -271,10 +274,20 @@ namespace Soulcast.Combat.Core
                     caster.AnimationController.SetTargetPosition(targetPosition.Value);
                 }
 
+                Debug.Log($"[ExecuteAction] Starting attack animation for skill: {skill.SkillName}");
                 yield return StartCoroutine(caster.AnimationController.ExecuteAttackAnimationCoroutine(skill));
+                Debug.Log($"[ExecuteAction] Attack animation complete");
             }
 
-            var result = SkillExecutor.ExecuteSkill(caster, skill, targets);
+            Debug.Log($"[ExecuteAction] About to call ExecuteSkillWithQTE for skill: {skill.SkillName}, RequiresQTE: {skill.RequiresQTE}");
+            SkillExecutionResult result = null;
+            yield return StartCoroutine(SkillExecutorWithQTE.ExecuteSkillWithQTE(
+                caster, 
+                skill, 
+                targets, 
+                (executionResult) => { result = executionResult; }
+            ));
+            Debug.Log($"[ExecuteAction] ExecuteSkillWithQTE complete");
 
             List<Coroutine> deathCoroutines = new List<Coroutine>();
             foreach (var target in targets)
@@ -296,7 +309,7 @@ namespace Soulcast.Combat.Core
                 yield return coroutine;
             }
 
-            if (!result.WasSuccess)
+            if (result != null && !result.WasSuccess)
             {
                 Debug.Log($"Skill uitvoering mislukt: {result.FailReason}\")");
             }

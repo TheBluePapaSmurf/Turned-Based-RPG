@@ -1,67 +1,89 @@
 using UnityEditor;
 using UnityEngine;
 using Soulcast.Combat.Data;
+using Soulcast.Combat.QTE;
 
 namespace Soulcast.Combat.Editor
 {
     [CustomEditor(typeof(SkillData))]
     public class SkillDataEditor : UnityEditor.Editor
     {
+        private SerializedProperty skillIdProp;
+        private SerializedProperty skillNameProp;
+        private SerializedProperty skillTypeProp;
+        private SerializedProperty descriptionProp;
+        private SerializedProperty targetTypeProp;
+        private SerializedProperty numberOfTargetsProp;
+        private SerializedProperty rangeTypeProp;
+        private SerializedProperty energyCostProp;
+        private SerializedProperty energyRegenPerTurnProp;
+        private SerializedProperty effectsProp;
+        private SerializedProperty requiresQTEProp;
+        private SerializedProperty qteTypeProp;
+        private SerializedProperty qteDifficultyProp;
+        private SerializedProperty qteTimeLimitProp;
+        private SerializedProperty iconProp;
+        private SerializedProperty skillEffectPrefabProp;
+        private SerializedProperty castSoundProp;
+        private SerializedProperty impactSoundProp;
+        private SerializedProperty passiveTriggerProp;
+        private SerializedProperty hpThresholdPercentProp;
+
+        private bool showQTESettings = true;
+        private bool showVisualsAudio = true;
+        private bool showPassiveSettings = true;
+
+        private void OnEnable()
+        {
+            skillIdProp = serializedObject.FindProperty("skillId");
+            skillNameProp = serializedObject.FindProperty("skillName");
+            skillTypeProp = serializedObject.FindProperty("skillType");
+            descriptionProp = serializedObject.FindProperty("description");
+            targetTypeProp = serializedObject.FindProperty("targetType");
+            numberOfTargetsProp = serializedObject.FindProperty("numberOfTargets");
+            rangeTypeProp = serializedObject.FindProperty("rangeType");
+            energyCostProp = serializedObject.FindProperty("energyCost");
+            energyRegenPerTurnProp = serializedObject.FindProperty("energyRegenPerTurn");
+            effectsProp = serializedObject.FindProperty("effects");
+            requiresQTEProp = serializedObject.FindProperty("requiresQTE");
+            qteTypeProp = serializedObject.FindProperty("qteType");
+            qteDifficultyProp = serializedObject.FindProperty("qteDifficulty");
+            qteTimeLimitProp = serializedObject.FindProperty("qteTimeLimit");
+            iconProp = serializedObject.FindProperty("icon");
+            skillEffectPrefabProp = serializedObject.FindProperty("skillEffectPrefab");
+            castSoundProp = serializedObject.FindProperty("castSound");
+            impactSoundProp = serializedObject.FindProperty("impactSound");
+            passiveTriggerProp = serializedObject.FindProperty("passiveTrigger");
+            hpThresholdPercentProp = serializedObject.FindProperty("hpThresholdPercent");
+        }
+
         public override void OnInspectorGUI()
         {
             serializedObject.Update();
 
             SkillData skillData = (SkillData)target;
+            SkillType currentSkillType = (SkillType)skillTypeProp.enumValueIndex;
+            bool isPassive = currentSkillType == SkillType.Passive;
 
-            DrawBasicInfo();
-            EditorGUILayout.Space(10);
-
-            DrawSkillConfiguration();
-            EditorGUILayout.Space(10);
-
-            DrawEffects();
-            EditorGUILayout.Space(10);
-
-            DrawQTESettings();
-            EditorGUILayout.Space(10);
-
-            DrawVisualAndAudio();
-            EditorGUILayout.Space(10);
-
-            DrawPassiveSettings();
-
-            serializedObject.ApplyModifiedProperties();
-        }
-
-        private void DrawBasicInfo()
-        {
-            EditorGUILayout.LabelField("Basic Information", EditorStyles.boldLabel);
-            EditorGUI.indentLevel++;
-
-            EditorGUILayout.PropertyField(serializedObject.FindProperty("skillId"));
-            EditorGUILayout.PropertyField(serializedObject.FindProperty("skillName"));
-            EditorGUILayout.PropertyField(serializedObject.FindProperty("skillType"));
-            EditorGUILayout.PropertyField(serializedObject.FindProperty("description"));
-
-            EditorGUI.indentLevel--;
-        }
-
-        private void DrawSkillConfiguration()
-        {
             EditorGUILayout.LabelField("Skill Configuration", EditorStyles.boldLabel);
-            EditorGUI.indentLevel++;
+            EditorGUILayout.Space(5);
 
-            EditorGUILayout.PropertyField(serializedObject.FindProperty("targetType"));
-            EditorGUILayout.PropertyField(serializedObject.FindProperty("numberOfTargets"));
+            GUI.enabled = false;
+            EditorGUILayout.PropertyField(skillIdProp);
+            GUI.enabled = true;
+
+            EditorGUILayout.PropertyField(skillNameProp);
+            EditorGUILayout.PropertyField(skillTypeProp);
+            EditorGUILayout.PropertyField(descriptionProp);
+
+            EditorGUILayout.Space(10);
+            EditorGUILayout.LabelField("Targeting", EditorStyles.boldLabel);
+            EditorGUILayout.PropertyField(targetTypeProp);
+            EditorGUILayout.PropertyField(numberOfTargetsProp);
             
-            SerializedProperty skillTypeProp = serializedObject.FindProperty("skillType");
-            SkillType skillType = (SkillType)skillTypeProp.enumValueIndex;
-            
-            if (skillType != SkillType.Passive)
+            if (!isPassive)
             {
                 EditorGUILayout.Space(5);
-                EditorGUILayout.LabelField("Combat Animation", EditorStyles.miniBoldLabel);
-                SerializedProperty rangeTypeProp = serializedObject.FindProperty("rangeType");
                 EditorGUILayout.PropertyField(rangeTypeProp, new GUIContent("Range Type"));
                 
                 SkillRangeType rangeType = (SkillRangeType)rangeTypeProp.enumValueIndex;
@@ -70,85 +92,151 @@ namespace Soulcast.Combat.Editor
                         ? "Ranged: Monster blijft op positie staan tijdens attack" 
                         : "Melee: Monster loopt naar target, valt aan en keert terug naar spawn positie",
                     MessageType.Info);
-                EditorGUILayout.Space(5);
             }
 
-            if (skillType != SkillType.Passive)
-            {
-                EditorGUILayout.PropertyField(serializedObject.FindProperty("energyCost"));
-            }
+            EditorGUILayout.Space(10);
+            EditorGUILayout.LabelField("Energy", EditorStyles.boldLabel);
+            
+            GUI.enabled = !isPassive && currentSkillType != SkillType.Basic;
+            EditorGUILayout.PropertyField(energyCostProp);
+            GUI.enabled = true;
+            
+            EditorGUILayout.PropertyField(energyRegenPerTurnProp);
 
-            EditorGUILayout.PropertyField(serializedObject.FindProperty("energyRegenPerTurn"));
-
-            EditorGUI.indentLevel--;
-        }
-
-        private void DrawEffects()
-        {
+            EditorGUILayout.Space(10);
             EditorGUILayout.LabelField("Effects", EditorStyles.boldLabel);
-            EditorGUI.indentLevel++;
+            EditorGUILayout.PropertyField(effectsProp);
 
-            SerializedProperty effectsProp = serializedObject.FindProperty("effects");
-            EditorGUILayout.PropertyField(effectsProp, true);
-
-            EditorGUI.indentLevel--;
-        }
-
-        private void DrawQTESettings()
-        {
-            EditorGUILayout.LabelField("QTE Settings", EditorStyles.boldLabel);
-            EditorGUI.indentLevel++;
-
-            SerializedProperty requiresQTEProp = serializedObject.FindProperty("requiresQTE");
-            EditorGUILayout.PropertyField(requiresQTEProp);
-
-            if (requiresQTEProp.boolValue)
+            if (!isPassive)
             {
-                EditorGUI.indentLevel++;
-                EditorGUILayout.PropertyField(serializedObject.FindProperty("qteType"));
-                EditorGUILayout.PropertyField(serializedObject.FindProperty("qteDifficulty"));
-                EditorGUILayout.PropertyField(serializedObject.FindProperty("qteTimeLimit"));
-                EditorGUI.indentLevel--;
-            }
-
-            EditorGUI.indentLevel--;
-        }
-
-        private void DrawVisualAndAudio()
-        {
-            EditorGUILayout.LabelField("Visual & Audio", EditorStyles.boldLabel);
-            EditorGUI.indentLevel++;
-
-            EditorGUILayout.PropertyField(serializedObject.FindProperty("icon"));
-            EditorGUILayout.PropertyField(serializedObject.FindProperty("skillEffectPrefab"));
-            EditorGUILayout.PropertyField(serializedObject.FindProperty("castSound"));
-            EditorGUILayout.PropertyField(serializedObject.FindProperty("impactSound"));
-
-            EditorGUI.indentLevel--;
-        }
-
-        private void DrawPassiveSettings()
-        {
-            SerializedProperty skillTypeProp = serializedObject.FindProperty("skillType");
-            SkillType skillType = (SkillType)skillTypeProp.enumValueIndex;
-
-            if (skillType == SkillType.Passive)
-            {
-                EditorGUILayout.LabelField("Passive Settings", EditorStyles.boldLabel);
-                EditorGUI.indentLevel++;
-
-                SerializedProperty passiveTriggerProp = serializedObject.FindProperty("passiveTrigger");
-                EditorGUILayout.PropertyField(passiveTriggerProp);
-
-                PassiveTriggerType trigger = (PassiveTriggerType)passiveTriggerProp.enumValueIndex;
-
-                if (trigger == PassiveTriggerType.WhenHPHigh || trigger == PassiveTriggerType.WhenHPLow)
+                EditorGUILayout.Space(10);
+                showQTESettings = EditorGUILayout.BeginFoldoutHeaderGroup(showQTESettings, "QTE Configuration");
+                
+                if (showQTESettings)
                 {
-                    EditorGUILayout.PropertyField(serializedObject.FindProperty("hpThresholdPercent"));
-                }
+                    EditorGUI.indentLevel++;
+                    
+                    EditorGUILayout.PropertyField(requiresQTEProp, new GUIContent("Requires QTE"));
 
+                    if (requiresQTEProp.boolValue)
+                    {
+                        EditorGUILayout.Space(5);
+                        
+                        EditorGUILayout.BeginVertical(EditorStyles.helpBox);
+                        
+                        EditorGUILayout.PropertyField(qteTypeProp, new GUIContent("QTE Type"));
+                        
+                        QTEType selectedQTEType = (QTEType)qteTypeProp.enumValueIndex;
+                        
+                        if (selectedQTEType != QTEType.None)
+                        {
+                            EditorGUILayout.Space(3);
+                            
+                            EditorGUILayout.PropertyField(qteDifficultyProp, new GUIContent("Difficulty"));
+                            
+                            string difficultyLabel = qteDifficultyProp.intValue switch
+                            {
+                                1 => "Tutorial/Easy",
+                                2 => "Normal",
+                                3 => "Intermediate",
+                                4 => "Hard",
+                                5 => "Expert/Ultimate",
+                                _ => "Custom"
+                            };
+                            EditorGUILayout.LabelField("   " + difficultyLabel, EditorStyles.miniLabel);
+                            
+                            EditorGUILayout.PropertyField(qteTimeLimitProp, new GUIContent("Time Limit (seconds)"));
+                            
+                            EditorGUILayout.Space(5);
+                            EditorGUILayout.HelpBox(GetQTEDescription(selectedQTEType), MessageType.Info);
+                            
+                            string recommendedSettings = GetRecommendedSettings(currentSkillType);
+                            if (!string.IsNullOrEmpty(recommendedSettings))
+                            {
+                                EditorGUILayout.HelpBox(recommendedSettings, MessageType.None);
+                            }
+                        }
+                        else
+                        {
+                            EditorGUILayout.HelpBox("Select a QTE Type to enable QTE for this skill.", MessageType.Warning);
+                        }
+                        
+                        EditorGUILayout.EndVertical();
+                    }
+                    else
+                    {
+                        EditorGUILayout.HelpBox("This skill will execute without a QTE challenge.", MessageType.Info);
+                    }
+                    
+                    EditorGUI.indentLevel--;
+                }
+                
+                EditorGUILayout.EndFoldoutHeaderGroup();
+            }
+
+            EditorGUILayout.Space(10);
+            showVisualsAudio = EditorGUILayout.BeginFoldoutHeaderGroup(showVisualsAudio, "Visuals & Audio");
+            
+            if (showVisualsAudio)
+            {
+                EditorGUI.indentLevel++;
+                EditorGUILayout.PropertyField(iconProp);
+                EditorGUILayout.PropertyField(skillEffectPrefabProp);
+                EditorGUILayout.PropertyField(castSoundProp);
+                EditorGUILayout.PropertyField(impactSoundProp);
                 EditorGUI.indentLevel--;
             }
+            
+            EditorGUILayout.EndFoldoutHeaderGroup();
+
+            if (isPassive)
+            {
+                EditorGUILayout.Space(10);
+                showPassiveSettings = EditorGUILayout.BeginFoldoutHeaderGroup(showPassiveSettings, "Passive Settings");
+                
+                if (showPassiveSettings)
+                {
+                    EditorGUI.indentLevel++;
+                    EditorGUILayout.PropertyField(passiveTriggerProp);
+                    
+                    PassiveTriggerType triggerType = (PassiveTriggerType)passiveTriggerProp.enumValueIndex;
+                    if (triggerType == PassiveTriggerType.WhenHPHigh || 
+                        triggerType == PassiveTriggerType.WhenHPLow)
+                    {
+                        EditorGUILayout.PropertyField(hpThresholdPercentProp);
+                    }
+                    
+                    EditorGUI.indentLevel--;
+                }
+                
+                EditorGUILayout.EndFoldoutHeaderGroup();
+            }
+
+            serializedObject.ApplyModifiedProperties();
+        }
+
+        private string GetQTEDescription(QTEType qteType)
+        {
+            return qteType switch
+            {
+                QTEType.Tapping => "Player must rapidly tap SPACE or click to fill the bar before time runs out. Fast-paced and simple.",
+                QTEType.Swiping => "Player must perform directional swipes in the correct sequence. Tests accuracy and timing.",
+                QTEType.Drawing => "Player must draw a specific shape (circle, triangle, square, star). Tests precision.",
+                QTEType.Shouting => "Player must hold SPACE or use microphone to 'shout'. Tests sustained input.",
+                QTEType.None => "No QTE selected.",
+                _ => "Unknown QTE type."
+            };
+        }
+
+        private string GetRecommendedSettings(SkillType skillType)
+        {
+            return skillType switch
+            {
+                SkillType.Basic => "Recommended: Difficulty 1-2, Time 2-3s\nBasic skills should have easy QTEs.",
+                SkillType.Normal => "Recommended: Difficulty 2-3, Time 2.5-3.5s\nNormal skills balance challenge and accessibility.",
+                SkillType.Special => "Recommended: Difficulty 3-5, Time 3-5s\nSpecial skills should have challenging QTEs with greater rewards.",
+                _ => ""
+            };
         }
     }
 }

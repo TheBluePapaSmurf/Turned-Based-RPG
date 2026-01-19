@@ -1,0 +1,50 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 70cb875a7664b234da1f7b79e43de64d, type: 3}
+  m_Name: MainQTEConfig
+  m_EditorClassIdentifier: Assembly-CSharp::Soulcast.Combat.QTE.QTEConfigData
+  qteMappings:
+  - qteType: 1
+    qtePrefab: {fileID: 7182315065151907371, guid: a6fedc2f6211c664098b9ccd0bf99cc7, type: 3}
+  - qteType: 2
+    qtePrefab: {fileID: 1009517096888938361, guid: 1ffd34178abfba043b1f1dccd97a467f, type: 3}
+  - qteType: 3
+    qtePrefab: {fileID: 5673237915345958528, guid: 48235b18ca834544b99a3c8ff8a881dc, type: 3}
+  - qteType: 4
+    qtePrefab: {fileID: 8829937400296630607, guid: 4f8d1c4c9c84a2741a78b354026db956, type: 3}
+  defaultTimeLimit: 2
+  defaultDifficulty: 1
+  perfectThreshold: 0.95
+  goodThreshold: 0.75
+  okThreshold: 0.5
+  perfectDamageMultiplier: 2
+  perfectHealMultiplier: 1.5
+  perfectBuffChanceMultiplier: 1.5
+  perfectDebuffChanceMultiplier: 1.5
+  goodDamageMultiplier: 1.5
+  goodHealMultiplier: 1.3
+  goodBuffChanceMultiplier: 1.3
+  goodDebuffChanceMultiplier: 1.3
+  okDamageMultiplier: 1.2
+  okHealMultiplier: 1.1
+  okBuffChanceMultiplier: 1.1
+  okDebuffChanceMultiplier: 1.1
+  failureDamageMultiplier: 0.5
+  failureHealMultiplier: 0.5
+  failureBuffChanceMultiplier: 0.5
+  failureDebuffChanceMultiplier: 0.5
+  timeoutDamageMultiplier: 0.7
+  timeoutHealMultiplier: 0.7
+  timeoutBuffChanceMultiplier: 0.7
+  timeoutDebuffChanceMultiplier: 0.7
+  refundEnergyOnTimeout: 1
+  energyRefundPercentage: 0.5
