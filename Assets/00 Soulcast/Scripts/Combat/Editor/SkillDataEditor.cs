@@ -22,14 +22,23 @@ namespace Soulcast.Combat.Editor
         private SerializedProperty qteTypeProp;
         private SerializedProperty qteDifficultyProp;
         private SerializedProperty qteTimeLimitProp;
+        private SerializedProperty qteMetaIdProp;
         private SerializedProperty iconProp;
         private SerializedProperty skillEffectPrefabProp;
         private SerializedProperty castSoundProp;
         private SerializedProperty impactSoundProp;
         private SerializedProperty passiveTriggerProp;
         private SerializedProperty hpThresholdPercentProp;
+        private SerializedProperty useCinematicProp;
+        private SerializedProperty cinematicIdProp;
+        private SerializedProperty targetBoneNameProp;
+        private SerializedProperty useCustomBlendDurationProp;
+        private SerializedProperty customBlendDurationProp;
+        private SerializedProperty useCameraShakeProp;
+        private SerializedProperty shakeAmplitudeProp;
 
         private bool showQTESettings = true;
+        private bool showCinematicSettings = true;
         private bool showVisualsAudio = true;
         private bool showPassiveSettings = true;
 
@@ -49,12 +58,20 @@ namespace Soulcast.Combat.Editor
             qteTypeProp = serializedObject.FindProperty("qteType");
             qteDifficultyProp = serializedObject.FindProperty("qteDifficulty");
             qteTimeLimitProp = serializedObject.FindProperty("qteTimeLimit");
+            qteMetaIdProp = serializedObject.FindProperty("qteMetaId");
             iconProp = serializedObject.FindProperty("icon");
             skillEffectPrefabProp = serializedObject.FindProperty("skillEffectPrefab");
             castSoundProp = serializedObject.FindProperty("castSound");
             impactSoundProp = serializedObject.FindProperty("impactSound");
             passiveTriggerProp = serializedObject.FindProperty("passiveTrigger");
             hpThresholdPercentProp = serializedObject.FindProperty("hpThresholdPercent");
+            useCinematicProp = serializedObject.FindProperty("useCinematic");
+            cinematicIdProp = serializedObject.FindProperty("cinematicId");
+            targetBoneNameProp = serializedObject.FindProperty("targetBoneName");
+            useCustomBlendDurationProp = serializedObject.FindProperty("useCustomBlendDuration");
+            customBlendDurationProp = serializedObject.FindProperty("customBlendDuration");
+            useCameraShakeProp = serializedObject.FindProperty("useCameraShake");
+            shakeAmplitudeProp = serializedObject.FindProperty("shakeAmplitude");
         }
 
         public override void OnInspectorGUI()
@@ -148,6 +165,14 @@ namespace Soulcast.Combat.Editor
                             EditorGUILayout.PropertyField(qteTimeLimitProp, new GUIContent("Time Limit (seconds)"));
                             
                             EditorGUILayout.Space(5);
+                            EditorGUILayout.PropertyField(qteMetaIdProp, new GUIContent("QTE Meta ID", "Unique ID voor animation events (bijv. 'Fireball_QTE1')"));
+                            
+                            if (string.IsNullOrEmpty(qteMetaIdProp.stringValue))
+                            {
+                                EditorGUILayout.HelpBox("⚠️ Meta ID is vereist voor Animation Event systeem. Gebruik formaat: <SkillName>_QTE", MessageType.Warning);
+                            }
+                            
+                            EditorGUILayout.Space(5);
                             EditorGUILayout.HelpBox(GetQTEDescription(selectedQTEType), MessageType.Info);
                             
                             string recommendedSettings = GetRecommendedSettings(currentSkillType);
@@ -166,6 +191,66 @@ namespace Soulcast.Combat.Editor
                     else
                     {
                         EditorGUILayout.HelpBox("This skill will execute without a QTE challenge.", MessageType.Info);
+                    }
+                    
+                    EditorGUI.indentLevel--;
+                }
+                
+                EditorGUILayout.EndFoldoutHeaderGroup();
+            }
+
+            if (!isPassive && requiresQTEProp.boolValue)
+            {
+                EditorGUILayout.Space(10);
+                showCinematicSettings = EditorGUILayout.BeginFoldoutHeaderGroup(showCinematicSettings, "Cinematic Configuration");
+                
+                if (showCinematicSettings)
+                {
+                    EditorGUI.indentLevel++;
+                    
+                    EditorGUILayout.PropertyField(useCinematicProp, new GUIContent("Use Cinematic"));
+
+                    if (useCinematicProp.boolValue)
+                    {
+                        EditorGUILayout.Space(5);
+                        
+                        EditorGUILayout.BeginVertical(EditorStyles.helpBox);
+                        
+                        EditorGUILayout.PropertyField(cinematicIdProp, new GUIContent("Cinematic Id"));
+                        
+                        if (string.IsNullOrEmpty(cinematicIdProp.stringValue))
+                        {
+                            EditorGUILayout.HelpBox("Specify a Cinematic ID configured in CinematicConfiguration asset.", MessageType.Warning);
+                        }
+                        
+                        EditorGUILayout.Space(3);
+                        EditorGUILayout.PropertyField(targetBoneNameProp, new GUIContent("Target Bone Name"));
+                        EditorGUILayout.LabelField("   Leave empty for root targeting (recommended)", EditorStyles.miniLabel);
+                        
+                        EditorGUILayout.Space(3);
+                        EditorGUILayout.PropertyField(useCustomBlendDurationProp, new GUIContent("Use Custom Blend Duration"));
+                        
+                        if (useCustomBlendDurationProp.boolValue)
+                        {
+                            EditorGUILayout.PropertyField(customBlendDurationProp, new GUIContent("Custom Blend Duration"));
+                        }
+                        
+                        EditorGUILayout.Space(3);
+                        EditorGUILayout.PropertyField(useCameraShakeProp, new GUIContent("Use Camera Shake"));
+                        
+                        if (useCameraShakeProp.boolValue)
+                        {
+                            EditorGUILayout.PropertyField(shakeAmplitudeProp, new GUIContent("Shake Amplitude"));
+                        }
+                        
+                        EditorGUILayout.Space(5);
+                        EditorGUILayout.HelpBox("Cinematic camera will activate during QTE execution. Configure camera settings in CinematicConfiguration asset.", MessageType.Info);
+                        
+                        EditorGUILayout.EndVertical();
+                    }
+                    else
+                    {
+                        EditorGUILayout.HelpBox("This skill will use the standard camera during QTE.", MessageType.Info);
                     }
                     
                     EditorGUI.indentLevel--;

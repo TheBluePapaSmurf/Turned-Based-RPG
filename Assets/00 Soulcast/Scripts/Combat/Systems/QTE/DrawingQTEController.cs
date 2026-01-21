@@ -220,6 +220,11 @@ namespace Soulcast.Combat.QTE
             }
         }
 
+        public override float GetCurrentScore()
+        {
+            return CalculateShapeAccuracy();
+        }
+
         protected override void OnQTEEnd()
         {
             if (touchPressAction != null)

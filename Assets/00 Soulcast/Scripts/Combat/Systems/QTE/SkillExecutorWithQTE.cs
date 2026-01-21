@@ -15,24 +15,51 @@ namespace Soulcast.Combat.QTE
             List<CombatantController> targets,
             Action<SkillExecutionResult> onComplete)
         {
-            Debug.Log($"[SkillExecutorWithQTE] ENTERED - Skill: {skill.SkillName}, RequiresQTE: {skill.RequiresQTE}, QTEManager.Instance: {(QTEManager.Instance != null ? "EXISTS" : "NULL")}");
+            Debug.Log($"[SkillExecutorWithQTE] ENTERED - Skill: {skill.SkillName}, RequiresQTE: {skill.RequiresQTE}");
 
             QTEOutcome qteOutcome = null;
-            bool qteCompleted = false;
+            bool animationCompleted = false;
 
-            if (skill.RequiresQTE && QTEManager.Instance != null)
+            if (skill.RequiresQTE && QTEManager.Instance != null && caster.AnimationController != null)
             {
-                Debug.Log($"[SkillExecutorWithQTE] Calling QTEManager.StartQTE for skill: {skill.SkillName}");
-                QTEManager.Instance.StartQTE(skill, (outcome) =>
+                Debug.Log($"[SkillExecutorWithQTE] Starting animation with QTE for skill: {skill.SkillName}");
+                
+                Action onAnimComplete = () =>
                 {
-                    Debug.Log($"[SkillExecutorWithQTE] QTE Callback received - Result: {outcome.Result}");
-                    qteOutcome = outcome;
-                    qteCompleted = true;
-                });
+                    animationCompleted = true;
+                    Debug.Log($"[SkillExecutorWithQTE] Animation completed callback");
+                };
 
-                Debug.Log($"[SkillExecutorWithQTE] Waiting for QTE to complete...");
-                yield return new UnityEngine.WaitUntil(() => qteCompleted);
-                Debug.Log($"[SkillExecutorWithQTE] QTE completed!");
+                caster.AnimationController.SetAnimationCompleteCallback(onAnimComplete);
+                caster.AnimationController.StartAttackAnimationWithCallback(skill);
+
+                Debug.Log($"[SkillExecutorWithQTE] Waiting for animation to complete...");
+                yield return new WaitUntil(() => animationCompleted);
+                Debug.Log($"[SkillExecutorWithQTE] Animation completed!");
+
+                QTESession session = QTEManager.Instance.CurrentSession;
+                if (session != null && session.CurrentScore >= 0)
+                {
+                    float performanceScore = session.CurrentScore;
+                    QTEResult qteResult = performanceScore >= 0.5f ? QTEResult.Success : QTEResult.Fail;
+                    
+                    QTEConfigData[] configs = Resources.FindObjectsOfTypeAll<QTEConfigData>();
+                    if (configs.Length > 0)
+                    {
+                        qteOutcome = configs[0].CalculateOutcome(qteResult, performanceScore, skill.EnergyCost);
+                        Debug.Log($"[SkillExecutorWithQTE] QTE outcome calculated - Score: {performanceScore:F2}, Multiplier: {qteOutcome.DamageMultiplier:F2}");
+                    }
+                    else
+                    {
+                        Debug.LogWarning($"[SkillExecutorWithQTE] No QTEConfigData found!");
+                        qteOutcome = new QTEOutcome(QTEResult.Success, 1f, 1f, 1f, 1f, 0, 1f);
+                    }
+                }
+                else
+                {
+                    Debug.LogWarning($"[SkillExecutorWithQTE] QTE session was null or invalid, using default outcome");
+                    qteOutcome = new QTEOutcome(QTEResult.Success, 1f, 1f, 1f, 1f, 0, 1f);
+                }
 
                 if (qteOutcome != null && qteOutcome.EnergyRefund > 0)
                 {
@@ -41,7 +68,13 @@ namespace Soulcast.Combat.QTE
             }
             else
             {
-                Debug.Log($"[SkillExecutorWithQTE] No QTE required - creating default outcome");
+                Debug.Log($"[SkillExecutorWithQTE] No QTE required - playing animation normally");
+                
+                if (caster.AnimationController != null)
+                {
+                    yield return caster.AnimationController.ExecuteAttackAnimationCoroutine(skill);
+                }
+                
                 qteOutcome = new QTEOutcome(QTEResult.Success, 1f, 1f, 1f, 1f, 0, 1f);
             }
 

@@ -11,5 +11,6 @@ namespace Soulcast.Combat.QTE
         void OnSuccess(float performanceScore);
         void OnFail();
         void OnTimeout();
+        float GetCurrentScore();
     }
 }

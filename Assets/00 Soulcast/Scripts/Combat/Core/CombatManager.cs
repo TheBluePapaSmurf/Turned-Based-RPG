@@ -273,10 +273,6 @@ namespace Soulcast.Combat.Core
                 {
                     caster.AnimationController.SetTargetPosition(targetPosition.Value);
                 }
-
-                Debug.Log($"[ExecuteAction] Starting attack animation for skill: {skill.SkillName}");
-                yield return StartCoroutine(caster.AnimationController.ExecuteAttackAnimationCoroutine(skill));
-                Debug.Log($"[ExecuteAction] Attack animation complete");
             }
 
             Debug.Log($"[ExecuteAction] About to call ExecuteSkillWithQTE for skill: {skill.SkillName}, RequiresQTE: {skill.RequiresQTE}");

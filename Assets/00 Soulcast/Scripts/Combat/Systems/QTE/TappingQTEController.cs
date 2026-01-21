@@ -54,12 +54,12 @@ namespace Soulcast.Combat.QTE
         {
             if (!isActive) return;
 
-            float timeSinceLastTap = Time.time - lastTapTime;
+            float timeSinceLastTap = Time.unscaledTime - lastTapTime;
             
             if (timeSinceLastTap <= tapWindow)
             {
                 currentTaps++;
-                lastTapTime = Time.time;
+                lastTapTime = Time.unscaledTime;
                 UpdateUI();
 
                 if (currentTaps >= requiredTaps)
@@ -71,7 +71,7 @@ namespace Soulcast.Combat.QTE
             else
             {
                 currentTaps = 1;
-                lastTapTime = Time.time;
+                lastTapTime = Time.unscaledTime;
                 UpdateUI();
             }
         }
@@ -80,7 +80,7 @@ namespace Soulcast.Combat.QTE
         {
             if (!isActive) return;
 
-            float timeSinceLastTap = Time.time - lastTapTime;
+            float timeSinceLastTap = Time.unscaledTime - lastTapTime;
             if (timeSinceLastTap > tapWindow && currentTaps > 0)
             {
                 currentTaps = 0;
@@ -117,6 +117,12 @@ namespace Soulcast.Combat.QTE
             float timeUsed = GetElapsedTime();
             float timeScore = 1f - (timeUsed / timeLimit);
             return Mathf.Clamp01(timeScore);
+        }
+
+        public override float GetCurrentScore()
+        {
+            if (requiredTaps == 0) return 0f;
+            return Mathf.Clamp01((float)currentTaps / requiredTaps);
         }
 
         protected override void OnQTEEnd()

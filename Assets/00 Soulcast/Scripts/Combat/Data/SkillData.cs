@@ -130,10 +130,28 @@ namespace Soulcast.Combat.Data
         [SerializeField] private List<SkillEffect> effects = new List<SkillEffect>();
 
         [Header("QTE Configuration")]
+        [Tooltip("Bepaal of deze skill een QTE (Quick Time Event) vereist")]
         [SerializeField] private bool requiresQTE = false;
+        [Tooltip("Type QTE event voor deze skill")]
         [SerializeField] private QTEType qteType = QTEType.None;
         [Range(1, 5)] [SerializeField] private int qteDifficulty = 1;
         [SerializeField] private float qteTimeLimit = 2f;
+        [Tooltip("Unique Meta ID voor animation events (bijv. 'Fireball_QTE1')")]
+        [SerializeField] private string qteMetaId = "";
+
+        [Header("Cinematic Configuration")]
+        [Tooltip("Gebruik een cinematic camera tijdens deze skill")]
+        [SerializeField] private bool useCinematic = false;
+        [Tooltip("Unique ID van de cinematic (bijv. 'DragonBreath_CloseUp')")]
+        [SerializeField] private string cinematicId = "";
+        [Tooltip("Naam van de bone om op te focussen (leeg = root)")]
+        [SerializeField] private string targetBoneName = "";
+        [Tooltip("Custom blend duration voor deze cinematic")]
+        [SerializeField] private bool useCustomBlendDuration = false;
+        [SerializeField] [Range(0f, 2f)] private float customBlendDuration = 0.5f;
+        [Tooltip("Trigger camera shake bij impact")]
+        [SerializeField] private bool useCameraShake = false;
+        [SerializeField] [Range(0f, 5f)] private float shakeAmplitude = 1f;
 
         [Header("Visuals & Audio")]
         [SerializeField] private Sprite icon;
@@ -159,12 +177,19 @@ namespace Soulcast.Combat.Data
         public QTEType QteType => qteType;
         public int QteDifficulty => qteDifficulty;
         public float QteTimeLimit => qteTimeLimit;
+        public string QteMetaId => qteMetaId;
         public Sprite Icon => icon;
         public GameObject SkillEffectPrefab => skillEffectPrefab;
         public AudioClip CastSound => castSound;
         public AudioClip ImpactSound => impactSound;
         public PassiveTriggerType PassiveTrigger => passiveTrigger;
         public int HpThresholdPercent => hpThresholdPercent;
+        public bool UseCinematic => useCinematic;
+        public string CinematicId => cinematicId;
+        public string TargetBoneName => targetBoneName;
+        public float BlendDuration => useCustomBlendDuration ? customBlendDuration : 0.5f;
+        public bool UseCameraShake => useCameraShake;
+        public float ShakeAmplitude => shakeAmplitude;
 
         public string TriggerCondition
         {

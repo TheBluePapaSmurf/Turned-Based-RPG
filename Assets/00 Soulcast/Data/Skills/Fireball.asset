@@ -16,9 +16,10 @@ MonoBehaviour:
   skillName: Fireball
   skillType: 2
   description: "Vuur een krachtige vuurbal af die zware schade toebrengt aan \xE9\xE9n
-    vijand.\nHeeft 75% kans om Burn toe te passen voor 2 beurten."
+    vijand. Heeft 75% kans om Burn toe te passen voor 2 beurten."
   targetType: 0
   numberOfTargets: 1
+  rangeType: 0
   energyCost: 2
   energyRegenPerTurn: 0
   effects:
@@ -28,18 +29,31 @@ MonoBehaviour:
     scalingStat: 0
     baseChance: 80
     turnDuration: 0
+    canStack: 0
+    maxStacks: 1
   - effectType: 3
     statusEffect: 1
     scalingMultiplier: 0.8
     scalingStat: 0
     baseChance: 75
     turnDuration: 2
-  requiresQTE: 0
-  qteType: None
-  qteDifficulty: 1
-  qteTimeLimit: 2
+    canStack: 0
+    maxStacks: 1
+  requiresQTE: 1
+  qteType: 1
+  qteDifficulty: 2
+  qteTimeLimit: 3
+  qteMetaId: Fireball_QTE
+  useCinematic: 1
+  cinematicId: TestAction
+  targetBoneName: Head
+  useCustomBlendDuration: 0
+  customBlendDuration: 0.5
+  useCameraShake: 1
+  shakeAmplitude: 1.5
   icon: {fileID: 21300000, guid: c58c99394e54fb34e87946b3c44ec32b, type: 3}
   skillEffectPrefab: {fileID: 0}
   castSound: {fileID: 0}
   impactSound: {fileID: 0}
-  triggerCondition: 
+  passiveTrigger: 0
+  hpThresholdPercent: 50

@@ -188,6 +188,12 @@ namespace Soulcast.Combat.QTE
             return Mathf.Clamp01(timeScore);
         }
 
+        public override float GetCurrentScore()
+        {
+            if (requiredSwipes == null || requiredSwipes.Length == 0) return 0f;
+            return Mathf.Clamp01((float)currentSwipeIndex / requiredSwipes.Length);
+        }
+
         protected override void OnQTEEnd()
         {
             StartCoroutine(CleanupInputActions());

@@ -18,7 +18,7 @@ namespace Soulcast.Combat.QTE
             
             this.difficulty = difficulty;
             this.timeLimit = timeLimit;
-            startTime = Time.time;
+            startTime = Time.unscaledTime;
             isActive = true;
 
             Debug.Log($"[BaseQTEController] About to call OnQTEStart()");
@@ -55,7 +55,7 @@ namespace Soulcast.Combat.QTE
 
         protected float GetElapsedTime()
         {
-            return Time.time - startTime;
+            return Time.unscaledTime - startTime;
         }
 
         protected float GetRemainingTime()
@@ -66,6 +66,11 @@ namespace Soulcast.Combat.QTE
         protected float GetTimeProgress()
         {
             return Mathf.Clamp01(GetElapsedTime() / timeLimit);
+        }
+
+        public virtual float GetCurrentScore()
+        {
+            return 0f;
         }
 
         protected abstract void OnQTEStart();

@@ -168,6 +168,12 @@ namespace Soulcast.Combat.QTE
             return Mathf.Clamp01((timeScore + volumeScore) * 0.5f);
         }
 
+        public override float GetCurrentScore()
+        {
+            if (!useMicrophone) return 0f;
+            return Mathf.Clamp01(currentVolume / volumeThreshold);
+        }
+
         protected override void OnQTEEnd()
         {
             if (useMicrophone && Microphone.IsRecording(selectedDevice))

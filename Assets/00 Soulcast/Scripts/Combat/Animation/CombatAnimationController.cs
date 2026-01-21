@@ -27,6 +27,7 @@ namespace Soulcast.Combat.Animation
         
         private SkillData currentSkill;
         private Vector3 currentTargetPosition;
+        private Action onAnimationComplete;
 
         private static readonly int IdleHash = Animator.StringToHash("Idle");
         private static readonly int BasicHash = Animator.StringToHash("Basic");
@@ -386,6 +387,46 @@ namespace Soulcast.Combat.Animation
             {
                 effectController.PlayImpactSound(currentSkill);
             }
+        }
+
+        public void SetAnimationCompleteCallback(Action callback)
+        {
+            onAnimationComplete = callback;
+        }
+
+        public void StartAttackAnimationWithCallback(SkillData skill)
+        {
+            StartCoroutine(ExecuteAttackAnimationWithCallback(skill));
+        }
+
+        private IEnumerator ExecuteAttackAnimationWithCallback(SkillData skill)
+        {
+            currentSkill = skill;
+            
+            if (effectController != null)
+            {
+                effectController.SetCurrentSkill(skill, currentTargetPosition);
+            }
+            
+            int triggerHash = GetAnimationTriggerForSkill(skill);
+            animator.SetTrigger(triggerHash);
+            
+            yield return new WaitForSeconds(0.1f);
+
+            AnimatorStateInfo stateInfo = animator.GetCurrentAnimatorStateInfo(0);
+            float animationLength = stateInfo.length;
+
+            yield return new WaitForSeconds(animationLength);
+            
+            if (effectController != null)
+            {
+                effectController.ClearCurrentSkill();
+            }
+            
+            currentSkill = null;
+            
+            onAnimationComplete?.Invoke();
+            onAnimationComplete = null;
         }
     }
 }

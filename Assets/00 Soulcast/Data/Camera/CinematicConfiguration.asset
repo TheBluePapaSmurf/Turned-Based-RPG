@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 66b90cc9891bac84386e5e6f2eef5915, type: 3}
+  m_Name: CinematicConfiguration
+  m_EditorClassIdentifier: Assembly-CSharp::Soulcast.Combat.Cinematics.CinematicConfigData
+  cinematicMappings:
+  - cinematicId: TestAction
+    virtualCameraPrefab: {fileID: 2990011769915756209, guid: 874d95aea18f0084e9e6e9645d04e9c8, type: 3}
+    blendDuration: 0.5
+    cameraPriority: 100
+    fovOverride: 0
+    useShake: 1
+    shakeAmplitude: 1.5
+    shakeFrequency: 2.5
+  defaultBlendDuration: 0.5
+  defaultCameraPriority: 100
+  defaultCameraPriorityRestore: 10
+  defaultShakeAmplitude: 1
+  defaultShakeFrequency: 2
+  defaultShakeDuration: 0.3
+  fallbackBoneNames:
+  - Head
+  - Neck
+  - Chest
+  - Spine
+  - Hips
+  - Armature
