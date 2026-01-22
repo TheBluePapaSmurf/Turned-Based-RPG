@@ -122,6 +122,11 @@ namespace Soulcast.Combat.Data
         [SerializeField] private int numberOfTargets = 1;
         [SerializeField] private SkillRangeType rangeType = SkillRangeType.Ranged;
 
+        [Header("Multi-Hit Configuration")]
+        [Tooltip("Aantal keren dat deze skill damage/effects toepast (1 = single hit, 5 = vijf hits)")]
+        [Range(1, 10)]
+        [SerializeField] private int numberOfHits = 1;
+
         [Header("Energy")]
         [SerializeField] private int energyCost = 0;
         [SerializeField] private int energyRegenPerTurn = 0;
@@ -170,6 +175,7 @@ namespace Soulcast.Combat.Data
         public TargetType TargetType => targetType;
         public int NumberOfTargets => numberOfTargets;
         public SkillRangeType RangeType => rangeType;
+        public int NumberOfHits => numberOfHits;
         public int EnergyCost => energyCost;
         public int EnergyRegenPerTurn => energyRegenPerTurn;
         public List<SkillEffect> Effects => effects;
@@ -251,21 +257,8 @@ namespace Soulcast.Combat.Data
 
             if (requiresQTE)
             {
-                switch (skillType)
-                {
-                    case SkillType.Basic:
-                        qteDifficulty = Mathf.Clamp(qteDifficulty, 1, 2);
-                        qteTimeLimit = Mathf.Max(qteTimeLimit, 2f);
-                        break;
-                    case SkillType.Normal:
-                        qteDifficulty = Mathf.Clamp(qteDifficulty, 1, 3);
-                        qteTimeLimit = Mathf.Max(qteTimeLimit, 2.5f);
-                        break;
-                    case SkillType.Special:
-                        qteDifficulty = Mathf.Clamp(qteDifficulty, 2, 5);
-                        qteTimeLimit = Mathf.Max(qteTimeLimit, 3f);
-                        break;
-                }
+                qteDifficulty = Mathf.Clamp(qteDifficulty, 1, 5);
+                qteTimeLimit = Mathf.Max(qteTimeLimit, 0.5f);
             }
         }
 

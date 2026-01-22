@@ -15,6 +15,7 @@ namespace Soulcast.Combat.Editor
         private SerializedProperty targetTypeProp;
         private SerializedProperty numberOfTargetsProp;
         private SerializedProperty rangeTypeProp;
+        private SerializedProperty numberOfHitsProp;
         private SerializedProperty energyCostProp;
         private SerializedProperty energyRegenPerTurnProp;
         private SerializedProperty effectsProp;
@@ -51,6 +52,7 @@ namespace Soulcast.Combat.Editor
             targetTypeProp = serializedObject.FindProperty("targetType");
             numberOfTargetsProp = serializedObject.FindProperty("numberOfTargets");
             rangeTypeProp = serializedObject.FindProperty("rangeType");
+            numberOfHitsProp = serializedObject.FindProperty("numberOfHits");
             energyCostProp = serializedObject.FindProperty("energyCost");
             energyRegenPerTurnProp = serializedObject.FindProperty("energyRegenPerTurn");
             effectsProp = serializedObject.FindProperty("effects");
@@ -108,6 +110,17 @@ namespace Soulcast.Combat.Editor
                     rangeType == SkillRangeType.Ranged 
                         ? "Ranged: Monster blijft op positie staan tijdens attack" 
                         : "Melee: Monster loopt naar target, valt aan en keert terug naar spawn positie",
+                    MessageType.Info);
+            }
+
+            EditorGUILayout.Space(10);
+            EditorGUILayout.LabelField("Multi-Hit Configuration", EditorStyles.boldLabel);
+            EditorGUILayout.PropertyField(numberOfHitsProp, new GUIContent("Number of Hits"));
+            
+            if (numberOfHitsProp.intValue > 1)
+            {
+                EditorGUILayout.HelpBox(
+                    $"This skill will hit {numberOfHitsProp.intValue} times. All effects will be applied {numberOfHitsProp.intValue}x per target.",
                     MessageType.Info);
             }
 

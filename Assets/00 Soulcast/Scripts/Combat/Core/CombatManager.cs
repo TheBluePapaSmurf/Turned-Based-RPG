@@ -303,8 +303,11 @@ namespace Soulcast.Combat.Core
             {
                 if (skill.RangeType == SkillRangeType.Melee)
                 {
+                    Debug.Log($"[ExecuteAction] About to return to spawn position. Current timeScale: {Time.timeScale:F3}");
                     yield return new WaitForSeconds(0.2f);
+                    Debug.Log($"[ExecuteAction] Starting ReturnToSpawnPositionCoroutine...");
                     yield return StartCoroutine(caster.AnimationController.ReturnToSpawnPositionCoroutine());
+                    Debug.Log($"[ExecuteAction] ReturnToSpawnPositionCoroutine complete!");
                 }
                 else if (skill.RangeType == SkillRangeType.Ranged)
                 {

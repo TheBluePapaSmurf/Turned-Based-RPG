@@ -15,38 +15,47 @@ MonoBehaviour:
   skillId: SKILL_36409B1E43984AD189ACF1C4EFBDFA85
   skillName: Berserker Rampage
   skillType: 3
-  description: Attacks all enemies in a blind rage, dealing 3.5x ATK damage. 60%
-    chance to Stun enemies for 1 turn. When HP is below 50%, damage increases to
-    4.2x ATK.
+  description: Attacks all enemies 5 times in a blind rage, dealing 3.5x ATK damage.
+    30% chance to Stun enemies for 1 turn. When HP is below 50%, damage increases
+    to 4.2x ATK.
   targetType: 3
   numberOfTargets: 1
   rangeType: 1
+  numberOfHits: 5
   energyCost: 6
   energyRegenPerTurn: 0
   effects:
   - effectType: 0
     statusEffect: 0
-    scalingMultiplier: 3.5
+    scalingMultiplier: 0.7
     scalingStat: 0
     baseChance: 100
     turnDuration: 0
     canStack: 0
     maxStacks: 0
   - effectType: 3
-    statusEffect: 5
+    statusEffect: 15
     scalingMultiplier: 0
     scalingStat: 0
-    baseChance: 60
-    turnDuration: 0
+    baseChance: 30
+    turnDuration: 1
     canStack: 0
     maxStacks: 1
-  requiresQTE: 0
-  qteType: None
+  requiresQTE: 1
+  qteType: 1
   qteDifficulty: 1
-  qteTimeLimit: 2
+  qteTimeLimit: 1.5
+  qteMetaId: BerserkerRampage_QTE
+  useCinematic: 0
+  cinematicId: 
+  targetBoneName: 
+  useCustomBlendDuration: 0
+  customBlendDuration: 0.5
+  useCameraShake: 0
+  shakeAmplitude: 1
   icon: {fileID: 21300000, guid: 0e2e17e9c253ca744bfabc7c9a3fd373, type: 3}
   skillEffectPrefab: {fileID: 0}
   castSound: {fileID: 0}
-  impactSound: {fileID: 0}
+  impactSound: {fileID: 8300000, guid: 375d8888e2e71ac4aa3b41f472f64771, type: 3}
   passiveTrigger: 0
   hpThresholdPercent: 50

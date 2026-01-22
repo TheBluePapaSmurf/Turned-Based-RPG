@@ -15,12 +15,17 @@ namespace Soulcast.Combat.QTE
             List<CombatantController> targets,
             Action<SkillExecutionResult> onComplete)
         {
-            Debug.Log($"[SkillExecutorWithQTE] ENTERED - Skill: {skill.SkillName}, RequiresQTE: {skill.RequiresQTE}");
+            Debug.Log($"[SkillExecutorWithQTE] ENTERED - Skill: {skill.SkillName}, RequiresQTE: {skill.RequiresQTE}, Caster Team: {caster.Team}");
 
             QTEOutcome qteOutcome = null;
             bool animationCompleted = false;
 
-            if (skill.RequiresQTE && QTEManager.Instance != null && caster.AnimationController != null)
+            bool shouldExecuteQTE = skill.RequiresQTE 
+                && caster.Team == CombatTeam.Player 
+                && QTEManager.Instance != null 
+                && caster.AnimationController != null;
+
+            if (shouldExecuteQTE)
             {
                 Debug.Log($"[SkillExecutorWithQTE] Starting animation with QTE for skill: {skill.SkillName}");
                 
@@ -68,7 +73,14 @@ namespace Soulcast.Combat.QTE
             }
             else
             {
-                Debug.Log($"[SkillExecutorWithQTE] No QTE required - playing animation normally");
+                if (skill.RequiresQTE && caster.Team != CombatTeam.Player)
+                {
+                    Debug.Log($"[SkillExecutorWithQTE] QTE skill detected on Enemy team - executing without QTE");
+                }
+                else
+                {
+                    Debug.Log($"[SkillExecutorWithQTE] No QTE required - playing animation normally");
+                }
                 
                 if (caster.AnimationController != null)
                 {
@@ -108,7 +120,11 @@ namespace Soulcast.Combat.QTE
                 if (target == null || !target.IsAlive)
                     continue;
 
-                ApplySkillEffects(caster, target, skill, qteOutcome, result);
+                int hits = Mathf.Max(1, skill.NumberOfHits);
+                for (int i = 0; i < hits; i++)
+                {
+                    ApplySkillEffects(caster, target, skill, qteOutcome, result);
+                }
             }
 
             CombatEvents.RaiseSkillExecuted(caster, result);

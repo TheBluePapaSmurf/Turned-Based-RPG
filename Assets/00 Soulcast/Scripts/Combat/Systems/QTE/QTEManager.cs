@@ -3,6 +3,7 @@ using System.Collections;
 using UnityEngine;
 using Soulcast.Combat.Data;
 using Soulcast.Combat.Cinematics;
+using DG.Tweening;
 
 namespace Soulcast.Combat.QTE
 {
@@ -118,6 +119,14 @@ namespace Soulcast.Combat.QTE
 
         private void HandleQTECompleted(QTEOutcome outcome)
         {
+            Debug.Log($"[QTEManager] HandleQTECompleted called - Result: {outcome.Result}, Score: {outcome.PerformanceScore:F2}");
+            
+            if (currentSession != null)
+            {
+                Debug.Log($"[QTEManager] Active session detected: {currentSession.MetaId}, NOT ending session (waiting for QTE_END or QTE_COMPLETE)");
+                return;
+            }
+
             if (timeoutCoroutine != null)
             {
                 StopCoroutine(timeoutCoroutine);
@@ -135,7 +144,7 @@ namespace Soulcast.Combat.QTE
                 currentEnergyCost
             );
 
-            RestoreNormalTime();
+            RestoreNormalTimeInstant();
             StopCinematicIfActive();
             CleanupQTE();
 
@@ -176,6 +185,34 @@ namespace Soulcast.Combat.QTE
             currentEnergyCost = 0;
         }
 
+        private void CleanupCurrentQTE()
+        {
+            if (currentQTEController != null)
+            {
+                currentQTEController.OnQTECompleted -= HandleQTECompleted;
+            }
+
+            if (currentQTEInstance != null)
+            {
+                currentQTEInstance.transform.DOKill(true);
+                
+                foreach (Transform child in currentQTEInstance.transform)
+                {
+                    child.DOKill(true);
+                }
+                
+                GameObject instanceToDestroy = currentQTEInstance;
+                currentQTEInstance = null;
+                currentQTEController = null;
+                
+                Destroy(instanceToDestroy);
+            }
+            else
+            {
+                currentQTEController = null;
+            }
+        }
+
         public void CancelCurrentQTE()
         {
             if (!IsQTEActive)
@@ -192,7 +229,7 @@ namespace Soulcast.Combat.QTE
                 currentQTEController.OnQTECompleted -= HandleQTECompleted;
             }
 
-            RestoreNormalTime();
+            RestoreNormalTimeInstant();
             StopCinematicIfActive();
             CleanupQTE();
 
@@ -211,9 +248,15 @@ namespace Soulcast.Combat.QTE
 
             Debug.Log($"[QTEManager] QTE_BEGIN received - MetaId: {metaId}");
 
-            if (IsQTEActive || currentSession != null)
+            if (IsQTEActive)
             {
-                Debug.LogWarning($"[QTEManager] QTE already active (Instance: {currentQTEInstance != null}, Session: {currentSession != null}), ignoring QTE_BEGIN for {metaId}");
+                Debug.LogWarning($"[QTEManager] QTE UI already active, ignoring QTE_BEGIN for {metaId}");
+                return;
+            }
+            
+            if (currentSession != null && currentSession.MetaId != metaId)
+            {
+                Debug.LogWarning($"[QTEManager] Different QTE session active (Active: {currentSession.MetaId}, Requested: {metaId}), ignoring QTE_BEGIN");
                 return;
             }
 
@@ -224,47 +267,56 @@ namespace Soulcast.Combat.QTE
                 return;
             }
 
-            currentAnimator = casterTransform.GetComponentInChildren<Animator>();
-            Debug.Log($"[QTEManager] Animator gevonden: {(currentAnimator != null ? currentAnimator.name : "NULL")}");
-
-            AnimationClip currentClip = FindAnimationClipWithMetaId(currentAnimator, metaId);
-            if (currentClip == null)
+            bool isFirstHit = currentSession == null;
+            
+            if (isFirstHit)
             {
-                currentClip = GetCurrentAnimationClip(currentAnimator);
-            }
-            Debug.Log($"[QTEManager] Current AnimationClip: {(currentClip != null ? currentClip.name : "NULL")}");
+                currentAnimator = casterTransform.GetComponentInChildren<Animator>();
+                Debug.Log($"[QTEManager] Animator gevonden: {(currentAnimator != null ? currentAnimator.name : "NULL")}");
 
-            
-            float normalAnimationDuration = CalculateAnimationEventDuration(currentClip, metaId);
-            float desiredQTEDuration = skill.QteTimeLimit > 0 ? skill.QteTimeLimit : config.DefaultTimeLimit;
-            
-            Debug.Log($"[QTEManager] DEBUG - normalAnimationDuration: {normalAnimationDuration:F3}s, desiredQTEDuration: {desiredQTEDuration:F3}s");
-            
-            float calculatedSlowmoFactor = 1f;
-            if (enableSlowMotion && normalAnimationDuration > 0.01f)
-            {
-                calculatedSlowmoFactor = desiredQTEDuration / normalAnimationDuration;
-                calculatedSlowmoFactor = Mathf.Clamp(calculatedSlowmoFactor, 1f, 10f);
+                AnimationClip currentClip = FindAnimationClipWithMetaId(currentAnimator, metaId);
+                if (currentClip == null)
+                {
+                    currentClip = GetCurrentAnimationClip(currentAnimator);
+                }
+                Debug.Log($"[QTEManager] Current AnimationClip: {(currentClip != null ? currentClip.name : "NULL")}");
+
+                float desiredQTEDuration = skill.QteTimeLimit > 0 ? skill.QteTimeLimit : config.DefaultTimeLimit;
+                float singleWindowDuration = CalculateSingleWindowDuration(currentClip, metaId);
                 
-                Debug.Log($"[QTEManager] Calculated Slowmo Factor: {calculatedSlowmoFactor:F2}x (Normal Animation: {normalAnimationDuration:F2}s, Desired QTE: {desiredQTEDuration:F2}s)");
+                Debug.Log($"[QTEManager] DEBUG - singleWindowDuration: {singleWindowDuration:F3}s, desiredQTEDuration: {desiredQTEDuration:F3}s");
+                
+                float calculatedSlowmoFactor = 1f;
+                if (enableSlowMotion && singleWindowDuration > 0.01f)
+                {
+                    calculatedSlowmoFactor = desiredQTEDuration / singleWindowDuration;
+                    calculatedSlowmoFactor = Mathf.Clamp(calculatedSlowmoFactor, 1f, 10f);
+                    
+                    Debug.Log($"[QTEManager] Calculated Slowmo Factor per window: {calculatedSlowmoFactor:F2}x (Single window: {singleWindowDuration:F2}s, Desired: {desiredQTEDuration:F2}s)");
+                }
+                else
+                {
+                    Debug.LogWarning($"[QTEManager] Slowmotion NIET toegepast - enableSlowMotion: {enableSlowMotion}, singleWindowDuration: {singleWindowDuration:F3}s");
+                }
+
+                currentSession = new QTESession(
+                    metaId,
+                    desiredQTEDuration,
+                    calculatedSlowmoFactor,
+                    skill.QteType,
+                    casterTransform
+                );
             }
             else
             {
-                Debug.LogWarning($"[QTEManager] Slowmotion NIET toegepast - enableSlowMotion: {enableSlowMotion}, normalAnimationDuration: {normalAnimationDuration:F3}s");
+                Debug.Log($"[QTEManager] Reusing existing session for multi-hit QTE: {metaId}");
             }
 
-            currentSession = new QTESession(
-                metaId,
-                desiredQTEDuration,
-                calculatedSlowmoFactor,
-                skill.QteType,
-                casterTransform
-            );
-
-            if (enableSlowMotion && calculatedSlowmoFactor > 1.01f)
+            if (enableSlowMotion && currentSession.SlowMoFactor > 1.01f)
             {
-                TimeController.Instance.SetSlowMotion(calculatedSlowmoFactor, false);
-                Debug.Log($"[QTEManager] Slowmotion started INSTANT: {calculatedSlowmoFactor:F2}x (timeScale: {1f / calculatedSlowmoFactor:F3})");
+                Debug.Log($"[QTEManager] *** SETTING SLOWMOTION *** Current timeScale before: {Time.timeScale:F3}");
+                TimeController.Instance.SetSlowMotion(currentSession.SlowMoFactor, false);
+                Debug.Log($"[QTEManager] *** SLOWMOTION SET *** Factor: {currentSession.SlowMoFactor:F2}x, timeScale after: {Time.timeScale:F3}");
             }
 
             if (skill.UseCinematic && CinematicController.Instance != null)
@@ -302,14 +354,14 @@ namespace Soulcast.Combat.QTE
             currentQTEController.OnQTECompleted += HandleQTECompleted;
 
             int difficulty = skill.QteDifficulty > 0 ? skill.QteDifficulty : config.DefaultDifficulty;
-            float baseTimeLimit = desiredQTEDuration;
+            float baseTimeLimit = skill.QteTimeLimit > 0 ? skill.QteTimeLimit : config.DefaultTimeLimit;
 
             currentQTEController.StartQTE(difficulty, baseTimeLimit);
             
-            float safetyTimeout = desiredQTEDuration * 1.5f;
+            float safetyTimeout = baseTimeLimit * 1.5f;
             timeoutCoroutine = StartCoroutine(QTETimeoutCoroutine(safetyTimeout));
             
-            Debug.Log($"[QTEManager] QTE Session started - MetaId: {metaId}, Duration: {desiredQTEDuration}s with {calculatedSlowmoFactor:F2}x slowmo (Safety timeout: {safetyTimeout:F2}s)");
+            Debug.Log($"[QTEManager] QTE window started - MetaId: {metaId}, Per-hit duration: {baseTimeLimit}s, Session total: {currentSession.Duration}s with {currentSession.SlowMoFactor:F2}x slowmo");
         }
 
         public void HandleQTEEnd(string metaId)
@@ -347,6 +399,31 @@ namespace Soulcast.Combat.QTE
 
             QTEResult result = performanceScore >= config.OkThreshold ? QTEResult.Success : QTEResult.Fail;
             
+            RestoreNormalTimeInstant();
+            
+            CleanupCurrentQTE();
+            
+            Debug.Log($"[QTEManager] QTE window ended - slowmotion restored INSTANT, session kept active. Result: {result}, Score: {performanceScore:F2}");
+        }
+
+        public void HandleQTEComplete(string metaId)
+        {
+            if (!useAnimationEvents)
+            {
+                return;
+            }
+
+            Debug.Log($"[QTEManager] QTE_COMPLETE received - MetaId: {metaId}");
+
+            if (currentSession == null || currentSession.MetaId != metaId)
+            {
+                Debug.LogWarning($"[QTEManager] QTE_COMPLETE metaId mismatch or no active session. Expected: {currentSession?.MetaId}, Got: {metaId}");
+                return;
+            }
+
+            float performanceScore = 1f;
+            QTEResult result = QTEResult.Success;
+            
             EndQTESession(result, performanceScore);
         }
 
@@ -365,7 +442,7 @@ namespace Soulcast.Combat.QTE
 
             QTEOutcome outcome = config.CalculateOutcome(result, performanceScore, currentEnergyCost);
 
-            RestoreNormalTime();
+            RestoreNormalTimeInstant();
             StopCinematicIfActive();
             CleanupQTE();
 
@@ -380,8 +457,27 @@ namespace Soulcast.Combat.QTE
         {
             if (enableSlowMotion)
             {
+                Debug.Log($"[QTEManager] *** RestoreNormalTime CALLED *** Current timeScale before: {Time.timeScale:F3}");
                 TimeController.Instance.RestoreNormalTime(true);
-                Debug.Log("[QTEManager] Normal time restored");
+                Debug.Log($"[QTEManager] *** RestoreNormalTime COMPLETED *** Current timeScale after: {Time.timeScale:F3}");
+            }
+            else
+            {
+                Debug.Log($"[QTEManager] RestoreNormalTime skipped - slowmotion disabled");
+            }
+        }
+
+        private void RestoreNormalTimeInstant()
+        {
+            if (enableSlowMotion)
+            {
+                Debug.Log($"[QTEManager] *** RestoreNormalTimeInstant CALLED *** Current timeScale before: {Time.timeScale:F3}");
+                TimeController.Instance.RestoreNormalTime(false);
+                Debug.Log($"[QTEManager] *** RestoreNormalTimeInstant COMPLETED *** Current timeScale after: {Time.timeScale:F3}");
+            }
+            else
+            {
+                Debug.Log($"[QTEManager] RestoreNormalTimeInstant skipped - slowmotion disabled");
             }
         }
 
@@ -440,8 +536,8 @@ namespace Soulcast.Combat.QTE
 
             Debug.Log($"[QTEManager] CalculateAnimationEventDuration: Searching in clip '{clip.name}' with {clip.events.Length} events for metaId '{metaId}'");
 
-            float beginTime = -1f;
-            float endTime = -1f;
+            float firstBeginTime = -1f;
+            float lastEndTime = -1f;
 
             foreach (AnimationEvent evt in clip.events)
             {
@@ -449,25 +545,75 @@ namespace Soulcast.Combat.QTE
                 
                 if (evt.functionName == "QTE_BEGIN" && evt.stringParameter == metaId)
                 {
-                    beginTime = evt.time;
-                    Debug.Log($"[QTEManager]   -> QTE_BEGIN MATCH gevonden op {beginTime:F3}s");
+                    if (firstBeginTime < 0f)
+                    {
+                        firstBeginTime = evt.time;
+                        Debug.Log($"[QTEManager]   -> First QTE_BEGIN found at {firstBeginTime:F3}s");
+                    }
                 }
                 else if (evt.functionName == "QTE_END" && evt.stringParameter == metaId)
                 {
-                    endTime = evt.time;
-                    Debug.Log($"[QTEManager]   -> QTE_END MATCH gevonden op {endTime:F3}s");
+                    lastEndTime = evt.time;
+                    Debug.Log($"[QTEManager]   -> QTE_END found at {lastEndTime:F3}s (updating last)");
                 }
             }
 
-            if (beginTime >= 0f && endTime >= 0f && endTime > beginTime)
+            if (firstBeginTime >= 0f && lastEndTime >= 0f && lastEndTime > firstBeginTime)
             {
-                float duration = endTime - beginTime;
-                Debug.Log($"[QTEManager] ✓ Animation event duration: {duration:F3}s (BEGIN: {beginTime:F3}s, END: {endTime:F3}s)");
+                float duration = lastEndTime - firstBeginTime;
+                Debug.Log($"[QTEManager] ✓ Total animation event duration (multi-hit): {duration:F3}s (First BEGIN: {firstBeginTime:F3}s, Last END: {lastEndTime:F3}s)");
                 return duration;
             }
 
-            Debug.LogWarning($"[QTEManager] Could not find valid QTE_BEGIN/QTE_END events for '{metaId}'. beginTime: {beginTime}, endTime: {endTime}. Using default duration (1s).");
+            Debug.LogWarning($"[QTEManager] Could not find valid QTE_BEGIN/QTE_END events for '{metaId}'. firstBeginTime: {firstBeginTime}, lastEndTime: {lastEndTime}. Using default duration (1s).");
             return 1f;
+        }
+
+        private float CalculateSingleWindowDuration(AnimationClip clip, string metaId)
+        {
+            if (clip == null)
+            {
+                Debug.LogWarning($"[QTEManager] CalculateSingleWindowDuration: Clip is NULL. Using default duration (0.2s).");
+                return 0.2f;
+            }
+            
+            if (clip.events == null || clip.events.Length == 0)
+            {
+                Debug.LogWarning($"[QTEManager] CalculateSingleWindowDuration: Clip '{clip.name}' has no events. Using default duration (0.2s).");
+                return 0.2f;
+            }
+
+            Debug.Log($"[QTEManager] CalculateSingleWindowDuration: Searching in clip '{clip.name}' for first QTE window duration");
+
+            float firstBeginTime = -1f;
+            float firstEndTime = -1f;
+
+            foreach (AnimationEvent evt in clip.events)
+            {
+                if (evt.stringParameter != metaId) continue;
+
+                if (evt.functionName == "QTE_BEGIN" && firstBeginTime < 0f)
+                {
+                    firstBeginTime = evt.time;
+                    Debug.Log($"[QTEManager]   -> First QTE_BEGIN at {firstBeginTime:F3}s");
+                }
+                else if (evt.functionName == "QTE_END" && firstBeginTime >= 0f && firstEndTime < 0f)
+                {
+                    firstEndTime = evt.time;
+                    Debug.Log($"[QTEManager]   -> First QTE_END at {firstEndTime:F3}s");
+                    break;
+                }
+            }
+
+            if (firstBeginTime >= 0f && firstEndTime >= 0f && firstEndTime > firstBeginTime)
+            {
+                float duration = firstEndTime - firstBeginTime;
+                Debug.Log($"[QTEManager] ✓ Single QTE window duration: {duration:F3}s (BEGIN: {firstBeginTime:F3}s, END: {firstEndTime:F3}s)");
+                return duration;
+            }
+
+            Debug.LogWarning($"[QTEManager] Could not find valid first QTE window for '{metaId}'. Using default duration (0.2s).");
+            return 0.2f;
         }
 
         private IEnumerator QTETimeoutCoroutine(float duration)

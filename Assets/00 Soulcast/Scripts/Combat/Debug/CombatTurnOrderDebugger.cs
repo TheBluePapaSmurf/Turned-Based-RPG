@@ -1,5 +1,6 @@
 using UnityEngine;
 using Soulcast.Combat.Core;
+using Soulcast.Combat.UI;
 using System.Text;
 
 namespace Soulcast.Combat.Debugging
@@ -8,13 +9,9 @@ namespace Soulcast.Combat.Debugging
     {
         [Header("Settings")]
         [SerializeField] private CombatManager combatManager;
-        [SerializeField] private bool showDebugGUI = true;
+        [SerializeField] private TurnOrderVisualizer turnOrderVisualizer;
+        [SerializeField] private bool autoUpdateVisualizer = true;
         [SerializeField] private bool logTurnOrderEveryTurn = true;
-
-        private GUIStyle headerStyle;
-        private GUIStyle normalStyle;
-        private GUIStyle playerStyle;
-        private GUIStyle enemyStyle;
 
         private void Awake()
         {
@@ -22,87 +19,67 @@ namespace Soulcast.Combat.Debugging
             {
                 combatManager = FindFirstObjectByType<CombatManager>();
             }
+
+            if (turnOrderVisualizer == null)
+            {
+                turnOrderVisualizer = FindFirstObjectByType<TurnOrderVisualizer>();
+            }
+
+            if (turnOrderVisualizer != null && combatManager != null)
+            {
+                turnOrderVisualizer.Initialize(combatManager);
+            }
         }
 
-        private void OnGUI()
+        private void OnEnable()
         {
-            if (!showDebugGUI || combatManager == null) return;
-
-            InitializeStyles();
-
-            float width = 400f;
-            float height = 300f;
-            float x = Screen.width - width - 10;
-            float y = 10;
-
-            GUI.Box(new Rect(x, y, width, height), "");
-            
-            GUILayout.BeginArea(new Rect(x + 10, y + 10, width - 20, height - 20));
-            
-            GUILayout.Label("Turn Order Debug", headerStyle);
-            GUILayout.Space(10);
-
-            var currentCombatant = combatManager.CurrentCombatant;
-            if (currentCombatant != null)
+            if (autoUpdateVisualizer)
             {
-                GUIStyle style = currentCombatant.Team == CombatTeam.Player ? playerStyle : enemyStyle;
-                GUILayout.Label($"Huidige Beurt: {currentCombatant.Name}", style);
-                GUILayout.Label($"Team: {currentCombatant.Team}", normalStyle);
-                GUILayout.Label($"SPD: {currentCombatant.GetSpeed()}", normalStyle);
-                GUILayout.Space(10);
+                CombatEvents.OnCombatStart += OnCombatStarted;
+                CombatEvents.OnCombatEnd += OnCombatEnded;
+                CombatEvents.OnTurnStart += OnTurnStarted;
             }
-
-            GUILayout.Label("Volgende Beurten:", headerStyle);
-            
-            var turnQueue = combatManager.GetTurnQueue();
-            for (int i = 0; i < Mathf.Min(8, turnQueue.Count); i++)
-            {
-                var combatant = turnQueue[i];
-                GUIStyle style = combatant.Team == CombatTeam.Player ? playerStyle : enemyStyle;
-                string marker = i == 0 ? "► " : $"{i + 1}. ";
-                GUILayout.Label($"{marker}{combatant.Name} (SPD: {combatant.GetSpeed()})", style);
-            }
-
-            GUILayout.EndArea();
         }
 
-        private void InitializeStyles()
+        private void OnDisable()
         {
-            if (headerStyle == null)
+            CombatEvents.OnCombatStart -= OnCombatStarted;
+            CombatEvents.OnCombatEnd -= OnCombatEnded;
+            CombatEvents.OnTurnStart -= OnTurnStarted;
+        }
+
+        private void OnCombatStarted()
+        {
+            if (turnOrderVisualizer != null)
             {
-                headerStyle = new GUIStyle(GUI.skin.label)
-                {
-                    fontSize = 16,
-                    fontStyle = FontStyle.Bold,
-                    normal = { textColor = Color.white }
-                };
+                turnOrderVisualizer.Show();
+                turnOrderVisualizer.UpdateTurnOrder();
             }
 
-            if (normalStyle == null)
+            if (logTurnOrderEveryTurn)
             {
-                normalStyle = new GUIStyle(GUI.skin.label)
-                {
-                    fontSize = 12,
-                    normal = { textColor = Color.white }
-                };
+                LogCurrentTurnOrder();
+            }
+        }
+
+        private void OnCombatEnded(CombatTeam winner)
+        {
+            if (turnOrderVisualizer != null)
+            {
+                turnOrderVisualizer.Hide();
+            }
+        }
+
+        private void OnTurnStarted(CombatantController currentCombatant)
+        {
+            if (turnOrderVisualizer != null)
+            {
+                turnOrderVisualizer.UpdateTurnOrder();
             }
 
-            if (playerStyle == null)
+            if (logTurnOrderEveryTurn)
             {
-                playerStyle = new GUIStyle(GUI.skin.label)
-                {
-                    fontSize = 12,
-                    normal = { textColor = new Color(0.3f, 0.8f, 1f) }
-                };
-            }
-
-            if (enemyStyle == null)
-            {
-                enemyStyle = new GUIStyle(GUI.skin.label)
-                {
-                    fontSize = 12,
-                    normal = { textColor = new Color(1f, 0.4f, 0.4f) }
-                };
+                LogCurrentTurnOrder();
             }
         }
 

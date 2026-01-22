@@ -29,7 +29,11 @@ namespace Soulcast.Combat.Core
                 if (target == null || !target.IsAlive)
                     continue;
 
-                ApplySkillEffects(caster, target, skill, result);
+                int hits = Mathf.Max(1, skill.NumberOfHits);
+                for (int i = 0; i < hits; i++)
+                {
+                    ApplySkillEffects(caster, target, skill, result);
+                }
             }
 
             CombatEvents.RaiseSkillExecuted(caster, result);

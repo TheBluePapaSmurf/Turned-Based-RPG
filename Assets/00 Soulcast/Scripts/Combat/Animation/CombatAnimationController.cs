@@ -44,6 +44,7 @@ namespace Soulcast.Combat.Animation
 
         public bool IsAnimating => isAnimating;
         public bool IsDead => isDead;
+        public CombatantController Combatant => combatant;
 
         public void SetTargetPosition(Vector3 targetPosition)
         {
@@ -127,14 +128,25 @@ namespace Soulcast.Combat.Animation
 
             yield return StartCoroutine(ExecuteAttackAnimation(skill));
 
-            if (skill.RangeType == SkillRangeType.Melee)
+            bool shouldReturnHere = !skill.RequiresQTE;
+            
+            Debug.Log($"[PlayAttackAnimation] Animation complete for {skill.SkillName}. RequiresQTE: {skill.RequiresQTE}, ShouldReturnHere: {shouldReturnHere}");
+            
+            if (shouldReturnHere)
             {
-                yield return new WaitForSeconds(0.2f);
-                yield return StartCoroutine(ReturnToSpawnPosition());
+                if (skill.RangeType == SkillRangeType.Melee)
+                {
+                    yield return new WaitForSeconds(0.2f);
+                    yield return StartCoroutine(ReturnToSpawnPosition());
+                }
+                else if (skill.RangeType == SkillRangeType.Ranged && rotateToTargetForRangedAttacks)
+                {
+                    yield return StartCoroutine(RotateToSpawnRotation());
+                }
             }
-            else if (skill.RangeType == SkillRangeType.Ranged && rotateToTargetForRangedAttacks)
+            else
             {
-                yield return StartCoroutine(RotateToSpawnRotation());
+                Debug.Log($"[PlayAttackAnimation] Skipping return-to-spawn, will be handled by CombatManager for QTE skill");
             }
 
             currentSkill = null;
@@ -218,17 +230,21 @@ namespace Soulcast.Combat.Animation
 
         private IEnumerator ReturnToSpawnPosition()
         {
+            Debug.Log($"[CombatAnimationController] ReturnToSpawnPosition START - Current pos: {transform.position}, Spawn pos: {spawnPosition}, TimeScale: {Time.timeScale:F3}");
             animator.SetBool(IsMovingHash, true);
             
             if (navMeshAgent == null)
             {
+                Debug.Log($"[CombatAnimationController] No NavMeshAgent, using simple movement");
                 yield return StartCoroutine(MoveToPositionSimple(spawnPosition));
                 transform.rotation = spawnRotation;
                 animator.SetBool(IsMovingHash, false);
                 yield return new WaitForSeconds(0.1f);
+                Debug.Log($"[CombatAnimationController] ReturnToSpawnPosition COMPLETE (simple)");
                 yield break;
             }
 
+            Debug.Log($"[CombatAnimationController] Using NavMeshAgent for return");
             navMeshAgent.enabled = true;
             navMeshAgent.SetDestination(spawnPosition);
 
@@ -250,12 +266,32 @@ namespace Soulcast.Combat.Animation
             
             animator.SetBool(IsMovingHash, false);
             yield return new WaitForSeconds(0.15f);
+            Debug.Log($"[CombatAnimationController] ReturnToSpawnPosition COMPLETE (NavMeshAgent)");
         }
 
         private IEnumerator MoveToPositionSimple(Vector3 targetPosition)
         {
+            Debug.Log($"[MoveToPositionSimple] START - Current pos: {transform.position}, Target: {targetPosition}, Distance: {Vector3.Distance(transform.position, targetPosition):F2}");
+            
+            float startTime = Time.time;
+            float timeout = 10f;
+            int frameCount = 0;
+            
             while (Vector3.Distance(transform.position, targetPosition) > PositionTolerance)
             {
+                if (Time.time - startTime > timeout)
+                {
+                    Debug.LogWarning($"[MoveToPositionSimple] TIMEOUT after {timeout}s! Forcing position. Frames: {frameCount}");
+                    transform.position = targetPosition;
+                    break;
+                }
+                
+                frameCount++;
+                if (frameCount % 30 == 0)
+                {
+                    Debug.Log($"[MoveToPositionSimple] Moving... Distance remaining: {Vector3.Distance(transform.position, targetPosition):F2}, TimeScale: {Time.timeScale:F3}, DeltaTime: {Time.deltaTime:F4}");
+                }
+                
                 transform.position = Vector3.MoveTowards(transform.position, targetPosition, movementSpeed * Time.deltaTime);
                 
                 Vector3 direction = (targetPosition - transform.position).normalized;
@@ -270,6 +306,8 @@ namespace Soulcast.Combat.Animation
                 
                 yield return null;
             }
+            
+            Debug.Log($"[MoveToPositionSimple] COMPLETE - Final distance: {Vector3.Distance(transform.position, targetPosition):F2}, Frames: {frameCount}");
         }
 
         private IEnumerator RotateTowardsTarget(Vector3 targetPosition)
@@ -348,12 +386,20 @@ namespace Soulcast.Combat.Animation
             AnimatorStateInfo stateInfo = animator.GetCurrentAnimatorStateInfo(0);
             float animationLength = stateInfo.length;
 
-            while (animator.GetCurrentAnimatorStateInfo(0).normalizedTime < 1.0f)
+            if (skill.RequiresQTE)
             {
-                yield return null;
+                Debug.Log($"[ExecuteAttackAnimation] QTE skill detected - waiting for animation clip length: {animationLength}s");
+                yield return new WaitForSeconds(animationLength + 0.1f);
             }
+            else
+            {
+                while (animator.GetCurrentAnimatorStateInfo(0).normalizedTime < 1.0f)
+                {
+                    yield return null;
+                }
 
-            yield return new WaitForSeconds(0.1f);
+                yield return new WaitForSeconds(0.1f);
+            }
         }
 
         private int GetAnimationTriggerForSkill(SkillData skill)
@@ -492,18 +538,30 @@ namespace Soulcast.Combat.Animation
             
             yield return null;
 
+            int safetyCounter = 0;
             while (!animator.GetCurrentAnimatorStateInfo(0).IsName("Basic") && 
                    !animator.GetCurrentAnimatorStateInfo(0).IsName("Normal") && 
                    !animator.GetCurrentAnimatorStateInfo(0).IsName("Special"))
             {
+                if (safetyCounter++ > 300)
+                {
+                    Debug.LogError($"[CombatAnimation] Animation state timeout for skill '{skill.SkillName}' - State hash: {animator.GetCurrentAnimatorStateInfo(0).fullPathHash}");
+                    break;
+                }
                 yield return null;
             }
 
             AnimatorStateInfo stateInfo = animator.GetCurrentAnimatorStateInfo(0);
             float animationLength = stateInfo.length;
 
+            safetyCounter = 0;
             while (animator.GetCurrentAnimatorStateInfo(0).normalizedTime < 1.0f)
             {
+                if (safetyCounter++ > 1000)
+                {
+                    Debug.LogError($"[CombatAnimation] Animation completion timeout for skill '{skill.SkillName}' - NormalizedTime: {animator.GetCurrentAnimatorStateInfo(0).normalizedTime:F2}");
+                    break;
+                }
                 yield return null;
             }
 
