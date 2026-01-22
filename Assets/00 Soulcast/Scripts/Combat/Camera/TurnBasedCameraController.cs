@@ -1,0 +1,141 @@
+using UnityEngine;
+using Unity.Cinemachine;
+using Soulcast.Combat.Core;
+
+namespace Soulcast.Combat.Camera
+{
+    public class TurnBasedCameraController : MonoBehaviour
+    {
+        [Header("Camera References")]
+        [SerializeField] private CinemachineCamera overviewCamera;
+        [SerializeField] private CinemachineCamera playerFocusCamera;
+
+        [Header("Camera Settings")]
+        [SerializeField] private int overviewPriority = 10;
+        [SerializeField] private int focusPriority = 100;
+        
+        [Header("Player Focus Settings")]
+        [SerializeField] private Vector3 focusOffset = new Vector3(0f, 1.5f, -3f);
+        [SerializeField] private Vector3 lookAtOffset = new Vector3(0f, 1f, 0f);
+        [SerializeField] private float damping = 1f;
+
+        private CombatManager combatManager;
+        private CombatantController currentFocusedCombatant;
+
+        private void Awake()
+        {
+            combatManager = FindFirstObjectByType<CombatManager>();
+            if (combatManager == null)
+            {
+                Debug.LogError("[TurnBasedCameraController] CombatManager niet gevonden in scene!");
+                return;
+            }
+
+            if (overviewCamera == null || playerFocusCamera == null)
+            {
+                Debug.LogError("[TurnBasedCameraController] Camera references niet ingesteld!");
+                return;
+            }
+
+            SetupCameras();
+        }
+
+        private void OnEnable()
+        {
+            CombatEvents.OnTurnStart += HandleTurnStart;
+            CombatEvents.OnCombatStart += HandleCombatStart;
+            CombatEvents.OnCombatEnd += HandleCombatEnd;
+        }
+
+        private void OnDisable()
+        {
+            CombatEvents.OnTurnStart -= HandleTurnStart;
+            CombatEvents.OnCombatStart -= HandleCombatStart;
+            CombatEvents.OnCombatEnd -= HandleCombatEnd;
+        }
+
+        private void SetupCameras()
+        {
+            overviewCamera.Priority.Value = overviewPriority;
+            playerFocusCamera.Priority.Value = 0;
+
+            playerFocusCamera.gameObject.SetActive(false);
+        }
+
+        private void HandleCombatStart()
+        {
+            Debug.Log("[TurnBasedCameraController] Combat started - activating overview camera");
+            ActivateOverviewCamera();
+        }
+
+        private void HandleCombatEnd(CombatTeam winner)
+        {
+            Debug.Log("[TurnBasedCameraController] Combat ended - keeping overview camera");
+            ActivateOverviewCamera();
+            currentFocusedCombatant = null;
+        }
+
+        private void HandleTurnStart(CombatantController combatant)
+        {
+            if (combatant == null)
+            {
+                Debug.LogWarning("[TurnBasedCameraController] TurnStart called with null combatant");
+                return;
+            }
+
+            Debug.Log($"[TurnBasedCameraController] Turn started for {combatant.Name} (Team: {combatant.Team})");
+
+            if (combatant.Team == CombatTeam.Player)
+            {
+                FocusOnPlayerCharacter(combatant);
+            }
+            else
+            {
+                ActivateOverviewCamera();
+            }
+        }
+
+        private void FocusOnPlayerCharacter(CombatantController combatant)
+        {
+            if (combatant.VisualRepresentation == null)
+            {
+                Debug.LogWarning($"[TurnBasedCameraController] {combatant.Name} heeft geen visual representation!");
+                return;
+            }
+
+            currentFocusedCombatant = combatant;
+            Transform targetTransform = combatant.VisualRepresentation.transform;
+
+            playerFocusCamera.gameObject.SetActive(true);
+            
+            playerFocusCamera.Follow = targetTransform;
+            playerFocusCamera.LookAt = targetTransform;
+
+            playerFocusCamera.Priority.Value = focusPriority;
+            overviewCamera.Priority.Value = overviewPriority;
+
+            Debug.Log($"[TurnBasedCameraController] Focusing camera on {combatant.Name}");
+        }
+
+        private void ActivateOverviewCamera()
+        {
+            playerFocusCamera.Priority.Value = 0;
+            overviewCamera.Priority.Value = focusPriority;
+            
+            playerFocusCamera.gameObject.SetActive(false);
+            currentFocusedCombatant = null;
+
+            Debug.Log("[TurnBasedCameraController] Switched to overview camera");
+        }
+
+        public void SetFocusOffset(Vector3 offset)
+        {
+            focusOffset = offset;
+        }
+
+        public void SetLookAtOffset(Vector3 offset)
+        {
+            lookAtOffset = offset;
+        }
+    }
+}

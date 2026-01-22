@@ -5,6 +5,7 @@ using Soulcast.Combat.Data;
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.InputSystem;
+using Unity.Cinemachine;
 
 namespace Soulcast.Combat.UI
 {
@@ -21,6 +22,11 @@ namespace Soulcast.Combat.UI
         [SerializeField] private Color selectedColor = Color.yellow;
         [SerializeField] private Vector2 indicatorSize = new Vector2(100f, 100f);
 
+        [Header("Camera Settings")]
+        [SerializeField] private CinemachineCamera targetSelectionCamera;
+        [SerializeField] private List<Transform> enemyCameraPositions = new List<Transform>();
+        [SerializeField] private float cameraTransitionDuration = 0.3f;
+
         private CombatManager combatManager;
         private UnityEngine.Camera mainCamera;
         private bool isSelectingTarget;
@@ -31,6 +37,7 @@ namespace Soulcast.Combat.UI
         private GameObject targetIndicatorUI;
         private Image targetIndicatorImage;
         private WorldSpaceUIFollower uiFollower;
+        private Coroutine cameraTransitionCoroutine;
 
         public event Action<List<CombatantController>> OnTargetsConfirmed;
         public event Action OnSelectionCancelled;
@@ -98,6 +105,8 @@ namespace Soulcast.Combat.UI
 
         public void StartTargetSelection(CombatantController caster, SkillData skill)
         {
+            Debug.Log($">>> StartTargetSelection aangeroepen voor skill: {skill.SkillName}, TargetType: {skill.TargetType}");
+            
             if (combatManager == null)
             {
                 Debug.LogError("CombatManager niet geïnitialiseerd!");
@@ -110,6 +119,7 @@ namespace Soulcast.Combat.UI
 
             if (IsAutoTargetSkill(skill))
             {
+                Debug.Log($"  -> Auto-target skill gedetecteerd, skip manual target selection");
                 AutoSelectTargets();
                 return;
             }
@@ -123,8 +133,10 @@ namespace Soulcast.Combat.UI
                 return;
             }
 
+            Debug.Log($"  -> {validTargets.Count} geldige targets gevonden, start manual selection");
             currentTargetIndex = 0;
             UpdateTargetIndicator();
+            ActivateTargetSelectionCamera();
 
             Debug.Log($"Target selectie: {skill.SkillName} - Gebruik A/D of Pijltjes om te wisselen, Enter om te bevestigen ({validTargets.Count} targets beschikbaar)");
         }
@@ -201,6 +213,7 @@ namespace Soulcast.Combat.UI
 
             currentTargetIndex = (currentTargetIndex + 1) % validTargets.Count;
             UpdateTargetIndicator();
+            UpdateTargetSelectionCameraPosition();
             
             Debug.Log($"Target: {CurrentTarget?.Name} ({currentTargetIndex + 1}/{validTargets.Count})");
         }
@@ -215,6 +228,7 @@ namespace Soulcast.Combat.UI
                 currentTargetIndex = validTargets.Count - 1;
             }
             UpdateTargetIndicator();
+            UpdateTargetSelectionCameraPosition();
             
             Debug.Log($"Target: {CurrentTarget?.Name} ({currentTargetIndex + 1}/{validTargets.Count})");
         }
@@ -282,6 +296,14 @@ namespace Soulcast.Combat.UI
 
             isSelectingTarget = false;
             HideTargetIndicator();
+            
+            if (cameraTransitionCoroutine != null)
+            {
+                StopCoroutine(cameraTransitionCoroutine);
+                cameraTransitionCoroutine = null;
+            }
+            
+            DeactivateTargetSelectionCamera();
 
             var targetsToSend = new List<CombatantController> { CurrentTarget };
             
@@ -303,11 +325,118 @@ namespace Soulcast.Combat.UI
             currentSkill = null;
             currentCaster = null;
 
+            if (cameraTransitionCoroutine != null)
+            {
+                StopCoroutine(cameraTransitionCoroutine);
+                cameraTransitionCoroutine = null;
+            }
+
             HideTargetIndicator();
+            DeactivateTargetSelectionCamera();
 
             OnSelectionCancelled?.Invoke();
             
             Debug.Log("Target selectie geannuleerd");
+        }
+
+        private void ActivateTargetSelectionCamera()
+        {
+            if (targetSelectionCamera == null)
+            {
+                Debug.LogWarning("Target Selection Camera niet toegewezen in TargetSelector!");
+                return;
+            }
+
+            Debug.Log("Target Selection Camera activeren...");
+            targetSelectionCamera.gameObject.SetActive(true);
+            targetSelectionCamera.Priority.Value = 100;
+            UpdateTargetSelectionCameraPosition();
+        }
+
+        private void DeactivateTargetSelectionCamera()
+        {
+            if (targetSelectionCamera != null)
+            {
+                targetSelectionCamera.Priority.Value = 0;
+                targetSelectionCamera.gameObject.SetActive(false);
+            }
+        }
+
+        private void UpdateTargetSelectionCameraPosition()
+        {
+            if (targetSelectionCamera == null || CurrentTarget == null)
+            {
+                Debug.LogWarning("Camera of current target is null!");
+                return;
+            }
+
+            Debug.Log($"Update camera positie voor target index {currentTargetIndex}, target: {CurrentTarget.Name}");
+
+            Transform targetCamPos = GetCameraPositionForTargetIndex(currentTargetIndex);
+            if (targetCamPos != null)
+            {
+                if (cameraTransitionCoroutine != null)
+                {
+                    StopCoroutine(cameraTransitionCoroutine);
+                }
+                cameraTransitionCoroutine = StartCoroutine(SmoothCameraTransition(targetCamPos));
+            }
+            else
+            {
+                Debug.LogWarning($"Kon camera positie niet vinden voor target index {currentTargetIndex}");
+            }
+        }
+
+        private System.Collections.IEnumerator SmoothCameraTransition(Transform targetPosition)
+        {
+            Vector3 startPosition = targetSelectionCamera.transform.position;
+            Quaternion startRotation = targetSelectionCamera.transform.rotation;
+            Vector3 endPosition = targetPosition.position;
+            Quaternion endRotation = targetPosition.rotation;
+
+            float elapsed = 0f;
+
+            while (elapsed < cameraTransitionDuration)
+            {
+                elapsed += Time.deltaTime;
+                float t = elapsed / cameraTransitionDuration;
+                t = Mathf.SmoothStep(0f, 1f, t);
+
+                targetSelectionCamera.transform.position = Vector3.Lerp(startPosition, endPosition, t);
+                targetSelectionCamera.transform.rotation = Quaternion.Slerp(startRotation, endRotation, t);
+
+                yield return null;
+            }
+
+            targetSelectionCamera.transform.position = endPosition;
+            targetSelectionCamera.transform.rotation = endRotation;
+
+            Debug.Log($"✓ Camera gepositioneerd naar {targetPosition.name} at {targetPosition.position}");
+        }
+
+        private Transform GetCameraPositionForTargetIndex(int targetIndex)
+        {
+            if (enemyCameraPositions == null || enemyCameraPositions.Count == 0)
+            {
+                Debug.LogWarning("Geen enemy camera posities geconfigureerd!");
+                return null;
+            }
+
+            if (targetIndex < 0 || targetIndex >= enemyCameraPositions.Count)
+            {
+                Debug.LogWarning($"Target index {targetIndex} is buiten bereik van camera posities (0-{enemyCameraPositions.Count - 1})");
+                return null;
+            }
+
+            Transform camPos = enemyCameraPositions[targetIndex];
+            if (camPos == null)
+            {
+                Debug.LogWarning($"Camera positie {targetIndex} is niet toegewezen!");
+                return null;
+            }
+
+            Debug.Log($"✓ Camera positie voor target index {targetIndex}: {camPos.name}");
+            return camPos;
         }
 
         private void OnDestroy()
