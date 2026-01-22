@@ -41,25 +41,21 @@ namespace Soulcast.Combat.QTE.Editor
             GameObject background = CreatePanel(prefab.transform, "Background");
             SetupPanelVisuals(background, new Color(0.1f, 0.1f, 0.15f, 0.95f));
 
-            GameObject title = CreateText(background.transform, "TitleText", "TAP RAPIDLY!", 48, TextAlignmentOptions.Center);
-            SetRectTransform(title, 0.5f, 0.8f, 0.5f, 0.8f, 0, 100, 400, 80);
-            title.GetComponent<TextMeshProUGUI>().color = Color.yellow;
+            GameObject instruction = CreateText(background.transform, "InstructionText", "TAP the circles!", 32, TextAlignmentOptions.Center);
+            SetRectTransform(instruction, 0.5f, 0.8f, 0.5f, 0.8f, 0, 0, 600, 80);
+            instruction.GetComponent<TextMeshProUGUI>().color = Color.white;
 
-            GameObject instruction = CreateText(background.transform, "InstructionText", "Press SPACE or Click!", 28, TextAlignmentOptions.Center);
-            SetRectTransform(instruction, 0.5f, 0.65f, 0.5f, 0.65f, 0, 0, 500, 60);
-
-            GameObject counterText = CreateText(background.transform, "CounterText", "0 / 10", 72, TextAlignmentOptions.Center);
-            SetRectTransform(counterText, 0.5f, 0.45f, 0.5f, 0.45f, 0, 0, 400, 100);
-            counterText.GetComponent<TextMeshProUGUI>().color = Color.white;
-            counterText.GetComponent<TextMeshProUGUI>().fontStyle = FontStyles.Bold;
-
-            GameObject progressBar = CreateProgressBar(background.transform, "ProgressBar");
-            SetRectTransform(progressBar, 0.5f, 0.15f, 0.5f, 0.15f, 0, 0, 600, 40);
+            GameObject circleContainer = new GameObject("CircleContainer");
+            circleContainer.transform.SetParent(background.transform);
+            RectTransform containerRect = circleContainer.AddComponent<RectTransform>();
+            containerRect.anchorMin = new Vector2(0.1f, 0.1f);
+            containerRect.anchorMax = new Vector2(0.9f, 0.7f);
+            containerRect.offsetMin = Vector2.zero;
+            containerRect.offsetMax = Vector2.zero;
 
             var controller = prefab.AddComponent<TappingQTEController>();
             controller.instructionText = instruction.GetComponent<TextMeshProUGUI>();
-            controller.counterText = counterText.GetComponent<TextMeshProUGUI>();
-            controller.progressBar = progressBar.GetComponent<Slider>();
+            controller.circleContainer = containerRect;
 
             SavePrefab(prefab, "TappingQTE");
             Debug.Log("✅ Tapping QTE Prefab created!");

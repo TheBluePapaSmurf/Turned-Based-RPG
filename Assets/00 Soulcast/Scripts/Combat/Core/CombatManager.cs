@@ -268,6 +268,11 @@ namespace Soulcast.Combat.Core
                     yield return new WaitForSeconds(0.15f);
                     Debug.Log($"[ExecuteAction] Move to target complete");
                 }
+                else if (skill.RangeType == SkillRangeType.Ranged && targetPosition.HasValue)
+                {
+                    Debug.Log($"[ExecuteAction] Rotating towards target: {targetPosition.Value}");
+                    yield return StartCoroutine(caster.AnimationController.RotateTowardsTargetCoroutine(targetPosition.Value));
+                }
 
                 if (targetPosition.HasValue)
                 {
@@ -294,10 +299,17 @@ namespace Soulcast.Combat.Core
                 }
             }
 
-            if (caster.AnimationController != null && skill.RangeType == SkillRangeType.Melee)
+            if (caster.AnimationController != null)
             {
-                yield return new WaitForSeconds(0.2f);
-                yield return StartCoroutine(caster.AnimationController.ReturnToSpawnPositionCoroutine());
+                if (skill.RangeType == SkillRangeType.Melee)
+                {
+                    yield return new WaitForSeconds(0.2f);
+                    yield return StartCoroutine(caster.AnimationController.ReturnToSpawnPositionCoroutine());
+                }
+                else if (skill.RangeType == SkillRangeType.Ranged)
+                {
+                    yield return StartCoroutine(caster.AnimationController.RotateBackToSpawnRotationCoroutine());
+                }
             }
 
             foreach (var coroutine in deathCoroutines)

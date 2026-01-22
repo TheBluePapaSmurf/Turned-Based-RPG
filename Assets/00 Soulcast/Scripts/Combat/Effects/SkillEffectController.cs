@@ -13,6 +13,8 @@ namespace Soulcast.Combat.Effects
         [Header("Settings")]
         [SerializeField] private float effectLifetime = 5f;
         [SerializeField] private bool autoFindHandBone = true;
+        [SerializeField] private bool scaleBlastEffectsToTarget = true;
+        [SerializeField] private float blastBaseLength = 5f;
 
         private Transform effectsParent;
         private SkillData currentSkill;
@@ -127,6 +129,11 @@ namespace Soulcast.Combat.Effects
                 effectsParent
             );
 
+            if (scaleBlastEffectsToTarget)
+            {
+                ScaleEffectToTarget(effectInstance, spawnPosition, targetPosition);
+            }
+
             Destroy(effectInstance, effectLifetime);
         }
 
@@ -140,6 +147,25 @@ namespace Soulcast.Combat.Effects
             }
             
             return Quaternion.identity;
+        }
+
+        private void ScaleEffectToTarget(GameObject effectInstance, Vector3 spawnPosition, Vector3 targetPosition)
+        {
+            float distanceToTarget = Vector3.Distance(spawnPosition, targetPosition);
+            float scaleMultiplier = distanceToTarget / blastBaseLength;
+
+            Vector3 currentScale = effectInstance.transform.localScale;
+            effectInstance.transform.localScale = new Vector3(
+                currentScale.x,
+                currentScale.y,
+                currentScale.z * scaleMultiplier
+            );
+
+            Debug.Log($"[SkillEffectController] Scaled effect:\n" +
+                      $"  Distance: {distanceToTarget:F2}\n" +
+                      $"  Base Length: {blastBaseLength:F2}\n" +
+                      $"  Scale Multiplier: {scaleMultiplier:F2}\n" +
+                      $"  Final Scale: {effectInstance.transform.localScale}");
         }
 
         public void SpawnSkillEffect(SkillData skill, Vector3 targetPosition)
@@ -159,6 +185,11 @@ namespace Soulcast.Combat.Effects
                 spawnRotation,
                 effectsParent
             );
+
+            if (scaleBlastEffectsToTarget)
+            {
+                ScaleEffectToTarget(effectInstance, spawnPosition, targetPosition);
+            }
 
             Destroy(effectInstance, effectLifetime);
         }

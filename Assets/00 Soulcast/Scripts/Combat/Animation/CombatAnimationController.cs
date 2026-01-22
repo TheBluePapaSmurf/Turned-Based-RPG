@@ -18,6 +18,8 @@ namespace Soulcast.Combat.Animation
         [Header("Settings")]
         [SerializeField] private float movementSpeed = 3f;
         [SerializeField] private float attackDistance = 1.5f;
+        [SerializeField] private float rotationSpeed = 10f;
+        [SerializeField] private bool rotateToTargetForRangedAttacks = true;
 
         private CombatantController combatant;
         private Vector3 spawnPosition;
@@ -118,6 +120,10 @@ namespace Soulcast.Combat.Animation
                 yield return StartCoroutine(MoveToTarget(targetPosition.Value));
                 yield return new WaitForSeconds(0.15f);
             }
+            else if (skill.RangeType == SkillRangeType.Ranged && targetPosition.HasValue && rotateToTargetForRangedAttacks)
+            {
+                yield return StartCoroutine(RotateTowardsTarget(targetPosition.Value));
+            }
 
             yield return StartCoroutine(ExecuteAttackAnimation(skill));
 
@@ -125,6 +131,10 @@ namespace Soulcast.Combat.Animation
             {
                 yield return new WaitForSeconds(0.2f);
                 yield return StartCoroutine(ReturnToSpawnPosition());
+            }
+            else if (skill.RangeType == SkillRangeType.Ranged && rotateToTargetForRangedAttacks)
+            {
+                yield return StartCoroutine(RotateToSpawnRotation());
             }
 
             currentSkill = null;
@@ -161,6 +171,16 @@ namespace Soulcast.Combat.Animation
         {
             yield return StartCoroutine(ReturnToSpawnPosition());
             isAnimating = false;
+        }
+
+        public IEnumerator RotateTowardsTargetCoroutine(Vector3 targetPosition)
+        {
+            yield return StartCoroutine(RotateTowardsTarget(targetPosition));
+        }
+
+        public IEnumerator RotateBackToSpawnRotationCoroutine()
+        {
+            yield return StartCoroutine(RotateToSpawnRotation());
         }
 
         private IEnumerator MoveToTarget(Vector3 targetPosition)
@@ -252,16 +272,63 @@ namespace Soulcast.Combat.Animation
             }
         }
 
+        private IEnumerator RotateTowardsTarget(Vector3 targetPosition)
+        {
+            Vector3 direction = (targetPosition - transform.position).normalized;
+            direction.y = 0;
+
+            if (direction == Vector3.zero)
+            {
+                yield break;
+            }
+
+            Quaternion targetRotation = Quaternion.LookRotation(direction);
+            float rotationProgress = 0f;
+
+            while (rotationProgress < 1f)
+            {
+                rotationProgress += Time.deltaTime * rotationSpeed;
+                transform.rotation = Quaternion.Slerp(transform.rotation, targetRotation, rotationProgress);
+                yield return null;
+            }
+
+            transform.rotation = targetRotation;
+        }
+
+        private IEnumerator RotateToSpawnRotation()
+        {
+            float rotationProgress = 0f;
+
+            while (rotationProgress < 1f)
+            {
+                rotationProgress += Time.deltaTime * rotationSpeed;
+                transform.rotation = Quaternion.Slerp(transform.rotation, spawnRotation, rotationProgress);
+                yield return null;
+            }
+
+            transform.rotation = spawnRotation;
+        }
+
         private IEnumerator ExecuteAttackAnimation()
         {
             animator.SetTrigger(IdleHash);
             
-            yield return new WaitForSeconds(0.1f);
+            yield return null;
+
+            while (!animator.GetCurrentAnimatorStateInfo(0).IsName("Idle"))
+            {
+                yield return null;
+            }
 
             AnimatorStateInfo stateInfo = animator.GetCurrentAnimatorStateInfo(0);
             float animationLength = stateInfo.length;
 
-            yield return new WaitForSeconds(animationLength);
+            while (animator.GetCurrentAnimatorStateInfo(0).normalizedTime < 1.0f)
+            {
+                yield return null;
+            }
+
+            yield return new WaitForSeconds(0.1f);
         }
 
         private IEnumerator ExecuteAttackAnimation(SkillData skill)
@@ -269,12 +336,24 @@ namespace Soulcast.Combat.Animation
             int triggerHash = GetAnimationTriggerForSkill(skill);
             animator.SetTrigger(triggerHash);
             
-            yield return new WaitForSeconds(0.1f);
+            yield return null;
+
+            while (!animator.GetCurrentAnimatorStateInfo(0).IsName("Basic") && 
+                   !animator.GetCurrentAnimatorStateInfo(0).IsName("Normal") && 
+                   !animator.GetCurrentAnimatorStateInfo(0).IsName("Special"))
+            {
+                yield return null;
+            }
 
             AnimatorStateInfo stateInfo = animator.GetCurrentAnimatorStateInfo(0);
             float animationLength = stateInfo.length;
 
-            yield return new WaitForSeconds(animationLength);
+            while (animator.GetCurrentAnimatorStateInfo(0).normalizedTime < 1.0f)
+            {
+                yield return null;
+            }
+
+            yield return new WaitForSeconds(0.1f);
         }
 
         private int GetAnimationTriggerForSkill(SkillData skill)
@@ -411,12 +490,24 @@ namespace Soulcast.Combat.Animation
             int triggerHash = GetAnimationTriggerForSkill(skill);
             animator.SetTrigger(triggerHash);
             
-            yield return new WaitForSeconds(0.1f);
+            yield return null;
+
+            while (!animator.GetCurrentAnimatorStateInfo(0).IsName("Basic") && 
+                   !animator.GetCurrentAnimatorStateInfo(0).IsName("Normal") && 
+                   !animator.GetCurrentAnimatorStateInfo(0).IsName("Special"))
+            {
+                yield return null;
+            }
 
             AnimatorStateInfo stateInfo = animator.GetCurrentAnimatorStateInfo(0);
             float animationLength = stateInfo.length;
 
-            yield return new WaitForSeconds(animationLength);
+            while (animator.GetCurrentAnimatorStateInfo(0).normalizedTime < 1.0f)
+            {
+                yield return null;
+            }
+
+            yield return new WaitForSeconds(0.1f);
             
             if (effectController != null)
             {

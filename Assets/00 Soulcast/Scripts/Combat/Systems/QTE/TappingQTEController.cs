@@ -1,7 +1,8 @@
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
-using UnityEngine.InputSystem;
+using DG.Tweening;
+using System.Collections.Generic;
 
 namespace Soulcast.Combat.QTE
 {
@@ -9,141 +10,392 @@ namespace Soulcast.Combat.QTE
     {
         [Header("UI References")]
         public TextMeshProUGUI instructionText;
-        public TextMeshProUGUI counterText;
-        public Slider progressBar;
-        public Image fillImage;
+        public RectTransform circleContainer;
+
+        [Header("Circle Prefab")]
+        [SerializeField] private GameObject circlePrefabTemplate;
 
         [Header("Visual Feedback")]
-        [SerializeField] private Color normalColor = Color.white;
-        [SerializeField] private Color successColor = Color.green;
-        [SerializeField] private Color failColor = Color.red;
+        [SerializeField] private Color normalColor = new Color(1f, 1f, 1f, 0.3f);
+        [SerializeField] private Color successColor = new Color(0.3f, 0.8f, 1f, 1f);
+        [SerializeField] private Color failColor = new Color(1f, 0.3f, 0.3f, 1f);
 
         [Header("Settings")]
-        [SerializeField] private int baseTapsRequired = 5;
-        [SerializeField] private float tapWindow = 0.2f;
+        [SerializeField] private float timeBetweenTaps = 0.5f;
+        [SerializeField] private float perfectTimingWindow = 0.15f;
+        [SerializeField] private float goodTimingWindow = 0.3f;
+        [SerializeField] private float circleSize = 150f;
+        [SerializeField] private float shrinkDuration = 1f;
 
         private int requiredTaps;
-        private int currentTaps;
-        private float lastTapTime;
-        private InputAction tapAction;
+        private int currentTapIndex;
+        private List<TapCircle> tapCircles = new List<TapCircle>();
+        private bool waitingForInput;
+        private bool qteLogicallyEnded;
+
+        private class TapCircle
+        {
+            public GameObject gameObject;
+            public RectTransform rectTransform;
+            public Image outerCircle;
+            public Image innerCircle;
+            public Image centerIndicator;
+            public Button button;
+            public float spawnTime;
+            public bool completed;
+            public Tween shrinkTween;
+        }
 
         protected override void OnQTEStart()
         {
-            requiredTaps = baseTapsRequired + (difficulty - 1) * 2;
-            currentTaps = 0;
-            lastTapTime = Time.time;
+            requiredTaps = difficulty;
+            currentTapIndex = 0;
+            waitingForInput = false;
+            qteLogicallyEnded = false;
 
-            SetupInput();
-            UpdateUI();
+            Debug.Log($"[TappingQTE] Starting QTE - Difficulty: {difficulty}, RequiredTaps: {requiredTaps}");
+
+            CreateCirclePrefabIfNeeded();
+            StartTappingSequence();
 
             if (instructionText != null)
             {
-                instructionText.text = "TAP!";
+                instructionText.text = "TAP the circles!";
             }
         }
 
-        private void SetupInput()
+        private void CreateCirclePrefabIfNeeded()
         {
-            tapAction = new InputAction(binding: "<Keyboard>/space");
-            tapAction.AddBinding("<Mouse>/leftButton");
-            tapAction.Enable();
-            tapAction.performed += OnTapPerformed;
+            if (circlePrefabTemplate == null)
+            {
+                circlePrefabTemplate = new GameObject("CirclePrefab");
+                RectTransform rect = circlePrefabTemplate.AddComponent<RectTransform>();
+                rect.sizeDelta = new Vector2(circleSize, circleSize);
+
+                GameObject outer = new GameObject("OuterCircle");
+                outer.transform.SetParent(circlePrefabTemplate.transform);
+                RectTransform outerRect = outer.AddComponent<RectTransform>();
+                outerRect.anchorMin = Vector2.zero;
+                outerRect.anchorMax = Vector2.one;
+                outerRect.sizeDelta = Vector2.zero;
+                outerRect.anchoredPosition = Vector2.zero;
+                Image outerImage = outer.AddComponent<Image>();
+                outerImage.color = normalColor;
+                outerImage.sprite = CreateCircleSprite();
+                outerImage.raycastTarget = false;
+
+                GameObject inner = new GameObject("InnerCircle");
+                inner.transform.SetParent(circlePrefabTemplate.transform);
+                RectTransform innerRect = inner.AddComponent<RectTransform>();
+                innerRect.anchorMin = Vector2.zero;
+                innerRect.anchorMax = Vector2.one;
+                innerRect.sizeDelta = Vector2.zero;
+                innerRect.anchoredPosition = Vector2.zero;
+                Image innerImage = inner.AddComponent<Image>();
+                innerImage.color = new Color(1f, 1f, 1f, 0.8f);
+                innerImage.sprite = CreateCircleSprite();
+                innerImage.raycastTarget = false;
+
+                GameObject center = new GameObject("CenterIndicator");
+                center.transform.SetParent(circlePrefabTemplate.transform);
+                RectTransform centerRect = center.AddComponent<RectTransform>();
+                centerRect.anchorMin = new Vector2(0.5f, 0.5f);
+                centerRect.anchorMax = new Vector2(0.5f, 0.5f);
+                centerRect.sizeDelta = new Vector2(20f, 20f);
+                centerRect.anchoredPosition = Vector2.zero;
+                Image centerImage = center.AddComponent<Image>();
+                centerImage.color = Color.white;
+                centerImage.sprite = CreateCircleSprite();
+                centerImage.raycastTarget = false;
+
+                Button button = circlePrefabTemplate.AddComponent<Button>();
+                button.transition = Selectable.Transition.None;
+                Image buttonImage = circlePrefabTemplate.AddComponent<Image>();
+                buttonImage.color = new Color(0f, 0f, 0f, 0f);
+
+                circlePrefabTemplate.SetActive(false);
+            }
         }
 
-        private void OnTapPerformed(InputAction.CallbackContext context)
+        private Sprite CreateCircleSprite()
         {
-            if (!isActive) return;
-
-            float timeSinceLastTap = Time.unscaledTime - lastTapTime;
+            Texture2D texture = new Texture2D(256, 256);
+            Color[] pixels = new Color[256 * 256];
+            Vector2 center = new Vector2(128, 128);
             
-            if (timeSinceLastTap <= tapWindow)
+            for (int y = 0; y < 256; y++)
             {
-                currentTaps++;
-                lastTapTime = Time.unscaledTime;
-                UpdateUI();
-
-                if (currentTaps >= requiredTaps)
+                for (int x = 0; x < 256; x++)
                 {
-                    float performanceScore = CalculatePerformance();
-                    OnSuccess(performanceScore);
+                    float distance = Vector2.Distance(new Vector2(x, y), center);
+                    float alpha = distance < 120 ? 1f : 0f;
+                    
+                    if (distance > 115 && distance < 120)
+                    {
+                        alpha = 1f - ((distance - 115) / 5f);
+                    }
+                    
+                    pixels[y * 256 + x] = new Color(1f, 1f, 1f, alpha);
                 }
             }
-            else
+            
+            texture.SetPixels(pixels);
+            texture.Apply();
+            
+            return Sprite.Create(texture, new Rect(0, 0, 256, 256), new Vector2(0.5f, 0.5f));
+        }
+
+        private void StartTappingSequence()
+        {
+            Debug.Log($"[TappingQTE] StartTappingSequence - Will spawn {requiredTaps} circles");
+            
+            for (int i = 0; i < requiredTaps; i++)
             {
-                currentTaps = 1;
-                lastTapTime = Time.unscaledTime;
-                UpdateUI();
+                float delay = i * timeBetweenTaps;
+                int circleIndex = i;
+                DOVirtual.DelayedCall(delay, () => {
+                    Debug.Log($"[TappingQTE] Spawning circle {circleIndex + 1}/{requiredTaps}, isActive: {isActive}");
+                    SpawnTapCircle();
+                }, false).SetUpdate(true);
             }
         }
 
-        private void Update()
+        private void SpawnTapCircle()
         {
-            if (!isActive) return;
+            Debug.Log($"[TappingQTE] SpawnTapCircle called - isActive: {isActive}, qteLogicallyEnded: {qteLogicallyEnded}, tapCircles.Count: {tapCircles.Count}");
+            
+            if (!isActive || qteLogicallyEnded) return;
 
-            float timeSinceLastTap = Time.unscaledTime - lastTapTime;
-            if (timeSinceLastTap > tapWindow && currentTaps > 0)
+            Vector2 randomPos = GetRandomScreenPosition();
+            
+            GameObject circleObj = Instantiate(circlePrefabTemplate, circleContainer);
+            circleObj.SetActive(true);
+            RectTransform rect = circleObj.GetComponent<RectTransform>();
+            rect.anchoredPosition = randomPos;
+
+            TapCircle circle = new TapCircle
             {
-                currentTaps = 0;
-                UpdateUI();
-            }
+                gameObject = circleObj,
+                rectTransform = rect,
+                outerCircle = circleObj.transform.Find("OuterRings")?.GetComponent<Image>() ?? circleObj.transform.Find("OuterCircle")?.GetComponent<Image>(),
+                innerCircle = circleObj.transform.Find("QTE_Circle")?.GetComponent<Image>() ?? circleObj.transform.Find("InnerCircle")?.GetComponent<Image>(),
+                centerIndicator = circleObj.transform.Find("CenterIndicator").GetComponent<Image>(),
+                button = circleObj.GetComponent<Button>(),
+                spawnTime = Time.unscaledTime,
+                completed = false
+            };
 
-            UpdateProgressBar();
+            circle.button.onClick.AddListener(() => OnCircleClicked(circle));
+
+            circle.innerCircle.transform.localScale = Vector3.one;
+            circle.shrinkTween = circle.innerCircle.transform
+                .DOScale(0f, shrinkDuration)
+                .SetEase(Ease.Linear)
+                .SetUpdate(true)
+                .OnComplete(() => OnCircleTimeout(circle));
+
+            tapCircles.Add(circle);
+
+            if (tapCircles.Count == 1)
+            {
+                waitingForInput = true;
+            }
         }
 
-        private void UpdateUI()
+        private Vector2 GetRandomScreenPosition()
         {
-            if (counterText != null)
-            {
-                counterText.text = $"{currentTaps} / {requiredTaps}";
-            }
+            if (circleContainer == null) return Vector2.zero;
 
-            if (fillImage != null)
+            float padding = circleSize * 0.75f;
+            float minX = -circleContainer.rect.width / 2f + padding;
+            float maxX = circleContainer.rect.width / 2f - padding;
+            float minY = -circleContainer.rect.height / 2f + padding;
+            float maxY = circleContainer.rect.height / 2f - padding;
+
+            return new Vector2(
+                Random.Range(minX, maxX),
+                Random.Range(minY, maxY)
+            );
+        }
+
+        private void OnCircleClicked(TapCircle circle)
+        {
+            if (!isActive || circle.completed) return;
+
+            if (circle != GetCurrentActiveCircle()) return;
+
+            float timingAccuracy = GetTimingAccuracy(circle);
+
+            if (timingAccuracy >= 0f)
             {
-                float progress = (float)currentTaps / requiredTaps;
-                fillImage.color = Color.Lerp(normalColor, successColor, progress);
+                OnSuccessfulTap(circle, timingAccuracy);
             }
         }
 
-        private void UpdateProgressBar()
+        private TapCircle GetCurrentActiveCircle()
         {
-            if (progressBar != null)
+            for (int i = 0; i < tapCircles.Count; i++)
             {
-                progressBar.value = 1f - GetTimeProgress();
+                if (!tapCircles[i].completed)
+                {
+                    return tapCircles[i];
+                }
+            }
+            return null;
+        }
+
+        private float GetTimingAccuracy(TapCircle circle)
+        {
+            float outerRingsScale = circle.innerCircle.transform.localScale.x;
+            float outerRingsBaseSize = circle.innerCircle.rectTransform.rect.width;
+            float outerRingsCurrentSize = outerRingsBaseSize * outerRingsScale;
+            
+            float qteCircleSize = circle.outerCircle.rectTransform.rect.width;
+            float centerIndicatorSize = circle.centerIndicator.rectTransform.sizeDelta.x;
+
+            if (outerRingsCurrentSize <= centerIndicatorSize)
+            {
+                return -1f;
+            }
+
+            if (outerRingsCurrentSize <= qteCircleSize)
+            {
+                float difference = Mathf.Abs(outerRingsCurrentSize - qteCircleSize);
+                float maxPerfectDifference = qteCircleSize * perfectTimingWindow;
+                float maxGoodDifference = qteCircleSize * goodTimingWindow;
+
+                if (difference <= maxPerfectDifference)
+                {
+                    return 1f;
+                }
+                else if (difference <= maxGoodDifference)
+                {
+                    return 0.5f + (1f - (difference / maxGoodDifference)) * 0.5f;
+                }
+            }
+            
+            return -1f;
+        }
+
+        private void OnSuccessfulTap(TapCircle circle, float accuracy)
+        {
+            circle.completed = true;
+            circle.shrinkTween?.Kill();
+
+            circle.outerCircle.color = successColor;
+            circle.innerCircle.color = successColor;
+
+            Sequence successSequence = DOTween.Sequence();
+            successSequence.Append(circle.rectTransform.DOScale(1.3f, 0.15f).SetEase(Ease.OutQuad));
+            successSequence.Join(circle.outerCircle.DOFade(0f, 0.3f));
+            successSequence.Join(circle.innerCircle.DOFade(0f, 0.3f));
+            successSequence.Join(circle.centerIndicator.DOFade(0f, 0.3f));
+            successSequence.OnComplete(() => {
+                if (circle.gameObject != null)
+                    Destroy(circle.gameObject);
+                
+                CheckIfAllAnimationsComplete();
+            });
+            successSequence.SetUpdate(true);
+
+            currentTapIndex++;
+
+            if (currentTapIndex >= requiredTaps && !qteLogicallyEnded)
+            {
+                qteLogicallyEnded = true;
+                float performanceScore = CalculatePerformance();
+                OnSuccess(performanceScore);
+                waitingForInput = false;
+            }
+        }
+
+        private void OnCircleTimeout(TapCircle circle)
+        {
+            if (circle.completed) return;
+
+            circle.completed = true;
+            circle.outerCircle.color = failColor;
+            circle.innerCircle.color = failColor;
+
+            Sequence failSequence = DOTween.Sequence();
+            failSequence.Append(circle.rectTransform.DOScale(0.8f, 0.2f).SetEase(Ease.InQuad));
+            failSequence.Join(circle.outerCircle.DOFade(0f, 0.3f));
+            failSequence.Join(circle.innerCircle.DOFade(0f, 0.3f));
+            failSequence.Join(circle.centerIndicator.DOFade(0f, 0.3f));
+            failSequence.OnComplete(() => {
+                if (circle.gameObject != null)
+                    Destroy(circle.gameObject);
+                
+                CheckIfAllAnimationsComplete();
+            });
+            failSequence.SetUpdate(true);
+
+            if (!qteLogicallyEnded)
+            {
+                qteLogicallyEnded = true;
+                OnFail();
+                waitingForInput = false;
             }
         }
 
         private float CalculatePerformance()
         {
-            float timeUsed = GetElapsedTime();
-            float timeScore = 1f - (timeUsed / timeLimit);
-            return Mathf.Clamp01(timeScore);
+            if (requiredTaps == 0) return 0f;
+            float successRate = (float)currentTapIndex / requiredTaps;
+            return Mathf.Clamp01(successRate);
+        }
+
+        private void CheckIfAllAnimationsComplete()
+        {
+            if (!qteLogicallyEnded) return;
+            
+            bool allDestroyed = true;
+            foreach (var circle in tapCircles)
+            {
+                if (circle.gameObject != null)
+                {
+                    allDestroyed = false;
+                    break;
+                }
+            }
+
+            if (allDestroyed)
+            {
+                Debug.Log("[TappingQTE] All animations complete, destroying QTE UI");
+                Destroy(gameObject);
+            }
         }
 
         public override float GetCurrentScore()
         {
             if (requiredTaps == 0) return 0f;
-            return Mathf.Clamp01((float)currentTaps / requiredTaps);
+            return Mathf.Clamp01((float)currentTapIndex / requiredTaps);
         }
 
         protected override void OnQTEEnd()
         {
-            if (tapAction != null)
+            foreach (var circle in tapCircles)
             {
-                tapAction.performed -= OnTapPerformed;
-                tapAction.Disable();
-                tapAction.Dispose();
-                tapAction = null;
+                if (circle.shrinkTween != null && circle.shrinkTween.IsActive())
+                {
+                    circle.shrinkTween.Kill();
+                }
             }
+
+            DOTween.Kill(this);
         }
 
         private void OnDestroy()
         {
-            if (tapAction != null)
+            foreach (var circle in tapCircles)
             {
-                tapAction.performed -= OnTapPerformed;
-                tapAction.Disable();
-                tapAction.Dispose();
+                if (circle.shrinkTween != null)
+                {
+                    circle.shrinkTween.Kill();
+                }
             }
+
+            DOTween.Kill(this);
         }
     }
 }
