@@ -99,6 +99,11 @@ namespace Soulcast.Combat.QTE
                 return;
             }
 
+            if (animationController != null)
+            {
+                animationController.NotifyQTEAnimationComplete();
+            }
+
             if (QTEManager.Instance != null)
             {
                 QTEManager.Instance.HandleQTEComplete(metaId);

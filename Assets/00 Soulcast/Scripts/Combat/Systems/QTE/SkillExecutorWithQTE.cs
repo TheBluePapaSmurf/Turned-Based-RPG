@@ -84,7 +84,13 @@ namespace Soulcast.Combat.QTE
                 
                 if (caster.AnimationController != null)
                 {
+                    Debug.Log($"[SkillExecutorWithQTE] Calling ExecuteAttackAnimationCoroutine...");
                     yield return caster.AnimationController.ExecuteAttackAnimationCoroutine(skill);
+                    Debug.Log($"[SkillExecutorWithQTE] ExecuteAttackAnimationCoroutine complete!");
+                }
+                else
+                {
+                    Debug.LogWarning($"[SkillExecutorWithQTE] AnimationController is null!");
                 }
                 
                 qteOutcome = new QTEOutcome(QTEResult.Success, 1f, 1f, 1f, 1f, 0, 1f);

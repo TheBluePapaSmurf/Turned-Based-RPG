@@ -30,11 +30,12 @@ namespace Soulcast.Combat.Animation
         private SkillData currentSkill;
         private Vector3 currentTargetPosition;
         private Action onAnimationComplete;
+        private bool qteAnimationComplete;
 
         private static readonly int IdleHash = Animator.StringToHash("Idle");
-        private static readonly int BasicHash = Animator.StringToHash("Basic");
-        private static readonly int NormalHash = Animator.StringToHash("Normal");
-        private static readonly int SpecialHash = Animator.StringToHash("Special");
+        private static readonly int IsBasicAttackingHash = Animator.StringToHash("IsBasicAttacking");
+        private static readonly int IsNormalAttackingHash = Animator.StringToHash("IsNormalAttacking");
+        private static readonly int IsSpecialAttackingHash = Animator.StringToHash("IsSpecialAttacking");
         private static readonly int DeathHash = Animator.StringToHash("Death");
         private static readonly int StunHash = Animator.StringToHash("Stun");
         private static readonly int FreezeHash = Animator.StringToHash("Freeze");
@@ -45,6 +46,12 @@ namespace Soulcast.Combat.Animation
         public bool IsAnimating => isAnimating;
         public bool IsDead => isDead;
         public CombatantController Combatant => combatant;
+
+        public void NotifyQTEAnimationComplete()
+        {
+            qteAnimationComplete = true;
+            Debug.Log($"[CombatAnimationController] QTE animation completion notification received");
+        }
 
         public void SetTargetPosition(Vector3 targetPosition)
         {
@@ -92,6 +99,11 @@ namespace Soulcast.Combat.Animation
             spawnRotation = transform.rotation;
             isDead = false;
             isAnimating = false;
+
+            if (navMeshAgent != null)
+            {
+                navMeshAgent.enabled = false;
+            }
 
             SetIdleState();
         }
@@ -201,31 +213,8 @@ namespace Soulcast.Combat.Animation
             
             Vector3 attackPosition = targetPosition + (transform.position - targetPosition).normalized * attackDistance;
             
-            if (navMeshAgent == null)
-            {
-                yield return StartCoroutine(MoveToPositionSimple(attackPosition));
-                animator.SetBool(IsMovingHash, false);
-                yield break;
-            }
-
-            navMeshAgent.enabled = true;
-            navMeshAgent.SetDestination(attackPosition);
-
-            while (navMeshAgent.enabled && navMeshAgent.pathPending)
-            {
-                yield return null;
-            }
-
-            while (navMeshAgent.enabled && navMeshAgent.remainingDistance > PositionTolerance)
-            {
-                yield return null;
-            }
-
-            navMeshAgent.ResetPath();
-            navMeshAgent.enabled = false;
-            
+            yield return StartCoroutine(MoveToPositionSimple(attackPosition));
             animator.SetBool(IsMovingHash, false);
-            yield return new WaitForSeconds(0.1f);
         }
 
         private IEnumerator ReturnToSpawnPosition()
@@ -233,40 +222,13 @@ namespace Soulcast.Combat.Animation
             Debug.Log($"[CombatAnimationController] ReturnToSpawnPosition START - Current pos: {transform.position}, Spawn pos: {spawnPosition}, TimeScale: {Time.timeScale:F3}");
             animator.SetBool(IsMovingHash, true);
             
-            if (navMeshAgent == null)
-            {
-                Debug.Log($"[CombatAnimationController] No NavMeshAgent, using simple movement");
-                yield return StartCoroutine(MoveToPositionSimple(spawnPosition));
-                transform.rotation = spawnRotation;
-                animator.SetBool(IsMovingHash, false);
-                yield return new WaitForSeconds(0.1f);
-                Debug.Log($"[CombatAnimationController] ReturnToSpawnPosition COMPLETE (simple)");
-                yield break;
-            }
-
-            Debug.Log($"[CombatAnimationController] Using NavMeshAgent for return");
-            navMeshAgent.enabled = true;
-            navMeshAgent.SetDestination(spawnPosition);
-
-            while (navMeshAgent.enabled && navMeshAgent.pathPending)
-            {
-                yield return null;
-            }
-
-            while (navMeshAgent.enabled && navMeshAgent.remainingDistance > PositionTolerance)
-            {
-                yield return null;
-            }
-
-            navMeshAgent.ResetPath();
-            navMeshAgent.enabled = false;
+            yield return StartCoroutine(MoveToPositionSimple(spawnPosition));
             
-            transform.position = spawnPosition;
             transform.rotation = spawnRotation;
-            
             animator.SetBool(IsMovingHash, false);
-            yield return new WaitForSeconds(0.15f);
-            Debug.Log($"[CombatAnimationController] ReturnToSpawnPosition COMPLETE (NavMeshAgent)");
+            yield return new WaitForSeconds(0.1f);
+            
+            Debug.Log($"[CombatAnimationController] ReturnToSpawnPosition COMPLETE - Final pos: {transform.position}");
         }
 
         private IEnumerator MoveToPositionSimple(Vector3 targetPosition)
@@ -371,45 +333,78 @@ namespace Soulcast.Combat.Animation
 
         private IEnumerator ExecuteAttackAnimation(SkillData skill)
         {
-            int triggerHash = GetAnimationTriggerForSkill(skill);
-            animator.SetTrigger(triggerHash);
+            qteAnimationComplete = false;
+            
+            int attackBoolHash = GetAnimationBoolHashForSkill(skill);
+            animator.SetBool(attackBoolHash, true);
+            
+            Debug.Log($"[ExecuteAttackAnimation] START - Skill: {skill.SkillName}, RequiresQTE: {skill.RequiresQTE}, SkillType: {skill.SkillType}, Bool set to true");
             
             yield return null;
-
-            while (!animator.GetCurrentAnimatorStateInfo(0).IsName("Basic") && 
-                   !animator.GetCurrentAnimatorStateInfo(0).IsName("Normal") && 
-                   !animator.GetCurrentAnimatorStateInfo(0).IsName("Special"))
-            {
-                yield return null;
-            }
-
-            AnimatorStateInfo stateInfo = animator.GetCurrentAnimatorStateInfo(0);
-            float animationLength = stateInfo.length;
-
+            
             if (skill.RequiresQTE)
             {
-                Debug.Log($"[ExecuteAttackAnimation] QTE skill detected - waiting for animation clip length: {animationLength}s");
-                yield return new WaitForSeconds(animationLength + 0.1f);
+                float maxQteTimeout = 5f;
+                float elapsedTime = 0f;
+                
+                Debug.Log($"[ExecuteAttackAnimation] QTE skill - waiting for QTE_COMPLETE event OR bool reset (max {maxQteTimeout}s)");
+                
+                while (!qteAnimationComplete && animator.GetBool(attackBoolHash) && elapsedTime < maxQteTimeout)
+                {
+                    elapsedTime += Time.deltaTime;
+                    yield return null;
+                }
+                
+                if (elapsedTime >= maxQteTimeout)
+                {
+                    Debug.LogWarning($"[ExecuteAttackAnimation] QTE animation timeout! Elapsed: {elapsedTime:F2}s. QTE complete: {qteAnimationComplete}, Bool: {animator.GetBool(attackBoolHash)}");
+                }
+                else
+                {
+                    string completionMethod = qteAnimationComplete ? "QTE event" : "Bool reset";
+                    Debug.Log($"[ExecuteAttackAnimation] QTE animation complete via {completionMethod} - Elapsed: {elapsedTime:F2}s");
+                }
+                
+                yield return new WaitForSeconds(0.1f);
             }
             else
             {
-                while (animator.GetCurrentAnimatorStateInfo(0).normalizedTime < 1.0f)
+                float timeout = 5f;
+                float elapsedTime = 0f;
+                
+                Debug.Log($"[ExecuteAttackAnimation] Non-QTE skill - waiting for attack bool to become false (timeout: {timeout}s)");
+
+                while (animator.GetBool(attackBoolHash) && elapsedTime < timeout)
                 {
+                    elapsedTime += Time.deltaTime;
                     yield return null;
+                }
+
+                if (elapsedTime >= timeout)
+                {
+                    Debug.LogWarning($"[ExecuteAttackAnimation] Animation timeout for skill: {skill.SkillName}. Elapsed: {elapsedTime:F2}s. Bool still true: {animator.GetBool(attackBoolHash)}");
+                }
+                else
+                {
+                    Debug.Log($"[ExecuteAttackAnimation] Animation complete - Elapsed: {elapsedTime:F2}s");
                 }
 
                 yield return new WaitForSeconds(0.1f);
             }
+            
+            animator.SetBool(attackBoolHash, false);
+            
+            Debug.Log($"[ExecuteAttackAnimation] COMPLETE - Skill: {skill.SkillName}, Bool reset to false");
         }
 
-        private int GetAnimationTriggerForSkill(SkillData skill)
+        private int GetAnimationBoolHashForSkill(SkillData skill)
         {
             return skill.SkillType switch
             {
-                SkillType.Basic => BasicHash,
-                SkillType.Normal => NormalHash,
-                SkillType.Special => SpecialHash,
-                _ => BasicHash
+                SkillType.Basic => IsBasicAttackingHash,
+                SkillType.Normal => IsNormalAttackingHash,
+                SkillType.Special => IsSpecialAttackingHash,
+                _ => IsBasicAttackingHash
             };
         }
 
@@ -533,37 +528,23 @@ namespace Soulcast.Combat.Animation
                 effectController.SetCurrentSkill(skill, currentTargetPosition);
             }
             
-            int triggerHash = GetAnimationTriggerForSkill(skill);
-            animator.SetTrigger(triggerHash);
+            int attackBoolHash = GetAnimationBoolHashForSkill(skill);
+            animator.SetBool(attackBoolHash, true);
             
             yield return null;
 
             int safetyCounter = 0;
-            while (!animator.GetCurrentAnimatorStateInfo(0).IsName("Basic") && 
-                   !animator.GetCurrentAnimatorStateInfo(0).IsName("Normal") && 
-                   !animator.GetCurrentAnimatorStateInfo(0).IsName("Special"))
-            {
-                if (safetyCounter++ > 300)
-                {
-                    Debug.LogError($"[CombatAnimation] Animation state timeout for skill '{skill.SkillName}' - State hash: {animator.GetCurrentAnimatorStateInfo(0).fullPathHash}");
-                    break;
-                }
-                yield return null;
-            }
-
-            AnimatorStateInfo stateInfo = animator.GetCurrentAnimatorStateInfo(0);
-            float animationLength = stateInfo.length;
-
-            safetyCounter = 0;
-            while (animator.GetCurrentAnimatorStateInfo(0).normalizedTime < 1.0f)
+            while (animator.GetBool(attackBoolHash))
             {
                 if (safetyCounter++ > 1000)
                 {
-                    Debug.LogError($"[CombatAnimation] Animation completion timeout for skill '{skill.SkillName}' - NormalizedTime: {animator.GetCurrentAnimatorStateInfo(0).normalizedTime:F2}");
+                    Debug.LogError($"[CombatAnimation] Animation timeout for skill '{skill.SkillName}' - Bool still true after 1000 frames");
                     break;
                 }
                 yield return null;
             }
+
+            animator.SetBool(attackBoolHash, false);
 
             yield return new WaitForSeconds(0.1f);
             

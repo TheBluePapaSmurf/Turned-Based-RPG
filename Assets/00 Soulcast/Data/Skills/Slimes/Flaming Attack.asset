@@ -1,0 +1,60 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 01bd3be97db100a4ab9fb21d14984f34, type: 3}
+  m_Name: Flaming Attack
+  m_EditorClassIdentifier: Assembly-CSharp::Soulcast.Combat.Data.SkillData
+  skillId: SKILL_485BBACD40BB41478036F9EE6A8846ED
+  skillName: Flaming Attack
+  skillType: 2
+  description: Bounce forward in a fiery explosion, slamming into the enemy with
+    increased force. Increased critical chance.
+  targetType: 0
+  numberOfTargets: 1
+  rangeType: 1
+  numberOfHits: 1
+  energyCost: 3
+  energyRegenPerTurn: 0
+  effects:
+  - effectType: 0
+    statusEffect: 0
+    scalingMultiplier: 1.8
+    scalingStat: 0
+    baseChance: 100
+    turnDuration: 0
+    canStack: 0
+    maxStacks: 0
+  - effectType: 2
+    statusEffect: 20
+    scalingMultiplier: 0.3
+    scalingStat: 0
+    baseChance: 100
+    turnDuration: 3
+    canStack: 1
+    maxStacks: 5
+  requiresQTE: 0
+  qteType: 0
+  qteDifficulty: 1
+  qteTimeLimit: 2
+  qteMetaId: 
+  useCinematic: 0
+  cinematicId: 
+  targetBoneName: 
+  useCustomBlendDuration: 0
+  customBlendDuration: 0.5
+  useCameraShake: 0
+  shakeAmplitude: 1
+  icon: {fileID: 21300000, guid: 7e54b2d109f923448a20aa85dc2416a0, type: 3}
+  skillEffectPrefab: {fileID: 0}
+  castSound: {fileID: 0}
+  impactSound: {fileID: 0}
+  passiveTrigger: 0
+  hpThresholdPercent: 50

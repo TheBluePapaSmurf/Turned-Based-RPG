@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 950ca1aeb5e5a6242b34fba2e44a2bcf, type: 3}
+  m_Name: Slime (Green)
+  m_EditorClassIdentifier: Assembly-CSharp::Soulcast.Combat.Data.MonsterData
+  monsterId: MONSTER_2599BB8D5134437A866EB2F758B65CCB
+  monsterName: Slime (Green)
+  element: {fileID: 11400000, guid: db75065245658414baab174af99edd57, type: 2}
+  role: 1
+  description: An earth slime that can harden its body into a rock-like substance.
+    This small but tough guardian can take a beating and attract the attention of
+    enemies.
+  baseStars: 2
+  baseStats:
+    healthPoints: 1288
+    attack: 80
+    defense: 129
+    speed: 83
+    criticalRate: 10
+    criticalDamage: 50
+    accuracy: 15
+    resistance: 30
+  levelScalingFactor: 1.05
+  starScalingFactor: 1.15
+  maxEnergy: 8
+  energyRegenPerTurn: 2
+  passiveSkill: {fileID: 0}
+  basicSkill: {fileID: 11400000, guid: 1c5a2ab3026f42446a01abde581451c5, type: 2}
+  normalSkill: {fileID: 11400000, guid: 8b4bf7cf21947e349b7049e1c85dd4b8, type: 2}
+  specialSkill: {fileID: 0}
+  portrait: {fileID: 21300000, guid: 5a4f2eff42bbfec40844386ec418dc11, type: 3}
+  modelPrefab: {fileID: 3278813418452240034, guid: 179bff8de3345564cbea5c45321c010e, type: 3}
+  animatorController: {fileID: 9100000, guid: 6843926defe641e58b9e0ea8fdc4c9c5, type: 2}
