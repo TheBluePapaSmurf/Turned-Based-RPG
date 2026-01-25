@@ -9,6 +9,7 @@ namespace Soulcast.Combat.Core
         public static event Action OnCombatStart;
         public static event Action<CombatTeam> OnCombatEnd;
         public static event Action<CombatantController> OnTurnStart;
+        public static event Action<CombatantController> OnActionSelectionReady;
         public static event Action<CombatantController> OnTurnEnd;
         public static event Action<CombatantController, SkillExecutionResult> OnSkillExecuted;
         public static event Action<CombatantController, int> OnDamageTaken;
@@ -23,6 +24,7 @@ namespace Soulcast.Combat.Core
         public static void RaiseCombatStart() => OnCombatStart?.Invoke();
         public static void RaiseCombatEnd(CombatTeam winner) => OnCombatEnd?.Invoke(winner);
         public static void RaiseTurnStart(CombatantController combatant) => OnTurnStart?.Invoke(combatant);
+        public static void RaiseActionSelectionReady(CombatantController combatant) => OnActionSelectionReady?.Invoke(combatant);
         public static void RaiseTurnEnd(CombatantController combatant) => OnTurnEnd?.Invoke(combatant);
         public static void RaiseSkillExecuted(CombatantController caster, SkillExecutionResult result) => OnSkillExecuted?.Invoke(caster, result);
         public static void RaiseDamageTaken(CombatantController target, int damage) => OnDamageTaken?.Invoke(target, damage);
@@ -39,6 +41,7 @@ namespace Soulcast.Combat.Core
             OnCombatStart = null;
             OnCombatEnd = null;
             OnTurnStart = null;
+            OnActionSelectionReady = null;
             OnTurnEnd = null;
             OnSkillExecuted = null;
             OnDamageTaken = null;

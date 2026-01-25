@@ -174,9 +174,6 @@ GameObject:
   - component: {fileID: -2200372064846302115}
   - component: {fileID: 4959578553713107483}
   - component: {fileID: 7578911528212223547}
-  - component: {fileID: 7967726172203081524}
-  - component: {fileID: 8987572895729209930}
-  - component: {fileID: 1931802641363890826}
   m_Layer: 0
   m_Name: Slime(Green)
   m_TagString: Untagged
@@ -276,58 +273,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Soulcast.Combat.VFX.VFXAnimationEventReceiver
   vfxConfigurations: []
   currentSkill: {fileID: 0}
---- !u!114 &7967726172203081524
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3278813418452240034}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 370a1d629dd1a9c4888f0c6f2dc8a6f5, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PixPlays.ElementalVFX.BindingPoints
-  _BindingPoints:
-  - Type: 0
-    Point: {fileID: 5788408720991764385}
---- !u!114 &8987572895729209930
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3278813418452240034}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 7e9b53c087e71254bba0bb30969c1995, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PixPlays.ElementalVFX.Character
-  _Anim: {fileID: 4000676803113424479}
-  _BindingPoints: {fileID: 7967726172203081524}
-  _Target: {fileID: 2929205724046583056}
---- !u!114 &1931802641363890826
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3278813418452240034}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 34c90761894663a459ee1d0c0af7f53e, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  _Data:
-  - Name: EarthShield
-    clip: {fileID: 0}
-    VfxSpawnDelay: 0
-    Source: 0
-    _Duration: 3
-    _Radius: 1.5
-    VFX: {fileID: 2809267867945384826, guid: eb0063cee07c17d49968158d9a61874b, type: 3}
-  _Character: {fileID: 8987572895729209930}
-  _CurrentData: WaterAoeBody
 --- !u!1 &3640697987714348325
 GameObject:
   m_ObjectHideFlags: 0

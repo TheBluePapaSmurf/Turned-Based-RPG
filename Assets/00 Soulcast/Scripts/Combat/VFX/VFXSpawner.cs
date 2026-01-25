@@ -120,6 +120,7 @@ namespace Soulcast.Combat.VFX
                 config.projectileLifetime,
                 config.impactSound,
                 config.audioVolume,
+                config.impactVfxPrefab,
                 hitCallback
             );
         }

@@ -44,7 +44,20 @@ namespace Soulcast.Combat.Core
                 animationController.Initialize(this);
             }
             
+            if (monsterInstance != null && monsterInstance.StatusEffects != null)
+            {
+                monsterInstance.StatusEffects.OnEffectsChanged += OnStatusEffectsChanged;
+            }
+            
             InitializeEnergy();
+        }
+
+        private void OnStatusEffectsChanged()
+        {
+            if (animationController != null)
+            {
+                animationController.UpdateStatusEffectAnimations();
+            }
         }
 
         private void InitializeEnergy()
@@ -188,6 +201,14 @@ namespace Soulcast.Combat.Core
             }
 
             ShowHealthBar();
+        }
+
+        public void Cleanup()
+        {
+            if (monsterInstance != null && monsterInstance.StatusEffects != null)
+            {
+                monsterInstance.StatusEffects.OnEffectsChanged -= OnStatusEffectsChanged;
+            }
         }
 
         public Vector3 GetPosition()

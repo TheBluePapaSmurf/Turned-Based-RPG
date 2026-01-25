@@ -10,18 +10,20 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 76211def339e9bf40841cf5e1149f52e, type: 3}
-  m_Name: SlimeGreenN2
+  m_Name: WereWolf(B)Special
   m_EditorClassIdentifier: Assembly-CSharp::Soulcast.Combat.VFX.VFXConfigurationData
   configuration:
-    vfxId: SlimeGreenN2
-    vfxType: 4
+    vfxId: WereWolf(B)Special
+    vfxType: 3
     triggerTiming: 0
-    vfxPrefab: {fileID: 3294196835253346753, guid: eb0063cee07c17d49968158d9a61874b, type: 3}
-    spawnOffset: {x: 0, y: 1, z: 0}
+    vfxPrefab: {fileID: 7043661442727665735, guid: 2e1b472b3b59c0b4ca1f5627bfc2ea7f, type: 3}
+    impactVfxPrefab: {fileID: 5369183438066530332, guid: ba09e1003af55dd4f86a07ee0c0b20f1, type: 3}
+    spawnOffset: {x: 0, y: 1.5, z: 0}
     rotationOffset: {x: 0, y: 0, z: 0}
-    scaleMultiplier: 1.5
+    scaleMultiplier: 1
+    targetBoneName: Tongue.002
     projectileSpeed: 10
-    useHoming: 0
+    useHoming: 1
     homingStrength: 5
     projectileLifetime: 5
     maxBeamLength: 50
@@ -30,10 +32,10 @@ MonoBehaviour:
       serializedVersion: 2
       m_Bits: 4294967295
     buffDuration: 5
-    buffRadius: 1.5
-    spawnSound: {fileID: 8300000, guid: 52b908c950e429646984b2ceb9d8d443, type: 3}
+    buffRadius: 1
+    spawnSound: {fileID: 0}
     impactSound: {fileID: 0}
     audioVolume: 1
-    applyDamageOnHit: 0
+    applyDamageOnHit: 1
     damageDelay: 0
     autoDestroyAfter: 0

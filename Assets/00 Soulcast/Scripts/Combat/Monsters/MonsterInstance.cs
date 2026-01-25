@@ -297,6 +297,12 @@ namespace Soulcast.Combat.Monsters
             RecalculateStats();
         }
 
+        public void ProcessCrowdControlEffects()
+        {
+            statusEffectManager.UpdateCrowdControlEffects();
+            RecalculateStats();
+        }
+
         public BaseStats GetTotalStatModifiers()
         {
             return statusEffectManager.CalculateStatModifiers();

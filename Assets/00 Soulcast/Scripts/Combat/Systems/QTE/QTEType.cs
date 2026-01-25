@@ -8,7 +8,8 @@ namespace Soulcast.Combat.QTE
         Tapping,
         Swiping,
         Drawing,
-        Shouting
+        Shouting,
+        Smashing
     }
 
     public enum QTEResult

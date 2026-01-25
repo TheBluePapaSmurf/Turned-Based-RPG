@@ -8,6 +8,8 @@ namespace Soulcast.Combat
         Healer,
         Debuffer,
         Buffer,
-        Hybrid
+        Hybrid,
+        HP,
+        Assassin
     }
 }

@@ -24,11 +24,31 @@ namespace Soulcast.Combat.UI
         public void Initialize(StatusEffect effect)
         {
             currentEffect = effect;
+            
+            ApplyDropShadow(durationText);
+            ApplyDropShadow(stackText);
+            
             UpdateEffect(effect);
 
             if (tooltipPanel != null)
             {
                 tooltipPanel.SetActive(false);
+            }
+        }
+
+        private void ApplyDropShadow(TextMeshProUGUI textComponent)
+        {
+            if (textComponent == null) return;
+            
+            if (textComponent.fontSharedMaterial != null)
+            {
+                textComponent.fontSharedMaterial = new Material(textComponent.fontSharedMaterial);
+                textComponent.fontSharedMaterial.EnableKeyword("UNDERLAY_ON");
+                textComponent.fontSharedMaterial.SetColor("_UnderlayColor", Color.black);
+                textComponent.fontSharedMaterial.SetFloat("_UnderlaySoftness", 0f);
+                textComponent.fontSharedMaterial.SetFloat("_UnderlayOffsetX", 0.5f);
+                textComponent.fontSharedMaterial.SetFloat("_UnderlayOffsetY", -0.5f);
+                textComponent.fontSharedMaterial.SetFloat("_UnderlayDilate", 0f);
             }
         }
 

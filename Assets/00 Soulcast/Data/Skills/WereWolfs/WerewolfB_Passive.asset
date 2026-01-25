@@ -13,16 +13,33 @@ MonoBehaviour:
   m_Name: WerewolfB_Passive
   m_EditorClassIdentifier: Assembly-CSharp::Soulcast.Combat.Data.SkillData
   skillId: SKILL_9E7B96C7F7E94566ABE60BDC36E5DDEE
-  skillName: 
+  skillName: Tidal Resilience
   skillType: 0
-  description: 
-  targetType: 0
+  description: When above 50% HP, gains extra defense and increased counter chance.
+    The full power of the ocean.
+  targetType: 1
   numberOfTargets: 1
   rangeType: 0
   numberOfHits: 1
   energyCost: 0
   energyRegenPerTurn: 0
-  effects: []
+  effects:
+  - effectType: 2
+    statusEffect: 21
+    scalingMultiplier: 0.25
+    scalingStat: 1
+    baseChance: 100
+    turnDuration: 0
+    canStack: 0
+    maxStacks: 0
+  - effectType: 2
+    statusEffect: 18
+    scalingMultiplier: 0.08
+    scalingStat: 2
+    baseChance: 30
+    turnDuration: 0
+    canStack: 0
+    maxStacks: 0
   requiresQTE: 0
   qteType: 0
   qteDifficulty: 1
@@ -35,7 +52,7 @@ MonoBehaviour:
   customBlendDuration: 0.5
   useCameraShake: 0
   shakeAmplitude: 1
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: bb5765252e7b57648a6882fba8fa1659, type: 3}
   vfxConfiguration: {fileID: 0}
-  passiveTrigger: 0
+  passiveTrigger: 8
   hpThresholdPercent: 50

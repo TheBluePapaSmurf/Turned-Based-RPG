@@ -1,0 +1,74 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 01bd3be97db100a4ab9fb21d14984f34, type: 3}
+  m_Name: WerewolfB_Special
+  m_EditorClassIdentifier: Assembly-CSharp::Soulcast.Combat.Data.SkillData
+  skillId: SKILL_9E7B96C7F7E94566ABE60BDC36E5DDEE
+  skillName: Maelstrom Crash
+  skillType: 3
+  description: A massive maelstrom that hits all enemies. Deals high HP-based AoE
+    damage and can free-zone enemies.
+  targetType: 3
+  numberOfTargets: 1
+  rangeType: 0
+  numberOfHits: 2
+  energyCost: 6
+  energyRegenPerTurn: 0
+  effects:
+  - effectType: 0
+    statusEffect: 0
+    scalingMultiplier: 0.05
+    scalingStat: 2
+    baseChance: 100
+    turnDuration: 0
+    canStack: 0
+    maxStacks: 0
+  - effectType: 3
+    statusEffect: 8
+    scalingMultiplier: 0
+    scalingStat: 2
+    baseChance: 50
+    turnDuration: 1
+    canStack: 0
+    maxStacks: 0
+  - effectType: 3
+    statusEffect: 7
+    scalingMultiplier: 0.25
+    scalingStat: 2
+    baseChance: 75
+    turnDuration: 2
+    canStack: 0
+    maxStacks: 0
+  - effectType: 2
+    statusEffect: 29
+    scalingMultiplier: 0.15
+    scalingStat: 2
+    baseChance: 100
+    turnDuration: 2
+    canStack: 0
+    maxStacks: 0
+  requiresQTE: 0
+  qteType: 0
+  qteDifficulty: 1
+  qteTimeLimit: 2
+  qteMetaId: 
+  useCinematic: 0
+  cinematicId: 
+  targetBoneName: 
+  useCustomBlendDuration: 0
+  customBlendDuration: 0.5
+  useCameraShake: 0
+  shakeAmplitude: 1
+  icon: {fileID: 21300000, guid: 0a24c8f66875be249a9cc06f07114e6a, type: 3}
+  vfxConfiguration: {fileID: 11400000, guid: c9a3616b2dcab7b489ced020ffe0f1ec, type: 2}
+  passiveTrigger: 0
+  hpThresholdPercent: 50

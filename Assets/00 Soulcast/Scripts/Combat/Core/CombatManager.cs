@@ -149,7 +149,20 @@ namespace Soulcast.Combat.Core
 
             if (!currentCombatant.IsAlive || !currentCombatant.Monster.CanAct())
             {
-                Debug.Log($"{currentCombatant.Name} kan niet handelen (Alive: {currentCombatant.IsAlive}, CanAct: {currentCombatant.Monster.CanAct()})");
+                bool canAct = currentCombatant.Monster.CanAct();
+                Debug.Log($"[TURN SKIP] {currentCombatant.Name} kan niet handelen (Alive: {currentCombatant.IsAlive}, CanAct: {canAct})");
+                
+                if (!canAct)
+                {
+                    Debug.Log($"[TURN SKIP] {currentCombatant.Name} wordt verhinderd door status effecten - verminderen crowd control durations");
+                    currentCombatant.Monster.ProcessCrowdControlEffects();
+                }
+                
+                if (currentCombatant.AnimationController != null)
+                {
+                    currentCombatant.AnimationController.UpdateStatusEffectAnimations();
+                }
+                
                 if (!turnController.AdvanceTurn())
                 {
                     Debug.Log("ExecuteTurn: Einde van turn queue bereikt na onbruikbare turn, start nieuwe ronde");
@@ -167,6 +180,7 @@ namespace Soulcast.Combat.Core
             }
             else
             {
+                CombatEvents.RaiseActionSelectionReady(currentCombatant);
                 Debug.Log($"Wachten op actie van {currentCombatant.Name}...");
                 yield return new WaitUntil(() => currentState == CombatState.TurnEnd);
                 Debug.Log($"Actie van {currentCombatant.Name} voltooid, ProcessTurnEnd start");

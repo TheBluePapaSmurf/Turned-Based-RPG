@@ -18,6 +18,7 @@ namespace Soulcast.Combat.VFX
         private Action<CombatantController> onHitCallback;
         private AudioClip impactSound;
         private float audioVolume = 1f;
+        private GameObject impactVfxPrefab;
 
         public void Initialize(
             Transform targetTransform,
@@ -28,6 +29,7 @@ namespace Soulcast.Combat.VFX
             float projectileLifetime,
             AudioClip impactSound,
             float audioVolume,
+            GameObject impactVfxPrefab,
             Action<CombatantController> onHitCallback)
         {
             this.target = targetTransform;
@@ -38,12 +40,16 @@ namespace Soulcast.Combat.VFX
             this.lifetime = projectileLifetime;
             this.impactSound = impactSound;
             this.audioVolume = audioVolume;
+            this.impactVfxPrefab = impactVfxPrefab;
             this.onHitCallback = onHitCallback;
             this.spawnTime = Time.time;
 
             if (target != null)
             {
-                Vector3 direction = (target.position - transform.position).normalized;
+                Vector3 targetPosition = target.position;
+                targetPosition.y = transform.position.y;
+                
+                Vector3 direction = (targetPosition - transform.position).normalized;
                 if (direction != Vector3.zero)
                 {
                     transform.rotation = Quaternion.LookRotation(direction);
@@ -75,6 +81,8 @@ namespace Soulcast.Combat.VFX
         private void MoveTowardsTarget()
         {
             Vector3 targetPosition = target.position;
+            targetPosition.y = transform.position.y;
+            
             Vector3 directionToTarget = (targetPosition - transform.position).normalized;
 
             if (useHoming && directionToTarget != Vector3.zero)
@@ -92,10 +100,14 @@ namespace Soulcast.Combat.VFX
 
         private void CheckCollision()
         {
-            float distanceToTarget = Vector3.Distance(transform.position, target.position);
+            Vector3 targetPosition = target.position;
+            targetPosition.y = transform.position.y;
+            
+            float distanceToTarget = Vector3.Distance(transform.position, targetPosition);
             
             if (distanceToTarget < 0.5f)
             {
+                Debug.Log($"[VFXProjectile] Hit detected! Distance: {distanceToTarget}");
                 OnHit();
             }
         }
@@ -105,9 +117,12 @@ namespace Soulcast.Combat.VFX
             if (hasHit)
                 return;
 
+            Debug.Log($"[VFXProjectile] OnTriggerEnter: {other.gameObject.name}");
+
             CombatantController combatant = other.GetComponentInParent<CombatantController>();
             if (combatant != null && combatant == targetCombatant)
             {
+                Debug.Log($"[VFXProjectile] Trigger hit on target combatant!");
                 OnHit();
             }
         }
@@ -119,13 +134,24 @@ namespace Soulcast.Combat.VFX
 
             hasHit = true;
 
+            Debug.Log($"[VFXProjectile] OnHit called! Spawning impact VFX: {impactVfxPrefab != null}");
+
+            if (impactVfxPrefab != null)
+            {
+                GameObject impactVfx = Instantiate(impactVfxPrefab, transform.position, Quaternion.identity);
+                Debug.Log($"[VFXProjectile] Impact VFX spawned: {impactVfx.name} at {transform.position}");
+                Destroy(impactVfx, 5f);
+            }
+
             if (impactSound != null && AudioSource.FindObjectOfType<AudioSource>() != null)
             {
                 AudioSource.PlayClipAtPoint(impactSound, transform.position, audioVolume);
             }
 
+            Debug.Log($"[VFXProjectile] Invoking damage callback");
             onHitCallback?.Invoke(targetCombatant);
 
+            Debug.Log($"[VFXProjectile] Destroying projectile");
             DestroyProjectile();
         }
 

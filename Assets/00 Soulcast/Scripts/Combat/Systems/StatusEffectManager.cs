@@ -105,7 +105,10 @@ namespace Soulcast.Combat.Systems
                     effect.ApplyEffect(owner.Stats);
                 }
 
-                effect.DecrementDuration();
+                if (!effect.PreventsAction())
+                {
+                    effect.DecrementDuration();
+                }
 
                 if (!effect.IsActive)
                 {
@@ -118,6 +121,33 @@ namespace Soulcast.Combat.Systems
                 activeEffects.Remove(expiredEffect);
                 OnEffectExpired?.Invoke(expiredEffect);
                 Debug.Log($"{owner.MonsterName}'s {expiredEffect.Type} expired");
+            }
+
+            if (expiredEffects.Count > 0)
+            {
+                OnEffectsChanged?.Invoke();
+            }
+        }
+
+        public void UpdateCrowdControlEffects()
+        {
+            var expiredEffects = new List<StatusEffect>();
+
+            foreach (var effect in activeEffects.Where(e => e.PreventsAction()))
+            {
+                effect.DecrementDuration();
+
+                if (!effect.IsActive)
+                {
+                    expiredEffects.Add(effect);
+                }
+            }
+
+            foreach (var expiredEffect in expiredEffects)
+            {
+                activeEffects.Remove(expiredEffect);
+                OnEffectExpired?.Invoke(expiredEffect);
+                Debug.Log($"{owner.MonsterName}'s {expiredEffect.Type} expired after being prevented from acting");
             }
 
             if (expiredEffects.Count > 0)

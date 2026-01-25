@@ -77,10 +77,7 @@ namespace Soulcast.Combat.UI
 
             activeIconObjects[effect.Type] = iconObject;
             
-            if (effect.StackCount > 1)
-            {
-                AddStackCountText(iconObject, effect.StackCount);
-            }
+            UpdateIconText(iconObject, effect);
         }
 
         private void UpdateIconForEffect(StatusEffect effect)
@@ -88,14 +85,7 @@ namespace Soulcast.Combat.UI
             if (!activeIconObjects.TryGetValue(effect.Type, out GameObject iconObject))
                 return;
 
-            if (effect.StackCount > 1)
-            {
-                UpdateStackCountText(iconObject, effect.StackCount);
-            }
-            else
-            {
-                RemoveStackCountText(iconObject);
-            }
+            UpdateIconText(iconObject, effect);
         }
 
         private void RemoveIcon(StatusEffectType effectType)
@@ -138,49 +128,88 @@ namespace Soulcast.Combat.UI
             return sprite;
         }
 
-        private void AddStackCountText(GameObject iconObject, int stackCount)
+        private void UpdateIconText(GameObject iconObject, StatusEffect effect)
         {
-            TMPro.TextMeshProUGUI stackText = iconObject.GetComponentInChildren<TMPro.TextMeshProUGUI>();
-            
-            if (stackText == null)
+            TMPro.TextMeshProUGUI durationText = null;
+            TMPro.TextMeshProUGUI stackText = null;
+
+            TMPro.TextMeshProUGUI[] texts = iconObject.GetComponentsInChildren<TMPro.TextMeshProUGUI>();
+            foreach (var text in texts)
             {
-                GameObject textObject = new GameObject("StackCount");
-                textObject.transform.SetParent(iconObject.transform, false);
+                if (text.gameObject.name == "DurationText")
+                {
+                    durationText = text;
+                }
+                else if (text.gameObject.name == "StackText")
+                {
+                    stackText = text;
+                }
+            }
+
+            if (durationText == null)
+            {
+                GameObject durationObject = new GameObject("DurationText");
+                durationObject.transform.SetParent(iconObject.transform, false);
                 
-                stackText = textObject.AddComponent<TMPro.TextMeshProUGUI>();
-                stackText.fontSize = 14;
-                stackText.alignment = TMPro.TextAlignmentOptions.BottomRight;
-                stackText.color = Color.white;
+                durationText = durationObject.AddComponent<TMPro.TextMeshProUGUI>();
+                durationText.fontSize = 16;
+                durationText.alignment = TMPro.TextAlignmentOptions.Center;
+                durationText.color = Color.white;
+                durationText.fontStyle = TMPro.FontStyles.Bold;
                 
-                RectTransform rectTransform = textObject.GetComponent<RectTransform>();
+                durationText.fontSharedMaterial = new Material(durationText.fontSharedMaterial);
+                durationText.fontSharedMaterial.EnableKeyword("UNDERLAY_ON");
+                durationText.fontSharedMaterial.SetColor("_UnderlayColor", Color.black);
+                durationText.fontSharedMaterial.SetFloat("_UnderlaySoftness", 0f);
+                durationText.fontSharedMaterial.SetFloat("_UnderlayOffsetX", 0.5f);
+                durationText.fontSharedMaterial.SetFloat("_UnderlayOffsetY", -0.5f);
+                durationText.fontSharedMaterial.SetFloat("_UnderlayDilate", 0f);
+                
+                RectTransform rectTransform = durationObject.GetComponent<RectTransform>();
                 rectTransform.anchorMin = Vector2.zero;
                 rectTransform.anchorMax = Vector2.one;
                 rectTransform.offsetMin = Vector2.zero;
                 rectTransform.offsetMax = Vector2.zero;
             }
 
-            stackText.text = stackCount.ToString();
-        }
+            durationText.text = effect.RemainingTurns.ToString();
 
-        private void UpdateStackCountText(GameObject iconObject, int stackCount)
-        {
-            TMPro.TextMeshProUGUI stackText = iconObject.GetComponentInChildren<TMPro.TextMeshProUGUI>();
-            if (stackText != null)
+            if (effect.StackCount > 1)
             {
-                stackText.text = stackCount.ToString();
+                if (stackText == null)
+                {
+                    GameObject stackObject = new GameObject("StackText");
+                    stackObject.transform.SetParent(iconObject.transform, false);
+                    
+                    stackText = stackObject.AddComponent<TMPro.TextMeshProUGUI>();
+                    stackText.fontSize = 12;
+                    stackText.alignment = TMPro.TextAlignmentOptions.BottomRight;
+                    stackText.color = Color.yellow;
+                    stackText.fontStyle = TMPro.FontStyles.Bold;
+                    
+                    stackText.fontSharedMaterial = new Material(stackText.fontSharedMaterial);
+                    stackText.fontSharedMaterial.EnableKeyword("UNDERLAY_ON");
+                    stackText.fontSharedMaterial.SetColor("_UnderlayColor", Color.black);
+                    stackText.fontSharedMaterial.SetFloat("_UnderlaySoftness", 0f);
+                    stackText.fontSharedMaterial.SetFloat("_UnderlayOffsetX", 0.5f);
+                    stackText.fontSharedMaterial.SetFloat("_UnderlayOffsetY", -0.5f);
+                    stackText.fontSharedMaterial.SetFloat("_UnderlayDilate", 0f);
+                    
+                    RectTransform rectTransform = stackObject.GetComponent<RectTransform>();
+                    rectTransform.anchorMin = Vector2.zero;
+                    rectTransform.anchorMax = Vector2.one;
+                    rectTransform.offsetMin = new Vector2(2, 2);
+                    rectTransform.offsetMax = new Vector2(-2, -2);
+                }
+                
+                stackText.text = $"x{effect.StackCount}";
             }
             else
             {
-                AddStackCountText(iconObject, stackCount);
-            }
-        }
-
-        private void RemoveStackCountText(GameObject iconObject)
-        {
-            TMPro.TextMeshProUGUI stackText = iconObject.GetComponentInChildren<TMPro.TextMeshProUGUI>();
-            if (stackText != null)
-            {
-                Destroy(stackText.gameObject);
+                if (stackText != null)
+                {
+                    Destroy(stackText.gameObject);
+                }
             }
         }
 

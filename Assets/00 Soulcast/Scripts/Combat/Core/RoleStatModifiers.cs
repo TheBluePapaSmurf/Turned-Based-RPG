@@ -118,6 +118,30 @@ namespace Soulcast.Combat
                     resistanceBonus = 0
                 },
 
+                MonsterRole.HP => new RoleStatModifiers
+                {
+                    healthMultiplier = 1.6f,
+                    attackMultiplier = 0.8f,
+                    defenseMultiplier = 1.2f,
+                    speedMultiplier = 0.7f,
+                    criticalRateBonus = -10,
+                    criticalDamageBonus = 0,
+                    accuracyBonus = 0,
+                    resistanceBonus = 20
+                },
+
+                MonsterRole.Assassin => new RoleStatModifiers
+                {
+                    healthMultiplier = 0.7f,
+                    attackMultiplier = 1.4f,
+                    defenseMultiplier = 0.7f,
+                    speedMultiplier = 1.3f,
+                    criticalRateBonus = 20,
+                    criticalDamageBonus = 40,
+                    accuracyBonus = 10,
+                    resistanceBonus = -5
+                },
+
                 _ => Default
             };
         }

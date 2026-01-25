@@ -50,7 +50,7 @@ namespace Soulcast.Combat.UI
                 skillPanel.SetActionController(this);
             }
 
-            CombatEvents.OnTurnStart += OnTurnStart;
+            CombatEvents.OnActionSelectionReady += OnActionSelectionReady;
             CombatEvents.OnTurnEnd += OnTurnEnd;
 
             Debug.Log($"PlayerActionController initialized - CombatManager: {combatManager != null}, TargetSelector: {targetSelector != null}, SkillPanel: {skillPanel != null}");
@@ -64,13 +64,13 @@ namespace Soulcast.Combat.UI
                 targetSelector.OnSelectionCancelled -= OnSelectionCancelled;
             }
 
-            CombatEvents.OnTurnStart -= OnTurnStart;
+            CombatEvents.OnActionSelectionReady -= OnActionSelectionReady;
             CombatEvents.OnTurnEnd -= OnTurnEnd;
         }
 
-        private void OnTurnStart(CombatantController combatant)
+        private void OnActionSelectionReady(CombatantController combatant)
         {
-            Debug.Log($"PlayerActionController: OnTurnStart fired - Combatant: {combatant.Name}, Team: {combatant.Team}");
+            Debug.Log($"PlayerActionController: OnActionSelectionReady fired - Combatant: {combatant.Name}, Team: {combatant.Team}");
 
             if (combatant.Team == CombatTeam.Player && combatManager != null && !combatManager.IsAutoPlay)
             {
@@ -88,7 +88,7 @@ namespace Soulcast.Combat.UI
                     Debug.LogError("PlayerActionController: SkillPanel is NULL!");
                 }
 
-                Debug.Log($"Speler beurt: {combatant.Name} - Selecteer een actie");
+                Debug.Log($"Speler mag nu actie selecteren: {combatant.Name}");
             }
             else
             {

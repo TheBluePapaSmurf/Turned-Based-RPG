@@ -17,6 +17,8 @@ namespace Soulcast.Combat.VFX
         [Header("Prefabs")]
         [Tooltip("VFX prefab die wordt gespawnd")]
         public GameObject vfxPrefab;
+        [Tooltip("Impact VFX die spawnt bij hit (alleen voor Projectile type)")]
+        public GameObject impactVfxPrefab;
 
         [Header("Spawn Settings")]
         [Tooltip("Offset positie vanaf spawn point")]
