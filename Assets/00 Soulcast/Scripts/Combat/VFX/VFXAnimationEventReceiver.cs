@@ -1,0 +1,198 @@
+using UnityEngine;
+using Soulcast.Combat.Core;
+using Soulcast.Combat.Data;
+using System.Collections.Generic;
+
+namespace Soulcast.Combat.VFX
+{
+    public class VFXAnimationEventReceiver : MonoBehaviour
+    {
+        [Header("VFX Configurations (Optioneel)")]
+        [Tooltip("Lokale VFX configurations - fallback als niet in skill of library gevonden")]
+        [SerializeField] private VFXConfiguration[] vfxConfigurations;
+
+        [Header("Runtime Info (Read-Only)")]
+        [Tooltip("Current caster - wordt runtime ingesteld")]
+        private CombatantController currentCaster;
+        [Tooltip("Current target - wordt runtime ingesteld")]
+        private CombatantController currentTarget;
+        [SerializeField] [ReadOnly] private SkillData currentSkill;
+        [Tooltip("Current targets list - voor multi-target melee attacks")]
+        private List<CombatantController> currentTargets;
+
+        private VFXSpawner vfxSpawner;
+        private int meleeImpactIndex = 0;
+
+        public SkillData CurrentSkill => currentSkill;
+
+        private void Awake()
+        {
+            if (vfxSpawner == null)
+            {
+                vfxSpawner = gameObject.AddComponent<VFXSpawner>();
+            }
+        }
+
+        public void Initialize(CombatantController caster)
+        {
+            this.currentCaster = caster;
+            
+            if (vfxSpawner == null)
+            {
+                vfxSpawner = gameObject.GetComponent<VFXSpawner>();
+                if (vfxSpawner == null)
+                {
+                    vfxSpawner = gameObject.AddComponent<VFXSpawner>();
+                }
+            }
+            
+            vfxSpawner.Initialize(caster, OnVFXDamageTriggered);
+        }
+
+        public void SetCurrentTarget(CombatantController target)
+        {
+            this.currentTarget = target;
+            vfxSpawner?.SetCurrentTarget(target);
+        }
+
+        public void SetCurrentTargets(List<CombatantController> targets)
+        {
+            this.currentTargets = targets;
+            this.meleeImpactIndex = 0;
+            
+            if (targets != null && targets.Count > 0)
+            {
+                SetCurrentTarget(targets[0]);
+            }
+        }
+
+        public void SetCurrentSkill(SkillData skill)
+        {
+            this.currentSkill = skill;
+            this.meleeImpactIndex = 0;
+        }
+
+        public void OnMeleeImpact()
+        {
+            if (currentSkill == null)
+            {
+                Debug.LogWarning($"[VFXAnimationEventReceiver] OnMeleeImpact called but currentSkill is null!");
+                return;
+            }
+
+            if (currentCaster == null)
+            {
+                Debug.LogWarning($"[VFXAnimationEventReceiver] OnMeleeImpact called but currentCaster is null!");
+                return;
+            }
+
+            CombatantController target = GetNextMeleeTarget();
+            if (target == null)
+            {
+                Debug.LogWarning($"[VFXAnimationEventReceiver] OnMeleeImpact called but no valid target!");
+                return;
+            }
+
+            Debug.Log($"[VFXAnimationEventReceiver] ⚔️ MELEE IMPACT on {target.Name} (Index: {meleeImpactIndex - 1})");
+
+            CombatEvents.RaiseMeleeImpact(currentCaster, target, currentSkill);
+        }
+
+        private CombatantController GetNextMeleeTarget()
+        {
+            if (currentTargets != null && currentTargets.Count > 0)
+            {
+                int targetIndex = meleeImpactIndex % currentTargets.Count;
+                meleeImpactIndex++;
+                
+                CombatantController target = currentTargets[targetIndex];
+                if (target != null && target.IsAlive)
+                {
+                    SetCurrentTarget(target);
+                    return target;
+                }
+            }
+            
+            return currentTarget;
+        }
+
+        public void SpawnVFXById(string vfxId)
+        {
+            if (string.IsNullOrEmpty(vfxId))
+            {
+                Debug.LogWarning($"[VFXAnimationEventReceiver] VFX ID is leeg! Zorg dat animation event een string parameter heeft.");
+                return;
+            }
+
+            VFXConfiguration config = GetVFXConfiguration(vfxId);
+            if (config != null)
+            {
+                Debug.Log($"[VFXAnimationEventReceiver] ✓ Spawning VFX: '{vfxId}' (Type: {config.vfxType})");
+                
+                if (vfxSpawner == null)
+                {
+                    Debug.LogError($"[VFXAnimationEventReceiver] VFXSpawner is null! Call Initialize() first.");
+                    return;
+                }
+                
+                vfxSpawner.SpawnVFX(config);
+            }
+            else
+            {
+                Debug.LogWarning($"[VFXAnimationEventReceiver] ✗ VFX '{vfxId}' niet gevonden!\n" +
+                    $"- Skill: {(currentSkill != null ? currentSkill.SkillName : "None")}\n" +
+                    $"- Skill VFX: {(currentSkill?.VFXConfiguration != null ? currentSkill.VFXConfiguration.Configuration.vfxId : "None")}\n" +
+                    $"- Library beschikbaar: {(CombatVFXManager.Instance != null ? "Yes" : "No")}\n" +
+                    $"- Lokale configs: {(vfxConfigurations != null ? vfxConfigurations.Length.ToString() : "0")}");
+            }
+        }
+
+        private VFXConfiguration GetVFXConfiguration(string vfxId)
+        {
+            if (currentSkill != null && currentSkill.VFXConfiguration != null)
+            {
+                if (currentSkill.VFXConfiguration.Configuration.vfxId == vfxId)
+                    return currentSkill.VFXConfiguration.Configuration;
+            }
+
+            if (CombatVFXManager.Instance != null)
+            {
+                VFXConfiguration libraryConfig = CombatVFXManager.Instance.GetVFXConfiguration(vfxId);
+                if (libraryConfig != null)
+                    return libraryConfig;
+            }
+
+            if (vfxConfigurations != null)
+            {
+                foreach (var config in vfxConfigurations)
+                {
+                    if (config != null && config.vfxId == vfxId)
+                        return config;
+                }
+            }
+
+            return null;
+        }
+
+        private void OnVFXDamageTriggered(CombatantController target)
+        {
+            Debug.Log($"[VFXAnimationEventReceiver] VFX damage triggered on target: {target.Name}");
+        }
+
+#if UNITY_EDITOR
+        private void OnValidate()
+        {
+            if (vfxConfigurations != null)
+            {
+                for (int i = 0; i < vfxConfigurations.Length; i++)
+                {
+                    if (vfxConfigurations[i] != null && string.IsNullOrEmpty(vfxConfigurations[i].vfxId))
+                    {
+                        vfxConfigurations[i].vfxId = $"VFX_{i}";
+                    }
+                }
+            }
+        }
+#endif
+    }
+}

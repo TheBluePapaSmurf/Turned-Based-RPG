@@ -6,6 +6,17 @@ namespace Soulcast.Combat.Core
 {
     public static class SkillExecutor
     {
+        private static MeleeDamageApplicator meleeDamageApplicator;
+
+        private static MeleeDamageApplicator GetMeleeDamageApplicator()
+        {
+            if (meleeDamageApplicator == null)
+            {
+                meleeDamageApplicator = Object.FindFirstObjectByType<MeleeDamageApplicator>();
+            }
+            return meleeDamageApplicator;
+        }
+
         public static SkillExecutionResult ExecuteSkill(
             CombatantController caster,
             SkillData skill,
@@ -24,15 +35,49 @@ namespace Soulcast.Combat.Core
                 return result;
             }
 
-            foreach (var target in targets)
+            if (skill.RangeType == SkillRangeType.Melee)
             {
-                if (target == null || !target.IsAlive)
-                    continue;
-
-                int hits = Mathf.Max(1, skill.NumberOfHits);
-                for (int i = 0; i < hits; i++)
+                MeleeDamageApplicator applicator = GetMeleeDamageApplicator();
+                if (applicator != null)
                 {
-                    ApplySkillEffects(caster, target, skill, result);
+                    applicator.RegisterMeleeSkill(caster, targets, skill, result);
+                    
+                    foreach (var target in targets)
+                    {
+                        if (target == null || !target.IsAlive)
+                            continue;
+
+                        ApplyNonDamageEffects(caster, target, skill, result);
+                    }
+                }
+                else
+                {
+                    Debug.LogWarning("[SkillExecutor] MeleeDamageApplicator not found! Applying damage immediately.");
+                    foreach (var target in targets)
+                    {
+                        if (target == null || !target.IsAlive)
+                            continue;
+
+                        int hits = Mathf.Max(1, skill.NumberOfHits);
+                        for (int i = 0; i < hits; i++)
+                        {
+                            ApplySkillEffects(caster, target, skill, result);
+                        }
+                    }
+                }
+            }
+            else
+            {
+                foreach (var target in targets)
+                {
+                    if (target == null || !target.IsAlive)
+                        continue;
+
+                    int hits = Mathf.Max(1, skill.NumberOfHits);
+                    for (int i = 0; i < hits; i++)
+                    {
+                        ApplySkillEffects(caster, target, skill, result);
+                    }
                 }
             }
 
@@ -86,6 +131,21 @@ namespace Soulcast.Combat.Core
             }
         }
 
+        private static void ApplyNonDamageEffects(
+            CombatantController caster,
+            CombatantController target,
+            SkillData skill,
+            SkillExecutionResult result)
+        {
+            foreach (var effect in skill.Effects)
+            {
+                if (effect.effectType != EffectType.Damage)
+                {
+                    ApplyEffect(caster, target, effect, skill, result);
+                }
+            }
+        }
+
         private static void ApplyEffect(
             CombatantController caster,
             CombatantController target,
@@ -96,7 +156,7 @@ namespace Soulcast.Combat.Core
             switch (effect.effectType)
             {
                 case EffectType.Damage:
-                    ApplyDamage(caster, target, effect, result);
+                    ApplyDamage(caster, target, effect, skill, result);
                     break;
 
                 case EffectType.Heal:
@@ -125,6 +185,7 @@ namespace Soulcast.Combat.Core
             CombatantController caster,
             CombatantController target,
             SkillEffect effect,
+            SkillData skill,
             SkillExecutionResult result)
         {
             float baseDamage = CalculateBaseDamage(caster, effect);
@@ -147,6 +208,8 @@ namespace Soulcast.Combat.Core
             
             target.TakeDamage(damage);
             result.AddDamage(damage);
+            
+            CombatEvents.RaiseDamageDealt(caster, target, skill, damage);
         }
 
         private static void ApplyHealing(
@@ -173,12 +236,19 @@ namespace Soulcast.Combat.Core
             SkillEffect effect,
             SkillExecutionResult result)
         {
-            if (!target.Monster.CanReceiveBuffs() || effect.statusEffect == StatusEffectType.None)
+            if (effect.statusEffect == StatusEffectType.None)
             {
                 return;
             }
 
-            target.Monster.ApplyStatusEffect(
+            CombatantController buffTarget = DetermineBuffTarget(caster, target);
+            
+            if (!buffTarget.Monster.CanReceiveBuffs())
+            {
+                return;
+            }
+
+            buffTarget.Monster.ApplyStatusEffect(
                 effect.statusEffect,
                 effect.turnDuration,
                 effect.scalingMultiplier,
@@ -197,9 +267,11 @@ namespace Soulcast.Combat.Core
                 return;
             }
 
-            if (RollAccuracyCheck(caster, target, effect))
+            CombatantController debuffTarget = DetermineDebuffTarget(caster, target);
+
+            if (RollAccuracyCheck(caster, debuffTarget, effect))
             {
-                target.Monster.ApplyStatusEffect(
+                debuffTarget.Monster.ApplyStatusEffect(
                     effect.statusEffect,
                     effect.turnDuration,
                     effect.scalingMultiplier,
@@ -328,6 +400,28 @@ namespace Soulcast.Combat.Core
         {
             int debuffsToRemove = Mathf.Max(1, Mathf.RoundToInt(effect.scalingMultiplier));
             target.Monster.RemoveRandomDebuffs(debuffsToRemove);
+        }
+
+        private static CombatantController DetermineBuffTarget(
+            CombatantController caster,
+            CombatantController target)
+        {
+            bool casterIsPlayer = caster.Team == CombatTeam.Player;
+            bool targetIsEnemy = target.Team == CombatTeam.Enemy;
+
+            if (casterIsPlayer && targetIsEnemy)
+            {
+                return caster;
+            }
+
+            return target;
+        }
+
+        private static CombatantController DetermineDebuffTarget(
+            CombatantController caster,
+            CombatantController target)
+        {
+            return target;
         }
     }
 }

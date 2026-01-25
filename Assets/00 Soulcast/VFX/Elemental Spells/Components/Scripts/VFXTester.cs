@@ -1,6 +1,8 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.InputSystem;
+
 namespace PixPlays.ElementalVFX
 {
 
@@ -26,29 +28,37 @@ namespace PixPlays.ElementalVFX
 
         public void Update()
         {
-            if (Input.GetKeyDown(KeyCode.LeftArrow))
-            {
-                index--;
-                if (index < 0)
-                {
-                    index = _Data.Count - 1;
-                }
-                _CurrentData = _Data[index].VFX.name;
-            }
-            if (Input.GetKeyDown(KeyCode.RightArrow))
-            {
-                index++;
-                if (index >= _Data.Count)
-                {
-                    index = 0;
-                }
-                _CurrentData = _Data[index].VFX.name;
-            }
+            //if (Keyboard.current != null)
+            //{
+            //    if (Keyboard.current.leftArrowKey.wasPressedThisFrame)
+            //    {
+            //        index--;
+            //        if (index < 0)
+            //        {
+            //            index = _Data.Count - 1;
+            //        }
+            //        _CurrentData = _Data[index].VFX.name;
+            //    }
+            //    if (Keyboard.current.rightArrowKey.wasPressedThisFrame)
+            //    {
+            //        index++;
+            //        if (index >= _Data.Count)
+            //        {
+            //            index = 0;
+            //        }
+            //        _CurrentData = _Data[index].VFX.name;
+            //    }
 
-            if (Input.GetKeyDown(KeyCode.Space))
-            {
-                StartCoroutine(Coroutine_Spanw());
-            }
+            //    if (Keyboard.current.spaceKey.wasPressedThisFrame)
+            //    {
+            //        StartCoroutine(Coroutine_Spanw());
+            //    }
+            //}
+        }
+
+        public void SpawnVFXShield()
+        {
+            StartCoroutine(Coroutine_Spanw());
         }
 
         IEnumerator Coroutine_Spanw()

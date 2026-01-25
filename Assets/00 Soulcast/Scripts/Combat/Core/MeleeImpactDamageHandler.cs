@@ -1,0 +1,128 @@
+using UnityEngine;
+using Soulcast.Combat.Data;
+
+namespace Soulcast.Combat.Core
+{
+    public class MeleeImpactDamageHandler : MonoBehaviour
+    {
+        private static MeleeImpactDamageHandler instance;
+
+        private void Awake()
+        {
+            if (instance != null && instance != this)
+            {
+                Destroy(gameObject);
+                return;
+            }
+            instance = this;
+        }
+
+        private void OnEnable()
+        {
+            CombatEvents.OnMeleeImpact += HandleMeleeImpact;
+        }
+
+        private void OnDisable()
+        {
+            CombatEvents.OnMeleeImpact -= HandleMeleeImpact;
+        }
+
+        private void HandleMeleeImpact(CombatantController attacker, CombatantController target, SkillData skill)
+        {
+            if (attacker == null || target == null || skill == null)
+                return;
+
+            Debug.Log($"[MeleeImpactDamageHandler] ⚔️ Processing melee impact: {attacker.Name} -> {target.Name}");
+
+            foreach (var effect in skill.Effects)
+            {
+                if (effect.effectType == EffectType.Damage)
+                {
+                    int damage = CalculateDamage(attacker, target, effect);
+                    target.TakeDamage(damage);
+                    
+                    Debug.Log($"[MeleeImpactDamageHandler] ✓ Applied {damage} damage to {target.Name}");
+                    
+                    CombatEvents.RaiseDamageDealt(attacker, target, skill, damage);
+                }
+            }
+        }
+
+        private int CalculateDamage(CombatantController attacker, CombatantController target, SkillEffect effect)
+        {
+            float baseDamage = CalculateBaseDamage(attacker, effect);
+            
+            bool isCritical = RollCriticalHit(attacker);
+            if (isCritical)
+            {
+                baseDamage *= 1f + (attacker.Monster.Stats.FinalStats.criticalDamage / 100f);
+            }
+
+            float elementMultiplier = CalculateElementMultiplier(attacker, target);
+            baseDamage *= elementMultiplier;
+
+            float defense = target.Monster.Stats.FinalStats.defense;
+            float damageReduction = defense / (defense + 1000f);
+            float finalDamage = baseDamage * (1f - damageReduction);
+
+            return Mathf.Max(1, Mathf.RoundToInt(finalDamage));
+        }
+
+        private float CalculateBaseDamage(CombatantController caster, SkillEffect effect)
+        {
+            float statValue = effect.scalingStat switch
+            {
+                StatScalingType.Attack => caster.Monster.Stats.FinalStats.attack,
+                StatScalingType.Defense => caster.Monster.Stats.FinalStats.defense,
+                StatScalingType.Health => caster.Monster.Stats.FinalStats.healthPoints,
+                StatScalingType.Speed => caster.Monster.Stats.FinalStats.speed,
+                _ => caster.Monster.Stats.FinalStats.attack
+            };
+
+            return statValue * effect.scalingMultiplier;
+        }
+
+        private bool RollCriticalHit(CombatantController caster)
+        {
+            float critRate = caster.Monster.Stats.FinalStats.criticalRate;
+            return Random.value * 100f < critRate;
+        }
+
+        private float CalculateElementMultiplier(CombatantController caster, CombatantController target)
+        {
+            var casterElement = caster.Monster.Element;
+            var targetElement = target.Monster.Element;
+
+            if (casterElement == ElementType.Neutral || targetElement == ElementType.Neutral)
+            {
+                return GameConstants.Elements.NeutralMultiplier;
+            }
+
+            if (HasElementAdvantage(casterElement, targetElement))
+            {
+                return GameConstants.Elements.AdvantageMultiplier;
+            }
+
+            if (HasElementAdvantage(targetElement, casterElement))
+            {
+                return GameConstants.Elements.DisadvantageMultiplier;
+            }
+
+            return GameConstants.Elements.NeutralMultiplier;
+        }
+
+        private bool HasElementAdvantage(ElementType attacker, ElementType defender)
+        {
+            return (attacker, defender) switch
+            {
+                (ElementType.Fire, ElementType.Wind) => true,
+                (ElementType.Water, ElementType.Fire) => true,
+                (ElementType.Earth, ElementType.Water) => true,
+                (ElementType.Wind, ElementType.Earth) => true,
+                (ElementType.Light, ElementType.Dark) => true,
+                (ElementType.Dark, ElementType.Light) => true,
+                _ => false
+            };
+        }
+    }
+}

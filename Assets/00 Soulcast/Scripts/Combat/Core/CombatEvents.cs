@@ -1,5 +1,6 @@
 using System;
 using Soulcast.Combat.Monsters;
+using Soulcast.Combat.Data;
 
 namespace Soulcast.Combat.Core
 {
@@ -11,6 +12,8 @@ namespace Soulcast.Combat.Core
         public static event Action<CombatantController> OnTurnEnd;
         public static event Action<CombatantController, SkillExecutionResult> OnSkillExecuted;
         public static event Action<CombatantController, int> OnDamageTaken;
+        public static event Action<CombatantController, CombatantController, SkillData, int> OnDamageDealt;
+        public static event Action<CombatantController, CombatantController, SkillData> OnMeleeImpact;
         public static event Action<CombatantController, int> OnHealingReceived;
         public static event Action<CombatantController> OnMonsterDefeated;
         public static event Action<CombatantController> OnMonsterRevived;
@@ -23,6 +26,8 @@ namespace Soulcast.Combat.Core
         public static void RaiseTurnEnd(CombatantController combatant) => OnTurnEnd?.Invoke(combatant);
         public static void RaiseSkillExecuted(CombatantController caster, SkillExecutionResult result) => OnSkillExecuted?.Invoke(caster, result);
         public static void RaiseDamageTaken(CombatantController target, int damage) => OnDamageTaken?.Invoke(target, damage);
+        public static void RaiseDamageDealt(CombatantController attacker, CombatantController target, SkillData skill, int damage) => OnDamageDealt?.Invoke(attacker, target, skill, damage);
+        public static void RaiseMeleeImpact(CombatantController attacker, CombatantController target, SkillData skill) => OnMeleeImpact?.Invoke(attacker, target, skill);
         public static void RaiseHealingReceived(CombatantController target, int healing) => OnHealingReceived?.Invoke(target, healing);
         public static void RaiseMonsterDefeated(CombatantController defeated) => OnMonsterDefeated?.Invoke(defeated);
         public static void RaiseMonsterRevived(CombatantController revived) => OnMonsterRevived?.Invoke(revived);
@@ -37,6 +42,8 @@ namespace Soulcast.Combat.Core
             OnTurnEnd = null;
             OnSkillExecuted = null;
             OnDamageTaken = null;
+            OnDamageDealt = null;
+            OnMeleeImpact = null;
             OnHealingReceived = null;
             OnMonsterDefeated = null;
             OnMonsterRevived = null;

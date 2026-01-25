@@ -107,34 +107,7 @@ namespace Soulcast.Combat.Effects
 
         private void SpawnSkillEffectFromHand(SkillData skill, Vector3 targetPosition)
         {
-            if (skill == null || skill.SkillEffectPrefab == null)
-            {
-                return;
-            }
-
-            Transform spawnPoint = handSpawnPoint != null ? handSpawnPoint : bodySpawnPoint;
-            Vector3 spawnPosition = spawnPoint.position;
-            Quaternion spawnRotation = CalculateEffectRotation(spawnPosition, targetPosition);
-
-            Debug.Log($"[SkillEffectController] Spawning {skill.SkillName} effect:\n" +
-                      $"  Spawn Pos: {spawnPosition}\n" +
-                      $"  Target Pos: {targetPosition}\n" +
-                      $"  Direction: {(targetPosition - spawnPosition).normalized}\n" +
-                      $"  Rotation: {spawnRotation.eulerAngles}");
-
-            GameObject effectInstance = Instantiate(
-                skill.SkillEffectPrefab,
-                spawnPosition,
-                spawnRotation,
-                effectsParent
-            );
-
-            if (scaleBlastEffectsToTarget)
-            {
-                ScaleEffectToTarget(effectInstance, spawnPosition, targetPosition);
-            }
-
-            Destroy(effectInstance, effectLifetime);
+            Debug.LogWarning($"[SkillEffectController] Legacy method SpawnSkillEffectFromHand called for {skill.SkillName}. Use VFX system instead via CastVFX/ImpactVFX.");
         }
 
         private Quaternion CalculateEffectRotation(Vector3 spawnPosition, Vector3 targetPosition)
@@ -170,38 +143,12 @@ namespace Soulcast.Combat.Effects
 
         public void SpawnSkillEffect(SkillData skill, Vector3 targetPosition)
         {
-            if (skill == null || skill.SkillEffectPrefab == null)
-            {
-                return;
-            }
-
-            Transform spawnPoint = handSpawnPoint != null ? handSpawnPoint : bodySpawnPoint;
-            Vector3 spawnPosition = spawnPoint.position;
-            Quaternion spawnRotation = CalculateEffectRotation(spawnPosition, targetPosition);
-
-            GameObject effectInstance = Instantiate(
-                skill.SkillEffectPrefab,
-                spawnPosition,
-                spawnRotation,
-                effectsParent
-            );
-
-            if (scaleBlastEffectsToTarget)
-            {
-                ScaleEffectToTarget(effectInstance, spawnPosition, targetPosition);
-            }
-
-            Destroy(effectInstance, effectLifetime);
+            Debug.LogWarning($"[SkillEffectController] Legacy method SpawnSkillEffect called for {skill.SkillName}. Use VFX system instead via CastVFX/ImpactVFX.");
         }
 
         public void SpawnSkillEffectAtTransform(SkillData skill, Transform target)
         {
-            if (target == null)
-            {
-                return;
-            }
-
-            SpawnSkillEffect(skill, target.position);
+            Debug.LogWarning($"[SkillEffectController] Legacy method SpawnSkillEffectAtTransform called for {skill.SkillName}. Use VFX system instead.");
         }
 
         public void PlaySkillSound(SkillData skill, AudioClip soundToPlay)
@@ -216,12 +163,18 @@ namespace Soulcast.Combat.Effects
 
         public void PlayCastSound(SkillData skill)
         {
-            PlaySkillSound(skill, skill.CastSound);
+            if (skill?.VFXConfiguration?.Configuration != null && skill.VFXConfiguration.Configuration.spawnSound != null)
+            {
+                PlaySkillSound(skill, skill.VFXConfiguration.Configuration.spawnSound);
+            }
         }
 
         public void PlayImpactSound(SkillData skill)
         {
-            PlaySkillSound(skill, skill.ImpactSound);
+            if (skill?.VFXConfiguration?.Configuration != null && skill.VFXConfiguration.Configuration.impactSound != null)
+            {
+                PlaySkillSound(skill, skill.VFXConfiguration.Configuration.impactSound);
+            }
         }
 
         public Coroutine SpawnSkillEffectDelayed(SkillData skill, Vector3 targetPosition, float delay)

@@ -3,6 +3,7 @@ using System.Collections;
 using Soulcast.Combat.Core;
 using Soulcast.Combat.Data;
 using Soulcast.Combat.Effects;
+using Soulcast.Combat.VFX;
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -14,6 +15,7 @@ namespace Soulcast.Combat.Animation
         [SerializeField] private Animator animator;
         [SerializeField] private NavMeshAgent navMeshAgent;
         [SerializeField] private SkillEffectController effectController;
+        [SerializeField] private VFXAnimationEventReceiver vfxEventReceiver;
 
         [Header("Settings")]
         [SerializeField] private float movementSpeed = 3f;
@@ -76,6 +78,15 @@ namespace Soulcast.Combat.Animation
                 if (effectController == null)
                 {
                     effectController = gameObject.AddComponent<SkillEffectController>();
+                }
+            }
+
+            if (vfxEventReceiver == null)
+            {
+                vfxEventReceiver = GetComponent<VFXAnimationEventReceiver>();
+                if (vfxEventReceiver == null)
+                {
+                    vfxEventReceiver = gameObject.AddComponent<VFXAnimationEventReceiver>();
                 }
             }
 
@@ -180,12 +191,22 @@ namespace Soulcast.Combat.Animation
             {
                 effectController.SetCurrentSkill(skill, currentTargetPosition);
             }
+
+            if (vfxEventReceiver != null)
+            {
+                vfxEventReceiver.SetCurrentSkill(skill);
+            }
             
             yield return StartCoroutine(ExecuteAttackAnimation(skill));
             
             if (effectController != null)
             {
                 effectController.ClearCurrentSkill();
+            }
+
+            if (vfxEventReceiver != null)
+            {
+                vfxEventReceiver.SetCurrentSkill(null);
             }
             
             currentSkill = null;

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using Soulcast.Combat.QTE;
+using Soulcast.Combat.VFX;
 
 namespace Soulcast.Combat.Data
 {
@@ -158,11 +159,12 @@ namespace Soulcast.Combat.Data
         [SerializeField] private bool useCameraShake = false;
         [SerializeField] [Range(0f, 5f)] private float shakeAmplitude = 1f;
 
-        [Header("Visuals & Audio")]
+        [Header("Visuals")]
         [SerializeField] private Sprite icon;
-        [SerializeField] private GameObject skillEffectPrefab;
-        [SerializeField] private AudioClip castSound;
-        [SerializeField] private AudioClip impactSound;
+
+        [Header("VFX Configuration")]
+        [Tooltip("VFX configuratie met alle visual effects en audio voor deze skill")]
+        [SerializeField] private VFXConfigurationData vfxConfiguration;
 
         [Header("Passive Trigger (Passive Skills Only)")]
         [SerializeField] private PassiveTriggerType passiveTrigger = PassiveTriggerType.AlwaysActive;
@@ -185,9 +187,7 @@ namespace Soulcast.Combat.Data
         public float QteTimeLimit => qteTimeLimit;
         public string QteMetaId => qteMetaId;
         public Sprite Icon => icon;
-        public GameObject SkillEffectPrefab => skillEffectPrefab;
-        public AudioClip CastSound => castSound;
-        public AudioClip ImpactSound => impactSound;
+        public VFXConfigurationData VFXConfiguration => vfxConfiguration;
         public PassiveTriggerType PassiveTrigger => passiveTrigger;
         public int HpThresholdPercent => hpThresholdPercent;
         public bool UseCinematic => useCinematic;

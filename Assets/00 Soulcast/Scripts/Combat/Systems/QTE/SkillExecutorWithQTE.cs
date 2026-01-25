@@ -3,12 +3,24 @@ using System.Collections;
 using System.Collections.Generic;
 using Soulcast.Combat.Core;
 using Soulcast.Combat.Data;
+using Soulcast.Combat.VFX;
 using UnityEngine;
 
 namespace Soulcast.Combat.QTE
 {
     public static class SkillExecutorWithQTE
     {
+        private static MeleeDamageApplicator meleeDamageApplicator;
+
+        private static MeleeDamageApplicator GetMeleeDamageApplicator()
+        {
+            if (meleeDamageApplicator == null)
+            {
+                meleeDamageApplicator = UnityEngine.Object.FindFirstObjectByType<MeleeDamageApplicator>();
+            }
+            return meleeDamageApplicator;
+        }
+
         public static IEnumerator ExecuteSkillWithQTE(
             CombatantController caster,
             SkillData skill,
@@ -16,6 +28,8 @@ namespace Soulcast.Combat.QTE
             Action<SkillExecutionResult> onComplete)
         {
             Debug.Log($"[SkillExecutorWithQTE] ENTERED - Skill: {skill.SkillName}, RequiresQTE: {skill.RequiresQTE}, Caster Team: {caster.Team}");
+
+            SetupVFXTargets(caster, targets);
 
             QTEOutcome qteOutcome = null;
             bool animationCompleted = false;
@@ -195,7 +209,7 @@ namespace Soulcast.Combat.QTE
             switch (effect.effectType)
             {
                 case EffectType.Damage:
-                    ApplyDamage(caster, target, effect, qteOutcome, result);
+                    ApplyDamage(caster, target, effect, skill, qteOutcome, result);
                     break;
 
                 case EffectType.Heal:
@@ -224,6 +238,7 @@ namespace Soulcast.Combat.QTE
             CombatantController caster,
             CombatantController target,
             SkillEffect effect,
+            SkillData skill,
             QTEOutcome qteOutcome,
             SkillExecutionResult result)
         {
@@ -249,6 +264,8 @@ namespace Soulcast.Combat.QTE
             
             target.TakeDamage(damage);
             result.AddDamage(damage);
+            
+            CombatEvents.RaiseDamageDealt(caster, target, skill, damage);
         }
 
         private static void ApplyHealing(
@@ -279,7 +296,14 @@ namespace Soulcast.Combat.QTE
             QTEOutcome qteOutcome,
             SkillExecutionResult result)
         {
-            if (!target.Monster.CanReceiveBuffs() || effect.statusEffect == StatusEffectType.None)
+            if (effect.statusEffect == StatusEffectType.None)
+            {
+                return;
+            }
+
+            CombatantController buffTarget = DetermineBuffTarget(caster, target);
+
+            if (!buffTarget.Monster.CanReceiveBuffs())
             {
                 return;
             }
@@ -289,7 +313,7 @@ namespace Soulcast.Combat.QTE
 
             if (UnityEngine.Random.value * 100f < modifiedChance)
             {
-                target.Monster.ApplyStatusEffect(
+                buffTarget.Monster.ApplyStatusEffect(
                     effect.statusEffect,
                     effect.turnDuration,
                     effect.scalingMultiplier,
@@ -310,11 +334,13 @@ namespace Soulcast.Combat.QTE
                 return;
             }
 
+            CombatantController debuffTarget = DetermineDebuffTarget(caster, target);
+
             float chanceMultiplier = qteOutcome.DebuffChanceMultiplier;
             
-            if (RollAccuracyCheck(caster, target, effect, chanceMultiplier))
+            if (RollAccuracyCheck(caster, debuffTarget, effect, chanceMultiplier))
             {
-                target.Monster.ApplyStatusEffect(
+                debuffTarget.Monster.ApplyStatusEffect(
                     effect.statusEffect,
                     effect.turnDuration,
                     effect.scalingMultiplier,
@@ -449,6 +475,43 @@ namespace Soulcast.Combat.QTE
         {
             int debuffsToRemove = Mathf.Max(1, Mathf.RoundToInt(effect.scalingMultiplier));
             target.Monster.RemoveRandomDebuffs(debuffsToRemove);
+        }
+
+        private static CombatantController DetermineBuffTarget(
+            CombatantController caster,
+            CombatantController target)
+        {
+            bool casterIsPlayer = caster.Team == CombatTeam.Player;
+            bool targetIsEnemy = target.Team == CombatTeam.Enemy;
+
+            if (casterIsPlayer && targetIsEnemy)
+            {
+                return caster;
+            }
+
+            return target;
+        }
+
+        private static CombatantController DetermineDebuffTarget(
+            CombatantController caster,
+            CombatantController target)
+        {
+            return target;
+        }
+
+        private static void SetupVFXTargets(CombatantController caster, List<CombatantController> targets)
+        {
+            if (caster.AnimationController == null)
+                return;
+
+            VFXAnimationEventReceiver vfxReceiver = caster.AnimationController.GetComponent<VFXAnimationEventReceiver>();
+            if (vfxReceiver == null)
+                return;
+
+            if (targets != null && targets.Count > 0)
+            {
+                vfxReceiver.SetCurrentTargets(targets);
+            }
         }
     }
 }

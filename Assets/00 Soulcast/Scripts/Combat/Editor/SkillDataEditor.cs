@@ -25,9 +25,7 @@ namespace Soulcast.Combat.Editor
         private SerializedProperty qteTimeLimitProp;
         private SerializedProperty qteMetaIdProp;
         private SerializedProperty iconProp;
-        private SerializedProperty skillEffectPrefabProp;
-        private SerializedProperty castSoundProp;
-        private SerializedProperty impactSoundProp;
+        private SerializedProperty vfxConfigurationProp;
         private SerializedProperty passiveTriggerProp;
         private SerializedProperty hpThresholdPercentProp;
         private SerializedProperty useCinematicProp;
@@ -62,9 +60,7 @@ namespace Soulcast.Combat.Editor
             qteTimeLimitProp = serializedObject.FindProperty("qteTimeLimit");
             qteMetaIdProp = serializedObject.FindProperty("qteMetaId");
             iconProp = serializedObject.FindProperty("icon");
-            skillEffectPrefabProp = serializedObject.FindProperty("skillEffectPrefab");
-            castSoundProp = serializedObject.FindProperty("castSound");
-            impactSoundProp = serializedObject.FindProperty("impactSound");
+            vfxConfigurationProp = serializedObject.FindProperty("vfxConfiguration");
             passiveTriggerProp = serializedObject.FindProperty("passiveTrigger");
             hpThresholdPercentProp = serializedObject.FindProperty("hpThresholdPercent");
             useCinematicProp = serializedObject.FindProperty("useCinematic");
@@ -278,10 +274,27 @@ namespace Soulcast.Combat.Editor
             if (showVisualsAudio)
             {
                 EditorGUI.indentLevel++;
-                EditorGUILayout.PropertyField(iconProp);
-                EditorGUILayout.PropertyField(skillEffectPrefabProp);
-                EditorGUILayout.PropertyField(castSoundProp);
-                EditorGUILayout.PropertyField(impactSoundProp);
+                
+                EditorGUILayout.LabelField("Icon", EditorStyles.boldLabel);
+                EditorGUILayout.PropertyField(iconProp, GUIContent.none);
+                
+                EditorGUILayout.Space(5);
+                EditorGUILayout.LabelField("VFX Configuration", EditorStyles.boldLabel);
+                EditorGUILayout.HelpBox(
+                    "VFX Configuration Data bevat alle visual effects én audio (spawn/impact sounds) voor deze skill. " +
+                    "Sleep één VFX Configuration Data asset hieronder om complete visuals en audio in te stellen.",
+                    MessageType.Info);
+                
+                EditorGUILayout.PropertyField(vfxConfigurationProp, new GUIContent("VFX Config", "Complete VFX configuratie met prefab, sounds en settings"));
+                
+                if (vfxConfigurationProp.objectReferenceValue != null)
+                {
+                    EditorGUILayout.Space(3);
+                    EditorGUILayout.HelpBox(
+                        "✓ VFX systeem actief - Alle visual effects en audio worden via deze VFX Configuration afgehandeld.",
+                        MessageType.None);
+                }
+                
                 EditorGUI.indentLevel--;
             }
             
