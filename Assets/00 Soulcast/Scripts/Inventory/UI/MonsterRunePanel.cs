@@ -48,6 +48,26 @@ namespace Soulcast.Inventory.UI
             InitializeButtons();
         }
 
+        private void OnEnable()
+        {
+            InventoryManager.OnRuneRemoved += HandleRuneRemoved;
+        }
+
+        private void OnDisable()
+        {
+            InventoryManager.OnRuneRemoved -= HandleRuneRemoved;
+        }
+
+        private void HandleRuneRemoved(string runeInstanceId)
+        {
+            if (currentMonster != null)
+            {
+                UpdateRuneGrid();
+                UpdateStorageCount();
+                UpdateSetTypeFilterCounts();
+            }
+        }
+
         private void InitializeRuneSlots()
         {
             for (int i = 0; i < runeSlots.Length; i++)

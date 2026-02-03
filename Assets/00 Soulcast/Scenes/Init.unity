@@ -144,7 +144,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 23893836}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -152,7 +152,7 @@ Transform:
   - {fileID: 1181203787}
   - {fileID: 911319230}
   - {fileID: 1433481402}
-  m_Father: {fileID: 880809601}
+  m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &23893838
 MonoBehaviour:
@@ -202,7 +202,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 936f971f481e4f54bba76e50d13fdfa2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Soulcast.Core.GameBootstrap
-  firstGameScene: Cave 01
+  firstGameScene: Character Creator
   sceneLoadDelay: 0.5
   skipToFirstScene: 1
   showDebugLogs: 0
@@ -231,6 +231,7 @@ GameObject:
   m_Component:
   - component: {fileID: 473804713}
   - component: {fileID: 473804714}
+  - component: {fileID: 473804715}
   m_Layer: 0
   m_Name: SaveManager
   m_TagString: Untagged
@@ -251,7 +252,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 880809601}
+  m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &473804714
 MonoBehaviour:
@@ -265,6 +266,20 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 539a1f4994c1fc946b737967aa9fb2a6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Soulcast.SaveSystem.SaveManager
+--- !u!114 &473804715
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 473804712}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7c26e0a2f26497745bd8ba76c775c202, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Soulcast.SaveSystem.CharacterSaveHandler
+  characterCustomizer: {fileID: 0}
+  loadOnStart: 1
 --- !u!1 &823435425
 GameObject:
   m_ObjectHideFlags: 0
@@ -290,12 +305,12 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 823435425}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 880809601}
+  m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &823435427
 MonoBehaviour:
@@ -335,12 +350,12 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 839018082}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 880809601}
+  m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &839018084
 MonoBehaviour:
@@ -354,42 +369,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5e3b349ab4893f24882a8056f251f8e9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Soulcast.Inventory.SummonSystem
---- !u!1 &880809600
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 880809601}
-  m_Layer: 0
-  m_Name: Managers
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &880809601
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 880809600}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 473804713}
-  - {fileID: 1565347336}
-  - {fileID: 23893837}
-  - {fileID: 839018083}
-  - {fileID: 823435426}
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &911319229
 GameObject:
   m_ObjectHideFlags: 0
@@ -519,6 +498,57 @@ AudioSource:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+--- !u!1 &981034661
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 981034663}
+  - component: {fileID: 981034662}
+  m_Layer: 0
+  m_Name: RuneUpgradeSystem
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &981034662
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 981034661}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5d6fe35074c60c249b0589fa170e0b0d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Soulcast.Inventory.Systems.RuneUpgradeSystem
+  baseCost: 100
+  costMultiplierPerLevel: 1.2
+  baseSuccessRate: 100
+  successRateReductionPerLevel: 3
+  successRateReductionPerRarity: 5
+  canDowngradeOnFailure: 0
+  downgradeChanceOnFailure: 30
+--- !u!4 &981034663
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 981034661}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1061509007
 GameObject:
   m_ObjectHideFlags: 0
@@ -836,6 +866,57 @@ AudioSource:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+--- !u!1 &1514207042
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1514207044}
+  - component: {fileID: 1514207043}
+  m_Layer: 0
+  m_Name: RuneSellSystem
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1514207043
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1514207042}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 31194458922769847b82fcbb85704aab, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Soulcast.Inventory.Systems.RuneSellSystem
+  baseValue: 50
+  valueMultiplierPerLevel: 1.15
+  commonMultiplier: 1
+  rareMultiplier: 2
+  heroicMultiplier: 4
+  legendaryMultiplier: 8
+  ancientMultiplier: 16
+--- !u!4 &1514207044
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1514207042}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1565347335
 GameObject:
   m_ObjectHideFlags: 0
@@ -862,12 +943,12 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1565347335}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 880809601}
+  m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1565347337
 MonoBehaviour:
@@ -883,7 +964,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Soulcast.Inventory.Testing.StarterInventory
   enableStarterInventory: 1
   clearExistingInventory: 1
-  starterSoulCoins: 1500000
+  starterSoulCoins: 10000
   starterCrystals: 250
   starterSoulStones:
   - soulStone: {fileID: 11400000, guid: 5572c0410b7808440926d4f2ce95c079, type: 2}
@@ -933,6 +1014,12 @@ MonoBehaviour:
 SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
-  - {fileID: 880809601}
+  - {fileID: 473804713}
+  - {fileID: 1565347336}
+  - {fileID: 23893837}
+  - {fileID: 839018083}
+  - {fileID: 823435426}
   - {fileID: 144781430}
   - {fileID: 1061509009}
+  - {fileID: 981034663}
+  - {fileID: 1514207044}

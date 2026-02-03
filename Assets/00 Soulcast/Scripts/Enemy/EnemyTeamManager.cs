@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using Soulcast.Combat.Monsters;
 using Soulcast.Combat.Data;
+using Soulcast.Combat.Managers;
 using Soulcast.Inventory;
 
 namespace Soulcast.Enemy
@@ -46,6 +47,11 @@ namespace Soulcast.Enemy
             [Tooltip("Hoeveel Crystals de speler krijgt")]
             [Range(0, 1000)]
             public int crystals = 0;
+            
+            [Header("Experience Rewards")]
+            [Tooltip("Hoeveel XP elk monster krijgt dat heeft deelgenomen aan het gevecht")]
+            [Range(0, 10000)]
+            public int experiencePerMonster = 100;
             
             [Header("Rune Rewards")]
             [Tooltip("Welke runes de speler krijgt")]
@@ -194,6 +200,12 @@ namespace Soulcast.Enemy
                 totalRewards++;
             }
             
+            if (rewards.experiencePerMonster > 0)
+            {
+                GiveExperienceToPlayerTeam(rewards.experiencePerMonster);
+                totalRewards++;
+            }
+            
             foreach (var runeReward in rewards.runeRewards)
             {
                 if (runeReward.runeData != null)
@@ -211,6 +223,43 @@ namespace Soulcast.Enemy
             Debug.Log($"[EnemyTeamManager] {gameObject.name} - Alle rewards uitgedeeld ({totalRewards} types)");
         }
         
+        private void GiveExperienceToPlayerTeam(int experience)
+        {
+            if (PlayerTeamManager.Instance == null)
+            {
+                Debug.LogWarning("[EnemyTeamManager] PlayerTeamManager niet gevonden, kan geen XP uitdelen");
+                return;
+            }
+            
+            var playerTeam = PlayerTeamManager.Instance.GetActiveTeam();
+            
+            if (playerTeam == null || playerTeam.Count == 0)
+            {
+                Debug.LogWarning("[EnemyTeamManager] Geen actief player team gevonden");
+                return;
+            }
+            
+            int monstersReceivedXP = 0;
+            foreach (var monster in playerTeam)
+            {
+                if (monster != null)
+                {
+                    int previousLevel = monster.CurrentLevel;
+                    monster.GainExperience(experience);
+                    int newLevel = monster.CurrentLevel;
+                    
+                    if (newLevel > previousLevel)
+                    {
+                        Debug.Log($"[EnemyTeamManager] {monster.MonsterName} levelde op van level {previousLevel} naar {newLevel}!");
+                    }
+                    
+                    monstersReceivedXP++;
+                }
+            }
+            
+            Debug.Log($"[EnemyTeamManager] {gameObject.name} - {experience} XP uitgedeeld aan {monstersReceivedXP} monsters");
+        }
+        
         public string GetRewardsSummary()
         {
             List<string> rewardsList = new List<string>();
@@ -223,6 +272,11 @@ namespace Soulcast.Enemy
             if (rewards.crystals > 0)
             {
                 rewardsList.Add($"{rewards.crystals} Crystals");
+            }
+            
+            if (rewards.experiencePerMonster > 0)
+            {
+                rewardsList.Add($"{rewards.experiencePerMonster} XP per monster");
             }
             
             foreach (var runeReward in rewards.runeRewards)

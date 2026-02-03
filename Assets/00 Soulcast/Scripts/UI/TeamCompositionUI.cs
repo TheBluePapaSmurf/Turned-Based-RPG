@@ -31,6 +31,11 @@ namespace Soulcast.UI
             InitializeComponents();
         }
         
+        private void OnEnable()
+        {
+            RefreshTeamDisplay();
+        }
+        
         private void InitializeComponents()
         {
             if (teamManager != null)
@@ -48,21 +53,20 @@ namespace Soulcast.UI
         {
             if (teamManager != null)
             {
+                List<MonsterInstance> teamToLoad = null;
+                
                 if (currentTeam != null && currentTeam.Count > 0)
                 {
-                    teamManager.LoadTeam(currentTeam);
+                    teamToLoad = currentTeam;
                 }
                 else if (PlayerTeamManager.Instance != null)
                 {
-                    var savedTeam = PlayerTeamManager.Instance.GetActiveTeam();
-                    if (savedTeam.Count > 0)
-                    {
-                        teamManager.LoadTeam(savedTeam);
-                    }
-                    else
-                    {
-                        teamManager.ClearTeam();
-                    }
+                    teamToLoad = PlayerTeamManager.Instance.GetActiveTeam();
+                }
+                
+                if (teamToLoad != null && teamToLoad.Count > 0)
+                {
+                    teamManager.LoadTeam(teamToLoad);
                 }
                 else
                 {
@@ -96,6 +100,18 @@ namespace Soulcast.UI
             if (monsterListView != null)
             {
                 monsterListView.RefreshMonsterList();
+            }
+        }
+        
+        public void RefreshTeamDisplay()
+        {
+            if (teamManager != null && PlayerTeamManager.Instance != null)
+            {
+                var currentTeam = PlayerTeamManager.Instance.GetActiveTeam();
+                if (currentTeam != null && currentTeam.Count > 0)
+                {
+                    teamManager.LoadTeam(currentTeam);
+                }
             }
         }
         

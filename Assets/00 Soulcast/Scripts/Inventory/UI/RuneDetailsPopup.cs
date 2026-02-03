@@ -3,6 +3,7 @@ using UnityEngine.UI;
 using TMPro;
 using Soulcast.Combat.Data;
 using Soulcast.Combat.Monsters;
+using Soulcast.Inventory.Systems;
 using System.Collections.Generic;
 
 namespace Soulcast.Inventory.UI
@@ -309,19 +310,131 @@ namespace Soulcast.Inventory.UI
 
         private void OnPowerUpClicked()
         {
-            Debug.Log($"[RuneDetailsPopup] Power-up clicked for rune: {currentRune.SetType}");
+            if (currentRune == null)
+            {
+                Debug.LogWarning("[RuneDetailsPopup] No rune selected for upgrade!");
+                return;
+            }
+
+            if (RuneUpgradeSystem.Instance == null)
+            {
+                Debug.LogError("[RuneDetailsPopup] RuneUpgradeSystem not found!");
+                return;
+            }
+
+            if (!RuneUpgradeSystem.Instance.CanUpgradeRune(currentRune, out string reason))
+            {
+                Debug.LogWarning($"[RuneDetailsPopup] Cannot upgrade rune: {reason}");
+                ShowUpgradeError(reason);
+                return;
+            }
+
+            if (RuneUpgradeConfirmationPopup.Instance != null)
+            {
+                RuneUpgradeConfirmationPopup.Instance.ShowUpgradeConfirmation(currentRune, OnUpgradeConfirmed);
+            }
+            else
+            {
+                OnUpgradeConfirmed(true);
+            }
+        }
+
+        private void OnUpgradeConfirmed(bool confirmed)
+        {
+            if (!confirmed)
+            {
+                Debug.Log("[RuneDetailsPopup] Upgrade cancelled by user");
+                return;
+            }
+
+            if (currentRune == null || RuneUpgradeSystem.Instance == null)
+            {
+                Debug.LogError("[RuneDetailsPopup] Missing rune or upgrade system!");
+                return;
+            }
+
+            UpgradeResult result = RuneUpgradeSystem.Instance.AttemptUpgrade(currentRune);
+
+            if (RuneUpgradeResultPopup.Instance != null)
+            {
+                RuneUpgradeResultPopup.Instance.ShowUpgradeResult(result, currentRune, OnUpgradeResultClosed);
+            }
+            else
+            {
+                Debug.Log($"[RuneDetailsPopup] Upgrade result: {result.message}");
+                OnUpgradeResultClosed();
+            }
+        }
+
+        private void OnUpgradeResultClosed()
+        {
+            UpdateDisplay();
+        }
+
+        private void ShowUpgradeError(string errorMessage)
+        {
+            Debug.LogWarning($"[RuneDetailsPopup] {errorMessage}");
         }
 
         private void OnSellClicked()
         {
-            Debug.Log($"[RuneDetailsPopup] Sell clicked for rune: {currentRune.SetType}");
-            
-            if (InventoryManager.Instance != null && !string.IsNullOrEmpty(currentRuneInstanceId))
+            if (currentRune == null)
             {
-                InventoryManager.Instance.RemoveRune(currentRuneInstanceId);
-                Debug.Log($"[RuneDetailsPopup] Rune sold and removed from inventory");
-                
+                Debug.LogWarning("[RuneDetailsPopup] No rune selected for selling!");
+                return;
+            }
+
+            if (string.IsNullOrEmpty(currentRuneInstanceId))
+            {
+                Debug.LogWarning("[RuneDetailsPopup] No rune instance ID available!");
+                return;
+            }
+
+            if (RuneSellSystem.Instance == null)
+            {
+                Debug.LogError("[RuneDetailsPopup] RuneSellSystem not found!");
+                return;
+            }
+
+            if (RuneSellConfirmationPopup.Instance != null)
+            {
+                RuneSellConfirmationPopup.Instance.ShowSellConfirmation(currentRune, currentRuneInstanceId, OnSellConfirmed);
+            }
+            else
+            {
+                Debug.LogWarning("[RuneDetailsPopup] RuneSellConfirmationPopup not found, selling directly");
+                OnSellConfirmed(true);
+            }
+        }
+
+        private void OnSellConfirmed(bool confirmed)
+        {
+            if (!confirmed)
+            {
+                return;
+            }
+
+            if (currentRune == null || string.IsNullOrEmpty(currentRuneInstanceId))
+            {
+                Debug.LogError("[RuneDetailsPopup] Missing rune or instance ID!");
+                return;
+            }
+
+            if (RuneSellSystem.Instance == null)
+            {
+                Debug.LogError("[RuneDetailsPopup] RuneSellSystem not found!");
+                return;
+            }
+
+            bool success = RuneSellSystem.Instance.SellRune(currentRune, currentRuneInstanceId);
+
+            if (success)
+            {
                 Hide();
+            }
+            else
+            {
+                Debug.LogError("[RuneDetailsPopup] Failed to sell rune - it may no longer exist in inventory");
             }
         }
 

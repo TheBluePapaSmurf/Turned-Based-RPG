@@ -120,7 +120,7 @@ namespace Soulcast.Combat.Data
 
         public float GetUpgradeSuccessChance()
         {
-            return level switch
+            float baseChance = level switch
             {
                 0 => 1.0f,
                 1 => 1.0f,
@@ -139,6 +139,18 @@ namespace Soulcast.Combat.Data
                 14 => 0.40f,
                 _ => 0.40f
             };
+
+            float rarityModifier = rarity switch
+            {
+                RuneRarity.Common => 0f,
+                RuneRarity.Rare => -0.05f,
+                RuneRarity.Heroic => -0.10f,
+                RuneRarity.Legendary => -0.15f,
+                RuneRarity.Ancient => -0.20f,
+                _ => 0f
+            };
+
+            return Mathf.Clamp(baseChance + rarityModifier, 0.05f, 1.0f);
         }
 
         public bool TryUpgradeLevel()

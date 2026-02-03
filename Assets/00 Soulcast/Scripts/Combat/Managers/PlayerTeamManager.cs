@@ -49,6 +49,11 @@ namespace Soulcast.Combat.Managers
             RegisterSaveSystem();
         }
         
+        private void Start()
+        {
+            EnsureMinimumTeam();
+        }
+        
         private void RegisterSaveSystem()
         {
             SaveManager.OnBeforeSave += () => SaveState(SaveManager.Instance.GetCurrentSaveData());
@@ -82,6 +87,63 @@ namespace Soulcast.Combat.Managers
         }
         
         public List<MonsterInstance> GetActiveTeam()
+        {
+            List<MonsterInstance> team = new List<MonsterInstance>();
+            
+            if (Soulcast.Inventory.InventoryManager.Instance == null)
+            {
+                return team;
+            }
+            
+            var allMonsters = Soulcast.Inventory.InventoryManager.Instance.GetAllMonsters();
+            
+            foreach (var monsterId in activeTeamMonsterIds)
+            {
+                var monster = allMonsters.FirstOrDefault(m => m.InstanceId == monsterId);
+                if (monster != null)
+                {
+                    team.Add(monster);
+                }
+            }
+            
+            EnsureMinimumTeam();
+            
+            return team;
+        }
+        
+        private void EnsureMinimumTeam()
+        {
+            if (Soulcast.Inventory.InventoryManager.Instance == null)
+            {
+                return;
+            }
+            
+            if (activeTeamMonsterIds.Count > 0)
+            {
+                return;
+            }
+            
+            var allMonsters = Soulcast.Inventory.InventoryManager.Instance.GetAllMonsters();
+            
+            if (allMonsters.Count == 0)
+            {
+                return;
+            }
+            
+            var firstMonster = allMonsters[0];
+            activeTeamMonsterIds.Add(firstMonster.InstanceId);
+            
+            OnTeamChanged?.Invoke(GetActiveTeamInternal());
+            
+            if (SaveManager.Instance != null)
+            {
+                SaveManager.Instance.SaveGame();
+            }
+            
+            Debug.Log($"[PlayerTeamManager] Automatisch {firstMonster.MonsterName} toegevoegd aan team (minimum team vereiste)");
+        }
+        
+        private List<MonsterInstance> GetActiveTeamInternal()
         {
             List<MonsterInstance> team = new List<MonsterInstance>();
             
@@ -138,9 +200,11 @@ namespace Soulcast.Combat.Managers
             if (saveData.playerTeamData != null && saveData.playerTeamData.activeTeamMonsterIds != null)
             {
                 activeTeamMonsterIds = new List<string>(saveData.playerTeamData.activeTeamMonsterIds);
-                OnTeamChanged?.Invoke(GetActiveTeam());
                 Debug.Log($"[PlayerTeamManager] Loaded team with {activeTeamMonsterIds.Count} monsters");
             }
+            
+            EnsureMinimumTeam();
+            OnTeamChanged?.Invoke(GetActiveTeamInternal());
         }
         
         private void OnDestroy()

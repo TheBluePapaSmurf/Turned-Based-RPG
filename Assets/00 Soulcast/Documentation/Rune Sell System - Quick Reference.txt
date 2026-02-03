@@ -1,0 +1,197 @@
+===================================
+RUNE SELL SYSTEM - QUICK REFERENCE
+===================================
+
+OVERVIEW
+--------
+Het Rune Sell System stelt spelers in staat om ongewenste Runes te verkopen voor Soul Coins.
+De sell waarde wordt berekend op basis van rune level en rarity.
+
+COMPONENTS
+----------
+
+1. RuneSellSystem
+   Location: /Assets/00 Soulcast/Scripts/Inventory/Systems/RuneSellSystem.cs
+   Instantiated in: Init scene
+   
+   Settings:
+   - Base Value: 50 Soul Coins
+   - Value Multiplier Per Level: 1.15x
+   - Common Multiplier: 1x
+   - Rare Multiplier: 2x
+   - Heroic Multiplier: 4x
+   - Legendary Multiplier: 8x
+   - Ancient Multiplier: 16x
+
+2. RuneSellConfirmationPopup
+   Location: /Assets/00 Soulcast/Scripts/Inventory/UI/RuneSellConfirmationPopup.cs
+   Purpose: Toont confirmation dialog voordat rune wordt verkocht
+   
+3. RuneDetailsPopup (Updated)
+   Location: /Assets/00 Soulcast/Scripts/Inventory/UI/RuneDetailsPopup.cs
+   Changes: Sell button nu geïntegreerd met confirmation flow
+
+SELL VALUE CALCULATION
+-----------------------
+
+Formula:
+sellValue = baseValue × (valueMultiplier ^ level) × rarityMultiplier
+
+Examples:
+- Common +0:    50 coins   (50 × 1.0 × 1)
+- Common +5:    101 coins  (50 × 2.01 × 1)
+- Rare +5:      202 coins  (50 × 2.01 × 2)
+- Heroic +10:   809 coins  (50 × 4.05 × 4)
+- Legendary +10: 1,618 coins (50 × 4.05 × 8)
+- Ancient +15:   10,348 coins (50 × 12.92 × 16)
+
+SELL FLOW
+---------
+
+1. User clicks Sell button in RuneDetailsPopup
+2. RuneSellConfirmationPopup opens showing:
+   - Rune name, level, rarity
+   - Rune icon and rarity color
+   - Sell value in Soul Coins
+   - Confirmation text
+3. User confirms or cancels
+4. On confirm:
+   - Rune removed from inventory
+   - Soul Coins added to player currency
+   - OnRuneSold event triggered
+   - Popup closes
+
+EVENTS
+------
+
+RuneSellSystem.OnRuneSold
+Parameters: (RuneData rune, int sellValue)
+Use for: Analytics, achievements, sound effects
+
+UI SETUP CHECKLIST
+------------------
+
+For each scene with inventory UI:
+
+[ ] Create RuneSellConfirmationPopup GameObject
+[ ] Add RuneSellConfirmationPopup component
+[ ] Setup UI elements:
+    [ ] popupPanel (GameObject)
+    [ ] confirmButton (Button)
+    [ ] cancelButton (Button)
+    [ ] backgroundButton (Button)
+    [ ] titleText (TextMeshProUGUI)
+    [ ] runeNameText (TextMeshProUGUI)
+    [ ] runeLevelText (TextMeshProUGUI)
+    [ ] runeRarityText (TextMeshProUGUI)
+    [ ] confirmationAndSellText (TextMeshProUGUI) - Combined text voor vraag + prijs
+    [ ] runeIcon (Image)
+    [ ] rarityBackground (Image)
+[ ] Assign databases:
+    [ ] RuneIconDatabase reference
+[ ] Test sell flow
+
+POPUP UI STRUCTURE
+------------------
+
+RuneSellConfirmationPanel
+├── Background (Button - close on click)
+├── Panel
+│   ├── Header
+│   │   └── Title Text ("Rune Verkopen?")
+│   ├── Rune Info
+│   │   ├── Icon Container
+│   │   │   ├── Rarity Background (Image)
+│   │   │   └── Rune Icon (Image)
+│   │   ├── Rune Name Text
+│   │   ├── Rune Level Text (+X)
+│   │   └── Rune Rarity Text
+│   ├── Confirmation and Sell Text (Combined)
+│   │   └── "Weet je zeker dat je deze rune wilt verkopen?"
+│   │   └── "Je ontvangt X Soul Coins" (in goud kleur)
+│   └── Button Container
+│       ├── Confirm Button ("Verkopen")
+│       └── Cancel Button ("Annuleren")
+
+TESTING SCENARIOS
+-----------------
+
+1. Sell low value rune (Common +0)
+   Expected: 50 Soul Coins
+
+2. Sell high value rune (Ancient +15)
+   Expected: 10,348 Soul Coins
+
+3. Cancel sell operation
+   Expected: Rune remains in inventory, no coins gained
+
+4. Verify currency update
+   Expected: Soul Coins increase by sell value
+
+5. Verify rune removal
+   Expected: Rune no longer in inventory after sell
+
+BALANCING TIPS
+--------------
+
+For Early Game (generous):
+- Increase baseValue to 100
+- Increase all rarity multipliers by 1.5x
+
+For Late Game (strict):
+- Decrease baseValue to 25
+- Decrease valueMultiplierPerLevel to 1.1
+
+For No Selling (force strategy):
+- Set all values to 0
+- Disable sell button in UI
+
+COMMON ISSUES
+-------------
+
+Issue: Sell value shows 0
+Fix: Check RuneSellSystem is in Init scene and properly configured
+
+Issue: Confirmation popup doesn't show
+Fix: Verify RuneSellConfirmationPopup.Instance is set in scene
+
+Issue: Rune not removed after sell
+Fix: Check InventoryManager.RemoveRune() is being called
+
+Issue: Soul Coins not added
+Fix: Verify InventoryManager.AddCurrency() is working
+
+Issue: Sell button not working
+Fix: Ensure RuneDetailsPopup has reference to RuneSellConfirmationPopup
+
+INTEGRATION WITH OTHER SYSTEMS
+-------------------------------
+
+InventoryManager:
+- RemoveRune(runeInstanceId) - removes rune from inventory
+- AddCurrency(CurrencyType.SoulCoins, amount) - adds coins
+
+RuneDetailsPopup:
+- OnSellClicked() - initiates sell flow
+- OnSellConfirmed(bool) - handles confirmation result
+
+Analytics/Achievements:
+- Subscribe to RuneSellSystem.OnRuneSold event
+- Track total coins earned from selling
+- Track number of runes sold
+
+DEVELOPMENT NOTES
+-----------------
+
+Created: 2024
+Unity Version: 6000.3
+Dependencies: InventoryManager, CurrencyType
+Related Systems: RuneUpgradeSystem, InventoryManager
+
+The sell system is designed to be balanced with the upgrade system,
+ensuring that selling high-level runes provides meaningful value
+but doesn't trivialize the currency economy.
+
+===================================
+END OF QUICK REFERENCE
+===================================

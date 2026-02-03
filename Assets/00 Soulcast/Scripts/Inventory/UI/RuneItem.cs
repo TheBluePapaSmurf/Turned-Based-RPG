@@ -72,8 +72,6 @@ namespace Soulcast.Inventory.UI
 
         private void OnRuneItemClicked()
         {
-            Debug.Log($"[RuneItem] Clicked! RuneData: {(runeData != null ? runeData.RuneName : "NULL")}, Instance: {(RuneDetailsPopup.Instance != null ? "Found" : "NULL")}");
-
             if (runeData == null)
             {
                 Debug.LogWarning("[RuneItem] Cannot show details - RuneData is null!");
