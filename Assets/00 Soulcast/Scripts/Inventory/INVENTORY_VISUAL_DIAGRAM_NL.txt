@@ -1,0 +1,505 @@
+╔══════════════════════════════════════════════════════════════════════════╗
+║                 INVENTORY SYSTEM - VISUEEL DIAGRAM                       ║
+║                 Soul Casters: Legends Reborn                             ║
+╚══════════════════════════════════════════════════════════════════════════╝
+
+
+┌──────────────────────────────────────────────────────────────────────────┐
+│                      OVERZICHT VAN HET SYSTEEM                           │
+└──────────────────────────────────────────────────────────────────────────┘
+
+                         ┌─────────────────────┐
+                         │   GAME LOGIC        │
+                         │  (Combat, Shop,     │
+                         │   Summon, etc.)     │
+                         └──────────┬──────────┘
+                                    │
+                         gebruikt   │
+                                    ↓
+                    ┌────────────────────────────┐
+                    │   InventoryManager         │
+                    │   (Singleton)              │
+                    │                            │
+                    │  Public API:               │
+                    │  • AddMonster()            │
+                    │  • AddRune()               │
+                    │  • AddCurrency()           │
+                    │  • GetAllMonsters()        │
+                    │  • etc.                    │
+                    └────────┬───────────────────┘
+                             │
+                 ┌───────────┴────────────┐
+                 │                        │
+                 ↓                        ↓
+    ┌─────────────────────┐    ┌──────────────────────┐
+    │  RUNTIME LAYER      │    │  PERSISTENT LAYER    │
+    │  (In Memory)        │    │  (Save File)         │
+    │                     │    │                      │
+    │  monsterInstances   │←──→│  InventoryData       │
+    │  runeInstances      │    │  • monsters[]        │
+    │                     │    │  • runes[]           │
+    │  Full objects!      │    │  • currencies{}      │
+    │  All functionality! │    │  • materials{}       │
+    └─────────────────────┘    └──────────────────────┘
+             ↑                           ↑
+             │                           │
+             │ lookup via ID             │ save/load
+             │                           │
+             ↓                           ↓
+    ┌─────────────────────┐    ┌──────────────────────┐
+    │   DATABASES         │    │   SaveManager        │
+    │   (ScriptableObj)   │    │   (Singleton)        │
+    │                     │    │                      │
+    │  MonsterDatabase    │    │  Events:             │
+    │  RuneDatabase       │    │  • OnBeforeSave      │
+    │  MaterialDatabase   │    │  • OnAfterLoad       │
+    └─────────────────────┘    └──────────────────────┘
+
+
+┌──────────────────────────────────────────────────────────────────────────┐
+│                    DATA FLOW: MONSTER TOEVOEGEN                          │
+└──────────────────────────────────────────────────────────────────────────┘
+
+  ┌────────────┐
+  │ Game Code  │  InventoryManager.Instance.AddMonster(batData, 5, 2)
+  └──────┬─────┘
+         │
+         ↓
+  ┌──────────────────────────────────────────────────────────┐
+  │ InventoryManager.AddMonster()                            │
+  │                                                           │
+  │  1. Maak nieuwe MonsterInstance                          │
+  │     var instance = new MonsterInstance(data, 5, 2)       │
+  │                                                           │
+  │  2. Maak SerializableMonsterInstance                     │
+  │     var saveData = new SerializableMonsterInstance(...) │
+  │     saveData.uniqueInstanceId = Guid.NewGuid()           │
+  │                                                           │
+  │  3. Voeg toe aan BEIDE lagen:                            │
+  │     inventoryData.monsters.Add(saveData)    ← Persistent │
+  │     monsterInstances[id] = instance         ← Runtime    │
+  │                                                           │
+  │  4. Fire event                                           │
+  │     OnMonsterAdded?.Invoke(instance)                     │
+  └────────────────────┬─────────────────────────────────────┘
+                       │
+                       ↓
+         ┌─────────────────────────┐
+         │ Event Subscribers       │
+         │ (UI, Systems, etc.)     │
+         │                         │
+         │ • MonsterGridUI         │
+         │   → Add new card        │
+         │                         │
+         │ • QuestSystem           │
+         │   → Check completion    │
+         └─────────────────────────┘
+
+
+┌──────────────────────────────────────────────────────────────────────────┐
+│                      DATA FLOW: GAME SAVE                                │
+└──────────────────────────────────────────────────────────────────────────┘
+
+  ┌────────────┐
+  │ Game Code  │  SaveManager.Instance.SaveGame()
+  └──────┬─────┘
+         │
+         ↓
+  ┌──────────────────────────────────────────────────────────┐
+  │ SaveManager                                              │
+  │                                                           │
+  │  1. Fire event: OnBeforeSave                             │
+  └────────────────────┬─────────────────────────────────────┘
+                       │
+                       ↓
+  ┌──────────────────────────────────────────────────────────┐
+  │ InventoryManager.SaveState(saveData)                     │
+  │                                                           │
+  │  // Super simpel - kopieer de persistent layer!          │
+  │  saveData.inventoryData = this.inventoryData             │
+  │                                                           │
+  │  Dit bevat al ALLE data:                                 │
+  │  • List<SerializableMonsterInstance> monsters            │
+  │  • List<SerializableRuneInstance> runes                  │
+  │  • Dictionary<CurrencyType, int> currencies              │
+  │  • Dictionary<string, int> materials                     │
+  └────────────────────┬─────────────────────────────────────┘
+                       │
+                       ↓
+  ┌──────────────────────────────────────────────────────────┐
+  │ SaveManager                                              │
+  │                                                           │
+  │  2. Serialize naar JSON                                  │
+  │  3. Schrijf naar disk (save.json)                        │
+  └──────────────────────────────────────────────────────────┘
+
+
+┌──────────────────────────────────────────────────────────────────────────┐
+│                      DATA FLOW: GAME LOAD                                │
+└──────────────────────────────────────────────────────────────────────────┘
+
+  ┌────────────┐
+  │ Game Start │  SaveManager.Instance.LoadGame()
+  └──────┬─────┘
+         │
+         ↓
+  ┌──────────────────────────────────────────────────────────┐
+  │ SaveManager                                              │
+  │                                                           │
+  │  1. Lees save file van disk                              │
+  │  2. Deserialize JSON → SaveData object                   │
+  │  3. Fire event: OnAfterLoad                              │
+  └────────────────────┬─────────────────────────────────────┘
+                       │
+                       ↓
+  ┌──────────────────────────────────────────────────────────┐
+  │ InventoryManager.LoadState(saveData)                     │
+  │                                                           │
+  │  1. Kopieer data                                         │
+  │     this.inventoryData = saveData.inventoryData          │
+  │                                                           │
+  │  2. REBUILD runtime instances!                           │
+  │     RebuildRuntimeInstances()                            │
+  └────────────────────┬─────────────────────────────────────┘
+                       │
+                       ↓
+  ┌──────────────────────────────────────────────────────────┐
+  │ RebuildRuntimeInstances()                                │
+  │                                                           │
+  │  foreach (var saved in inventoryData.monsters)           │
+  │  {                                                        │
+  │      // 1. Haal originele data op uit database           │
+  │      var data = monsterDatabase                          │
+  │          .GetMonsterById(saved.monsterDataId)            │
+  │                                                           │
+  │      // 2. Maak nieuwe runtime instance                  │
+  │      var instance = new MonsterInstance(                 │
+  │          data,                                           │
+  │          saved.currentLevel,                             │
+  │          saved.currentStars                              │
+  │      )                                                    │
+  │                                                           │
+  │      // 3. Restore extra data                            │
+  │      instance.GainExperience(saved.currentExperience)    │
+  │      instance.SetLocked(saved.isLocked)                  │
+  │                                                           │
+  │      // 4. Voeg toe aan runtime dictionary               │
+  │      monsterInstances[saved.uniqueInstanceId] = instance │
+  │  }                                                        │
+  │                                                           │
+  │  // Hetzelfde voor runes, materials, etc.                │
+  └──────────────────────────────────────────────────────────┘
+
+
+┌──────────────────────────────────────────────────────────────────────────┐
+│               MONSTER INSTANCE vs SERIALIZABLE MONSTER                   │
+└──────────────────────────────────────────────────────────────────────────┘
+
+┌────────────────────────────────┐      ┌──────────────────────────────┐
+│  MonsterInstance               │      │  SerializableMonsterInstance │
+│  (Runtime - In Memory)         │ ←──→ │  (Persistent - Save File)    │
+├────────────────────────────────┤      ├──────────────────────────────┤
+│                                │      │                              │
+│  PROPERTIES:                   │      │  PROPERTIES:                 │
+│  • MonsterData (reference)     │      │  • monsterDataId (string)    │
+│  • CurrentLevel (int)          │ ←──→ │  • currentLevel (int)        │
+│  • CurrentStars (int)          │ ←──→ │  • currentStars (int)        │
+│  • CurrentExperience (int)     │ ←──→ │  • currentExperience (int)   │
+│  • Stats (MonsterStats)        │   ×  │                              │
+│  • EquippedRunes (RuneData[])  │ ←──→ │  • equippedRuneIds (string[])│
+│  • IsLocked (bool)             │ ←──→ │  • isLocked (bool)           │
+│  • InstanceId (string)         │ ←──→ │  • uniqueInstanceId (string) │
+│                                │      │                              │
+│  METHODS:                      │      │                              │
+│  • GainExperience()            │   ×  │  (geen methods!)             │
+│  • LevelUp()                   │   ×  │                              │
+│  • EquipRune()                 │   ×  │                              │
+│  • RecalculateStats()          │   ×  │                              │
+│  • TakeDamage()                │   ×  │                              │
+│  • etc.                        │      │                              │
+│                                │      │                              │
+│  SIZE: ~500+ bytes             │      │  SIZE: ~100 bytes            │
+│  (bevat veel referenties)      │      │  (alleen primitives!)        │
+└────────────────────────────────┘      └──────────────────────────────┘
+
+  Gebruikt tijdens gameplay              Gebruikt voor save/load
+  Bevat alle functionaliteit            Compact en simpel
+
+
+┌──────────────────────────────────────────────────────────────────────────┐
+│                    WAAROM TWEE LAGEN?                                    │
+└──────────────────────────────────────────────────────────────────────────┘
+
+PROBLEEM: Unity Serialization Limitaties
+─────────────────────────────────────────
+Unity's JSON serializer kan NIET:
+  × ScriptableObject references opslaan
+  × Complex nested objects serializen
+  × Runtime-calculated values bewaren
+
+VOORBEELD:
+──────────
+MonsterInstance bevat:
+  • MonsterData monsterData  ← ScriptableObject reference (NIET serializable!)
+  • MonsterStats stats        ← Calculated at runtime (hoeft niet gesaved!)
+  • RuneData[] equippedRunes  ← ScriptableObject references (NIET serializable!)
+
+OPLOSSING: Serializable Wrappers
+─────────────────────────────────
+Converteer naar simpele data types:
+  • MonsterData → string monsterDataId (kan wel serialized!)
+  • Stats → SKIP (wordt herberekend bij load)
+  • RuneData[] → string[] equippedRuneIds (kan wel serialized!)
+
+Bij LOAD:
+  • Gebruik monsterDataId om MonsterData op te halen uit database
+  • Bereken stats opnieuw met StatsCalculator
+  • Gebruik equippedRuneIds om RuneData op te halen uit database
+
+
+┌──────────────────────────────────────────────────────────────────────────┐
+│                    DATABASES - LOOKUP SYSTEEM                            │
+└──────────────────────────────────────────────────────────────────────────┘
+
+                    ┌────────────────────────┐
+                    │   MonsterDatabase      │
+                    │   (ScriptableObject)   │
+                    │                        │
+                    │  allMonsters:          │
+                    │  ├─ BatMonster.asset   │
+                    │  ├─ SlimeMonster.asset │
+                    │  ├─ OrcMonster.asset   │
+                    │  └─ ...                │
+                    └────────┬───────────────┘
+                             │
+                             │ GetMonsterById("MONSTER_BAT_001")
+                             │
+                             ↓
+                    ┌────────────────────────┐
+                    │  BatMonster.asset      │
+                    │  (MonsterData)         │
+                    │                        │
+                    │  MonsterId: "MONSTER_  │
+                    │              BAT_001"  │
+                    │  MonsterName: "Bat"    │
+                    │  BaseStats: ...        │
+                    │  Skills: ...           │
+                    └────────────────────────┘
+
+WAAROM DATABASES?
+─────────────────
+✓ ID → Asset lookup in O(1)
+✓ Centrale registratie van alle assets
+✓ Filtering (alle Fire monsters, etc.)
+✓ Auto-refresh tools voor nieuwe assets
+
+
+┌──────────────────────────────────────────────────────────────────────────┐
+│                      EVENT SYSTEM FLOW                                   │
+└──────────────────────────────────────────────────────────────────────────┘
+
+                    ┌────────────────────────┐
+                    │  InventoryManager      │
+                    └────────┬───────────────┘
+                             │
+                             │ AddCurrency(SoulCoins, 100)
+                             │
+                             ↓
+                    ┌────────────────────────┐
+                    │  Update internal data  │
+                    │  currencies[SoulCoins] │
+                    │      += 100            │
+                    └────────┬───────────────┘
+                             │
+                             │ Fire event
+                             ↓
+                    ┌────────────────────────┐
+                    │  OnCurrencyChanged     │
+                    │  ?.Invoke(SoulCoins,   │
+                    │           5100)        │
+                    └────────┬───────────────┘
+                             │
+              ┌──────────────┴──────────────┐
+              │                             │
+              ↓                             ↓
+    ┌──────────────────┐         ┌──────────────────┐
+    │  CurrencyDisplay │         │  ShopUI          │
+    │  (Subscriber)    │         │  (Subscriber)    │
+    │                  │         │                  │
+    │  Update text:    │         │  Update buttons: │
+    │  "5100 Coins"    │         │  Can afford?     │
+    └──────────────────┘         └──────────────────┘
+
+
+┌──────────────────────────────────────────────────────────────────────────┐
+│                    COMPLETE EXAMPLE: MONSTER EQUIP RUNE                  │
+└──────────────────────────────────────────────────────────────────────────┘
+
+  ┌────────────┐
+  │ UI Code    │  OnRuneSlotClicked()
+  └──────┬─────┘
+         │
+         │ 1. Get selected monster and rune
+         ↓
+  ┌──────────────────────────────────────────────────────────┐
+  │ RuneEquipManager                                         │
+  │                                                           │
+  │  var monster = InventoryManager.Instance                 │
+  │      .GetMonsterByInstanceId(selectedMonsterId)          │
+  │                                                           │
+  │  var rune = InventoryManager.Instance                    │
+  │      .GetRuneByInstanceId(selectedRuneId)                │
+  └────────────────────┬─────────────────────────────────────┘
+                       │
+                       │ 2. Equip the rune
+                       ↓
+  ┌──────────────────────────────────────────────────────────┐
+  │ monster.EquipRune(RuneSlot.Slot1, rune)                  │
+  │                                                           │
+  │ Internally:                                              │
+  │  • equippedRunes[0] = rune                               │
+  │  • RecalculateStats()                                    │
+  │      → Stats are updated with rune bonuses               │
+  └────────────────────┬─────────────────────────────────────┘
+                       │
+                       │ 3. When game is saved later...
+                       ↓
+  ┌──────────────────────────────────────────────────────────┐
+  │ SerializableMonsterInstance.equippedRuneIds[0]           │
+  │     = "RUNE_SWIFT_SLOT1_001"                             │
+  │                                                           │
+  │ Saved to disk as part of InventoryData                   │
+  └────────────────────┬─────────────────────────────────────┘
+                       │
+                       │ 4. When game is loaded...
+                       ↓
+  ┌──────────────────────────────────────────────────────────┐
+  │ RebuildRuntimeInstances()                                │
+  │                                                           │
+  │  var runeId = saved.equippedRuneIds[0]                   │
+  │  var rune = runeDatabase.GetRuneById(runeId)             │
+  │  monster.EquipRune(RuneSlot.Slot1, rune)                 │
+  │                                                           │
+  │ Monster has same rune equipped again!                    │
+  └──────────────────────────────────────────────────────────┘
+
+
+┌──────────────────────────────────────────────────────────────────────────┐
+│                    ITEM TYPES OVERZICHT                                  │
+└──────────────────────────────────────────────────────────────────────────┘
+
+┌──────────────┬──────────────┬───────────────┬─────────────────────────┐
+│ Item Type    │ Runtime Type │ Saved Type    │ Lookup Method           │
+├──────────────┼──────────────┼───────────────┼─────────────────────────┤
+│ Monsters     │ MonsterInst. │ Serializable  │ MonsterDatabase         │
+│              │              │ MonsterInst.  │ .GetMonsterById()       │
+├──────────────┼──────────────┼───────────────┼─────────────────────────┤
+│ Runes        │ RuneData     │ Serializable  │ RuneDatabase            │
+│              │              │ RuneInstance  │ .GetRuneById()          │
+├──────────────┼──────────────┼───────────────┼─────────────────────────┤
+│ Currencies   │ int          │ Dictionary    │ Direct (primitives)     │
+│              │              │ <Type, int>   │                         │
+├──────────────┼──────────────┼───────────────┼─────────────────────────┤
+│ Materials    │ MaterialData │ Dictionary    │ MaterialDatabase        │
+│              │              │ <string, int> │ .GetMaterialById()      │
+├──────────────┼──────────────┼───────────────┼─────────────────────────┤
+│ Soul Stones  │ SoulStoneData│ List<Stack>   │ availableSoulStones[]   │
+│              │              │               │ (configured in manager) │
+├──────────────┼──────────────┼───────────────┼─────────────────────────┤
+│ Skills       │ N/A          │ List<string>  │ N/A (just IDs stored)   │
+└──────────────┴──────────────┴───────────────┴─────────────────────────┘
+
+
+┌──────────────────────────────────────────────────────────────────────────┐
+│                    MEMORY & PERFORMANCE                                  │
+└──────────────────────────────────────────────────────────────────────────┘
+
+RUNTIME MEMORY USAGE:
+─────────────────────
+Per MonsterInstance:    ~500-1000 bytes
+  • Base object:        ~200 bytes
+  • Stats:              ~100 bytes
+  • Equipped runes:     ~200 bytes (6 references)
+  • Methods/vtable:     ~100 bytes
+
+100 monsters in collection: ~50-100 KB
+
+SAVE FILE SIZE:
+───────────────
+Per SerializableMonster: ~100 bytes
+  • IDs (strings):      ~50 bytes
+  • Level/stars/XP:     ~12 bytes
+  • Equipped rune IDs:  ~30 bytes
+
+100 monsters in save file: ~10 KB
+
+LOOKUP PERFORMANCE:
+───────────────────
+Dictionary<string, MonsterInstance> lookups: O(1)
+  • GetMonsterByInstanceId(): Instant
+  • Database lookups:         O(1) with caching
+
+OPTIMIZATION TIPS:
+──────────────────
+✓ Use instance IDs for references (niet hele objects doorgeven)
+✓ Cache vaak-gebruikte monsters in local variables
+✓ Unsubscribe van events in OnDisable
+✓ Database refresh alleen in editor (niet at runtime)
+
+
+┌──────────────────────────────────────────────────────────────────────────┐
+│                    TROUBLESHOOTING GUIDE                                 │
+└──────────────────────────────────────────────────────────────────────────┘
+
+PROBLEEM: "Database reference missing"
+OPLOSSING: Assign databases in InventoryManager Inspector
+          (Init scene → Inventory GameObject)
+
+PROBLEEM: Monsters niet geladen na game load
+OPLOSSING: Check of MonsterDatabase is assigned
+          Check Console voor "Monster not found" errors
+
+PROBLEEM: Runes verdwijnen na save/load
+OPLOSSING: Check of RuneDatabase is assigned
+          Check of rune IDs correct zijn
+
+PROBLEEM: UI update niet automatisch
+OPLOSSING: Subscribe to events in OnEnable
+          Unsubscribe in OnDisable
+          Check event naam (hoofdletters!)
+
+PROBLEEM: "Multiple instances of InventoryManager"
+OPLOSSING: Zorg dat Init scene altijd eerst wordt geladen
+          Check DontDestroyOnLoad in Awake()
+
+PROBLEEM: Stats niet correct na load
+OPLOSSUNG: RebuildRuntimeInstances() roept RecalculateStats() aan
+          Check StatsCalculator voor errors
+
+
+╔══════════════════════════════════════════════════════════════════════════╗
+║                           SAMENVATTING                                   ║
+╚══════════════════════════════════════════════════════════════════════════╝
+
+Het inventory systeem gebruikt een TWEE-LAAGS ARCHITECTUUR:
+
+┌────────────────────┐                    ┌────────────────────┐
+│   RUNTIME LAYER    │  ← gameplay →     │  PERSISTENT LAYER  │
+│                    │                    │                    │
+│  Full objects      │  ← save/load →    │  Compressed data   │
+│  All methods       │                    │  Only primitives   │
+│  Rich data         │                    │  Minimal size      │
+└────────────────────┘                    └────────────────────┘
+
+Databases bieden LOOKUP SERVICES om IDs naar assets te converteren.
+Events zorgen voor AUTOMATIC UI UPDATES wanneer data verandert.
+SaveManager integreert voor AUTOMATIC PERSISTENCE.
+
+GEBRUIK ALTIJD: InventoryManager.Instance.XXX()
+NOOIT DIRECT:   inventoryData.XXX aanpassen
+
+Klaar! Je inventory systeem is robuust, efficient en makkelijk te gebruiken! 🎮
+
+═══════════════════════════════════════════════════════════════════════════
+Voor code voorbeelden, zie: HOE_INVENTORY_WERKT_NL.txt
+═══════════════════════════════════════════════════════════════════════════

@@ -1,0 +1,232 @@
+================================================================================
+ENEMY PACING SYSTEEM - NEDERLANDSE HANDLEIDING
+Soul Casters: Legends Reborn
+================================================================================
+
+HOE WERKT HET?
+--------------
+Het nieuwe pacing systeem past automatisch de stats van enemies aan op basis van
+het Chapter/Zone nummer. Dit betekent:
+
+Chapter 1 (vroege game): Enemies zijn zwakker → snellere gevechten
+Chapter 2-3 (mid game):  Enemies worden sterker → balans
+Chapter 5+ (late game):  Enemies op volle sterkte → tactischer
+
+STAP 1: SETUP DE PROFILES (EENMALIG)
+-------------------------------------
+1. Open menu: Soul Casters > Tools > Setup Stat Pacing Profiles
+2. Klik op "Create Default Profiles"
+3. Klaar! De volgende files zijn aangemaakt:
+   - Assets/00 Soulcast/Resources/DefaultLevelScaling.asset
+   - Assets/00 Soulcast/Resources/DefaultEnemyPacing.asset
+
+STAP 2: CONFIGUREER ENEMIES IN JE SCENE
+----------------------------------------
+1. Selecteer een GameObject met een EnemyTeamManager component
+2. In de Inspector zie je nu een nieuw veld:
+   
+   [Pacing & Difficulty]
+   Chapter Id: 1   (slider van 1-20)
+
+3. Stel het Chapter nummer in voor deze enemy groep:
+   - Chapter 1: Vroege game (makkelijk, snel)
+   - Chapter 2-3: Mid game (normaal)
+   - Chapter 5+: Late game (moeilijk, tactisch)
+
+VOORBEELD CONFIGURATIE:
+-----------------------
+Scene: "Grot Ingang" (vroege zone)
+  └─ EnemyGroup_Bats
+      ├─ Max Team Size: 3
+      ├─ Chapter Id: 1          ← BELANGRIJK!
+      └─ Monsters:
+          ├─ Bat (Level 5, 2★)
+          ├─ Bat (Level 6, 2★)
+          └─ Elite Bat (Level 7, 3★)
+
+Scene: "Grot Diepte" (mid game zone)
+  └─ EnemyGroup_Golems
+      ├─ Max Team Size: 4
+      ├─ Chapter Id: 3          ← Zwaarder!
+      └─ Monsters:
+          ├─ Stone Golem (Level 20, 4★)
+          └─ ...
+
+AUTOMATISCHE STAT AANPASSINGEN:
+--------------------------------
+Voorbeeld: Een Level 10, 3★ Defender enemy met 1000 HP en 100 DEF
+
+Chapter 1 (vroeg):
+  HP:  1000 × 0.75 = 750 HP  ← Veel zwakker!
+  DEF: 100 × 0.85 = 85 DEF
+
+Chapter 2:
+  HP:  1000 × 0.85 = 850 HP  ← Iets zwakker
+  DEF: 100 × 0.92 = 92 DEF
+
+Chapter 3+:
+  HP:  1000 × 1.00 = 1000 HP ← Normale sterkte
+  DEF: 100 × 1.00 = 100 DEF
+
+PLAYER MONSTERS:
+----------------
+Speler monsters gebruiken NOOIT enemy pacing - ze houden altijd volle stats!
+Dit wordt automatisch geregeld in de MonsterInstance class.
+
+HOE AANPASSEN PER CHAPTER?
+---------------------------
+1. Open: Assets/00 Soulcast/Resources/DefaultEnemyPacing.asset
+2. Je ziet een lijst met Chapter Pacings:
+   
+   Chapter Pacings
+     Size: 3
+     ├─ Element 0
+     │   ├─ Chapter Id: 1
+     │   ├─ Hp Multiplier: 0.75    ← Zwakker
+     │   ├─ Def Multiplier: 0.85
+     │   ├─ Atk Multiplier: 1.0
+     │   └─ Spd Multiplier: 1.0
+     ├─ Element 1
+     │   ├─ Chapter Id: 2
+     │   └─ ...
+     └─ Element 2
+         ├─ Chapter Id: 3
+         └─ ...
+
+3. Pas de multipliers aan:
+   - < 1.0 = zwakker (bijv. 0.75 = 25% minder HP)
+   - = 1.0 = normaal
+   - > 1.0 = sterker (bijv. 1.2 = 20% meer HP)
+
+4. Voeg nieuwe chapters toe door de Size te verhogen
+
+VOORBEELDEN TUNING:
+-------------------
+
+Vroege game nog sneller maken:
+  Chapter 1 → Hp Multiplier: 0.65 (was 0.75)
+
+Late game moeilijker maken:
+  Voeg toe:
+  - Chapter Id: 8
+  - Hp Multiplier: 1.2
+  - Def Multiplier: 1.15
+
+Boss encounter zwaarder:
+  Maak nieuw EnemyPacingProfile asset:
+  - Naam: "BossPacing"
+  - Chapter 1: HP ×1.5, DEF ×1.3
+  (Op dit moment wordt custom profile nog niet ondersteund in EnemyTeamManager,
+   maar dit kan later toegevoegd worden als feature)
+
+TESTEN IN DE EDITOR:
+--------------------
+Gebruik het test script om verschillen te zien:
+
+1. Voeg StatsPacingTester toe aan een GameObject
+2. Wijs een test monster toe
+3. Right-click op component → Context Menu:
+   - "Test Chapter Pacing Differences" 
+     → toont hetzelfde monster in verschillende chapters
+   - "Calculate TTK Examples"
+     → schat hoeveel hits nodig zijn om enemies te verslaan
+
+VEELGESTELDE VRAGEN:
+--------------------
+
+Q: Wat als ik Chapter Id op 0 laat staan?
+A: Dan wordt de Default Pacing gebruikt (meestal ×1.0 = normale stats)
+
+Q: Moet ik dit instellen voor ALLE enemies?
+A: Ja, elke EnemyTeamManager heeft nu een Chapter Id veld. 
+   Standaard staat deze op 1 (vroege game).
+
+Q: Kan ik verschillende pacing hebben binnen 1 chapter?
+A: Ja! Je kunt bijvoorbeeld:
+   - Normale enemies: Chapter Id 1
+   - Elite enemies: Chapter Id 2 (in dezelfde zone)
+   - Boss enemy: Chapter Id 3
+
+Q: Werkt dit ook voor player monsters?
+A: Nee, player monsters krijgen nooit enemy pacing. Alleen enemies!
+
+Q: Wat als ik een specifieke enemy anders wil?
+A: Je kunt het level of stars aanpassen in de Monster Setup,
+   of een ander Chapter Id gebruiken voor die specifieke enemy groep.
+
+Q: Hoe weet ik of het werkt?
+A: 
+   1. Check de console bij combat start
+   2. Vergelijk HP/DEF van enemies in Chapter 1 vs Chapter 3
+   3. Vroege game enemies zouden sneller verslagen moeten worden
+
+TROUBLESHOOTING:
+----------------
+Probleem: Stats zien er hetzelfde uit
+Oplossing: 
+  - Check of DefaultEnemyPacing.asset bestaat in Resources folder
+  - Check of Chapter Id > 0 is ingesteld
+  - Kijk in de Inspector of de "Pacing & Difficulty" header zichtbaar is
+
+Probleem: Errors bij compilatie
+Oplossing:
+  - Check of je de Setup tool hebt gebruikt
+  - Verwijder oude MonsterInstance calls zonder isEnemy parameter
+
+Probleem: Player monsters zijn te zwak
+Oplossing:
+  - Player monsters gebruiken geen enemy pacing - check je level/stars/runes
+
+MIGRATIE VAN OUDE SCENES:
+--------------------------
+Als je bestaande scenes hebt met EnemyTeamManager:
+
+1. Open de scene
+2. Selecteer alle GameObjects met EnemyTeamManager
+3. Stel voor elk het juiste Chapter Id in:
+   - Tutorial/Beginner zones: Chapter 1
+   - Normale zones: Chapter 2-3
+   - Moeilijke zones: Chapter 4-5
+   - End-game zones: Chapter 6+
+4. Save de scene
+
+SNEL OVERZICHT CHAPTER INDELING:
+---------------------------------
+Chapter 1:  Tutorial, eerste zone, zeer makkelijk
+Chapter 2:  Beginner zones, makkelijk
+Chapter 3:  Normale zones, balans
+Chapter 4:  Moeilijke zones
+Chapter 5:  Zeer moeilijke zones
+Chapter 6+: End-game content, max difficulty
+
+TECHNISCHE DETAILS:
+-------------------
+Het systeem werkt als volgt:
+
+EnemyTeamManager.InitializeTeam()
+  └─ Maakt MonsterInstance(isEnemy: true, chapterId: X)
+      └─ RecalculateStats()
+          └─ StatsCalculator.CalculateFinalStats(..., isEnemy, chapterId)
+              └─ Past EnemyPacingProfile toe op basis van chapterId
+                  └─ HP = baseHP × pacing.hpMultiplier
+                  └─ DEF = baseDEF × pacing.defMultiplier
+
+BELANGRIJKE NOTITIES:
+----------------------
+✓ Chapter Id wordt opgeslagen in de scene (per EnemyTeamManager)
+✓ Multipliers worden opgeslagen in het asset (DefaultEnemyPacing)
+✓ Je kunt gemakkelijk tunen zonder code aan te passen
+✓ Oude code blijft werken (backward compatible)
+✓ Player monsters worden nooit beïnvloed
+
+VOLGENDE STAPPEN:
+-----------------
+1. ✓ Maak de default profiles aan
+2. ✓ Stel Chapter Id in voor alle enemies in je scenes
+3. ✓ Test vroege vs late game gevechten
+4. ✓ Tune de multipliers in DefaultEnemyPacing
+5. ✓ Geniet van betere combat pacing!
+
+================================================================================
+Voor meer info, zie: STAT_PACING_INTEGRATION_GUIDE.txt (Engels)
+================================================================================

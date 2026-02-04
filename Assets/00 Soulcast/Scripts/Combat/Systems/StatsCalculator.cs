@@ -8,19 +8,71 @@ namespace Soulcast.Combat.Systems
 {
     public static class StatsCalculator
     {
+        private static LevelScalingProfile defaultLevelScaling;
+        private static EnemyPacingProfile defaultEnemyPacing;
+
+        public static LevelScalingProfile DefaultLevelScaling
+        {
+            get
+            {
+                if (defaultLevelScaling == null)
+                {
+                    defaultLevelScaling = Resources.Load<LevelScalingProfile>("DefaultLevelScaling");
+                    if (defaultLevelScaling == null)
+                    {
+                        Debug.LogWarning("DefaultLevelScaling not found in Resources. Creating runtime instance with default values.");
+                        defaultLevelScaling = ScriptableObject.CreateInstance<LevelScalingProfile>();
+                    }
+                }
+                return defaultLevelScaling;
+            }
+            set => defaultLevelScaling = value;
+        }
+
+        public static EnemyPacingProfile DefaultEnemyPacing
+        {
+            get
+            {
+                if (defaultEnemyPacing == null)
+                {
+                    defaultEnemyPacing = Resources.Load<EnemyPacingProfile>("DefaultEnemyPacing");
+                    if (defaultEnemyPacing == null)
+                    {
+                        Debug.LogWarning("DefaultEnemyPacing not found in Resources. Enemy pacing will be disabled.");
+                    }
+                }
+                return defaultEnemyPacing;
+            }
+            set => defaultEnemyPacing = value;
+        }
+
         public static BaseStats CalculateFinalStats(
             MonsterData monsterData,
             int currentLevel,
             int currentStars,
-            RuneData[] equippedRunes = null)
+            RuneData[] equippedRunes = null,
+            bool isEnemy = false,
+            int chapterId = 0,
+            LevelScalingProfile levelScalingOverride = null,
+            EnemyPacingProfile enemyPacingOverride = null)
         {
             BaseStats stats = monsterData.BaseStats;
 
+            stats = ApplyStarScaling(stats, currentStars, monsterData.StarScalingFactor);
+
             stats = ApplyRoleModifiers(stats, monsterData.Role);
 
-            stats = ApplyLevelScaling(stats, currentLevel, monsterData.LevelScalingFactor);
+            LevelScalingProfile levelProfile = levelScalingOverride ?? DefaultLevelScaling;
+            stats = ApplyLevelScaling(stats, currentLevel, levelProfile);
 
-            stats = ApplyStarScaling(stats, currentStars, monsterData.StarScalingFactor);
+            if (isEnemy && chapterId > 0)
+            {
+                EnemyPacingProfile pacingProfile = enemyPacingOverride ?? DefaultEnemyPacing;
+                if (pacingProfile != null)
+                {
+                    pacingProfile.ApplyPacing(ref stats, chapterId);
+                }
+            }
 
             if (equippedRunes != null)
             {
@@ -37,13 +89,26 @@ namespace Soulcast.Combat.Systems
             return modifiers.ApplyToStats(baseStats);
         }
 
-        private static BaseStats ApplyLevelScaling(BaseStats baseStats, int level, float scalingFactor)
+        private static BaseStats ApplyLevelScaling(BaseStats baseStats, int level, LevelScalingProfile profile)
         {
-            if (level <= GameConstants.Leveling.MinLevel)
+            if (level <= GameConstants.Leveling.MinLevel || profile == null)
                 return baseStats;
 
-            float multiplier = Mathf.Pow(scalingFactor, level - 1);
-            return baseStats * multiplier;
+            float hpMult = profile.GetHealthMultiplier(level);
+            float atkMult = profile.GetAttackMultiplier(level);
+            float defMult = profile.GetDefenseMultiplier(level);
+            float spdMult = profile.GetSpeedMultiplier(level);
+
+            return new BaseStats(
+                Mathf.RoundToInt(baseStats.healthPoints * hpMult),
+                Mathf.RoundToInt(baseStats.attack * atkMult),
+                Mathf.RoundToInt(baseStats.defense * defMult),
+                Mathf.RoundToInt(baseStats.speed * spdMult),
+                baseStats.criticalRate,
+                baseStats.criticalDamage,
+                baseStats.accuracy,
+                baseStats.resistance
+            );
         }
 
         private static BaseStats ApplyStarScaling(BaseStats baseStats, int stars, float scalingFactor)
@@ -52,7 +117,17 @@ namespace Soulcast.Combat.Systems
                 return baseStats;
 
             float multiplier = Mathf.Pow(scalingFactor, stars - 1);
-            return baseStats * multiplier;
+            
+            return new BaseStats(
+                Mathf.RoundToInt(baseStats.healthPoints * multiplier),
+                Mathf.RoundToInt(baseStats.attack * multiplier),
+                Mathf.RoundToInt(baseStats.defense * multiplier),
+                Mathf.RoundToInt(baseStats.speed * multiplier),
+                baseStats.criticalRate,
+                baseStats.criticalDamage,
+                baseStats.accuracy,
+                baseStats.resistance
+            );
         }
 
         private static BaseStats ApplyRuneModifiers(BaseStats baseStats, RuneData[] runes)
@@ -250,6 +325,62 @@ namespace Soulcast.Combat.Systems
         public static BaseStats GetSetBonus(RuneSetType setType)
         {
             return RuneSetBonus.GetSetBonus(setType).statBonus;
+        }
+
+        public static void DebugPrintStats(
+            MonsterData monsterData,
+            int level,
+            int stars,
+            bool isEnemy,
+            int chapterId = 0,
+            LevelScalingProfile levelScalingOverride = null,
+            EnemyPacingProfile enemyPacingOverride = null)
+        {
+            BaseStats finalStats = CalculateFinalStats(
+                monsterData, 
+                level, 
+                stars, 
+                null, 
+                isEnemy, 
+                chapterId, 
+                levelScalingOverride, 
+                enemyPacingOverride
+            );
+
+            string enemyLabel = isEnemy ? $" [ENEMY - Chapter {chapterId}]" : " [PLAYER]";
+            Debug.Log($"===== {monsterData.MonsterName} (Lvl {level}, {stars}★, {monsterData.Role}){enemyLabel} =====\n" +
+                      $"PRIMARY STATS:\n" +
+                      $"  HP:  {finalStats.healthPoints}\n" +
+                      $"  ATK: {finalStats.attack}\n" +
+                      $"  DEF: {finalStats.defense}\n" +
+                      $"  SPD: {finalStats.speed}\n" +
+                      $"SECONDARY STATS:\n" +
+                      $"  Crit Rate:   {finalStats.criticalRate}%\n" +
+                      $"  Crit Damage: {finalStats.criticalDamage}%\n" +
+                      $"  Accuracy:    {finalStats.accuracy}%\n" +
+                      $"  Resistance:  {finalStats.resistance}%");
+        }
+
+        public static string GetStatsComparison(
+            MonsterData monsterData,
+            int earlyLevel,
+            int lateLevel,
+            int stars,
+            bool isEnemy,
+            int earlyChapter = 1,
+            int lateChapter = 3)
+        {
+            BaseStats earlyStats = CalculateFinalStats(monsterData, earlyLevel, stars, null, isEnemy, earlyChapter);
+            BaseStats lateStats = CalculateFinalStats(monsterData, lateLevel, stars, null, isEnemy, lateChapter);
+
+            float hpGrowth = ((float)lateStats.healthPoints / earlyStats.healthPoints - 1f) * 100f;
+            float atkGrowth = ((float)lateStats.attack / earlyStats.attack - 1f) * 100f;
+            float defGrowth = ((float)lateStats.defense / earlyStats.defense - 1f) * 100f;
+
+            return $"{monsterData.MonsterName} ({stars}★ {monsterData.Role})\n" +
+                   $"Early (Lvl {earlyLevel}, Ch{earlyChapter}): HP={earlyStats.healthPoints} ATK={earlyStats.attack} DEF={earlyStats.defense}\n" +
+                   $"Late  (Lvl {lateLevel}, Ch{lateChapter}): HP={lateStats.healthPoints} ATK={lateStats.attack} DEF={lateStats.defense}\n" +
+                   $"Growth: HP +{hpGrowth:F1}%, ATK +{atkGrowth:F1}%, DEF +{defGrowth:F1}%";
         }
     }
 }

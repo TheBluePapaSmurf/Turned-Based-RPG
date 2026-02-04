@@ -1,0 +1,260 @@
+================================================================================
+IMPROVED STAT PACING SYSTEM - INTEGRATION GUIDE
+Soul Casters: Legends Reborn
+================================================================================
+
+OVERVIEW
+--------
+The improved stat calculation system implements piecewise level scaling with
+early-game boost and late-game flattening, plus chapter-based enemy pacing
+control. This allows for fast early-game combat (dopamine spike) and slower
+late-game combat (more strategic).
+
+KEY CHANGES
+-----------
+1. Secondary stats NO LONGER scale with level
+   - CritRate, CritDmg, Accuracy, Resistance come from: Baseline + Role + Runes
+   - Prevents wasted stat budget from hitting caps
+
+2. Primary stats use piecewise curves
+   - Levels 1-20: Fast growth (ATK +6%, HP +4%, DEF +3%)
+   - Levels 21+: Slower growth (all +2%)
+   - Fully customizable via LevelScalingProfile
+
+3. Tank role nerfs (optional)
+   - Defender: HP/DEF 1.40→1.30
+   - HP role: HP 1.60→1.45, DEF 1.20→1.10, SPD 0.70→0.75
+
+4. Enemy pacing multiplier
+   - Chapter 1 enemies: HP ×0.75, DEF ×0.85 (squishy!)
+   - Chapter 2 enemies: HP ×0.85, DEF ×0.92
+   - Chapter 3+: Normal (×1.00)
+
+PIPELINE ORDER
+--------------
+Baseline Stats (1★, Lvl 1)
+    ↓
+Star Scaling (editor-time, stored in MonsterData)
+    ↓
+Role Modifiers (editor-time, stored in MonsterData)
+    ↓
+Level Scaling (runtime, from LevelScalingProfile) ← NEW
+    ↓
+Enemy Pacing (runtime, enemies only, from EnemyPacingProfile) ← NEW
+    ↓
+Rune Bonuses (runtime)
+    ↓
+Final Stats
+
+SETUP INSTRUCTIONS
+------------------
+
+STEP 1: CREATE DEFAULT PROFILES
+
+A) LevelScalingProfile:
+   1. Right-click in Project → Create > Soul Casters > Combat > Level Scaling Profile
+   2. Name it "DefaultLevelScaling"
+   3. Move to /Assets/00 Soulcast/Resources/
+   4. Configure (defaults already set):
+      - Early End Level: 20
+      - ATK: 6% early, 2% late
+      - HP: 4% early, 2% late
+      - DEF: 3% early, 2% late
+      - SPD Mode: Mild (1% both)
+
+B) EnemyPacingProfile:
+   1. Right-click in Project → Create > Soul Casters > Combat > Enemy Pacing Profile
+   2. Name it "DefaultEnemyPacing"
+   3. Move to /Assets/00 Soulcast/Resources/
+   4. Configure chapters:
+      - Chapter 1: HP 0.75, DEF 0.85
+      - Chapter 2: HP 0.85, DEF 0.92
+      - Chapter 3+: HP 1.0, DEF 1.0
+
+STEP 2: UPDATE EXISTING CODE
+
+Old API (still works, uses defaults):
+--------------------------------------
+BaseStats stats = StatsCalculator.CalculateFinalStats(
+    monsterData, 
+    level, 
+    stars, 
+    equippedRunes
+);
+
+New API (recommended for enemies):
+-----------------------------------
+BaseStats stats = StatsCalculator.CalculateFinalStats(
+    monsterData, 
+    level, 
+    stars, 
+    equippedRunes,
+    isEnemy: true,              // marks as enemy
+    chapterId: currentChapter,  // for pacing
+    levelScalingOverride: null, // optional custom profile
+    enemyPacingOverride: null   // optional custom profile
+);
+
+STEP 3: INTEGRATION EXAMPLES
+
+A) Combat - Spawn Enemy:
+------------------------
+public void SpawnEnemy(MonsterData data, int level, int stars, int chapterId)
+{
+    BaseStats enemyStats = StatsCalculator.CalculateFinalStats(
+        data,
+        level,
+        stars,
+        null, // runes
+        isEnemy: true,
+        chapterId: chapterId
+    );
+    // Apply stats to enemy...
+}
+
+B) Player/Monster UI:
+---------------------
+BaseStats playerStats = StatsCalculator.CalculateFinalStats(
+    monsterData,
+    currentLevel,
+    currentStars,
+    equippedRunes,
+    isEnemy: false  // no enemy pacing applied
+);
+
+C) Encounter Manager:
+---------------------
+public class EncounterManager : MonoBehaviour
+{
+    [SerializeField] private int currentChapter = 1;
+    
+    void SpawnEnemies()
+    {
+        foreach (var enemyData in enemyList)
+        {
+            var stats = StatsCalculator.CalculateFinalStats(
+                enemyData.monsterData,
+                enemyData.level,
+                enemyData.stars,
+                null,
+                isEnemy: true,
+                chapterId: currentChapter
+            );
+        }
+    }
+}
+
+TESTING & VALIDATION
+--------------------
+
+Using StatsPacingTester Component:
+1. Add StatsPacingTester to any GameObject
+2. Assign a test monster
+3. Use context menu:
+   - "Test Early vs Late Pacing" - compares level 5/20/40
+   - "Test Chapter Pacing Differences" - same level, different chapters
+   - "Calculate TTK Examples" - estimates hits-to-kill
+
+Manual Testing Code:
+// Print detailed stats
+StatsCalculator.DebugPrintStats(
+    monsterData,
+    level: 10,
+    stars: 3,
+    isEnemy: true,
+    chapterId: 1
+);
+
+// Compare early vs late
+string comparison = StatsCalculator.GetStatsComparison(
+    monsterData,
+    earlyLevel: 5,
+    lateLevel: 40,
+    stars: 3,
+    isEnemy: false
+);
+Debug.Log(comparison);
+
+EXPECTED RESULTS
+----------------
+Early Game (Lvl 5, 3★, Ch1 enemy):
+- Trash mobs: 1-2 hits to kill
+- Attack growing faster than HP/DEF
+
+Late Game (Lvl 40, 3★, Ch5 enemy):
+- Trash mobs: 2-3 hits to kill
+- More balanced growth (strategic combat)
+
+TUNING GUIDE
+------------
+
+Make Early Game Faster:
+Option 1 - Increase ATK early growth
+  LevelScalingProfile → atkEarlyPerLevel: 0.08 (was 0.06)
+
+Option 2 - Reduce enemy HP in early chapters
+  EnemyPacingProfile Chapter 1 → hpMultiplier: 0.65 (was 0.75)
+
+Make Late Game Slower:
+Option 1 - Reduce ATK late growth
+  LevelScalingProfile → atkLatePerLevel: 0.015 (was 0.02)
+
+Option 2 - Increase enemy HP/DEF in late chapters
+  EnemyPacingProfile Chapter 5 → hpMultiplier: 1.15, defMultiplier: 1.10
+
+Per-Encounter Overrides:
+Create custom profiles for special encounters:
+
+[SerializeField] private EnemyPacingProfile bossRushPacing;
+
+var stats = StatsCalculator.CalculateFinalStats(
+    monsterData, level, stars, null,
+    isEnemy: true,
+    chapterId: currentChapter,
+    enemyPacingOverride: bossRushPacing  // custom
+);
+
+BACKWARD COMPATIBILITY
+----------------------
+Old calls still work - automatically:
+- Uses default profiles from Resources
+- Treats all monsters as non-enemies (no pacing)
+- Maintains existing behavior for player monsters
+
+MIGRATION CHECKLIST
+-------------------
+[ ] Create DefaultLevelScaling in Resources
+[ ] Create DefaultEnemyPacing in Resources
+[ ] Update enemy spawn code to pass isEnemy: true and chapterId
+[ ] Test early game (Chapter 1) - should be faster
+[ ] Test late game (Chapter 5+) - should be slower
+[ ] Verify player monsters unaffected (no pacing)
+[ ] Tune profiles based on playtesting
+
+TROUBLESHOOTING
+---------------
+Stats look identical to before:
+- Check Resources folder has DefaultLevelScaling and DefaultEnemyPacing
+- Verify you're passing isEnemy: true for enemies
+- Check chapterId > 0
+
+Early game still too slow:
+- Increase atkEarlyPerLevel in LevelScalingProfile
+- Reduce hpMultiplier in Chapter 1 EnemyPacing
+
+Secondary stats hitting caps:
+- This is fixed! They no longer scale with level
+- Caps only apply to rune bonuses now
+
+FILES CREATED/MODIFIED
+----------------------
+NEW FILES:
+  /Assets/00 Soulcast/Scripts/Combat/Data/LevelScalingProfile.cs
+  /Assets/00 Soulcast/Scripts/Combat/Data/EnemyPacingProfile.cs
+  /Assets/00 Soulcast/Scripts/Combat/Systems/StatsPacingTester.cs
+
+MODIFIED FILES:
+  /Assets/00 Soulcast/Scripts/Combat/Systems/StatsCalculator.cs
+  /Assets/00 Soulcast/Scripts/Combat/Core/RoleStatModifiers.cs
+
+================================================================================

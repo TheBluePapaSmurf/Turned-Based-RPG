@@ -68,6 +68,11 @@ namespace Soulcast.Enemy
         [Tooltip("Configureer hier het monster team van deze enemy")]
         [SerializeField] private List<EnemyMonsterSetup> monsterSetups = new List<EnemyMonsterSetup>();
         
+        [Header("Pacing & Difficulty")]
+        [Tooltip("Chapter/Zone nummer - bepaalt enemy stat pacing (Ch1 = makkelijk, Ch5+ = moeilijk)")]
+        [Range(1, 20)]
+        [SerializeField] private int chapterId = 1;
+        
         [Header("Rewards")]
         [Tooltip("Rewards die de speler krijgt bij het verslaan van dit team")]
         [SerializeField] private BattleRewards rewards = new BattleRewards();
@@ -77,6 +82,7 @@ namespace Soulcast.Enemy
         public int MaxTeamSize => maxTeamSize;
         public List<MonsterInstance> TeamInstances => teamInstances;
         public BattleRewards Rewards => rewards;
+        public int ChapterId => chapterId;
         
         private void Awake()
         {
@@ -101,7 +107,9 @@ namespace Soulcast.Enemy
                     MonsterInstance instance = new MonsterInstance(
                         setup.monsterData,
                         validLevel,
-                        validStars
+                        validStars,
+                        isEnemy: true,
+                        chapterId: chapterId
                     );
                     
                     teamInstances.Add(instance);
@@ -346,6 +354,7 @@ namespace Soulcast.Enemy
         private void OnValidate()
         {
             maxTeamSize = Mathf.Max(1, maxTeamSize);
+            chapterId = Mathf.Max(1, chapterId);
             
             foreach (var setup in monsterSetups)
             {

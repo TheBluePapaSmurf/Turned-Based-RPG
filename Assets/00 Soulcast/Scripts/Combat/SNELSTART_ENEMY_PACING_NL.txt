@@ -1,0 +1,173 @@
+╔══════════════════════════════════════════════════════════════════════════╗
+║            ENEMY PACING - SNELSTART GIDS (Nederlands)                   ║
+╚══════════════════════════════════════════════════════════════════════════╝
+
+┌──────────────────────────────────────────────────────────────────────────┐
+│ STAP 1: EENMALIGE SETUP (5 seconden)                                    │
+└──────────────────────────────────────────────────────────────────────────┘
+
+  1. Menu → Soul Casters → Tools → Setup Stat Pacing Profiles
+  2. Klik "Create Default Profiles"
+  3. Klaar! ✓
+
+
+┌──────────────────────────────────────────────────────────────────────────┐
+│ STAP 2: CONFIGUREER JE ENEMIES                                          │
+└──────────────────────────────────────────────────────────────────────────┘
+
+  In de Inspector van je EnemyTeamManager zie je nu:
+
+  ┌────────────────────────────────────────┐
+  │ ▼ Team Configuratie                    │
+  │   Max Team Size        [4        ]     │
+  │   Monster Setups       Size: 3         │
+  │     ├─ Element 0 (Bat)                 │
+  │     ├─ Element 1 (Bat)                 │
+  │     └─ Element 2 (Elite Bat)           │
+  │                                         │
+  │ ▼ Pacing & Difficulty        ← NIEUW!  │
+  │   Chapter Id           [1        ]     │  ← STEL DIT IN!
+  │   (slider 1-20)                         │
+  │                                         │
+  │ ▼ Rewards                               │
+  │   Soul Coins           [100      ]     │
+  │   ...                                   │
+  └────────────────────────────────────────┘
+
+  Stel Chapter Id in op basis van moeilijkheid:
+    1-2  = Vroege game (makkelijk, snel)
+    3-4  = Mid game (normaal)
+    5+   = Late game (moeilijk, tactisch)
+
+
+┌──────────────────────────────────────────────────────────────────────────┐
+│ STAP 3: KLAAR!                                                           │
+└──────────────────────────────────────────────────────────────────────────┘
+
+  Het systeem past nu automatisch de enemy stats aan:
+
+  ┌─────────────────────────────────────────────────────────┐
+  │  DEZELFDE ENEMY OP VERSCHILLENDE CHAPTERS:              │
+  ├─────────────────────────────────────────────────────────┤
+  │  Bat (Level 10, 3★ Defender)  BASE: HP 1000, DEF 100   │
+  │                                                          │
+  │  Chapter 1:  HP  750  DEF  85    ← 25% zwakker!        │
+  │  Chapter 2:  HP  850  DEF  92    ← 15% zwakker         │
+  │  Chapter 3:  HP 1000  DEF 100    ← Normaal             │
+  │  Chapter 5:  HP 1000  DEF 100    ← Normaal (default)   │
+  └─────────────────────────────────────────────────────────┘
+
+
+╔══════════════════════════════════════════════════════════════════════════╗
+║ PRAKTISCH VOORBEELD                                                      ║
+╚══════════════════════════════════════════════════════════════════════════╝
+
+Je hebt 3 zones in je game:
+
+┌──────────────────────────────────────────────────────────────────────────┐
+│ ZONE 1: "Tutorial Grot" (vroege game)                                   │
+└──────────────────────────────────────────────────────────────────────────┘
+  Scene: TutorialCave.unity
+  
+  EnemyGroup_WeakBats
+    Chapter Id: 1    ← Stel in op 1 (makkelijkste)
+    Monsters: 3x Bat (Level 3-5)
+    
+  Result: Bats hebben ~25% minder HP → Speler wint snel → Leuk!
+
+
+┌──────────────────────────────────────────────────────────────────────────┐
+│ ZONE 2: "Donkere Grot" (mid game)                                       │
+└──────────────────────────────────────────────────────────────────────────┘
+  Scene: DarkCave.unity
+  
+  EnemyGroup_Spiders
+    Chapter Id: 3    ← Stel in op 3 (normaal)
+    Monsters: 4x Spider (Level 15-18)
+    
+  Result: Spiders hebben normale stats → Uitdaging!
+
+
+┌──────────────────────────────────────────────────────────────────────────┐
+│ ZONE 3: "Vuurberg" (late game)                                          │
+└──────────────────────────────────────────────────────────────────────────┘
+  Scene: VolcanoZone.unity
+  
+  EnemyGroup_FireElementals
+    Chapter Id: 5    ← Stel in op 5 (moeilijk)
+    Monsters: 4x Fire Elemental (Level 30-35)
+    
+  EnemyBoss_LavaGolem
+    Chapter Id: 6    ← Boss nog zwaarder!
+    Monsters: 1x Lava Golem (Level 40, 6★)
+    
+  Result: Elementals op volle sterkte → Tactisch gevecht!
+
+
+╔══════════════════════════════════════════════════════════════════════════╗
+║ VEELGESTELDE VRAGEN                                                      ║
+╚══════════════════════════════════════════════════════════════════════════╝
+
+Q: Moet ik iets aanpassen in mijn code?
+A: NEE! Alles werkt automatisch zodra je Chapter Id instelt.
+
+Q: Wat als ik vergeet Chapter Id in te stellen?
+A: Standaard staat deze op 1 (vroege game, makkelijk).
+
+Q: Kan ik per scene verschillende chapters hebben?
+A: JA! Elke EnemyTeamManager kan zijn eigen Chapter Id hebben.
+   Je kunt zelfs in 1 scene mix van Chapter 1 en Chapter 3 hebben.
+
+Q: Werkt dit ook voor mijn player monsters?
+A: NEE - player monsters houden altijd volle stats. 
+   Alleen enemies worden beïnvloed!
+
+Q: Hoe test ik of het werkt?
+A: Start combat en kijk in de Console. 
+   Of voeg StatsPacingTester component toe voor gedetailleerde info.
+
+
+╔══════════════════════════════════════════════════════════════════════════╗
+║ TIPS & TRICKS                                                            ║
+╚══════════════════════════════════════════════════════════════════════════╝
+
+✓ Begin ALLE vroege zones op Chapter 1
+✓ Verhoog geleidelijk naar Chapter 2, 3, etc.
+✓ Boss fights kunnen +1 chapter krijgen voor extra uitdaging
+✓ Special encounters kunnen lagere chapter krijgen voor "breather fights"
+
+Voorbeeld progressie:
+  Tutorial          → Chapter 1
+  World 1-1 t/m 1-3 → Chapter 1
+  World 1-4 (boss)  → Chapter 2
+  World 2-1 t/m 2-3 → Chapter 2
+  World 2-4 (boss)  → Chapter 3
+  etc.
+
+
+╔══════════════════════════════════════════════════════════════════════════╗
+║ TROUBLESHOOTING                                                          ║
+╚══════════════════════════════════════════════════════════════════════════╝
+
+Probleem: Ik zie geen "Pacing & Difficulty" in Inspector
+Fix:     → Check of scripts gecompileerd zijn (geen errors in Console)
+         → Herstart Unity Editor
+
+Probleem: Stats zijn nog steeds hetzelfde
+Fix:     → Check of DefaultEnemyPacing.asset bestaat in Resources folder
+         → Gebruik menu: Soul Casters > Tools > Setup Stat Pacing Profiles
+
+Probleem: Enemies zijn te makkelijk/moeilijk
+Fix:     → Pas Chapter Id aan in Inspector (1 = makkelijk, 5+ = moeilijk)
+         → OF pas multipliers aan in DefaultEnemyPacing.asset
+
+
+╔══════════════════════════════════════════════════════════════════════════╗
+║ DAT IS ALLES!                                                            ║
+╚══════════════════════════════════════════════════════════════════════════╝
+
+Simpel toch? Gewoon Chapter Id instellen en klaar!
+
+Voor meer details, zie: HANDLEIDING_ENEMY_PACING_NL.txt
+
+Happy game developing! 🎮

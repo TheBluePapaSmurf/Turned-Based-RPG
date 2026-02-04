@@ -48,9 +48,9 @@ namespace Soulcast.Combat
 
                 MonsterRole.Defender => new RoleStatModifiers
                 {
-                    healthMultiplier = 1.4f,
+                    healthMultiplier = 1.3f,
                     attackMultiplier = 0.7f,
-                    defenseMultiplier = 1.4f,
+                    defenseMultiplier = 1.3f,
                     speedMultiplier = 0.8f,
                     criticalRateBonus = -5,
                     criticalDamageBonus = 0,
@@ -120,10 +120,10 @@ namespace Soulcast.Combat
 
                 MonsterRole.HP => new RoleStatModifiers
                 {
-                    healthMultiplier = 1.6f,
+                    healthMultiplier = 1.45f,
                     attackMultiplier = 0.8f,
-                    defenseMultiplier = 1.2f,
-                    speedMultiplier = 0.7f,
+                    defenseMultiplier = 1.1f,
+                    speedMultiplier = 0.75f,
                     criticalRateBonus = -10,
                     criticalDamageBonus = 0,
                     accuracyBonus = 0,

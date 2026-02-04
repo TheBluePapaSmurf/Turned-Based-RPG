@@ -17,6 +17,8 @@ namespace Soulcast.Combat.Monsters
         private bool isLocked;
         private StatusEffectManager statusEffectManager;
         private string instanceId;
+        private bool isEnemy;
+        private int chapterId;
 
         public MonsterData MonsterData => monsterData;
         public int CurrentLevel => currentLevel;
@@ -33,8 +35,10 @@ namespace Soulcast.Combat.Monsters
         public IReadOnlyList<StatusEffect> ActiveStatusEffects => statusEffectManager.ActiveEffects;
         public string InstanceId => instanceId;
         public Sprite Icon => monsterData.Portrait;
+        public bool IsEnemy => isEnemy;
+        public int ChapterId => chapterId;
 
-        public MonsterInstance(MonsterData data, int level = 1, int stars = -1)
+        public MonsterInstance(MonsterData data, int level = 1, int stars = -1, bool isEnemy = false, int chapterId = 0)
         {
             monsterData = data;
             currentLevel = Mathf.Max(1, level);
@@ -44,6 +48,8 @@ namespace Soulcast.Combat.Monsters
             isLocked = false;
             statusEffectManager = new StatusEffectManager(this);
             instanceId = System.Guid.NewGuid().ToString();
+            this.isEnemy = isEnemy;
+            this.chapterId = chapterId;
 
             RecalculateStats();
         }
@@ -54,7 +60,9 @@ namespace Soulcast.Combat.Monsters
                 monsterData,
                 currentLevel,
                 currentStars,
-                equippedRunes
+                equippedRunes,
+                isEnemy,
+                chapterId
             );
 
             if (stats == null)
@@ -73,7 +81,9 @@ namespace Soulcast.Combat.Monsters
                 monsterData,
                 currentLevel,
                 currentStars,
-                null
+                null,
+                isEnemy,
+                chapterId
             );
         }
 

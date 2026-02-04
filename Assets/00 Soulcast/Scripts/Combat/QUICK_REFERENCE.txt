@@ -1,0 +1,97 @@
+================================================================================
+STAT PACING SYSTEM - QUICK REFERENCE CARD
+================================================================================
+
+SETUP (First Time Only)
+-----------------------
+1. Menu: Soul Casters > Tools > Setup Stat Pacing Profiles
+2. Click "Create Default Profiles"
+3. Done! Files created in Resources folder
+
+USING IN CODE
+-------------
+
+For Enemies (with pacing):
+--------------------------
+BaseStats stats = StatsCalculator.CalculateFinalStats(
+    monsterData, 
+    level, 
+    stars, 
+    runes,
+    isEnemy: true,           // ← important!
+    chapterId: currentChapter // ← determines pacing
+);
+
+For Players (no pacing):
+------------------------
+BaseStats stats = StatsCalculator.CalculateFinalStats(
+    monsterData, 
+    level, 
+    stars, 
+    runes,
+    isEnemy: false  // or omit all optional params
+);
+
+TESTING
+-------
+1. Add StatsPacingTester component to GameObject
+2. Assign test monster
+3. Right-click component → Context Menu:
+   • Test Early vs Late Pacing
+   • Test Chapter Pacing Differences
+   • Calculate TTK Examples
+
+TUNING KNOBS
+------------
+
+Make Combat FASTER:
+  DefaultLevelScaling:
+    atkEarlyPerLevel: 0.08 (higher = more damage early)
+  
+  DefaultEnemyPacing Chapter 1:
+    hpMultiplier: 0.65 (lower = squishier enemies)
+
+Make Combat SLOWER:
+  DefaultLevelScaling:
+    atkLatePerLevel: 0.015 (lower = less damage late)
+  
+  DefaultEnemyPacing Chapter 5:
+    hpMultiplier: 1.15 (higher = tankier enemies)
+
+DEFAULT VALUES
+--------------
+Level Scaling:
+  Early End Level: 20
+  ATK: +6%/lvl (1-20), +2%/lvl (21+)
+  HP:  +4%/lvl (1-20), +2%/lvl (21+)
+  DEF: +3%/lvl (1-20), +2%/lvl (21+)
+  SPD: +1%/lvl (Mild mode)
+
+Enemy Pacing:
+  Chapter 1: HP ×0.75, DEF ×0.85
+  Chapter 2: HP ×0.85, DEF ×0.92
+  Chapter 3+: HP ×1.00, DEF ×1.00
+
+KEY CHANGES FROM OLD SYSTEM
+----------------------------
+✓ Secondary stats (Crit/Acc/Res) NO LONGER scale with level
+✓ Primary stats use piecewise curves (fast early, slow late)
+✓ Enemy pacing multiplier per chapter
+✓ Tank roles slightly nerfed (Defender, HP)
+
+BACKWARD COMPATIBILITY
+----------------------
+Old code still works! Just uses defaults and treats everything as non-enemy.
+
+TROUBLESHOOTING
+---------------
+Problem: Stats unchanged
+Fix: Check Resources folder has DefaultLevelScaling + DefaultEnemyPacing
+
+Problem: Early game too slow
+Fix: Increase atkEarlyPerLevel or decrease enemy HP multipliers
+
+Problem: Need different pacing for special encounter
+Fix: Create custom EnemyPacingProfile, pass as override parameter
+
+================================================================================

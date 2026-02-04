@@ -1,0 +1,665 @@
+================================================================================
+INVENTORY SYSTEM - HOE HET WERKT (Nederlands)
+Soul Casters: Legends Reborn
+================================================================================
+
+OVERZICHT
+---------
+Je inventory systeem is een CENTRAAL OPSLAG- EN BEHEERSYSTEEM voor alle 
+spullen die de speler kan verzamelen. Het werkt met een data-gedreven 
+architectuur en automatische save/load integratie.
+
+================================================================================
+WAT SLAAT HET OP?
+================================================================================
+
+Het inventory systeem beheert 6 verschillende soorten items:
+
+InventoryData
+├─ 💰 Currencies          (SoulCoins, Crystals)
+├─ 🔮 Soul Stones         (Voor summon systeem)
+├─ 👾 Monsters            (Captured/owned monsters)
+├─ 📜 Skills              (Unlocked passive skills)
+├─ ⚡ Runes               (Equipment voor monsters)
+└─ 🧪 Materials           (Crafting/upgrade materialen)
+
+================================================================================
+ARCHITECTUUR - DE DRIE PIJLERS
+================================================================================
+
+1. INVENTORYMANAGER (Singleton, DontDestroyOnLoad)
+   ┌──────────────────────────────────────────────────┐
+   │ /Scripts/Inventory/Core/InventoryManager.cs     │
+   │                                                   │
+   │ Verantwoordelijkheden:                           │
+   │ ✓ Opslag van alle inventory data                │
+   │ ✓ API voor toevoegen/verwijderen items          │
+   │ ✓ Events voor UI updates                        │
+   │ ✓ Save/load integratie                          │
+   │ ✓ Runtime instance management                   │
+   └──────────────────────────────────────────────────┘
+
+2. INVENTORYDATA (Serializable Class)
+   ┌──────────────────────────────────────────────────┐
+   │ /Scripts/Inventory/Data/InventoryData.cs        │
+   │                                                   │
+   │ De daadwerkelijke data structuur:                │
+   │ • Dictionary<CurrencyType, int> currencies       │
+   │ • List<SoulStoneStack> soulStones                │
+   │ • List<SerializableMonsterInstance> monsters     │
+   │ • List<string> collectedSkillIds                 │
+   │ • List<SerializableRuneInstance> runes           │
+   │ • Dictionary<string, int> materials              │
+   └──────────────────────────────────────────────────┘
+
+3. DATABASES (ScriptableObjects)
+   ┌──────────────────────────────────────────────────┐
+   │ Collecties van alle beschikbare items           │
+   │                                                   │
+   │ MonsterDatabase    → Alle MonsterData assets     │
+   │ RuneDatabase       → Alle RuneData assets        │
+   │ MaterialDatabase   → Alle MaterialData assets    │
+   └──────────────────────────────────────────────────┘
+
+================================================================================
+HOE WERKT HET? - TWEE LAGEN SYSTEEM
+================================================================================
+
+PROBLEEM: Unity kan niet alles opslaan
+--------------------------------------
+Unity's serialization kan geen:
+  × ScriptableObject references
+  × Complex nested objects
+  × Runtime-calculated values
+
+OPLOSSING: Twee-Laags Architectuur
+-----------------------------------
+
+┌─────────────────────────────────────────────────────────────────┐
+│ LAAG 1: RUNTIME (In geheugen tijdens gameplay)                 │
+├─────────────────────────────────────────────────────────────────┤
+│ InventoryManager                                                │
+│   ├─ monsterInstances: Dictionary<string, MonsterInstance>     │
+│   │    → Volledige MonsterInstance objecten                    │
+│   │    → Met stats, runes, levels, etc.                        │
+│   │    → ALLE functionaliteit beschikbaar                      │
+│   │                                                              │
+│   └─ runeInstances: Dictionary<string, RuneData>               │
+│        → Referenties naar RuneData assets                       │
+│        → Direct te gebruiken in code                            │
+└─────────────────────────────────────────────────────────────────┘
+                        ↕ Save/Load
+┌─────────────────────────────────────────────────────────────────┐
+│ LAAG 2: PERSISTENT (Opgeslagen op disk)                        │
+├─────────────────────────────────────────────────────────────────┤
+│ InventoryData (in SaveData)                                    │
+│   ├─ SerializableMonsterInstance[]                             │
+│   │    → Alleen data: ID, level, stars, XP, locked            │
+│   │    → GEEN volledige objects (niet serializable)            │
+│   │    → Compact en simpel                                     │
+│   │                                                              │
+│   └─ SerializableRuneInstance[]                                │
+│        → Alleen rune ID en level                                │
+│        → Echte RuneData wordt opgehaald uit database           │
+└─────────────────────────────────────────────────────────────────┘
+
+================================================================================
+DATA FLOW VOORBEELDEN
+================================================================================
+
+VOORBEELD 1: Speler Vangt Een Monster
+--------------------------------------
+
+┌──────────────────────────────────────────────────────────┐
+│ 1. Game Code                                             │
+│    InventoryManager.Instance.AddMonster(batData, 5, 2)  │
+└────────────────────┬─────────────────────────────────────┘
+                     ↓
+┌──────────────────────────────────────────────────────────┐
+│ 2. InventoryManager.AddMonster()                         │
+│    ├─ Maak nieuwe MonsterInstance                        │
+│    │   var instance = new MonsterInstance(data, 5, 2)   │
+│    │                                                      │
+│    ├─ Maak SerializableMonsterInstance (voor save)      │
+│    │   var saveData = new Serializable...(instance)     │
+│    │                                                      │
+│    ├─ Voeg toe aan beide dictionaries:                  │
+│    │   inventoryData.monsters.Add(saveData)              │
+│    │   monsterInstances[id] = instance                   │
+│    │                                                      │
+│    └─ Fire event: OnMonsterAdded                        │
+└────────────────────┬─────────────────────────────────────┘
+                     ↓
+┌──────────────────────────────────────────────────────────┐
+│ 3. UI Luistert naar event                                │
+│    InventoryUI → Update monster grid                     │
+│    ShowNotification("Bat gevangen!")                     │
+└──────────────────────────────────────────────────────────┘
+
+VOORBEELD 2: Game Save
+----------------------
+
+┌──────────────────────────────────────────────────────────┐
+│ 1. SaveManager.SaveGame()                                │
+│    → Fire event: OnBeforeSave                            │
+└────────────────────┬─────────────────────────────────────┘
+                     ↓
+┌──────────────────────────────────────────────────────────┐
+│ 2. InventoryManager.SaveState(saveData)                  │
+│    // Simpel! Kopieer de hele data structuur:           │
+│    saveData.inventoryData = this.inventoryData           │
+│                                                           │
+│    Dit bevat al ALLE serializable data:                 │
+│    • All SerializableMonsterInstance objects            │
+│    • All SerializableRuneInstance objects               │
+│    • Currencies, materials, etc.                        │
+└────────────────────┬─────────────────────────────────────┘
+                     ↓
+┌──────────────────────────────────────────────────────────┐
+│ 3. SaveManager schrijft naar disk                        │
+│    JSON serialization → save.json file                   │
+└──────────────────────────────────────────────────────────┘
+
+VOORBEELD 3: Game Load
+----------------------
+
+┌──────────────────────────────────────────────────────────┐
+│ 1. SaveManager.LoadGame()                                │
+│    → Lees save file, parse JSON                          │
+│    → Fire event: OnAfterLoad                             │
+└────────────────────┬─────────────────────────────────────┘
+                     ↓
+┌──────────────────────────────────────────────────────────┐
+│ 2. InventoryManager.LoadState(saveData)                  │
+│    this.inventoryData = saveData.inventoryData           │
+│    RebuildRuntimeInstances() // Belangrijk!             │
+└────────────────────┬─────────────────────────────────────┘
+                     ↓
+┌──────────────────────────────────────────────────────────┐
+│ 3. RebuildRuntimeInstances()                             │
+│                                                           │
+│    Voor elk SerializableMonsterInstance:                │
+│    ├─ Haal MonsterData op uit MonsterDatabase           │
+│    │   var data = db.GetMonsterById(saved.monsterId)    │
+│    │                                                      │
+│    ├─ Maak nieuwe MonsterInstance                        │
+│    │   var instance = new MonsterInstance(              │
+│    │       data, saved.level, saved.stars)              │
+│    │   instance.GainExperience(saved.experience)        │
+│    │                                                      │
+│    └─ Voeg toe aan runtime dictionary                   │
+│        monsterInstances[saved.uniqueId] = instance       │
+│                                                           │
+│    Voor elk SerializableRuneInstance:                   │
+│    ├─ Haal RuneData op uit RuneDatabase                 │
+│    └─ Voeg toe aan runtime dictionary                   │
+└──────────────────────────────────────────────────────────┘
+
+================================================================================
+UNIEKE INSTANCE IDs - WAAROM?
+================================================================================
+
+Je kunt MEERDERE van hetzelfde monster/rune hebben!
+
+Voorbeeld:
+----------
+Speler vangt 3 Bats:
+
+  Monster 1: uniqueInstanceId = "abc-123-def"  (Level 5, 2★)
+  Monster 2: uniqueInstanceId = "ghi-456-jkl"  (Level 8, 3★)
+  Monster 3: uniqueInstanceId = "mno-789-pqr"  (Level 3, 2★)
+
+  Allemaal gebaseerd op DEZELFDE MonsterData "MONSTER_BAT_001"
+  Maar elk heeft EIGEN level, XP, runes, lock status, etc.
+
+Zo Werkt Het:
+-------------
+
+// Bij toevoegen:
+var instance = new MonsterInstance(batData, 5, 2);
+var serialized = new SerializableMonsterInstance(instance);
+serialized.uniqueInstanceId = System.Guid.NewGuid().ToString();
+
+inventoryData.monsters.Add(serialized);
+monsterInstances[serialized.uniqueInstanceId] = instance;
+
+// Bij ophalen:
+MonsterInstance myBat = InventoryManager.Instance
+    .GetMonsterByInstanceId("abc-123-def");
+
+================================================================================
+WAT WORDT ER EXACT OPGESLAGEN?
+================================================================================
+
+VOOR MONSTERS:
+--------------
+SerializableMonsterInstance
+{
+    monsterDataId: "MONSTER_BAT_001"      // Verwijzing naar asset
+    currentLevel: 10
+    currentStars: 3
+    currentExperience: 1500
+    isLocked: false
+    equippedRuneIds: ["RUNE_123", "RUNE_456", "", "", "", ""] // 6 slots
+    uniqueInstanceId: "abc-123-def"
+}
+
+NIET opgeslagen (wordt herberekend bij load):
+• Stats (HP, ATK, DEF, etc.) → Berekend met StatsCalculator
+• MonsterData reference → Opgehaald uit MonsterDatabase
+• Equipped rune objects → Opgebouwd uit runeInstances
+
+VOOR RUNES:
+-----------
+SerializableRuneInstance
+{
+    runeId: "RUNE_SWIFT_SLOT1_001"       // Verwijzing naar asset
+    runeLevel: 5                          // Upgrade level (0-15)
+    uniqueInstanceId: "xyz-789-abc"
+}
+
+VOOR CURRENCIES:
+----------------
+Dictionary<CurrencyType, int>
+{
+    SoulCoins: 5000,
+    Crystals: 250
+}
+
+VOOR MATERIALS:
+---------------
+Dictionary<string, int>
+{
+    "MATERIAL_ESSENCE_FIRE": 50,
+    "MATERIAL_CRYSTAL_DARK": 10,
+    ...
+}
+
+================================================================================
+DATABASES - HOE WERKEN ZE?
+================================================================================
+
+Databases zijn SCRIPTABLEOBJECT ASSETS die alle beschikbare items bevatten.
+
+MonsterDatabase.asset (in Project folder)
+├─ All Monsters: List<MonsterData>
+│   ├─ BatMonster.asset
+│   ├─ SlimeMonster.asset
+│   ├─ OrcMonster.asset
+│   └─ ... (alle monsters in je project)
+│
+└─ Methodes:
+    ├─ GetMonsterById("MONSTER_BAT_001")
+    ├─ GetMonsterByName("Bat")
+    ├─ GetMonstersByElement(Fire)
+    └─ GetMonstersByRole(Attacker)
+
+WAAROM DATABASES?
+-----------------
+✓ Centrale registratie - Alle monsters op één plek
+✓ Snelle lookup - Vind monster via ID of naam
+✓ Filtering - Vind alle Fire monsters, alle 3-star monsters, etc.
+✓ Editor tools - Auto-refresh button om nieuwe monsters te vinden
+
+AUTO-REFRESH FUNCTIE:
+---------------------
+In de Inspector van een Database asset:
+  Right-click → Context Menu → "Refresh Monster List"
+
+Dit scant automatisch het project en voegt alle nieuwe assets toe!
+
+DATABASE TYPES:
+---------------
+MonsterDatabase   → Alle MonsterData assets
+RuneDatabase      → Alle RuneData assets
+MaterialDatabase  → Alle MaterialData assets
+
+================================================================================
+EVENT SYSTEEM - UI UPDATES
+================================================================================
+
+Het inventory heeft EVENTS voor automatische UI updates:
+
+BESCHIKBARE EVENTS:
+-------------------
+• OnCurrencyChanged(CurrencyType, int newAmount)
+• OnMonsterAdded(MonsterInstance)
+• OnMonsterRemoved(string instanceId)
+• OnRuneAdded(string instanceId, int level)
+• OnRuneRemoved(string instanceId)
+• OnMaterialChanged(string materialId, int newAmount)
+• OnSoulStoneChanged(SoulStoneData, int newCount)
+
+GEBRUIK IN JE CODE:
+-------------------
+
+using Soulcast.Inventory;
+
+public class CurrencyDisplay : MonoBehaviour
+{
+    [SerializeField] private Text soulCoinsText;
+    
+    void OnEnable()
+    {
+        // Subscribe to event
+        InventoryManager.OnCurrencyChanged += UpdateCurrencyDisplay;
+    }
+    
+    void OnDisable()
+    {
+        // BELANGRIJK: Always unsubscribe!
+        InventoryManager.OnCurrencyChanged -= UpdateCurrencyDisplay;
+    }
+    
+    private void UpdateCurrencyDisplay(CurrencyType type, int newAmount)
+    {
+        if (type == CurrencyType.SoulCoins)
+        {
+            soulCoinsText.text = newAmount.ToString();
+        }
+    }
+}
+
+================================================================================
+BELANGRIJKE API's
+================================================================================
+
+CURRENCY (GELD):
+----------------
+
+// Toevoegen
+InventoryManager.Instance.AddCurrency(CurrencyType.SoulCoins, 100);
+InventoryManager.Instance.AddCurrency(CurrencyType.Crystals, 5);
+
+// Uitgeven
+bool success = InventoryManager.Instance.SpendCurrency(
+    CurrencyType.SoulCoins, 50);
+if (!success) {
+    Debug.Log("Niet genoeg geld!");
+}
+
+// Checken
+int coins = InventoryManager.Instance.GetCurrency(CurrencyType.SoulCoins);
+bool canAfford = InventoryManager.Instance.HasCurrency(
+    CurrencyType.Crystals, 10);
+
+MONSTERS:
+---------
+
+// Toevoegen
+MonsterInstance bat = InventoryManager.Instance.AddMonster(
+    batData, level: 5, stars: 2);
+
+// Verwijderen
+InventoryManager.Instance.RemoveMonster(bat.InstanceId);
+
+// Ophalen
+List<MonsterInstance> all = InventoryManager.Instance.GetAllMonsters();
+List<MonsterInstance> fire = InventoryManager.Instance
+    .GetMonstersByElement(ElementType.Fire);
+MonsterInstance specific = InventoryManager.Instance
+    .GetMonsterByInstanceId("abc-123");
+
+RUNES:
+------
+
+// Toevoegen (retourneert unieke ID)
+string runeId = InventoryManager.Instance.AddRune(swiftRuneData);
+
+// Verwijderen
+InventoryManager.Instance.RemoveRune(runeId);
+
+// Ophalen
+List<RuneData> all = InventoryManager.Instance.GetAllRunes();
+Dictionary<string, RuneData> withIds = InventoryManager.Instance
+    .GetAllRunesWithInstanceIds();
+RuneData specific = InventoryManager.Instance.GetRuneByInstanceId(runeId);
+
+MATERIALS:
+----------
+
+// Toevoegen
+InventoryManager.Instance.AddMaterial(fireEssence, amount: 10);
+
+// Gebruiken
+bool success = InventoryManager.Instance.RemoveMaterial(
+    "MATERIAL_FIRE_ESSENCE", 5);
+
+// Checken
+int count = InventoryManager.Instance.GetMaterialCount(
+    "MATERIAL_FIRE_ESSENCE");
+bool hasEnough = InventoryManager.Instance.HasMaterial(
+    "MATERIAL_FIRE_ESSENCE", 10);
+
+SOUL STONES (VOOR SUMMON):
+---------------------------
+
+// Toevoegen
+InventoryManager.Instance.AddSoulStone(fireStoneData, amount: 10);
+
+// Uitgeven (voor summon)
+bool success = InventoryManager.Instance.SpendSoulStone(
+    fireStoneData, 10);
+
+// Checken
+int count = InventoryManager.Instance.GetSoulStone(fireStoneData);
+bool hasEnough = InventoryManager.Instance.HasSoulStone(
+    fireStoneData, 10);
+
+================================================================================
+PRAKTISCH VOORBEELD - COMPLETE FLOW
+================================================================================
+
+Scenario: Speler verslaat een enemy en wint rewards
+----------------------------------------------------
+
+using Soulcast.Inventory;
+
+public class CombatRewardHandler : MonoBehaviour
+{
+    void OnEnemyDefeated(EnemyTeamManager enemy)
+    {
+        // 1. Geef currency
+        InventoryManager.Instance.AddCurrency(
+            CurrencyType.SoulCoins, 100);
+        
+        // 2. Geef random rune
+        RuneData randomRune = GetRandomRuneDrop();
+        string runeId = InventoryManager.Instance.AddRune(randomRune);
+        
+        // 3. Geef XP aan player team
+        var playerTeam = PlayerTeamManager.Instance.GetActiveTeam();
+        foreach (var monster in playerTeam)
+        {
+            monster.GainExperience(50);
+        }
+        
+        // 4. Events worden automatisch gefired:
+        // • OnCurrencyChanged → CurrencyDisplay update
+        // • OnRuneAdded → RuneInventoryUI update
+        
+        // 5. Auto-save (optioneel)
+        SaveManager.Instance.SaveGame();
+    }
+}
+
+Scenario: Speler rust een rune uit
+-----------------------------------
+
+public class RuneEquipHandler : MonoBehaviour
+{
+    void EquipRuneToMonster(MonsterInstance monster, string runeInstanceId)
+    {
+        // 1. Haal rune op uit inventory
+        RuneData rune = InventoryManager.Instance
+            .GetRuneByInstanceId(runeInstanceId);
+        
+        if (rune == null)
+        {
+            Debug.LogError("Rune not found!");
+            return;
+        }
+        
+        // 2. Equip de rune
+        monster.EquipRune(RuneSlot.Slot1, rune);
+        
+        // 3. Stats worden automatisch herberekend
+        // monster.RecalculateStats() wordt intern aangeroepen
+        
+        // 4. Bij save wordt dit opgeslagen:
+        // SerializableMonsterInstance.equippedRuneIds[0] = rune.RuneId
+        
+        // 5. Bij load wordt rune weer gekoppeld:
+        // Via RuneDatabase.GetRuneById(runeId)
+    }
+}
+
+================================================================================
+SETUP IN JE PROJECT
+================================================================================
+
+1. INVENTORYMANAGER IN SCENE
+   ┌──────────────────────────────────────────────┐
+   │ Scene: Init.unity                            │
+   │   └─ Inventory (GameObject)                  │
+   │       └─ InventoryManager (Component)        │
+   │           ├─ Monster Database: [assign]      │
+   │           ├─ Rune Database: [assign]         │
+   │           ├─ Material Database: [assign]     │
+   │           └─ Available Soul Stones: [assign] │
+   └──────────────────────────────────────────────┘
+
+2. DATABASES AANMAKEN
+   ┌──────────────────────────────────────────────┐
+   │ Create → Soul Casters → Database →           │
+   │   • Monster Database                         │
+   │   • Rune Database                            │
+   │   • Material Database                        │
+   │                                               │
+   │ Right-click database →                       │
+   │   "Refresh Monster List"                     │
+   └──────────────────────────────────────────────┘
+
+3. REFERENCE DATABASES IN INVENTORYMANAGER
+   Selecteer Inventory GameObject in Init scene
+   Sleep database assets naar Inspector fields
+
+================================================================================
+VOORDELEN VAN DIT SYSTEEM
+================================================================================
+
+✓ AUTOMATISCHE SAVE/LOAD
+  → Hoef niks handmatig te doen
+
+✓ TYPE-SAFE
+  → Compile-time checks, geen magic strings (behalve IDs)
+
+✓ EVENT-DRIVEN UI
+  → UI update automatisch bij changes
+
+✓ CENTRALE PLEK
+  → Alle inventory logica in InventoryManager
+
+✓ FLEXIBLE
+  → Makkelijk nieuwe item types toevoegen
+
+✓ EFFICIENT
+  → Dictionary lookups zijn O(1)
+
+✓ SEPARATION OF CONCERNS
+  → Data (InventoryData) gescheiden van logica (InventoryManager)
+
+================================================================================
+LET OP!
+================================================================================
+
+⚠️ DATABASE REFERENCES
+   InventoryManager heeft MonsterDatabase/RuneDatabase nodig in Inspector
+
+⚠️ SCENE SETUP
+   InventoryManager moet in Init scene staan (DontDestroyOnLoad)
+
+⚠️ INSTANCE IDS
+   Gebruik altijd uniqueInstanceId, NIET monsterDataId
+
+⚠️ EVENT CLEANUP
+   Altijd unsubscribe in OnDisable (memory leaks!)
+
+⚠️ DATABASE REFRESH
+   Na nieuwe monsters/runes toevoegen, refresh de database
+
+⚠️ SAVE TIMING
+   Save gebeurt automatisch via SaveManager events
+
+================================================================================
+BESTANDSSTRUCTUUR
+================================================================================
+
+/Assets/00 Soulcast/Scripts/Inventory/
+├── Core/
+│   ├── InventoryManager.cs       ← Hoofdmanager (dit bestand!)
+│   └── SummonSystem.cs            ← Summon logica
+│
+├── Data/
+│   ├── InventoryData.cs           ← Data structuur
+│   ├── MonsterDatabase.cs         ← Monster registry
+│   ├── RuneDatabase.cs            ← Rune registry
+│   ├── MaterialDatabase.cs        ← Material registry
+│   ├── MaterialData.cs            ← Material ScriptableObject
+│   └── CurrencyType.cs            ← Enum voor currencies
+│
+├── UI/
+│   ├── InventoryUI.cs             ← Main inventory screen
+│   ├── MonsterItem.cs             ← Monster grid item
+│   ├── RuneItem.cs                ← Rune grid item
+│   └── ... (veel UI components)
+│
+├── Systems/
+│   ├── RuneUpgradeSystem.cs       ← Rune upgrade logica
+│   └── RuneSellSystem.cs          ← Rune verkoop logica
+│
+└── Testing/
+    ├── InventorySystemTester.cs   ← Test utility
+    └── StarterInventory.cs        ← Add test items
+
+================================================================================
+SAMENVATTING
+================================================================================
+
+Het inventory systeem werkt als een TWEE-LAAGS OPSLAG SYSTEEM:
+
+1. RUNTIME LAYER
+   → Volledige MonsterInstance / RuneData objects in memory
+   → Alle functionaliteit beschikbaar
+   → Gebruikt tijdens gameplay
+
+2. PERSISTENT LAYER
+   → Compacte SerializableMonsterInstance / SerializableRuneInstance
+   → Alleen essentiële data
+   → Gebruikt voor save files
+
+BIJ SAVE:  Runtime → Compressed data → Disk (JSON)
+BIJ LOAD:  Disk → Expanded data → Runtime (via Databases)
+
+Alles wordt automatisch beheerd door InventoryManager en gesynchroniseerd
+met het save systeem via events!
+
+BELANGRIJKSTE REGEL:
+--------------------
+Gebruik ALTIJD InventoryManager.Instance om items toe te voegen/verwijderen.
+NOOIT direct InventoryData aanpassen!
+
+================================================================================
+VRAGEN? CHECK DEZE FILES:
+================================================================================
+
+• /Scripts/Inventory/Core/InventoryManager.cs     → Hoofdlogica
+• /Scripts/Inventory/Data/InventoryData.cs         → Data structuur
+• /Scripts/Inventory/Testing/InventorySystemTester.cs → Test voorbeelden
+
+Of zoek naar bestaande code die het systeem gebruikt:
+  • EnemyTeamManager.GiveRewardsToPlayer()
+  • SummonSystem.cs
+  • RuneEquipManager.cs
+
+================================================================================

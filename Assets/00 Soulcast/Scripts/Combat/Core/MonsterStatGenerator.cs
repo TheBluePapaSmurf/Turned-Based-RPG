@@ -5,9 +5,9 @@ namespace Soulcast.Combat
     public static class MonsterStatGenerator
     {
         private static readonly BaseStats BaselineStats1Star = new BaseStats(
-            hp: 650,
+            hp: 600,
             atk: 140,
-            def: 80,
+            def: 65,
             spd: 90,
             critRate: 15,
             critDmg: 50,
