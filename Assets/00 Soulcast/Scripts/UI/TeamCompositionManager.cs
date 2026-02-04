@@ -184,6 +184,11 @@ namespace Soulcast.UI
                 PlayerTeamManager.Instance.SetActiveTeam(team);
             }
             
+            if (Soulcast.SaveSystem.SaveManager.Instance != null)
+            {
+                Soulcast.SaveSystem.SaveManager.Instance.SaveGame();
+            }
+            
             OnTeamChanged?.Invoke(team);
             Debug.Log($"[TeamCompositionManager] Team saved with {team.Count} monsters");
         }

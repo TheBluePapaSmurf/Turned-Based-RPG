@@ -63,10 +63,12 @@ namespace Soulcast.SaveSystem
 
         public void SaveGame()
         {
+            Debug.Log($"[SaveManager] SaveGame called - Invoking OnBeforeSave");
             OnBeforeSave?.Invoke();
 
             currentSaveData.UpdateTimestamp();
 
+            Debug.Log($"[SaveManager] Saving to file - Team IDs: {(currentSaveData.playerTeamData?.activeTeamMonsterIds != null ? string.Join(", ", currentSaveData.playerTeamData.activeTeamMonsterIds) : "null")}");
             ES3.Save(SaveDataKey, currentSaveData, SaveFileName);
 
             Debug.Log($"Game saved successfully at {currentSaveData.lastSaveTime}");
@@ -118,6 +120,12 @@ namespace Soulcast.SaveSystem
 
         public SaveData GetCurrentSaveData()
         {
+            if (currentSaveData == null)
+            {
+                currentSaveData = new SaveData();
+                Debug.LogWarning("SaveData was null, created new instance.");
+            }
+            
             return currentSaveData;
         }
 

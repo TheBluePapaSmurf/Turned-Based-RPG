@@ -38,7 +38,7 @@ namespace Soulcast.Combat.Monsters
         public bool IsEnemy => isEnemy;
         public int ChapterId => chapterId;
 
-        public MonsterInstance(MonsterData data, int level = 1, int stars = -1, bool isEnemy = false, int chapterId = 0)
+        public MonsterInstance(MonsterData data, int level = 1, int stars = -1, bool isEnemy = false, int chapterId = 0, string existingInstanceId = null)
         {
             monsterData = data;
             currentLevel = Mathf.Max(1, level);
@@ -47,7 +47,7 @@ namespace Soulcast.Combat.Monsters
             equippedRunes = new RuneData[6];
             isLocked = false;
             statusEffectManager = new StatusEffectManager(this);
-            instanceId = System.Guid.NewGuid().ToString();
+            instanceId = string.IsNullOrEmpty(existingInstanceId) ? System.Guid.NewGuid().ToString() : existingInstanceId;
             this.isEnemy = isEnemy;
             this.chapterId = chapterId;
 

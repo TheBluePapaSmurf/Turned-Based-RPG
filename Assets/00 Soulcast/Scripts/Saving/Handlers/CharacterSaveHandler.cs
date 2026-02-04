@@ -32,6 +32,13 @@ namespace Soulcast.SaveSystem
         public void SaveCharacter(string playerName, CharacterAppearanceData appearance)
         {
             SaveData saveData = SaveManager.Instance.GetCurrentSaveData();
+            
+            if (saveData == null)
+            {
+                Debug.LogError("SaveData is null. SaveManager may not be initialized properly.");
+                return;
+            }
+            
             saveData.playerCharacter = new PlayerCharacterData(playerName, appearance);
 
             SaveManager.Instance.SaveGame();

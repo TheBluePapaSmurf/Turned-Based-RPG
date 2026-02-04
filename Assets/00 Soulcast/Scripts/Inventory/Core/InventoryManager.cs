@@ -48,6 +48,7 @@ namespace Soulcast.Inventory
         public static event Action<string> OnSkillCollected;
         public static event Action<string, int> OnRuneAdded;
         public static event Action<string> OnRuneRemoved;
+        public static event Action OnInventoryLoaded;
         public static event Action<string, int> OnMaterialChanged;
 
         public IReadOnlyDictionary<CurrencyType, int> Currencies => inventoryData.currencies;
@@ -69,15 +70,25 @@ namespace Soulcast.Inventory
             instance = this;
             DontDestroyOnLoad(gameObject);
 
-            InitializeInventory();
             RegisterSaveSystem();
+            InitializeInventory();
         }
 
         private void InitializeInventory()
         {
-            inventoryData = new InventoryData();
             monsterInstances = new Dictionary<string, MonsterInstance>();
             runeInstances = new Dictionary<string, RuneData>();
+            
+            if (SaveManager.Instance.SaveExists())
+            {
+                LoadState(SaveManager.Instance.GetCurrentSaveData());
+            }
+            else
+            {
+                inventoryData = new InventoryData();
+                Debug.Log("[InventoryManager] No save file found, initialized empty inventory.");
+                OnInventoryLoaded?.Invoke();
+            }
         }
 
         private void RegisterSaveSystem()
@@ -88,16 +99,47 @@ namespace Soulcast.Inventory
 
         public void SaveState(SaveData saveData)
         {
-            saveData.inventoryData = inventoryData;
+            if (inventoryData != null)
+            {
+                SyncMonsterInstancesToInventoryData();
+                saveData.inventoryData = inventoryData;
+                Debug.Log($"[InventoryManager] Saved {inventoryData.monsters.Count} monsters, {inventoryData.runes.Count} runes");
+            }
+        }
+
+        private void SyncMonsterInstancesToInventoryData()
+        {
+            inventoryData.monsters.Clear();
+
+            foreach (var kvp in monsterInstances)
+            {
+                MonsterInstance instance = kvp.Value;
+
+                var serializedMonster = new SerializableMonsterInstance(instance);
+                serializedMonster.uniqueInstanceId = instance.InstanceId;
+                
+                inventoryData.monsters.Add(serializedMonster);
+            }
         }
 
         public void LoadState(SaveData saveData)
         {
-            if (saveData.inventoryData != null)
+            if (saveData != null && saveData.inventoryData != null)
             {
                 inventoryData = saveData.inventoryData;
                 RebuildRuntimeInstances();
+                Debug.Log($"[InventoryManager] Loaded inventory: {inventoryData.currencies[CurrencyType.SoulCoins]} Soul Coins, {inventoryData.monsters.Count} monsters, {inventoryData.runes.Count} runes");
             }
+            else
+            {
+                if (inventoryData == null)
+                {
+                    inventoryData = new InventoryData();
+                }
+                Debug.LogWarning("[InventoryManager] No inventory data found in save file.");
+            }
+            
+            OnInventoryLoaded?.Invoke();
         }
 
         private void RebuildRuntimeInstances()
@@ -109,23 +151,6 @@ namespace Soulcast.Inventory
             {
                 Debug.LogError("MonsterDatabase reference is missing!");
                 return;
-            }
-
-            foreach (var serializedMonster in inventoryData.monsters)
-            {
-                var monsterData = monsterDatabase.GetMonsterById(serializedMonster.monsterDataId);
-                if (monsterData != null)
-                {
-                    var instance = new MonsterInstance(
-                        monsterData,
-                        serializedMonster.currentLevel,
-                        serializedMonster.currentStars
-                    );
-                    instance.GainExperience(serializedMonster.currentExperience);
-                    instance.SetLocked(serializedMonster.isLocked);
-
-                    monsterInstances[serializedMonster.uniqueInstanceId] = instance;
-                }
             }
 
             if (runeDatabase == null)
@@ -140,6 +165,39 @@ namespace Soulcast.Inventory
                 if (runeData != null)
                 {
                     runeInstances[serializedRune.uniqueInstanceId] = runeData;
+                }
+            }
+
+            foreach (var serializedMonster in inventoryData.monsters)
+            {
+                var monsterData = monsterDatabase.GetMonsterById(serializedMonster.monsterDataId);
+                if (monsterData != null)
+                {
+                    var instance = new MonsterInstance(
+                        monsterData,
+                        serializedMonster.currentLevel,
+                        serializedMonster.currentStars,
+                        isEnemy: false,
+                        chapterId: 0,
+                        existingInstanceId: serializedMonster.uniqueInstanceId
+                    );
+                    instance.GainExperience(serializedMonster.currentExperience);
+                    instance.SetLocked(serializedMonster.isLocked);
+
+                    for (int i = 0; i < serializedMonster.equippedRuneIds.Length && i < 6; i++)
+                    {
+                        string runeId = serializedMonster.equippedRuneIds[i];
+                        if (!string.IsNullOrEmpty(runeId))
+                        {
+                            var runeData = runeDatabase.GetRuneById(runeId);
+                            if (runeData != null)
+                            {
+                                instance.EquipRune(runeData);
+                            }
+                        }
+                    }
+
+                    monsterInstances[instance.InstanceId] = instance;
                 }
             }
         }
@@ -202,9 +260,10 @@ namespace Soulcast.Inventory
 
             var instance = new MonsterInstance(monsterData, level, stars);
             var serializedMonster = new SerializableMonsterInstance(instance);
+            serializedMonster.uniqueInstanceId = instance.InstanceId;
 
             inventoryData.monsters.Add(serializedMonster);
-            monsterInstances[serializedMonster.uniqueInstanceId] = instance;
+            monsterInstances[instance.InstanceId] = instance;
 
             OnMonsterAdded?.Invoke(instance);
             return instance;
@@ -236,6 +295,12 @@ namespace Soulcast.Inventory
 
         public List<MonsterInstance> GetAllMonsters()
         {
+            if (monsterInstances == null)
+            {
+                Debug.LogWarning("[InventoryManager] GetAllMonsters called before initialization");
+                return new List<MonsterInstance>();
+            }
+            
             return monsterInstances.Values.ToList();
         }
 

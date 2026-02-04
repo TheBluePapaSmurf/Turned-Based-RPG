@@ -67,14 +67,14 @@ namespace Soulcast.Inventory.UI
 
         private void UpdateLevelAndExp(MonsterInstance monster)
         {
-            int maxLevel = 40;
+            int maxLevel = monster.GetMaxLevel();
             
             if (levelText != null)
                 levelText.text = $"{monster.CurrentLevel} / {maxLevel}";
 
             if (expSlider != null)
             {
-                int expToNext = 100;
+                int expToNext = monster.GetExperienceRequired();
                 expSlider.maxValue = expToNext;
                 expSlider.value = monster.CurrentExperience;
             }
@@ -87,9 +87,9 @@ namespace Soulcast.Inventory.UI
                 }
                 else
                 {
-                    int current = monster.CurrentExperience;
-                    int required = 100;
-                    expText.text = $"{current} / {required}";
+                    int currentXp = monster.CurrentExperience;
+                    int xpToNextLevel = monster.GetExperienceRequired();
+                    expText.text = $"{currentXp}/{xpToNextLevel}";
                 }
             }
         }

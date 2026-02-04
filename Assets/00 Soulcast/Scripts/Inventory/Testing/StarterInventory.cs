@@ -7,7 +7,8 @@ namespace Soulcast.Inventory.Testing
     {
         [Header("Enable Starter Inventory")]
         [SerializeField] private bool enableStarterInventory = true;
-        [SerializeField] private bool clearExistingInventory = true;
+        [SerializeField] private bool clearExistingInventory = false;
+        [SerializeField] private bool onlyGiveIfNoSaveExists = true;
 
         [Header("Starter Currency")]
         [SerializeField] private int starterSoulCoins = 5000;
@@ -50,10 +51,18 @@ namespace Soulcast.Inventory.Testing
 
         private void Start()
         {
-            if (enableStarterInventory)
+            if (!enableStarterInventory)
             {
-                GiveStarterInventory();
+                return;
             }
+
+            if (onlyGiveIfNoSaveExists && SaveSystem.SaveManager.Instance.SaveExists())
+            {
+                Debug.Log("[StarterInventory] Save file exists, skipping starter inventory.");
+                return;
+            }
+
+            GiveStarterInventory();
         }
 
         [ContextMenu("Give Starter Inventory")]
