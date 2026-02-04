@@ -495,6 +495,8 @@ GameObject:
   - component: {fileID: 703191929393749955}
   - component: {fileID: 2199894723586602478}
   - component: {fileID: 7967438364183305580}
+  - component: {fileID: 3288763611742599392}
+  - component: {fileID: 5178271384771171074}
   m_Layer: 6
   m_Name: OrcEnemy
   m_TagString: Untagged
@@ -555,25 +557,25 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Soulcast.Enemy.EnemyTeamManager
   maxTeamSize: 4
   monsterSetups:
-  - monsterData: {fileID: 11400000, guid: 1287b831a79dafa4ebbb2e6f5dc97b0d, type: 2}
-    level: 10
+  - monsterData: {fileID: 11400000, guid: 80b35080c27da954ebd80e4ac961e825, type: 2}
+    level: 1
+    stars: 2
+  - monsterData: {fileID: 11400000, guid: 46b020f19cdcbd34f9a8c28b37b20fba, type: 2}
+    level: 1
     stars: 2
   - monsterData: {fileID: 11400000, guid: 1287b831a79dafa4ebbb2e6f5dc97b0d, type: 2}
-    level: 10
-    stars: 2
-  - monsterData: {fileID: 11400000, guid: 1287b831a79dafa4ebbb2e6f5dc97b0d, type: 2}
-    level: 10
-    stars: 2
-  - monsterData: {fileID: 11400000, guid: 1287b831a79dafa4ebbb2e6f5dc97b0d, type: 2}
-    level: 10
+    level: 1
+    stars: 3
+  - monsterData: {fileID: 11400000, guid: 46b020f19cdcbd34f9a8c28b37b20fba, type: 2}
+    level: 1
     stars: 2
   rewards:
     soulCoins: 2500
     crystals: 5
-    experiencePerMonster: 250
+    experiencePerMonster: 10000
     runeRewards:
-    - runeData: {fileID: 11400000, guid: 74c06b3673aca3544b1a551d9255ad1c, type: 2}
-      quantity: 0
+    - runeData: {fileID: 11400000, guid: baa2a9c6b664dcc459a8e7f007d91a68, type: 2}
+      quantity: 1
 --- !u!114 &8851727531823782470
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -782,6 +784,31 @@ MonoBehaviour:
   raycastDistance: 0.5
   raycastOffset: {x: 0, y: 0, z: 0}
   fallbackSurface: 0
+--- !u!114 &3288763611742599392
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1547161762616007879}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38e0f8cada4369542b81af4ce939a534, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Soulcast.Core.UniqueIdentifier
+  uniqueId: 1f7262a6-896f-4919-ae2c-ba4c26ad5ecf
+--- !u!114 &5178271384771171074
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1547161762616007879}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 358e2de29138864499617ba081e08456, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Soulcast.Enemy.DefeatedEnemyHandler
 --- !u!1 &1620580054044307611
 GameObject:
   m_ObjectHideFlags: 0

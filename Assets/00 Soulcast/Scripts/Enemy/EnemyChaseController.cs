@@ -244,9 +244,11 @@ namespace Soulcast.Enemy
                 return;
             }
             
+            string enemyId = GetComponent<Soulcast.Core.UniqueIdentifier>()?.UniqueId;
+            
             Debug.Log($"<color=red>[COMBAT START]</color> Enemy ({enemyMonsters.Count} monsters) vs Player ({playerTeam.Count} monsters)");
             
-            CombatTransitionManager.Instance.InitiateCombat(playerTeam, enemyMonsters);
+            CombatTransitionManager.Instance.InitiateCombat(playerTeam, enemyMonsters, enemyTeamManager.Rewards, enemyId);
         }
 
         private void StartChasing(Transform target)

@@ -963,7 +963,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Soulcast.Inventory.Testing.StarterInventory
   enableStarterInventory: 1
-  clearExistingInventory: 1
+  clearExistingInventory: 0
   starterSoulCoins: 10000
   starterCrystals: 250
   starterSoulStones:
@@ -974,9 +974,8 @@ MonoBehaviour:
   - soulStone: {fileID: 11400000, guid: e6fe5085347099d429fff3842db0afaf, type: 2}
     amount: 3
   starterMonsters:
-  - {fileID: 11400000, guid: 1287b831a79dafa4ebbb2e6f5dc97b0d, type: 2}
+  - {fileID: 11400000, guid: 696a948f8361651478eb6eb93d013de2, type: 2}
   - {fileID: 11400000, guid: 3e82b48f4dffeaa41b2bb457b3125f29, type: 2}
-  - {fileID: 11400000, guid: 9d3563ec452ddbd4086c0ac4e303ce94, type: 2}
   defaultMonsterLevel: 5
   defaultMonsterStars: 3
   starterRunes:
@@ -985,6 +984,10 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 5f8a7d7768822344587bd344894ae82c, type: 2}
   - {fileID: 11400000, guid: f24b429963273e148abdbe3247480f88, type: 2}
   - {fileID: 11400000, guid: 2dc4d8a5fbe96df4aad51a878c4a124e, type: 2}
+  - {fileID: 11400000, guid: 8fd33a6f107058243881267fff0b22f3, type: 2}
+  - {fileID: 11400000, guid: d537ef5beb8a6a24ba5d2f28165c7ed1, type: 2}
+  - {fileID: 11400000, guid: cdc6805e0e56f7e499549000bca019f4, type: 2}
+  - {fileID: 11400000, guid: 5074f3d276f013b4aa44c9536e4561d9, type: 2}
   starterMaterials: []
   defaultMaterialAmount: 0
   starterSkillIds:
@@ -1003,8 +1006,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bc997190360bcf34f93b0f9e6fb11f39, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Soulcast.Inventory.InventoryManager
-  monsterDatabase: {fileID: 11400000, guid: e61d3c59bd6f5c0478fc30e70bc49a9f, type: 2}
-  runeDatabase: {fileID: 11400000, guid: 32ba6a2df138e40469832a5ed6c3ff6d, type: 2}
+  monsterDatabase: {fileID: 0}
+  runeDatabase: {fileID: 0}
   materialDatabase: {fileID: 0}
   availableSoulStones:
   - {fileID: 11400000, guid: 5572c0410b7808440926d4f2ce95c079, type: 2}

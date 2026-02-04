@@ -50,7 +50,7 @@ namespace Soulcast.Combat.Core
             {
                 Debug.Log($"[CombatSceneController] Laden van pending combat: {playerTeam.Count} vs {enemyTeam.Count}");
                 StartCombat(playerTeam, enemyTeam);
-                CombatTransitionManager.Instance.ClearPendingCombat();
+                CombatTransitionManager.Instance.ClearPendingTeams();
             }
             else
             {

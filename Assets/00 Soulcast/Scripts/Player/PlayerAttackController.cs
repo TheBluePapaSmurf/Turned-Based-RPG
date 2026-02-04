@@ -161,9 +161,11 @@ namespace Soulcast.Player
                 return;
             }
             
+            string enemyId = enemyTeam.GetComponent<Soulcast.Core.UniqueIdentifier>()?.UniqueId;
+            
             Debug.Log($"<color=green>[COMBAT START]</color> Player ({playerTeam.Count} monsters) vs Enemy ({enemyMonsters.Count} monsters)");
             
-            CombatTransitionManager.Instance.InitiateCombat(playerTeam, enemyMonsters);
+            CombatTransitionManager.Instance.InitiateCombat(playerTeam, enemyMonsters, enemyTeam.Rewards, enemyId);
         }
     }
 }

@@ -203,5 +203,49 @@ namespace Soulcast.Combat.Core
                 effectCanvas.gameObject.SetActive(false);
             });
         }
+        
+        public void PlayReturnTransition(System.Action onComplete)
+        {
+            StartCoroutine(ReturnTransitionSequence(onComplete));
+        }
+        
+        IEnumerator ReturnTransitionSequence(System.Action onComplete)
+        {
+            if (audioSource != null && audioSource.isPlaying)
+            {
+                audioSource.Stop();
+                Debug.Log("[CombatTransitionEffect] Transition sound gestopt");
+            }
+            
+            Soulcast.Audio.AudioManager audioManager = Soulcast.Audio.AudioManager.Instance;
+            if (audioManager != null)
+            {
+                audioManager.StopMusic();
+                Debug.Log("[CombatTransitionEffect] Combat muziek gestopt voor return transition");
+            }
+            
+            effectCanvas.gameObject.SetActive(true);
+            
+            fadeImage.color = new Color(0f, 0f, 0f, 0f);
+            
+            fadeImage.DOFade(1f, fadeDuration)
+                .SetEase(Ease.InOutQuad)
+                .SetUpdate(true);
+            
+            yield return new WaitForSecondsRealtime(fadeDuration);
+            
+            onComplete?.Invoke();
+            
+            yield return new WaitForSecondsRealtime(0.5f);
+            
+            fadeImage.DOFade(0f, fadeDuration)
+                .SetEase(Ease.InOutQuad)
+                .SetUpdate(true);
+            
+            yield return new WaitForSecondsRealtime(fadeDuration);
+            
+            fadeImage.color = new Color(0f, 0f, 0f, 0f);
+            effectCanvas.gameObject.SetActive(false);
+        }
     }
 }

@@ -28,10 +28,13 @@ namespace Soulcast.Enemy
         [System.Serializable]
         public class RuneReward
         {
-            [Tooltip("De rune die de speler kan krijgen")]
-            public RuneData runeData;
+            [Tooltip("Het type rune set dat gegeven moet worden")]
+            public RuneSetType setType = RuneSetType.Swift;
             
-            [Tooltip("Hoeveel van deze rune")]
+            [Tooltip("De rarity van de rune")]
+            public RuneRarity rarity = RuneRarity.Common;
+            
+            [Tooltip("Hoeveel runes van dit type")]
             [Range(1, 10)]
             public int quantity = 1;
         }
@@ -208,15 +211,20 @@ namespace Soulcast.Enemy
             
             foreach (var runeReward in rewards.runeRewards)
             {
-                if (runeReward.runeData != null)
+                for (int i = 0; i < runeReward.quantity; i++)
                 {
-                    for (int i = 0; i < runeReward.quantity; i++)
-                    {
-                        InventoryManager.Instance.AddRune(runeReward.runeData);
-                    }
+                    RuneData selectedRune = GetRandomRuneBySetAndRarity(runeReward.setType, runeReward.rarity);
                     
-                    Debug.Log($"[EnemyTeamManager] {gameObject.name} - {runeReward.quantity}x {runeReward.runeData.name} toegevoegd");
-                    totalRewards++;
+                    if (selectedRune != null)
+                    {
+                        InventoryManager.Instance.AddRune(selectedRune);
+                        Debug.Log($"[EnemyTeamManager] {gameObject.name} - {selectedRune.name} toegevoegd (Set: {runeReward.setType}, Rarity: {runeReward.rarity})");
+                        totalRewards++;
+                    }
+                    else
+                    {
+                        Debug.LogWarning($"[EnemyTeamManager] {gameObject.name} - Geen rune gevonden voor Set: {runeReward.setType}, Rarity: {runeReward.rarity}");
+                    }
                 }
             }
             
@@ -260,6 +268,49 @@ namespace Soulcast.Enemy
             Debug.Log($"[EnemyTeamManager] {gameObject.name} - {experience} XP uitgedeeld aan {monstersReceivedXP} monsters");
         }
         
+        private RuneData GetRandomRuneBySetAndRarity(RuneSetType setType, RuneRarity rarity)
+        {
+#if UNITY_EDITOR
+            string[] guids = UnityEditor.AssetDatabase.FindAssets("t:RuneData", new[] { "Assets/00 Soulcast/Data/Runes" });
+            List<RuneData> matchingRunes = new List<RuneData>();
+            
+            foreach (string guid in guids)
+            {
+                string path = UnityEditor.AssetDatabase.GUIDToAssetPath(guid);
+                RuneData rune = UnityEditor.AssetDatabase.LoadAssetAtPath<RuneData>(path);
+                
+                if (rune != null && rune.SetType == setType && rune.Rarity == rarity)
+                {
+                    matchingRunes.Add(rune);
+                }
+            }
+#else
+            RuneData[] allRunes = Resources.LoadAll<RuneData>("Data/Runes");
+            List<RuneData> matchingRunes = new List<RuneData>();
+            
+            foreach (var rune in allRunes)
+            {
+                if (rune != null && rune.SetType == setType && rune.Rarity == rarity)
+                {
+                    matchingRunes.Add(rune);
+                }
+            }
+#endif
+            
+            if (matchingRunes.Count == 0)
+            {
+                Debug.LogWarning($"[EnemyTeamManager] Geen runes gevonden voor Set: {setType}, Rarity: {rarity}");
+                return null;
+            }
+            
+            int randomIndex = UnityEngine.Random.Range(0, matchingRunes.Count);
+            RuneData selectedRune = matchingRunes[randomIndex];
+            
+            Debug.Log($"[EnemyTeamManager] Random rune geselecteerd: {selectedRune.name} (Slot {selectedRune.Slot}) uit {matchingRunes.Count} mogelijke opties");
+            
+            return selectedRune;
+        }
+        
         public string GetRewardsSummary()
         {
             List<string> rewardsList = new List<string>();
@@ -281,10 +332,7 @@ namespace Soulcast.Enemy
             
             foreach (var runeReward in rewards.runeRewards)
             {
-                if (runeReward.runeData != null)
-                {
-                    rewardsList.Add($"{runeReward.quantity}x {runeReward.runeData.name}");
-                }
+                rewardsList.Add($"{runeReward.quantity}x {runeReward.setType} Rune ({runeReward.rarity})");
             }
             
             if (rewardsList.Count == 0)

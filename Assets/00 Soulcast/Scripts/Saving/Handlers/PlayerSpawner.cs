@@ -39,6 +39,13 @@ namespace Soulcast.SaveSystem
 
             Vector3 spawnPosition = spawnPoint != null ? spawnPoint.position : Vector3.zero;
             Quaternion spawnRotation = spawnPoint != null ? spawnPoint.rotation : Quaternion.identity;
+            
+            if (Combat.Core.CombatTransitionManager.Instance != null && Combat.Core.CombatTransitionManager.Instance.HasReturnScene)
+            {
+                spawnPosition = Combat.Core.CombatTransitionManager.Instance.PlayerReturnPosition;
+                spawnRotation = Combat.Core.CombatTransitionManager.Instance.PlayerReturnRotation;
+                Debug.Log($"[PlayerSpawner] Spawning player at saved position: {spawnPosition}");
+            }
 
             spawnedPlayer = Instantiate(playerCharacterPrefab, spawnPosition, spawnRotation);
             spawnedPlayer.name = "Player";

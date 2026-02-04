@@ -1,6 +1,7 @@
 using System;
 using Soulcast.Combat.Monsters;
 using Soulcast.Combat.Data;
+using UnityEngine;
 
 namespace Soulcast.Combat.Core
 {
@@ -33,7 +34,13 @@ namespace Soulcast.Combat.Core
         public static void RaiseHealingReceived(CombatantController target, int healing) => OnHealingReceived?.Invoke(target, healing);
         public static void RaiseMonsterDefeated(CombatantController defeated) => OnMonsterDefeated?.Invoke(defeated);
         public static void RaiseMonsterRevived(CombatantController revived) => OnMonsterRevived?.Invoke(revived);
-        public static void RaiseVictory(CombatTeam winner) => OnVictory?.Invoke(winner);
+        
+        public static void RaiseVictory(CombatTeam winner)
+        {
+            Debug.Log($"<color=yellow>[CombatEvents] RaiseVictory called with winner: {winner}, Subscribers: {OnVictory?.GetInvocationList()?.Length ?? 0}</color>");
+            OnVictory?.Invoke(winner);
+        }
+        
         public static void RaiseDefeat(CombatTeam loser) => OnDefeat?.Invoke(loser);
 
         public static void ClearAllEvents()
