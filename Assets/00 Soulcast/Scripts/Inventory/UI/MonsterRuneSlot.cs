@@ -5,6 +5,7 @@ using TMPro;
 using System;
 using Soulcast.Combat.Data;
 using Soulcast.Combat.Monsters;
+using Soulcast.Inventory.Systems;
 
 namespace Soulcast.Inventory.UI
 {
@@ -136,7 +137,8 @@ namespace Soulcast.Inventory.UI
             if (RuneDetailsPopup.Instance != null)
             {
                 MonsterInstance currentMonster = GetCurrentMonster();
-                RuneDetailsPopup.Instance.ShowRuneDetails(currentRune, "", isEquipped: true, currentMonster);
+                string runeInstanceId = GetRuneInstanceId(currentRune);
+                RuneDetailsPopup.Instance.ShowRuneDetails(currentRune, runeInstanceId, isEquipped: true, currentMonster);
             }
             else
             {
@@ -144,16 +146,32 @@ namespace Soulcast.Inventory.UI
             }
         }
 
+        private string GetRuneInstanceId(RuneData rune)
+        {
+            if (rune == null || InventoryManager.Instance == null)
+            {
+                return string.Empty;
+            }
+
+            var allRunesWithIds = InventoryManager.Instance.GetAllRunesWithInstanceIds();
+            foreach (var kvp in allRunesWithIds)
+            {
+                if (kvp.Value == rune)
+                {
+                    return kvp.Key;
+                }
+            }
+
+            return string.Empty;
+        }
+
         private MonsterInstance GetCurrentMonster()
         {
-            MonsterRunePanel runePanel = GetComponentInParent<MonsterRunePanel>();
-            if (runePanel != null)
+            RunePanelMonsterSelector selector = FindFirstObjectByType<RunePanelMonsterSelector>();
+            
+            if (selector != null)
             {
-                RunePanelMonsterSelector selector = FindFirstObjectByType<RunePanelMonsterSelector>();
-                if (selector != null)
-                {
-                    return selector.GetCurrentlySelectedMonster();
-                }
+                return selector.GetCurrentlySelectedMonster();
             }
 
             return null;

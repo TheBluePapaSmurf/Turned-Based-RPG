@@ -305,7 +305,78 @@ namespace Soulcast.Inventory.UI
 
         private void OnEngraveClicked()
         {
-            Debug.Log($"[RuneDetailsPopup] Engrave clicked for rune: {currentRune.SetType}");
+            if (currentRune == null)
+            {
+                Debug.LogWarning("[RuneDetailsPopup] No rune selected for engraving!");
+                return;
+            }
+
+            if (string.IsNullOrEmpty(currentRuneInstanceId))
+            {
+                Debug.LogWarning("[RuneDetailsPopup] No rune instance ID available!");
+                return;
+            }
+
+            MonsterInstance selectedMonster = GetSelectedMonster();
+            if (selectedMonster == null)
+            {
+                Debug.LogWarning("[RuneDetailsPopup] No monster selected! Please select a monster first.");
+                return;
+            }
+
+            int slotIndex = (int)currentRune.Slot - 1;
+            if (slotIndex < 0 || slotIndex >= 6)
+            {
+                Debug.LogError($"[RuneDetailsPopup] Invalid rune slot: {currentRune.Slot}");
+                return;
+            }
+
+            RuneData currentlyEquippedRune = selectedMonster.EquippedRunes[slotIndex];
+            if (currentlyEquippedRune != null)
+            {
+                Debug.Log($"[RuneDetailsPopup] Unequipping existing rune from slot {currentRune.Slot}");
+                selectedMonster.UnequipRune(currentRune.Slot);
+            }
+
+            bool success = selectedMonster.EquipRune(currentRune);
+
+            if (success)
+            {
+                Debug.Log($"[RuneDetailsPopup] Engraved {currentRune.RuneName} to {selectedMonster.MonsterName} in slot {currentRune.Slot}");
+
+                if (Soulcast.Audio.UIInventorySound.Instance != null)
+                {
+                    Soulcast.Audio.UIInventorySound.Instance.PlayRuneEquip();
+                }
+
+                RefreshRunePanel(selectedMonster);
+                Hide();
+            }
+            else
+            {
+                Debug.LogError($"[RuneDetailsPopup] Failed to engrave rune {currentRune.RuneName}");
+            }
+        }
+
+        private MonsterInstance GetSelectedMonster()
+        {
+            RunePanelMonsterSelector monsterSelector = FindFirstObjectByType<RunePanelMonsterSelector>();
+            if (monsterSelector != null)
+            {
+                return monsterSelector.GetCurrentlySelectedMonster();
+            }
+
+            Debug.LogWarning("[RuneDetailsPopup] RunePanelMonsterSelector not found!");
+            return null;
+        }
+
+        private void RefreshRunePanel(MonsterInstance monster)
+        {
+            MonsterRunePanel runePanel = FindFirstObjectByType<MonsterRunePanel>();
+            if (runePanel != null)
+            {
+                runePanel.UpdateRunes(monster);
+            }
         }
 
         private void OnPowerUpClicked()
@@ -440,38 +511,31 @@ namespace Soulcast.Inventory.UI
 
         private void OnRemoveClicked()
         {
-            Debug.Log($"[RuneDetailsPopup] Remove clicked for rune: {currentRune.SetType}");
-
-            if (currentMonster != null)
+            if (currentRune == null || currentMonster == null || string.IsNullOrEmpty(currentRuneInstanceId))
             {
-                int slotIndex = GetRuneSlotIndex(currentRune);
-                if (slotIndex >= 0)
-                {
-                    RuneEquipManager equipManager = FindFirstObjectByType<RuneEquipManager>();
-                    if (equipManager != null)
-                    {
-                        equipManager.UnequipRuneByDrag(slotIndex);
-                        Debug.Log($"[RuneDetailsPopup] Rune removed from slot {slotIndex + 1}");
-                    }
-                }
+                return;
             }
 
-            Hide();
-        }
+            RuneSlot slot = currentRune.Slot;
+            RuneData equippedRune = currentMonster.GetEquippedRune(slot);
 
-        private int GetRuneSlotIndex(RuneData rune)
-        {
-            if (currentMonster == null || currentMonster.EquippedRunes == null) return -1;
-
-            for (int i = 0; i < currentMonster.EquippedRunes.Length; i++)
+            if (equippedRune == null || equippedRune != currentRune)
             {
-                if (currentMonster.EquippedRunes[i] == rune)
-                {
-                    return i;
-                }
+                return;
             }
 
-            return -1;
+            bool success = currentMonster.UnequipRune(slot);
+
+            if (success)
+            {
+                if (Soulcast.Audio.UIInventorySound.Instance != null)
+                {
+                    Soulcast.Audio.UIInventorySound.Instance.PlayRuneUnequip();
+                }
+
+                RefreshRunePanel(currentMonster);
+                Hide();
+            }
         }
 
         private void Show()

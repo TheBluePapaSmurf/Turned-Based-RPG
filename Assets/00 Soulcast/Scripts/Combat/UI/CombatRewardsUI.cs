@@ -8,6 +8,7 @@ using Soulcast.Combat.Monsters;
 using Soulcast.Combat.Managers;
 using Soulcast.Inventory;
 using Soulcast.Enemy;
+using Soulcast.SaveSystem;
 
 namespace Soulcast.Combat.UI
 {
@@ -338,28 +339,63 @@ namespace Soulcast.Combat.UI
                 }
             }
             
-            if (currentRewards.experiencePerMonster > 0 && playerTeam != null)
+            if (currentRewards.experiencePerMonster > 0)
             {
+                Debug.Log($"[CombatRewardsUI] XP reward exists: {currentRewards.experiencePerMonster} XP");
+                Debug.Log($"[CombatRewardsUI] playerTeam field is {(playerTeam != null ? "not null" : "NULL")}");
+                Debug.Log($"[CombatRewardsUI] PlayerTeamManager.Instance is {(PlayerTeamManager.Instance != null ? "not null" : "NULL")}");
+                
                 GiveExperienceToPlayerTeam(currentRewards.experiencePerMonster);
+            }
+            else
+            {
+                Debug.LogWarning($"[CombatRewardsUI] NO XP reward - experiencePerMonster = {currentRewards.experiencePerMonster}");
+            }
+            
+            if (SaveManager.Instance != null)
+            {
+                SaveManager.Instance.SaveGame();
+                Debug.Log("[CombatRewardsUI] Game saved after awarding rewards");
             }
         }
         
         private void GiveExperienceToPlayerTeam(int experience)
         {
-            if (playerTeam == null || playerTeam.Count == 0)
+            Debug.Log($"[CombatRewardsUI] GiveExperienceToPlayerTeam called with {experience} XP");
+            
+            if (PlayerTeamManager.Instance == null)
+            {
+                Debug.LogError("[CombatRewardsUI] PlayerTeamManager.Instance is NULL!");
+                return;
+            }
+            
+            List<MonsterInstance> activeTeam = PlayerTeamManager.Instance.GetActiveTeam();
+            
+            if (activeTeam == null || activeTeam.Count == 0)
             {
                 Debug.LogWarning("[CombatRewardsUI] Geen actief player team gevonden");
                 return;
             }
             
+            Debug.Log($"[CombatRewardsUI] Active team has {activeTeam.Count} monsters");
+            
             int monstersReceivedXP = 0;
-            foreach (var monster in playerTeam)
+            foreach (var monster in activeTeam)
             {
                 if (monster != null)
                 {
+                    Debug.Log($"[CombatRewardsUI] Monster BEFORE XP: {monster.MonsterName} - Level {monster.CurrentLevel}, XP: {monster.CurrentExperience}");
+                    
                     int previousLevel = monster.CurrentLevel;
+                    int previousXP = monster.CurrentExperience;
+                    
                     monster.GainExperience(experience);
+                    
                     int newLevel = monster.CurrentLevel;
+                    int newXP = monster.CurrentExperience;
+                    
+                    Debug.Log($"[CombatRewardsUI] Monster AFTER XP: {monster.MonsterName} - Level {newLevel}, XP: {newXP}");
+                    Debug.Log($"[CombatRewardsUI] XP change: {previousXP} -> {newXP} (gained {newXP - previousXP})");
                     
                     if (newLevel > previousLevel)
                     {

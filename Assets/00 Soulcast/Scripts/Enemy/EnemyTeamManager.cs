@@ -5,6 +5,7 @@ using Soulcast.Combat.Monsters;
 using Soulcast.Combat.Data;
 using Soulcast.Combat.Managers;
 using Soulcast.Inventory;
+using Soulcast.SaveSystem;
 
 namespace Soulcast.Enemy
 {
@@ -196,6 +197,7 @@ namespace Soulcast.Enemy
             }
             
             int totalRewards = 0;
+            int runesSkipped = 0;
             
             if (rewards.soulCoins > 0)
             {
@@ -221,13 +223,27 @@ namespace Soulcast.Enemy
             {
                 for (int i = 0; i < runeReward.quantity; i++)
                 {
+                    if (!InventoryManager.Instance.HasRuneInventorySpace())
+                    {
+                        runesSkipped++;
+                        Debug.LogWarning($"[EnemyTeamManager] {gameObject.name} - Rune inventory vol! Rune niet toegevoegd (Set: {runeReward.setType}, Rarity: {runeReward.rarity})");
+                        continue;
+                    }
+                    
                     RuneData selectedRune = GetRandomRuneBySetAndRarity(runeReward.setType, runeReward.rarity);
                     
                     if (selectedRune != null)
                     {
-                        InventoryManager.Instance.AddRune(selectedRune);
-                        Debug.Log($"[EnemyTeamManager] {gameObject.name} - {selectedRune.name} toegevoegd (Set: {runeReward.setType}, Rarity: {runeReward.rarity})");
-                        totalRewards++;
+                        string runeInstanceId = InventoryManager.Instance.AddRune(selectedRune);
+                        if (runeInstanceId != null)
+                        {
+                            Debug.Log($"[EnemyTeamManager] {gameObject.name} - {selectedRune.name} toegevoegd (Set: {runeReward.setType}, Rarity: {runeReward.rarity})");
+                            totalRewards++;
+                        }
+                        else
+                        {
+                            runesSkipped++;
+                        }
                     }
                     else
                     {
@@ -236,7 +252,18 @@ namespace Soulcast.Enemy
                 }
             }
             
-            Debug.Log($"[EnemyTeamManager] {gameObject.name} - Alle rewards uitgedeeld ({totalRewards} types)");
+            string rewardSummary = $"[EnemyTeamManager] {gameObject.name} - Alle rewards uitgedeeld ({totalRewards} types)";
+            if (runesSkipped > 0)
+            {
+                rewardSummary += $" - {runesSkipped} runes overgeslagen (inventory vol)";
+            }
+            Debug.Log(rewardSummary);
+            
+            if (SaveManager.Instance != null)
+            {
+                SaveManager.Instance.SaveGame();
+                Debug.Log($"[EnemyTeamManager] {gameObject.name} - Game saved after awarding rewards");
+            }
         }
         
         private void GiveExperienceToPlayerTeam(int experience)

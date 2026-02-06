@@ -37,6 +37,10 @@ namespace Soulcast.Inventory
         [Header("Soul Stones")]
         [SerializeField] private List<SoulStoneData> availableSoulStones;
 
+        [Header("Inventory Limits")]
+        [SerializeField] private int maxMonsterCapacity = 150;
+        [SerializeField] private int maxRuneCapacity = 500;
+
         private InventoryData inventoryData;
         private Dictionary<string, MonsterInstance> monsterInstances;
         private Dictionary<string, RuneData> runeInstances;
@@ -50,6 +54,8 @@ namespace Soulcast.Inventory
         public static event Action<string> OnRuneRemoved;
         public static event Action OnInventoryLoaded;
         public static event Action<string, int> OnMaterialChanged;
+        public static event Action OnMonsterInventoryFull;
+        public static event Action OnRuneInventoryFull;
 
         public IReadOnlyDictionary<CurrencyType, int> Currencies => inventoryData.currencies;
         public IReadOnlyCollection<MonsterInstance> Monsters => monsterInstances.Values;
@@ -117,6 +123,8 @@ namespace Soulcast.Inventory
 
                 var serializedMonster = new SerializableMonsterInstance(instance);
                 serializedMonster.uniqueInstanceId = instance.InstanceId;
+                
+                Debug.Log($"[InventoryManager] SyncMonsterInstancesToInventoryData - {instance.MonsterName}: Level {instance.CurrentLevel}, XP {instance.CurrentExperience}, InstanceId {instance.InstanceId}");
                 
                 inventoryData.monsters.Add(serializedMonster);
             }
@@ -258,6 +266,13 @@ namespace Soulcast.Inventory
                 return null;
             }
 
+            if (inventoryData.monsters.Count >= maxMonsterCapacity)
+            {
+                Debug.LogWarning($"[InventoryManager] Monster inventory is full ({maxMonsterCapacity}/{maxMonsterCapacity}). Cannot add {monsterData.MonsterName}.");
+                OnMonsterInventoryFull?.Invoke();
+                return null;
+            }
+
             var instance = new MonsterInstance(monsterData, level, stars);
             var serializedMonster = new SerializableMonsterInstance(instance);
             serializedMonster.uniqueInstanceId = instance.InstanceId;
@@ -266,6 +281,7 @@ namespace Soulcast.Inventory
             monsterInstances[instance.InstanceId] = instance;
 
             OnMonsterAdded?.Invoke(instance);
+            Debug.Log($"[InventoryManager] Monster added: {monsterData.MonsterName} ({inventoryData.monsters.Count}/{maxMonsterCapacity})");
             return instance;
         }
 
@@ -346,11 +362,19 @@ namespace Soulcast.Inventory
                 return null;
             }
 
+            if (inventoryData.runes.Count >= maxRuneCapacity)
+            {
+                Debug.LogWarning($"[InventoryManager] Rune inventory is full ({maxRuneCapacity}/{maxRuneCapacity}). Cannot add {runeData.name}.");
+                OnRuneInventoryFull?.Invoke();
+                return null;
+            }
+
             var serializedRune = new SerializableRuneInstance(runeData.RuneId);
             inventoryData.runes.Add(serializedRune);
             runeInstances[serializedRune.uniqueInstanceId] = runeData;
 
             OnRuneAdded?.Invoke(serializedRune.uniqueInstanceId, serializedRune.runeLevel);
+            Debug.Log($"[InventoryManager] Rune added: {runeData.name} ({inventoryData.runes.Count}/{maxRuneCapacity})");
             return serializedRune.uniqueInstanceId;
         }
 
@@ -565,6 +589,36 @@ namespace Soulcast.Inventory
             }
 
             return result;
+        }
+
+        public int GetMonsterInventoryCount()
+        {
+            return inventoryData.monsters.Count;
+        }
+
+        public int GetMaxMonsterCapacity()
+        {
+            return maxMonsterCapacity;
+        }
+
+        public int GetRuneInventoryCount()
+        {
+            return inventoryData.runes.Count;
+        }
+
+        public int GetMaxRuneCapacity()
+        {
+            return maxRuneCapacity;
+        }
+
+        public bool HasMonsterInventorySpace()
+        {
+            return inventoryData.monsters.Count < maxMonsterCapacity;
+        }
+
+        public bool HasRuneInventorySpace()
+        {
+            return inventoryData.runes.Count < maxRuneCapacity;
         }
 
         private void OnDestroy()

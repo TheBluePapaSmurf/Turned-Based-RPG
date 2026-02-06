@@ -25,12 +25,13 @@ namespace Soulcast.Combat.Managers
             if (instance != null && instance != this)
             {
                 Debug.LogWarning("[PlayerTeamManager] Multiple instances detected! Destroying duplicate.");
-                Destroy(this);
+                Destroy(gameObject);
                 return;
             }
             
             instance = this;
-            Debug.Log("[PlayerTeamManager] Instance created and registered");
+            DontDestroyOnLoad(gameObject);
+            Debug.Log("[PlayerTeamManager] Instance created and registered as DontDestroyOnLoad");
             
             RegisterSaveSystem();
             Soulcast.Inventory.InventoryManager.OnInventoryLoaded += RefreshTeamFromInventory;

@@ -43,6 +43,8 @@ namespace Soulcast.Combat.QTE
             {
                 Debug.Log($"[SkillExecutorWithQTE] Starting animation with QTE for skill: {skill.SkillName}");
                 
+                CombatEvents.RaiseAttackAnimationStart(caster, skill);
+                
                 Action onAnimComplete = () =>
                 {
                     animationCompleted = true;
@@ -95,6 +97,8 @@ namespace Soulcast.Combat.QTE
                 {
                     Debug.Log($"[SkillExecutorWithQTE] No QTE required - playing animation normally");
                 }
+                
+                CombatEvents.RaiseAttackAnimationStart(caster, skill);
                 
                 if (caster.AnimationController != null)
                 {

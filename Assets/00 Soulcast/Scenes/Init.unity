@@ -280,6 +280,51 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Soulcast.SaveSystem.CharacterSaveHandler
   characterCustomizer: {fileID: 0}
   loadOnStart: 1
+--- !u!1 &654389412
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 654389414}
+  - component: {fileID: 654389413}
+  m_Layer: 0
+  m_Name: PlayerTeamManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &654389413
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 654389412}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e1b72019d6fb23d4f9e6724245b69817, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Soulcast.Combat.Managers.PlayerTeamManager
+  maxTeamSize: 4
+--- !u!4 &654389414
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 654389412}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &839018082
 GameObject:
   m_ObjectHideFlags: 0
@@ -924,11 +969,11 @@ MonoBehaviour:
   starterCrystals: 250
   starterSoulStones:
   - soulStone: {fileID: 11400000, guid: 5572c0410b7808440926d4f2ce95c079, type: 2}
-    amount: 15
+    amount: 0
   - soulStone: {fileID: 11400000, guid: 3be9e55839043f347bc7c22c33e55a15, type: 2}
-    amount: 8
+    amount: 0
   - soulStone: {fileID: 11400000, guid: e6fe5085347099d429fff3842db0afaf, type: 2}
-    amount: 3
+    amount: 0
   starterMonsters:
   - {fileID: 11400000, guid: 3e82b48f4dffeaa41b2bb457b3125f29, type: 2}
   - {fileID: 11400000, guid: da4ce7210e2f0344d9fb8bee1cc87c69, type: 2}
@@ -969,6 +1014,8 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 5572c0410b7808440926d4f2ce95c079, type: 2}
   - {fileID: 11400000, guid: 3be9e55839043f347bc7c22c33e55a15, type: 2}
   - {fileID: 11400000, guid: e6fe5085347099d429fff3842db0afaf, type: 2}
+  maxMonsterCapacity: 150
+  maxRuneCapacity: 500
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -981,3 +1028,4 @@ SceneRoots:
   - {fileID: 1061509009}
   - {fileID: 981034663}
   - {fileID: 1514207044}
+  - {fileID: 654389414}

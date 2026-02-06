@@ -97,7 +97,6 @@ namespace Soulcast.Combat.Monsters
             if (CanLevelUp())
             {
                 currentLevel++;
-                currentExperience = 0;
                 RecalculateStats();
             }
         }
@@ -118,13 +117,25 @@ namespace Soulcast.Combat.Monsters
 
         public void GainExperience(int amount)
         {
+            Debug.Log($"[MonsterInstance] {MonsterName} GainExperience called with {amount} XP");
+            Debug.Log($"[MonsterInstance] BEFORE: currentExperience = {currentExperience}, currentLevel = {currentLevel}");
+            
             currentExperience += amount;
+            Debug.Log($"[MonsterInstance] AFTER adding XP: currentExperience = {currentExperience}");
 
             while (currentExperience >= GetExperienceRequired() && CanLevelUp())
             {
-                currentExperience -= GetExperienceRequired();
+                int requiredXP = GetExperienceRequired();
+                Debug.Log($"[MonsterInstance] Level up check: {currentExperience} >= {requiredXP}, CanLevelUp = {CanLevelUp()}");
+                
+                currentExperience -= requiredXP;
+                Debug.Log($"[MonsterInstance] Subtracting {requiredXP} XP, new currentExperience = {currentExperience}");
+                
                 LevelUp();
+                Debug.Log($"[MonsterInstance] After LevelUp: currentLevel = {currentLevel}, currentExperience = {currentExperience}");
             }
+            
+            Debug.Log($"[MonsterInstance] FINAL: {MonsterName} - Level {currentLevel}, XP {currentExperience}/{GetExperienceRequired()}");
         }
 
         public int GetExperienceRequired()

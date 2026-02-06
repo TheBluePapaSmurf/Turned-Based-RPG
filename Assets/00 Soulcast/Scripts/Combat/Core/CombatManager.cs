@@ -78,7 +78,7 @@ namespace Soulcast.Combat.Core
             for (int i = 0; i < playerMonsters.Count; i++)
             {
                 GameObject visual = playerVisuals != null && i < playerVisuals.Count ? playerVisuals[i] : null;
-                var combatant = new CombatantController(playerMonsters[i], CombatTeam.Player, visual);
+                var combatant = new CombatantController(playerMonsters[i], CombatTeam.Player, visual, i);
                 combatant.ResetForNewCombat();
                 playerTeam.Add(combatant);
                 allCombatants.Add(combatant);
@@ -87,7 +87,7 @@ namespace Soulcast.Combat.Core
             for (int i = 0; i < enemyMonsters.Count; i++)
             {
                 GameObject visual = enemyVisuals != null && i < enemyVisuals.Count ? enemyVisuals[i] : null;
-                var combatant = new CombatantController(enemyMonsters[i], CombatTeam.Enemy, visual);
+                var combatant = new CombatantController(enemyMonsters[i], CombatTeam.Enemy, visual, i);
                 combatant.ResetForNewCombat();
                 enemyTeam.Add(combatant);
                 allCombatants.Add(combatant);

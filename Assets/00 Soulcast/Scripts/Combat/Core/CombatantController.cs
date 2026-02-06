@@ -16,6 +16,7 @@ namespace Soulcast.Combat.Core
         private GameObject visualRepresentation;
         private CombatAnimationController animationController;
         private FloatingHealthBar healthBar;
+        private int spawnPositionIndex;
 
         public MonsterInstance Monster => monsterInstance;
         public CombatTeam Team => team;
@@ -27,12 +28,14 @@ namespace Soulcast.Combat.Core
         public bool IsAlive => monsterInstance.Stats.CurrentHealth > 0;
         public string Name => monsterInstance.MonsterName;
         public FloatingHealthBar HealthBar => healthBar;
+        public int SpawnPositionIndex => spawnPositionIndex;
 
-        public CombatantController(MonsterInstance monster, CombatTeam team, GameObject visual = null)
+        public CombatantController(MonsterInstance monster, CombatTeam team, GameObject visual = null, int spawnIndex = 0)
         {
             this.monsterInstance = monster;
             this.team = team;
             this.visualRepresentation = visual;
+            this.spawnPositionIndex = spawnIndex;
             
             if (visual != null)
             {

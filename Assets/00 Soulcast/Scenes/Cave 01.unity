@@ -89551,7 +89551,6 @@ GameObject:
   m_Component:
   - component: {fileID: 2143266092}
   - component: {fileID: 2143266094}
-  - component: {fileID: 2143266095}
   m_Layer: 0
   m_Name: TeamPanel
   m_TagString: Untagged
@@ -89594,20 +89593,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Soulcast.UI.TeamCompositionUI
   teamManager: {fileID: 2114389811}
   monsterListView: {fileID: 1948198645}
-  playerTeamManager: {fileID: 2143266095}
---- !u!114 &2143266095
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2143266091}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e1b72019d6fb23d4f9e6724245b69817, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Soulcast.Combat.Managers.PlayerTeamManager
-  maxTeamSize: 4
 --- !u!4 &2143471668 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 400000, guid: 4caa18b13e8d13c44a58aaa929e0620f, type: 3}
@@ -91169,7 +91154,7 @@ MonoBehaviour:
   rewards:
     soulCoins: 2500
     crystals: 5
-    experiencePerMonster: 250
+    experiencePerMonster: 300
     runeRewards:
     - setType: 3
       rarity: 0

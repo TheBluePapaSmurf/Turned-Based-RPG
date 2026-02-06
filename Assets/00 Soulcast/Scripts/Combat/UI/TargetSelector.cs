@@ -370,9 +370,10 @@ namespace Soulcast.Combat.UI
                 return;
             }
 
-            Debug.Log($"Update camera positie voor target index {currentTargetIndex}, target: {CurrentTarget.Name}");
+            int spawnIndex = CurrentTarget.SpawnPositionIndex;
+            Debug.Log($"Update camera positie voor target: {CurrentTarget.Name}, spawn index: {spawnIndex}");
 
-            Transform targetCamPos = GetCameraPositionForTargetIndex(currentTargetIndex);
+            Transform targetCamPos = GetCameraPositionForSpawnIndex(spawnIndex);
             if (targetCamPos != null)
             {
                 if (cameraTransitionCoroutine != null)
@@ -383,7 +384,7 @@ namespace Soulcast.Combat.UI
             }
             else
             {
-                Debug.LogWarning($"Kon camera positie niet vinden voor target index {currentTargetIndex}");
+                Debug.LogWarning($"Kon camera positie niet vinden voor spawn index {spawnIndex}");
             }
         }
 
@@ -414,7 +415,7 @@ namespace Soulcast.Combat.UI
             Debug.Log($"✓ Camera gepositioneerd naar {targetPosition.name} at {targetPosition.position}");
         }
 
-        private Transform GetCameraPositionForTargetIndex(int targetIndex)
+        private Transform GetCameraPositionForSpawnIndex(int spawnIndex)
         {
             if (enemyCameraPositions == null || enemyCameraPositions.Count == 0)
             {
@@ -422,20 +423,20 @@ namespace Soulcast.Combat.UI
                 return null;
             }
 
-            if (targetIndex < 0 || targetIndex >= enemyCameraPositions.Count)
+            if (spawnIndex < 0 || spawnIndex >= enemyCameraPositions.Count)
             {
-                Debug.LogWarning($"Target index {targetIndex} is buiten bereik van camera posities (0-{enemyCameraPositions.Count - 1})");
+                Debug.LogWarning($"Spawn index {spawnIndex} is buiten bereik van camera posities (0-{enemyCameraPositions.Count - 1})");
                 return null;
             }
 
-            Transform camPos = enemyCameraPositions[targetIndex];
+            Transform camPos = enemyCameraPositions[spawnIndex];
             if (camPos == null)
             {
-                Debug.LogWarning($"Camera positie {targetIndex} is niet toegewezen!");
+                Debug.LogWarning($"Camera positie voor spawn index {spawnIndex} is niet toegewezen!");
                 return null;
             }
 
-            Debug.Log($"✓ Camera positie voor target index {targetIndex}: {camPos.name}");
+            Debug.Log($"✓ Camera positie voor spawn index {spawnIndex}: {camPos.name}");
             return camPos;
         }
 

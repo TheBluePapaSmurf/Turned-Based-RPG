@@ -57,7 +57,7 @@ namespace Soulcast.Combat.Core
                     visualObjects.Add(monsterObj);
                     spawnList.Add(monsterObj);
 
-                    CombatantController controller = new CombatantController(monsters[i], team, monsterObj);
+                    CombatantController controller = new CombatantController(monsters[i], team, monsterObj, i);
                     controllers.Add(controller);
 
                     CreateFloatingHealthBar(monsterObj.transform, controller);

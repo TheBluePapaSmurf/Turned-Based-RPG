@@ -1,6 +1,7 @@
 using UnityEngine;
 using Unity.Cinemachine;
 using Soulcast.Combat.Core;
+using Soulcast.Combat.Data;
 
 namespace Soulcast.Combat.Camera
 {
@@ -45,6 +46,7 @@ namespace Soulcast.Combat.Camera
             CombatEvents.OnTurnStart += HandleTurnStart;
             CombatEvents.OnCombatStart += HandleCombatStart;
             CombatEvents.OnCombatEnd += HandleCombatEnd;
+            CombatEvents.OnAttackAnimationStart += HandleAttackAnimationStart;
         }
 
         private void OnDisable()
@@ -52,6 +54,7 @@ namespace Soulcast.Combat.Camera
             CombatEvents.OnTurnStart -= HandleTurnStart;
             CombatEvents.OnCombatStart -= HandleCombatStart;
             CombatEvents.OnCombatEnd -= HandleCombatEnd;
+            CombatEvents.OnAttackAnimationStart -= HandleAttackAnimationStart;
         }
 
         private void SetupCameras()
@@ -91,6 +94,21 @@ namespace Soulcast.Combat.Camera
             }
             else
             {
+                ActivateOverviewCamera();
+            }
+        }
+
+        private void HandleAttackAnimationStart(CombatantController caster, SkillData skill)
+        {
+            if (caster == null)
+            {
+                Debug.LogWarning("[TurnBasedCameraController] AttackAnimationStart called with null caster");
+                return;
+            }
+
+            if (caster.Team == CombatTeam.Player && currentFocusedCombatant == caster)
+            {
+                Debug.Log($"[TurnBasedCameraController] Attack animation started for {caster.Name}, switching to overview camera");
                 ActivateOverviewCamera();
             }
         }

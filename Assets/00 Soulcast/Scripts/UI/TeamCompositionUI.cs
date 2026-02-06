@@ -16,8 +16,19 @@ namespace Soulcast.UI
         [SerializeField] private TeamCompositionManager teamManager;
         [SerializeField] private TeamMonsterListView monsterListView;
         
-        [Header("Team Management")]
-        [SerializeField] private PlayerTeamManager playerTeamManager;
+        private PlayerTeamManager cachedPlayerTeamManager;
+        
+        private PlayerTeamManager PlayerTeam
+        {
+            get
+            {
+                if (cachedPlayerTeamManager == null)
+                {
+                    cachedPlayerTeamManager = PlayerTeamManager.Instance;
+                }
+                return cachedPlayerTeamManager;
+            }
+        }
         
         private void Awake()
         {
@@ -31,21 +42,7 @@ namespace Soulcast.UI
                 return;
             }
             
-            EnsurePlayerTeamManager();
             InitializeComponents();
-        }
-        
-        private void EnsurePlayerTeamManager()
-        {
-            if (playerTeamManager == null)
-            {
-                playerTeamManager = GetComponent<PlayerTeamManager>();
-                if (playerTeamManager == null)
-                {
-                    playerTeamManager = gameObject.AddComponent<PlayerTeamManager>();
-                    Debug.Log("[TeamCompositionUI] Created PlayerTeamManager component");
-                }
-            }
         }
         
         private void OnEnable()
@@ -60,9 +57,13 @@ namespace Soulcast.UI
                 teamManager.OnTeamChanged += HandleTeamChanged;
             }
             
-            if (playerTeamManager != null)
+            if (PlayerTeam != null)
             {
                 PlayerTeamManager.OnTeamChanged += HandlePlayerTeamChanged;
+            }
+            else
+            {
+                Debug.LogWarning("[TeamCompositionUI] PlayerTeamManager.Instance not found. Make sure Init scene is loaded first.");
             }
         }
         
@@ -86,9 +87,9 @@ namespace Soulcast.UI
                 {
                     teamToLoad = currentTeam;
                 }
-                else if (playerTeamManager != null)
+                else if (PlayerTeam != null)
                 {
-                    teamToLoad = playerTeamManager.GetActiveTeam();
+                    teamToLoad = PlayerTeam.GetActiveTeam();
                 }
                 
                 if (teamToLoad != null && teamToLoad.Count > 0)
@@ -132,9 +133,9 @@ namespace Soulcast.UI
         
         public void RefreshTeamDisplay()
         {
-            if (playerTeamManager != null)
+            if (PlayerTeam != null)
             {
-                var currentTeam = playerTeamManager.GetActiveTeam();
+                var currentTeam = PlayerTeam.GetActiveTeam();
                 if (teamManager != null && currentTeam != null && currentTeam.Count > 0)
                 {
                     teamManager.LoadTeam(currentTeam);
@@ -164,7 +165,7 @@ namespace Soulcast.UI
                 teamManager.OnTeamChanged -= HandleTeamChanged;
             }
             
-            if (playerTeamManager != null)
+            if (PlayerTeam != null)
             {
                 PlayerTeamManager.OnTeamChanged -= HandlePlayerTeamChanged;
             }
@@ -172,7 +173,7 @@ namespace Soulcast.UI
         
         public PlayerTeamManager GetPlayerTeamManager()
         {
-            return playerTeamManager;
+            return PlayerTeam;
         }
     }
 }
