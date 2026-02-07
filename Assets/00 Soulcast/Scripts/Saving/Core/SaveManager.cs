@@ -1,5 +1,6 @@
 using UnityEngine;
 using System;
+using Soulcast.Tutorial;
 
 namespace Soulcast.SaveSystem
 {
@@ -28,11 +29,15 @@ namespace Soulcast.SaveSystem
         }
 
         private SaveData currentSaveData;
+        private bool isNewGame = false;
 
         public static event Action OnBeforeSave;
         public static event Action OnAfterSave;
         public static event Action OnBeforeLoad;
         public static event Action OnAfterLoad;
+        public static event Action OnNewGameStarted;
+
+        public bool IsNewGame => isNewGame;
 
         private void Awake()
         {
@@ -118,6 +123,23 @@ namespace Soulcast.SaveSystem
             }
         }
 
+        public void StartNewGame()
+        {
+            DeleteSave();
+            currentSaveData = new SaveData();
+            isNewGame = true;
+            SaveGame();
+            
+            Debug.Log("[SaveManager] New game started - flag set for starter inventory");
+            OnNewGameStarted?.Invoke();
+        }
+
+        public void ClearNewGameFlag()
+        {
+            isNewGame = false;
+            Debug.Log("[SaveManager] New game flag cleared");
+        }
+
         public SaveData GetCurrentSaveData()
         {
             if (currentSaveData == null)
@@ -127,6 +149,25 @@ namespace Soulcast.SaveSystem
             }
             
             return currentSaveData;
+        }
+        
+        public TutorialProgressData GetTutorialProgress()
+        {
+            if (currentSaveData == null || currentSaveData.tutorialProgress == null)
+            {
+                return new TutorialProgressData();
+            }
+            
+            return currentSaveData.tutorialProgress;
+        }
+        
+        public void SaveTutorialProgress(TutorialProgressData progressData)
+        {
+            if (currentSaveData != null)
+            {
+                currentSaveData.tutorialProgress = progressData;
+                SaveGame();
+            }
         }
 
         private void MigrateSaveData()

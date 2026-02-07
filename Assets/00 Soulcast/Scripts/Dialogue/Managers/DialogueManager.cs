@@ -278,8 +278,16 @@ namespace Soulcast.DialogueSystem
                 DialogueHistoryTracker.Instance.SetCustomFlag(actionFlag, "true");
             }
 
-            if (selectedChoice.endsDialogue || selectedChoice.targetNodeId == -1)
+            if (selectedChoice.endsDialogue)
             {
+                Debug.Log($"[DialogueManager] Choice '{selectedChoice.choiceText}' has endsDialogue = true. Ending dialogue.");
+                EndDialogue();
+                return;
+            }
+            
+            if (selectedChoice.targetNodeId == -1)
+            {
+                Debug.LogWarning($"[DialogueManager] Choice '{selectedChoice.choiceText}' has targetNodeId = -1! Choice is not linked to any node. Ending dialogue. Make sure to link this choice to a target node in the Dialogue Editor graph view!");
                 EndDialogue();
                 return;
             }
@@ -338,6 +346,25 @@ namespace Soulcast.DialogueSystem
 
             if (availableChoices.Count == 0)
             {
+                if (node.nextNodeId != -1)
+                {
+                    DialogueNode nextNode = currentDialogue.GetNodeById(node.nextNodeId);
+                    if (nextNode != null)
+                    {
+                        if (autoAdvanceCoroutine != null)
+                        {
+                            StopCoroutine(autoAdvanceCoroutine);
+                        }
+                        autoAdvanceCoroutine = StartCoroutine(AutoAdvanceToNextNode(nextNode));
+                        OnChoicesAvailable?.Invoke(new List<DialogueChoice>());
+                        return;
+                    }
+                    else
+                    {
+                        Debug.LogError($"Node {node.nodeId} has nextNodeId {node.nextNodeId} but target node not found");
+                    }
+                }
+                
                 Debug.LogWarning($"Node {node.nodeId} has no choices and is not marked as end node. Auto-closing dialogue.");
                 EndDialogue();
                 return;
@@ -380,6 +407,30 @@ namespace Soulcast.DialogueSystem
             isWaitingForEndNodeClose = false;
             EndDialogue();
             endNodeCoroutine = null;
+        }
+        
+        private IEnumerator AutoAdvanceToNextNode(DialogueNode nextNode)
+        {
+            if (waitForTypewriterToFinish)
+            {
+                TypewriterEffect typewriter = FindFirstObjectByType<TypewriterEffect>();
+                if (typewriter != null)
+                {
+                    while (typewriter.IsTyping)
+                    {
+                        yield return null;
+                    }
+                }
+            }
+
+            yield return new WaitForSeconds(autoAdvanceDelay);
+
+            if (IsDialogueActive && nextNode != null)
+            {
+                MoveToNode(nextNode);
+            }
+            
+            autoAdvanceCoroutine = null;
         }
 
         private IEnumerator AutoAdvanceCoroutine(DialogueChoice singleChoice)

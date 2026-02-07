@@ -6,12 +6,25 @@ using TMPro;
 using Soulcast.Combat.Core;
 using Soulcast.Combat.Monsters;
 using Soulcast.Combat.Managers;
+using Soulcast.Combat.Data;
 using Soulcast.Inventory;
 using Soulcast.Enemy;
 using Soulcast.SaveSystem;
 
 namespace Soulcast.Combat.UI
 {
+    public class SoulStoneDropResult
+    {
+        public SoulStoneData soulStone;
+        public int quantity;
+        
+        public SoulStoneDropResult(SoulStoneData soulStone, int quantity)
+        {
+            this.soulStone = soulStone;
+            this.quantity = quantity;
+        }
+    }
+    
     public class CombatRewardsUI : MonoBehaviour
     {
         [Header("UI References")]
@@ -26,6 +39,10 @@ namespace Soulcast.Combat.UI
         [SerializeField] private GameObject xpRewardsContainer;
         [SerializeField] private GameObject monsterXPRewardPrefab;
         
+        [Header("Soul Stone Display")]
+        [SerializeField] private GameObject soulStoneRewardsContainer;
+        [SerializeField] private GameObject soulStoneRewardPrefab;
+        
         [Header("Rune Display")]
         [SerializeField] private GameObject runeRewardsContainer;
         [SerializeField] private GameObject runeRewardPrefab;
@@ -39,6 +56,7 @@ namespace Soulcast.Combat.UI
         
         private EnemyTeamManager.BattleRewards currentRewards;
         private List<MonsterInstance> playerTeam;
+        private List<SoulStoneDropResult> droppedSoulStones = new List<SoulStoneDropResult>();
         private bool isAnimating;
         
         private void Awake()
@@ -183,6 +201,14 @@ namespace Soulcast.Combat.UI
                 }
             }
             
+            if (soulStoneRewardsContainer != null)
+            {
+                foreach (Transform child in soulStoneRewardsContainer.transform)
+                {
+                    Destroy(child.gameObject);
+                }
+            }
+            
             if (runeRewardsContainer != null)
             {
                 foreach (Transform child in runeRewardsContainer.transform)
@@ -196,6 +222,9 @@ namespace Soulcast.Combat.UI
         {
             isAnimating = true;
             
+            droppedSoulStones.Clear();
+            RollSoulStoneDrops();
+            
             yield return new WaitForSeconds(animationDelay);
             AnimateCurrency(soulCoinsText, currentRewards.soulCoins);
             
@@ -204,6 +233,9 @@ namespace Soulcast.Combat.UI
             
             yield return new WaitForSeconds(animationDelay);
             yield return AnimateMonsterXP();
+            
+            yield return new WaitForSeconds(animationDelay);
+            AnimateSoulStoneRewards();
             
             yield return new WaitForSeconds(animationDelay);
             AnimateRuneRewards();
@@ -282,6 +314,71 @@ namespace Soulcast.Combat.UI
             }
         }
         
+        private void RollSoulStoneDrops()
+        {
+            if (currentRewards.soulStoneRewards == null || currentRewards.soulStoneRewards.Count == 0)
+            {
+                return;
+            }
+            
+            foreach (var soulStoneReward in currentRewards.soulStoneRewards)
+            {
+                if (soulStoneReward.soulStone == null)
+                {
+                    continue;
+                }
+                
+                float randomValue = UnityEngine.Random.Range(0f, 100f);
+                
+                if (randomValue <= soulStoneReward.dropRate)
+                {
+                    droppedSoulStones.Add(new SoulStoneDropResult(soulStoneReward.soulStone, soulStoneReward.quantity));
+                    Debug.Log($"[CombatRewardsUI] Soul Stone drop succeeded: {soulStoneReward.quantity}x {soulStoneReward.soulStone.StoneName} (rolled {randomValue:F1}%, needed <= {soulStoneReward.dropRate}%)");
+                }
+                else
+                {
+                    Debug.Log($"[CombatRewardsUI] Soul Stone drop failed: {soulStoneReward.soulStone.StoneName} (rolled {randomValue:F1}%, needed <= {soulStoneReward.dropRate}%)");
+                }
+            }
+        }
+        
+        private void AnimateSoulStoneRewards()
+        {
+            if (droppedSoulStones.Count == 0 || soulStoneRewardsContainer == null || soulStoneRewardPrefab == null)
+            {
+                return;
+            }
+            
+            foreach (var dropResult in droppedSoulStones)
+            {
+                GameObject soulStoneRewardInstance = Instantiate(soulStoneRewardPrefab, soulStoneRewardsContainer.transform);
+                
+                TextMeshProUGUI stoneNameText = soulStoneRewardInstance.transform.Find("StoneName")?.GetComponent<TextMeshProUGUI>();
+                TextMeshProUGUI stoneQuantityText = soulStoneRewardInstance.transform.Find("StoneQuantity")?.GetComponent<TextMeshProUGUI>();
+                Image stoneIcon = soulStoneRewardInstance.transform.Find("StoneIcon")?.GetComponent<Image>();
+                
+                if (stoneNameText != null)
+                {
+                    stoneNameText.text = dropResult.soulStone.StoneName;
+                }
+                
+                if (stoneQuantityText != null)
+                {
+                    stoneQuantityText.text = $"x{dropResult.quantity}";
+                }
+                
+                if (stoneIcon != null && dropResult.soulStone.Icon != null)
+                {
+                    stoneIcon.sprite = dropResult.soulStone.Icon;
+                    stoneIcon.enabled = true;
+                }
+                else if (stoneIcon != null)
+                {
+                    stoneIcon.enabled = false;
+                }
+            }
+        }
+        
         private void AnimateRuneRewards()
         {
             if (currentRewards.runeRewards == null || currentRewards.runeRewards.Count == 0 || runeRewardsContainer == null || runeRewardPrefab == null)
@@ -330,12 +427,14 @@ namespace Soulcast.Combat.UI
                     Debug.Log($"[CombatRewardsUI] Awarded {currentRewards.crystals} Crystals");
                 }
                 
-                if (currentRewards.runeRewards != null)
+                if (currentRewards.runeRewards != null && currentRewards.runeRewards.Count > 0)
                 {
-                    foreach (var runeReward in currentRewards.runeRewards)
-                    {
-                        Debug.Log($"[CombatRewardsUI] Rune rewards worden toegekend door EnemyTeamManager: {runeReward.quantity}x {runeReward.setType} ({runeReward.rarity})");
-                    }
+                    GiveRuneRewardsToPlayer();
+                }
+                
+                if (droppedSoulStones.Count > 0)
+                {
+                    GiveSoulStonesToPlayer();
                 }
             }
             
@@ -357,6 +456,124 @@ namespace Soulcast.Combat.UI
                 SaveManager.Instance.SaveGame();
                 Debug.Log("[CombatRewardsUI] Game saved after awarding rewards");
             }
+        }
+        
+        private void GiveRuneRewardsToPlayer()
+        {
+            int totalRunesAdded = 0;
+            int runesSkipped = 0;
+            
+            foreach (var runeReward in currentRewards.runeRewards)
+            {
+                for (int i = 0; i < runeReward.quantity; i++)
+                {
+                    if (!InventoryManager.Instance.HasRuneInventorySpace())
+                    {
+                        runesSkipped++;
+                        Debug.LogWarning($"[CombatRewardsUI] Rune inventory vol! Rune niet toegevoegd (Set: {runeReward.setType}, Rarity: {runeReward.rarity})");
+                        continue;
+                    }
+                    
+                    RuneData selectedRune = GetRandomRuneBySetAndRarity(runeReward.setType, runeReward.rarity);
+                    
+                    if (selectedRune != null)
+                    {
+                        string runeInstanceId = InventoryManager.Instance.AddRune(selectedRune);
+                        if (!string.IsNullOrEmpty(runeInstanceId))
+                        {
+                            totalRunesAdded++;
+                            Debug.Log($"[CombatRewardsUI] Rune toegevoegd: {selectedRune.name} (Set: {runeReward.setType}, Rarity: {runeReward.rarity})");
+                        }
+                        else
+                        {
+                            runesSkipped++;
+                        }
+                    }
+                    else
+                    {
+                        runesSkipped++;
+                        Debug.LogWarning($"[CombatRewardsUI] Geen rune gevonden voor Set: {runeReward.setType}, Rarity: {runeReward.rarity}");
+                    }
+                }
+            }
+            
+            string summary = $"[CombatRewardsUI] Rune rewards: {totalRunesAdded} toegevoegd";
+            if (runesSkipped > 0)
+            {
+                summary += $", {runesSkipped} overgeslagen";
+            }
+            Debug.Log(summary);
+        }
+        
+        private void GiveSoulStonesToPlayer()
+        {
+            int totalSoulStonesAdded = 0;
+            
+            foreach (var dropResult in droppedSoulStones)
+            {
+                bool added = InventoryManager.Instance.AddSoulStone(dropResult.soulStone, dropResult.quantity);
+                if (added)
+                {
+                    totalSoulStonesAdded += dropResult.quantity;
+                    Debug.Log($"[CombatRewardsUI] Soul Stone toegevoegd: {dropResult.quantity}x {dropResult.soulStone.StoneName}");
+                }
+                else
+                {
+                    Debug.LogWarning($"[CombatRewardsUI] Soul Stone kon niet worden toegevoegd: {dropResult.soulStone.StoneName}");
+                }
+            }
+            
+            if (totalSoulStonesAdded > 0)
+            {
+                Debug.Log($"[CombatRewardsUI] Soul Stone rewards: {totalSoulStonesAdded} toegevoegd");
+            }
+        }
+        
+        private RuneData GetRandomRuneBySetAndRarity(RuneSetType setType, RuneRarity rarity)
+        {
+            List<RuneData> matchingRunes = new List<RuneData>();
+            
+            if (InventoryManager.Instance != null && InventoryManager.Instance.RuneDatabase != null)
+            {
+                matchingRunes = InventoryManager.Instance.RuneDatabase.GetRunesBySetAndRarity(setType, rarity);
+                Debug.Log($"[CombatRewardsUI] Using RuneDatabase - Found {matchingRunes.Count} runes for Set: {setType}, Rarity: {rarity}");
+            }
+            else
+            {
+                Debug.LogWarning($"[CombatRewardsUI] RuneDatabase reference is missing! Trying fallback methods...");
+                
+#if UNITY_EDITOR
+                string[] guids = UnityEditor.AssetDatabase.FindAssets("t:RuneData", new[] { "Assets/00 Soulcast/Data/Runes" });
+                
+                foreach (string guid in guids)
+                {
+                    string path = UnityEditor.AssetDatabase.GUIDToAssetPath(guid);
+                    RuneData rune = UnityEditor.AssetDatabase.LoadAssetAtPath<RuneData>(path);
+                    
+                    if (rune != null && rune.SetType == setType && rune.Rarity == rarity)
+                    {
+                        matchingRunes.Add(rune);
+                    }
+                }
+                Debug.Log($"[CombatRewardsUI] Editor fallback - Found {matchingRunes.Count} runes");
+#else
+                Debug.LogError("[CombatRewardsUI] In build without RuneDatabase! Cannot find runes. Please assign RuneDatabase to InventoryManager.");
+                return null;
+#endif
+            }
+            
+            if (matchingRunes.Count == 0)
+            {
+                Debug.LogWarning($"[CombatRewardsUI] Geen runes gevonden voor Set: {setType}, Rarity: {rarity}");
+                return null;
+            }
+            
+            int randomIndex = UnityEngine.Random.Range(0, matchingRunes.Count);
+            RuneData selectedRune = matchingRunes[randomIndex];
+            
+            Debug.Log($"[CombatRewardsUI] Random rune geselecteerd: {selectedRune.name} (Slot {selectedRune.Slot}) uit {matchingRunes.Count} mogelijke opties");
+            
+            return selectedRune;
         }
         
         private void GiveExperienceToPlayerTeam(int experience)

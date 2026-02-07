@@ -10,7 +10,7 @@ using System.Linq;
 namespace Soulcast.NPCSystem
 {
     [CustomEditor(typeof(NPCGenerator))]
-    public class NPCGeneratorEditor : Editor
+    public class NPCGeneratorEditor : UnityEditor.Editor
     {
         public override void OnInspectorGUI()
         {

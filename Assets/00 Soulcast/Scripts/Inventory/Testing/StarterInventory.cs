@@ -56,13 +56,37 @@ namespace Soulcast.Inventory.Testing
                 return;
             }
 
-            if (onlyGiveIfNoSaveExists && SaveSystem.SaveManager.Instance.SaveExists())
+            bool shouldGiveStarterInventory = false;
+
+            if (SaveSystem.SaveManager.Instance.IsNewGame)
             {
-                Debug.Log("[StarterInventory] Save file exists, skipping starter inventory.");
-                return;
+                Debug.Log("[StarterInventory] New game detected, giving starter inventory.");
+                shouldGiveStarterInventory = true;
+            }
+            else if (onlyGiveIfNoSaveExists && !SaveSystem.SaveManager.Instance.SaveExists())
+            {
+                Debug.Log("[StarterInventory] No save file exists, giving starter inventory.");
+                shouldGiveStarterInventory = true;
+            }
+            else if (!onlyGiveIfNoSaveExists)
+            {
+                Debug.Log("[StarterInventory] Force giving starter inventory (onlyGiveIfNoSaveExists is disabled).");
+                shouldGiveStarterInventory = true;
+            }
+            else
+            {
+                Debug.Log("[StarterInventory] Save file exists and not a new game, skipping starter inventory.");
             }
 
-            GiveStarterInventory();
+            if (shouldGiveStarterInventory)
+            {
+                GiveStarterInventory();
+                
+                if (SaveSystem.SaveManager.Instance.IsNewGame)
+                {
+                    SaveSystem.SaveManager.Instance.ClearNewGameFlag();
+                }
+            }
         }
 
         [ContextMenu("Give Starter Inventory")]

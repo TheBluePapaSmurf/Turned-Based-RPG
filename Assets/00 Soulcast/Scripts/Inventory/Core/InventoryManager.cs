@@ -63,6 +63,7 @@ namespace Soulcast.Inventory
         public IReadOnlyCollection<RuneData> Runes => runeInstances.Values;
         public IReadOnlyDictionary<string, int> Materials => inventoryData.materials;
         public MonsterDatabase MonsterDatabase => monsterDatabase;
+        public RuneDatabase RuneDatabase => runeDatabase;
         public IReadOnlyList<SoulStoneData> AvailableSoulStones => availableSoulStones;
 
         private void Awake()

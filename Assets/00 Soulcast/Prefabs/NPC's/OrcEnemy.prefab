@@ -569,13 +569,17 @@ MonoBehaviour:
   - monsterData: {fileID: 11400000, guid: 46b020f19cdcbd34f9a8c28b37b20fba, type: 2}
     level: 1
     stars: 2
+  chapterId: 1
   rewards:
     soulCoins: 2500
     crystals: 5
     experiencePerMonster: 10000
+    soulStoneRewards: []
     runeRewards:
-    - runeData: {fileID: 11400000, guid: baa2a9c6b664dcc459a8e7f007d91a68, type: 2}
+    - setType: 3
+      rarity: 0
       quantity: 1
+  runeDatabase: {fileID: 11400000, guid: 32ba6a2df138e40469832a5ed6c3ff6d, type: 2}
 --- !u!114 &8851727531823782470
 MonoBehaviour:
   m_ObjectHideFlags: 0

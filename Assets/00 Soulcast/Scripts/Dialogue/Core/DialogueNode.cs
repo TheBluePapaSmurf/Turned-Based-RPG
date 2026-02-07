@@ -21,6 +21,9 @@ namespace Soulcast.DialogueSystem
         public List<DialogueCondition> nodeConditions = new List<DialogueCondition>();
 
         public bool isEndNode = false;
+        
+        [Tooltip("Voor lineaire dialogen: ID van de volgende node als er geen choices zijn. -1 = geen auto-advance")]
+        public int nextNodeId = -1;
 
         [SerializeField, HideInInspector]
         public Vector2 editorPosition;

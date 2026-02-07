@@ -32,6 +32,11 @@ namespace Soulcast.Inventory
             return allRunes.Where(r => r.Rarity == rarity).ToList();
         }
 
+        public List<RuneData> GetRunesBySetAndRarity(RuneSetType setType, RuneRarity rarity)
+        {
+            return allRunes.Where(r => r.SetType == setType && r.Rarity == rarity).ToList();
+        }
+
 #if UNITY_EDITOR
         [ContextMenu("Refresh Rune List")]
         private void RefreshRuneList()

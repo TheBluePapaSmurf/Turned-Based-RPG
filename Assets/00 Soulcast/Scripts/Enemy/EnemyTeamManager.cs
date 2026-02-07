@@ -41,6 +41,21 @@ namespace Soulcast.Enemy
         }
         
         [System.Serializable]
+        public class SoulStoneReward
+        {
+            [Tooltip("Het type soul stone dat gegeven kan worden")]
+            public SoulStoneData soulStone;
+            
+            [Tooltip("Drop rate percentage (0-100)")]
+            [Range(0, 100)]
+            public float dropRate = 50f;
+            
+            [Tooltip("Hoeveel soul stones worden gegeven als drop succesvol is")]
+            [Range(1, 5)]
+            public int quantity = 1;
+        }
+        
+        [System.Serializable]
         public class BattleRewards
         {
             [Header("Currency Rewards")]
@@ -56,6 +71,10 @@ namespace Soulcast.Enemy
             [Tooltip("Hoeveel XP elk monster krijgt dat heeft deelgenomen aan het gevecht")]
             [Range(0, 10000)]
             public int experiencePerMonster = 100;
+            
+            [Header("Soul Stone Rewards")]
+            [Tooltip("Welke soul stones de speler kan krijgen (op basis van droprate)")]
+            public List<SoulStoneReward> soulStoneRewards = new List<SoulStoneReward>();
             
             [Header("Rune Rewards")]
             [Tooltip("Welke runes de speler krijgt")]
@@ -77,6 +96,10 @@ namespace Soulcast.Enemy
         [Header("Rewards")]
         [Tooltip("Rewards die de speler krijgt bij het verslaan van dit team")]
         [SerializeField] private BattleRewards rewards = new BattleRewards();
+        
+        [Header("Database References")]
+        [Tooltip("Reference naar de RuneDatabase voor het vinden van runes")]
+        [SerializeField] private RuneDatabase runeDatabase;
         
         private List<MonsterInstance> teamInstances = new List<MonsterInstance>();
         
@@ -219,6 +242,32 @@ namespace Soulcast.Enemy
                 totalRewards++;
             }
             
+            foreach (var soulStoneReward in rewards.soulStoneRewards)
+            {
+                float randomValue = UnityEngine.Random.Range(0f, 100f);
+                
+                if (randomValue <= soulStoneReward.dropRate)
+                {
+                    if (soulStoneReward.soulStone != null)
+                    {
+                        bool added = InventoryManager.Instance.AddSoulStone(soulStoneReward.soulStone, soulStoneReward.quantity);
+                        if (added)
+                        {
+                            Debug.Log($"[EnemyTeamManager] {gameObject.name} - {soulStoneReward.quantity}x {soulStoneReward.soulStone.StoneName} toegevoegd (drop rate: {soulStoneReward.dropRate}%)");
+                            totalRewards++;
+                        }
+                    }
+                    else
+                    {
+                        Debug.LogWarning($"[EnemyTeamManager] {gameObject.name} - Soul Stone reward heeft geen SoulStoneData toegewezen!");
+                    }
+                }
+                else
+                {
+                    Debug.Log($"[EnemyTeamManager] {gameObject.name} - Soul Stone drop gefaald (rolled {randomValue:F1}%, needed <= {soulStoneReward.dropRate}%)");
+                }
+            }
+            
             foreach (var runeReward in rewards.runeRewards)
             {
                 for (int i = 0; i < runeReward.quantity; i++)
@@ -305,32 +354,39 @@ namespace Soulcast.Enemy
         
         private RuneData GetRandomRuneBySetAndRarity(RuneSetType setType, RuneRarity rarity)
         {
-#if UNITY_EDITOR
-            string[] guids = UnityEditor.AssetDatabase.FindAssets("t:RuneData", new[] { "Assets/00 Soulcast/Data/Runes" });
             List<RuneData> matchingRunes = new List<RuneData>();
             
-            foreach (string guid in guids)
+            if (runeDatabase != null)
             {
-                string path = UnityEditor.AssetDatabase.GUIDToAssetPath(guid);
-                RuneData rune = UnityEditor.AssetDatabase.LoadAssetAtPath<RuneData>(path);
+                matchingRunes = runeDatabase.GetRunesBySetAndRarity(setType, rarity);
+                Debug.Log($"[EnemyTeamManager] Using RuneDatabase - Found {matchingRunes.Count} runes for Set: {setType}, Rarity: {rarity}");
+            }
+            else
+            {
+                Debug.LogWarning($"[EnemyTeamManager] RuneDatabase reference is missing! Trying fallback methods...");
                 
-                if (rune != null && rune.SetType == setType && rune.Rarity == rarity)
+#if UNITY_EDITOR
+                string[] guids = UnityEditor.AssetDatabase.FindAssets("t:RuneData", new[] { "Assets/00 Soulcast/Data/Runes" });
+                
+                foreach (string guid in guids)
                 {
-                    matchingRunes.Add(rune);
+                    string path = UnityEditor.AssetDatabase.GUIDToAssetPath(guid);
+                    RuneData rune = UnityEditor.AssetDatabase.LoadAssetAtPath<RuneData>(path);
+                    
+                    if (rune != null && rune.SetType == setType && rune.Rarity == rarity)
+                    {
+                        matchingRunes.Add(rune);
+                    }
                 }
-            }
+                Debug.Log($"[EnemyTeamManager] Editor fallback - Found {matchingRunes.Count} runes");
 #else
-            RuneData[] allRunes = Resources.LoadAll<RuneData>("Data/Runes");
-            List<RuneData> matchingRunes = new List<RuneData>();
-            
-            foreach (var rune in allRunes)
-            {
-                if (rune != null && rune.SetType == setType && rune.Rarity == rarity)
+                if (InventoryManager.Instance != null && InventoryManager.Instance.MonsterDatabase != null)
                 {
-                    matchingRunes.Add(rune);
+                    Debug.LogError("[EnemyTeamManager] In build without RuneDatabase! Cannot find runes. Please assign RuneDatabase in the inspector.");
                 }
-            }
+                return null;
 #endif
+            }
             
             if (matchingRunes.Count == 0)
             {
@@ -363,6 +419,14 @@ namespace Soulcast.Enemy
             if (rewards.experiencePerMonster > 0)
             {
                 rewardsList.Add($"{rewards.experiencePerMonster} XP per monster");
+            }
+            
+            foreach (var soulStoneReward in rewards.soulStoneRewards)
+            {
+                if (soulStoneReward.soulStone != null)
+                {
+                    rewardsList.Add($"{soulStoneReward.quantity}x {soulStoneReward.soulStone.StoneName} ({soulStoneReward.dropRate}% chance)");
+                }
             }
             
             foreach (var runeReward in rewards.runeRewards)

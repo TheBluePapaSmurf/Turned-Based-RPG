@@ -189,7 +189,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!114 &144781429
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -202,7 +202,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 936f971f481e4f54bba76e50d13fdfa2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Soulcast.Core.GameBootstrap
-  firstGameScene: Character Creator
+  firstGameScene: Main Menu
   sceneLoadDelay: 0.5
   skipToFirstScene: 1
   showDebugLogs: 0
@@ -965,30 +965,33 @@ MonoBehaviour:
   enableStarterInventory: 1
   clearExistingInventory: 0
   onlyGiveIfNoSaveExists: 1
-  starterSoulCoins: 10000
+  starterSoulCoins: 15000
   starterCrystals: 250
   starterSoulStones:
   - soulStone: {fileID: 11400000, guid: 5572c0410b7808440926d4f2ce95c079, type: 2}
-    amount: 0
+    amount: 1
   - soulStone: {fileID: 11400000, guid: 3be9e55839043f347bc7c22c33e55a15, type: 2}
-    amount: 0
+    amount: 1
   - soulStone: {fileID: 11400000, guid: e6fe5085347099d429fff3842db0afaf, type: 2}
     amount: 0
   starterMonsters:
   - {fileID: 11400000, guid: 3e82b48f4dffeaa41b2bb457b3125f29, type: 2}
   - {fileID: 11400000, guid: da4ce7210e2f0344d9fb8bee1cc87c69, type: 2}
-  defaultMonsterLevel: 5
+  defaultMonsterLevel: 1
   defaultMonsterStars: 3
   starterRunes:
-  - {fileID: 11400000, guid: dc71aae753ab82d45a9552b017ae4235, type: 2}
-  - {fileID: 11400000, guid: fb8e17e5820ab5b45803e39c6b52f95c, type: 2}
-  - {fileID: 11400000, guid: 5f8a7d7768822344587bd344894ae82c, type: 2}
-  - {fileID: 11400000, guid: f24b429963273e148abdbe3247480f88, type: 2}
-  - {fileID: 11400000, guid: 2dc4d8a5fbe96df4aad51a878c4a124e, type: 2}
-  - {fileID: 11400000, guid: 8fd33a6f107058243881267fff0b22f3, type: 2}
-  - {fileID: 11400000, guid: d537ef5beb8a6a24ba5d2f28165c7ed1, type: 2}
-  - {fileID: 11400000, guid: cdc6805e0e56f7e499549000bca019f4, type: 2}
-  - {fileID: 11400000, guid: 5074f3d276f013b4aa44c9536e4561d9, type: 2}
+  - {fileID: 11400000, guid: f12739553f36d2341b2677720f2ae034, type: 2}
+  - {fileID: 11400000, guid: 7fa0f7442c34002408c2698c5fef865d, type: 2}
+  - {fileID: 11400000, guid: d6c430c42c180ad4884834aebcd2b3d0, type: 2}
+  - {fileID: 11400000, guid: 9d3e20a29abff604bb78397a1fcdd1b4, type: 2}
+  - {fileID: 11400000, guid: 9134e84717bc616448d6dcd5630f1daf, type: 2}
+  - {fileID: 11400000, guid: fa72926429a908d4fb1600d790dd360f, type: 2}
+  - {fileID: 11400000, guid: 4ee806767d25385449dccb039cd34b3c, type: 2}
+  - {fileID: 11400000, guid: 475003ecb442dfa44aaf78b1fda82c67, type: 2}
+  - {fileID: 11400000, guid: ee84272f005bac94194858a1d11d8927, type: 2}
+  - {fileID: 11400000, guid: c5db44a75235273419406908170eb71a, type: 2}
+  - {fileID: 11400000, guid: f543820be0baec84abec86253ae6aca5, type: 2}
+  - {fileID: 11400000, guid: 042e4a307e974ff4780ec78f31101cf4, type: 2}
   starterMaterials: []
   defaultMaterialAmount: 0
   starterSkillIds:
