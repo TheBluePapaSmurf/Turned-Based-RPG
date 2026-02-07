@@ -5566,7 +5566,6 @@ MonoBehaviour:
   playerActionController: {fileID: 1697441695}
   skillPanel: {fileID: 1753274354}
   testPlayerMonsters:
-  - {fileID: 11400000, guid: 3e82b48f4dffeaa41b2bb457b3125f29, type: 2}
   - {fileID: 11400000, guid: da4ce7210e2f0344d9fb8bee1cc87c69, type: 2}
   testEnemyMonsters:
   - {fileID: 11400000, guid: 46b020f19cdcbd34f9a8c28b37b20fba, type: 2}
@@ -5617,7 +5616,7 @@ MonoBehaviour:
   - {fileID: 2046682471}
   - {fileID: 1010400207}
   - {fileID: 858694548}
-  cameraTransitionDuration: 0.3
+  cameraTransitionDuration: 0.15
 --- !u!114 &1697441697
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5647,8 +5646,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9f303f288e9460448b4894fbee301b8c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Soulcast.Combat.Core.CombatManager
-  turnDelay: 0.5
-  actionDelay: 1
+  turnDelay: 0.2
+  actionDelay: 0.5
 --- !u!114 &1697441699
 MonoBehaviour:
   m_ObjectHideFlags: 0

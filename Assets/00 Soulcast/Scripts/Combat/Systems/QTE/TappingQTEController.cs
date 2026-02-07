@@ -20,12 +20,18 @@ namespace Soulcast.Combat.QTE
         [SerializeField] private Color successColor = new Color(0.3f, 0.8f, 1f, 1f);
         [SerializeField] private Color failColor = new Color(1f, 0.3f, 0.3f, 1f);
 
+        [Header("Audio")]
+        [SerializeField] private AudioClip successTapSound;
+        [SerializeField] private AudioClip failedTapSound;
+        [SerializeField][Range(0f, 1f)] private float soundVolume = 1f;
+
         [Header("Settings")]
         [SerializeField] private float timeBetweenTaps = 0.5f;
         [SerializeField] private float perfectTimingWindow = 0.15f;
         [SerializeField] private float goodTimingWindow = 0.3f;
         [SerializeField] private float circleSize = 150f;
         [SerializeField] private float shrinkDuration = 1f;
+        [SerializeField] private float minDistanceBetweenCircles = 200f;
 
         private int requiredTaps;
         private int currentTapIndex;
@@ -53,7 +59,7 @@ namespace Soulcast.Combat.QTE
             waitingForInput = false;
             qteLogicallyEnded = false;
 
-            Debug.Log($"[TappingQTE] Starting QTE - Difficulty: {difficulty}, RequiredTaps: {requiredTaps}");
+            Debug.Log($"[TappingQTE] Starting QTE - Difficulty: {difficulty}, RequiredTaps: {requiredTaps}, TimeLimit: {timeLimit:F2}s");
 
             CreateCirclePrefabIfNeeded();
             StartTappingSequence();
@@ -122,33 +128,33 @@ namespace Soulcast.Combat.QTE
             Texture2D texture = new Texture2D(256, 256);
             Color[] pixels = new Color[256 * 256];
             Vector2 center = new Vector2(128, 128);
-            
+
             for (int y = 0; y < 256; y++)
             {
                 for (int x = 0; x < 256; x++)
                 {
                     float distance = Vector2.Distance(new Vector2(x, y), center);
                     float alpha = distance < 120 ? 1f : 0f;
-                    
+
                     if (distance > 115 && distance < 120)
                     {
                         alpha = 1f - ((distance - 115) / 5f);
                     }
-                    
+
                     pixels[y * 256 + x] = new Color(1f, 1f, 1f, alpha);
                 }
             }
-            
+
             texture.SetPixels(pixels);
             texture.Apply();
-            
+
             return Sprite.Create(texture, new Rect(0, 0, 256, 256), new Vector2(0.5f, 0.5f));
         }
 
         private void StartTappingSequence()
         {
             Debug.Log($"[TappingQTE] StartTappingSequence - Will spawn {requiredTaps} circles");
-            
+
             for (int i = 0; i < requiredTaps; i++)
             {
                 float delay = i * timeBetweenTaps;
@@ -163,11 +169,11 @@ namespace Soulcast.Combat.QTE
         private void SpawnTapCircle()
         {
             Debug.Log($"[TappingQTE] SpawnTapCircle called - isActive: {isActive}, qteLogicallyEnded: {qteLogicallyEnded}, tapCircles.Count: {tapCircles.Count}");
-            
+
             if (!isActive || qteLogicallyEnded) return;
 
-            Vector2 randomPos = GetRandomScreenPosition();
-            
+            Vector2 randomPos = GetRandomScreenPositionWithSpacing();
+
             GameObject circleObj = Instantiate(circlePrefabTemplate, circleContainer);
             circleObj.SetActive(true);
             RectTransform rect = circleObj.GetComponent<RectTransform>();
@@ -218,6 +224,43 @@ namespace Soulcast.Combat.QTE
             );
         }
 
+        private Vector2 GetRandomScreenPositionWithSpacing()
+        {
+            if (circleContainer == null) return Vector2.zero;
+
+            const int maxAttempts = 50;
+            Vector2 position = Vector2.zero;
+
+            for (int attempt = 0; attempt < maxAttempts; attempt++)
+            {
+                position = GetRandomScreenPosition();
+
+                if (IsPositionValidWithSpacing(position))
+                {
+                    return position;
+                }
+            }
+
+            Debug.LogWarning($"[TappingQTE] Could not find valid position after {maxAttempts} attempts, using last attempt");
+            return position;
+        }
+
+        private bool IsPositionValidWithSpacing(Vector2 position)
+        {
+            foreach (var circle in tapCircles)
+            {
+                if (circle.gameObject == null || circle.completed) continue;
+
+                float distance = Vector2.Distance(position, circle.rectTransform.anchoredPosition);
+                if (distance < minDistanceBetweenCircles)
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
         private void OnCircleClicked(TapCircle circle)
         {
             if (!isActive || circle.completed) return;
@@ -225,11 +268,7 @@ namespace Soulcast.Combat.QTE
             if (circle != GetCurrentActiveCircle()) return;
 
             float timingAccuracy = GetTimingAccuracy(circle);
-
-            if (timingAccuracy >= 0f)
-            {
-                OnSuccessfulTap(circle, timingAccuracy);
-            }
+            OnSuccessfulTap(circle, timingAccuracy);
         }
 
         private TapCircle GetCurrentActiveCircle()
@@ -249,13 +288,13 @@ namespace Soulcast.Combat.QTE
             float outerRingsScale = circle.innerCircle.transform.localScale.x;
             float outerRingsBaseSize = circle.innerCircle.rectTransform.rect.width;
             float outerRingsCurrentSize = outerRingsBaseSize * outerRingsScale;
-            
+
             float qteCircleSize = circle.outerCircle.rectTransform.rect.width;
             float centerIndicatorSize = circle.centerIndicator.rectTransform.sizeDelta.x;
 
             if (outerRingsCurrentSize <= centerIndicatorSize)
             {
-                return -1f;
+                return 0.1f;
             }
 
             if (outerRingsCurrentSize <= qteCircleSize)
@@ -272,9 +311,13 @@ namespace Soulcast.Combat.QTE
                 {
                     return 0.5f + (1f - (difference / maxGoodDifference)) * 0.5f;
                 }
+                else
+                {
+                    return 0.3f;
+                }
             }
-            
-            return -1f;
+
+            return 0.2f;
         }
 
         private void OnSuccessfulTap(TapCircle circle, float accuracy)
@@ -285,6 +328,11 @@ namespace Soulcast.Combat.QTE
             circle.outerCircle.color = successColor;
             circle.innerCircle.color = successColor;
 
+            PlaySuccessSound();
+
+            currentTapIndex++;
+            bool isLastTap = currentTapIndex >= requiredTaps;
+
             Sequence successSequence = DOTween.Sequence();
             successSequence.Append(circle.rectTransform.DOScale(1.3f, 0.15f).SetEase(Ease.OutQuad));
             successSequence.Join(circle.outerCircle.DOFade(0f, 0.3f));
@@ -293,14 +341,20 @@ namespace Soulcast.Combat.QTE
             successSequence.OnComplete(() => {
                 if (circle.gameObject != null)
                     Destroy(circle.gameObject);
-                
-                CheckIfAllAnimationsComplete();
+
+                if (isLastTap)
+                {
+                    Debug.Log("[TappingQTE] Last tap animation completed - ending QTE now");
+                    EndQTEImmediately();
+                }
+                else
+                {
+                    CheckIfAllAnimationsComplete();
+                }
             });
             successSequence.SetUpdate(true);
 
-            currentTapIndex++;
-
-            if (currentTapIndex >= requiredTaps && !qteLogicallyEnded)
+            if (isLastTap && !qteLogicallyEnded)
             {
                 qteLogicallyEnded = true;
                 float performanceScore = CalculatePerformance();
@@ -317,6 +371,8 @@ namespace Soulcast.Combat.QTE
             circle.outerCircle.color = failColor;
             circle.innerCircle.color = failColor;
 
+            PlayFailSound();
+
             Sequence failSequence = DOTween.Sequence();
             failSequence.Append(circle.rectTransform.DOScale(0.8f, 0.2f).SetEase(Ease.InQuad));
             failSequence.Join(circle.outerCircle.DOFade(0f, 0.3f));
@@ -325,7 +381,7 @@ namespace Soulcast.Combat.QTE
             failSequence.OnComplete(() => {
                 if (circle.gameObject != null)
                     Destroy(circle.gameObject);
-                
+
                 CheckIfAllAnimationsComplete();
             });
             failSequence.SetUpdate(true);
@@ -348,7 +404,7 @@ namespace Soulcast.Combat.QTE
         private void CheckIfAllAnimationsComplete()
         {
             if (!qteLogicallyEnded) return;
-            
+
             bool allDestroyed = true;
             foreach (var circle in tapCircles)
             {
@@ -361,9 +417,31 @@ namespace Soulcast.Combat.QTE
 
             if (allDestroyed)
             {
-                Debug.Log("[TappingQTE] All animations complete, destroying QTE UI");
+                Debug.Log("[TappingQTE] All tap animations complete - cleaning up");
                 Destroy(gameObject);
             }
+        }
+
+        private void EndQTEImmediately()
+        {
+            if (QTEManager.Instance != null && QTEManager.Instance.CurrentSession != null)
+            {
+                QTEManager.Instance.HandleQTEEnd(QTEManager.Instance.CurrentSession.MetaId);
+            }
+            else
+            {
+                Destroy(gameObject);
+            }
+        }
+
+        public override float GetRequiredTime()
+        {
+            int taps = difficulty > 0 ? difficulty : requiredTaps;
+            if (taps <= 0) taps = 1;
+
+            float required = (taps - 1) * timeBetweenTaps + shrinkDuration;
+            Debug.Log($"[TappingQTE] GetRequiredTime - Taps: {taps}, TimeBetween: {timeBetweenTaps}, ShrinkDuration: {shrinkDuration}, Total: {required:F2}s");
+            return required;
         }
 
         public override float GetCurrentScore()
@@ -396,6 +474,22 @@ namespace Soulcast.Combat.QTE
             }
 
             DOTween.Kill(this);
+        }
+
+        private void PlaySuccessSound()
+        {
+            if (successTapSound != null && Audio.AudioManager.Instance != null)
+            {
+                Audio.AudioManager.Instance.PlayUI(successTapSound, soundVolume);
+            }
+        }
+
+        private void PlayFailSound()
+        {
+            if (failedTapSound != null && Audio.AudioManager.Instance != null)
+            {
+                Audio.AudioManager.Instance.PlayUI(failedTapSound, soundVolume);
+            }
         }
     }
 }

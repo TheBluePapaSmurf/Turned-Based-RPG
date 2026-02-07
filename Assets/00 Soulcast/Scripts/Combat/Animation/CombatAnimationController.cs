@@ -18,9 +18,9 @@ namespace Soulcast.Combat.Animation
         [SerializeField] private VFXAnimationEventReceiver vfxEventReceiver;
 
         [Header("Settings")]
-        [SerializeField] private float movementSpeed = 3f;
+        [SerializeField] private float movementSpeed = 5f;
         [SerializeField] private float attackDistance = 1.5f;
-        [SerializeField] private float rotationSpeed = 10f;
+        [SerializeField] private float rotationSpeed = 15f;
         [SerializeField] private bool rotateToTargetForRangedAttacks = true;
 
         private CombatantController combatant;
@@ -142,7 +142,7 @@ namespace Soulcast.Combat.Animation
             if (skill.RangeType == SkillRangeType.Melee && targetPosition.HasValue)
             {
                 yield return StartCoroutine(MoveToTarget(targetPosition.Value));
-                yield return new WaitForSeconds(0.15f);
+                yield return new WaitForSeconds(0.05f);
             }
             else if (skill.RangeType == SkillRangeType.Ranged && targetPosition.HasValue && rotateToTargetForRangedAttacks)
             {
@@ -159,7 +159,7 @@ namespace Soulcast.Combat.Animation
             {
                 if (skill.RangeType == SkillRangeType.Melee)
                 {
-                    yield return new WaitForSeconds(0.2f);
+                    yield return new WaitForSeconds(0.1f);
                     yield return StartCoroutine(ReturnToSpawnPosition());
                 }
                 else if (skill.RangeType == SkillRangeType.Ranged && rotateToTargetForRangedAttacks)
@@ -247,7 +247,7 @@ namespace Soulcast.Combat.Animation
             
             transform.rotation = spawnRotation;
             animator.SetBool(IsMovingHash, false);
-            yield return new WaitForSeconds(0.1f);
+            yield return new WaitForSeconds(0.05f);
             
             Debug.Log($"[CombatAnimationController] ReturnToSpawnPosition COMPLETE - Final pos: {transform.position}");
         }

@@ -11,8 +11,8 @@ namespace Soulcast.Combat.Core
     public class CombatManager : MonoBehaviour
     {
         [Header("Combat Settings")]
-        [SerializeField] private float turnDelay = 0.5f;
-        [SerializeField] private float actionDelay = 1f;
+        [SerializeField] private float turnDelay = 0.2f;
+        [SerializeField] private float actionDelay = 0.5f;
 
         private CombatState currentState;
         private TurnController turnController;
@@ -279,7 +279,7 @@ namespace Soulcast.Combat.Core
                 {
                     Debug.Log($"[ExecuteAction] Starting move to target: {targetPosition.Value}");
                     yield return StartCoroutine(caster.AnimationController.MoveToTargetCoroutine(targetPosition.Value));
-                    yield return new WaitForSeconds(0.15f);
+                    yield return new WaitForSeconds(0.05f);
                     Debug.Log($"[ExecuteAction] Move to target complete");
                 }
                 else if (skill.RangeType == SkillRangeType.Ranged && targetPosition.HasValue)
@@ -318,7 +318,7 @@ namespace Soulcast.Combat.Core
                 if (skill.RangeType == SkillRangeType.Melee)
                 {
                     Debug.Log($"[ExecuteAction] About to return to spawn position. Current timeScale: {Time.timeScale:F3}");
-                    yield return new WaitForSeconds(0.2f);
+                    yield return new WaitForSeconds(0.1f);
                     Debug.Log($"[ExecuteAction] Starting ReturnToSpawnPositionCoroutine...");
                     yield return StartCoroutine(caster.AnimationController.ReturnToSpawnPositionCoroutine());
                     Debug.Log($"[ExecuteAction] ReturnToSpawnPositionCoroutine complete!");

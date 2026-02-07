@@ -109,12 +109,15 @@ namespace Soulcast.Combat.QTE
             int difficulty = skill.QteDifficulty > 0 ? skill.QteDifficulty : config.DefaultDifficulty;
             float timeLimit = skill.QteTimeLimit > 0 ? skill.QteTimeLimit : config.DefaultTimeLimit;
 
-            Debug.Log($"Starting QTE controller - Difficulty: {difficulty}, TimeLimit: {timeLimit}");
+            Debug.Log($"Starting QTE controller - Difficulty: {difficulty}, Initial TimeLimit: {timeLimit}");
             currentQTEController.StartQTE(difficulty, timeLimit);
-            Debug.Log($"QTE controller StartQTE called");
+            
+            BaseQTEController baseController = ((MonoBehaviour)currentQTEController).GetComponent<BaseQTEController>();
+            float actualTimeLimit = baseController != null ? baseController.AdjustedTimeLimit : timeLimit;
+            Debug.Log($"QTE controller StartQTE called - Actual TimeLimit after adjustment: {actualTimeLimit}");
 
-            timeoutCoroutine = StartCoroutine(TimeoutCoroutine(timeLimit));
-            Debug.Log($"Timeout coroutine started for {timeLimit} seconds");
+            timeoutCoroutine = StartCoroutine(TimeoutCoroutine(actualTimeLimit));
+            Debug.Log($"Timeout coroutine started for {actualTimeLimit} seconds");
         }
 
         private void HandleQTECompleted(QTEOutcome outcome)

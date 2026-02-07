@@ -11,6 +11,8 @@ namespace Soulcast.Combat.QTE
         protected float timeLimit;
         protected float startTime;
         protected bool isActive;
+        
+        public float AdjustedTimeLimit => timeLimit;
 
         public virtual void StartQTE(int difficulty, float timeLimit)
         {
@@ -18,12 +20,25 @@ namespace Soulcast.Combat.QTE
             
             this.difficulty = difficulty;
             this.timeLimit = timeLimit;
+            
+            float requiredTime = GetRequiredTime();
+            if (requiredTime > timeLimit)
+            {
+                Debug.LogWarning($"[BaseQTEController] Adjusting TimeLimit from {timeLimit:F2}s to {requiredTime:F2}s to accommodate QTE requirements");
+                this.timeLimit = requiredTime;
+            }
+            
             startTime = Time.unscaledTime;
             isActive = true;
 
             Debug.Log($"[BaseQTEController] About to call OnQTEStart()");
             OnQTEStart();
             Debug.Log($"[BaseQTEController] OnQTEStart() completed");
+        }
+        
+        public virtual float GetRequiredTime()
+        {
+            return timeLimit;
         }
 
         public virtual void OnSuccess(float performanceScore)

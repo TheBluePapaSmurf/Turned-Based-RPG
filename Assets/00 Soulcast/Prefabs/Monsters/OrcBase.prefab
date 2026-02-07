@@ -1254,9 +1254,9 @@ MonoBehaviour:
   navMeshAgent: {fileID: 0}
   effectController: {fileID: 955307560370590071}
   vfxEventReceiver: {fileID: 764940693915942803}
-  movementSpeed: 3
+  movementSpeed: 5
   attackDistance: 1.5
-  rotationSpeed: 10
+  rotationSpeed: 15
   rotateToTargetForRangedAttacks: 1
 --- !u!114 &7066258801700531484
 MonoBehaviour:
@@ -1306,6 +1306,7 @@ MonoBehaviour:
     vfxType: 0
     triggerTiming: 0
     vfxPrefab: {fileID: 7907260701345176331, guid: e959b337f1fcf5b4d91ddcfc34a23dd9, type: 3}
+    impactVfxPrefab: {fileID: 0}
     spawnOffset: {x: 0, y: 0, z: 0}
     rotationOffset: {x: 0, y: 0, z: 0}
     scaleMultiplier: 1

@@ -157,11 +157,15 @@ MonoBehaviour:
   normalColor: {r: 1, g: 1, b: 1, a: 0.3}
   successColor: {r: 0.3, g: 0.8, b: 1, a: 1}
   failColor: {r: 1, g: 0.3, b: 0.3, a: 1}
+  successTapSound: {fileID: 8300000, guid: c6181e0f67aaed6488eb05c6eb097834, type: 3}
+  failedTapSound: {fileID: 8300000, guid: 9611d1391898fcc4abcb99d6c9967de3, type: 3}
+  soundVolume: 0.5
   timeBetweenTaps: 0.5
   perfectTimingWindow: 0.15
   goodTimingWindow: 0.3
   circleSize: 250
-  shrinkDuration: 1
+  shrinkDuration: 1.5
+  minDistanceBetweenCircles: 250
 --- !u!222 &111949901517359448
 CanvasRenderer:
   m_ObjectHideFlags: 0
