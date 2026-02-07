@@ -135,7 +135,22 @@ namespace Soulcast.Combat.VFX
                     return;
                 }
                 
-                vfxSpawner.SpawnVFX(config);
+                if (ShouldSpawnOnAllTargets())
+                {
+                    Debug.Log($"[VFXAnimationEventReceiver] Spawning VFX on all {currentTargets.Count} targets");
+                    foreach (CombatantController target in currentTargets)
+                    {
+                        if (target != null && target.IsAlive)
+                        {
+                            vfxSpawner.SetCurrentTarget(target);
+                            vfxSpawner.SpawnVFX(config);
+                        }
+                    }
+                }
+                else
+                {
+                    vfxSpawner.SpawnVFX(config);
+                }
             }
             else
             {
@@ -145,6 +160,16 @@ namespace Soulcast.Combat.VFX
                     $"- Library beschikbaar: {(CombatVFXManager.Instance != null ? "Yes" : "No")}\n" +
                     $"- Lokale configs: {(vfxConfigurations != null ? vfxConfigurations.Length.ToString() : "0")}");
             }
+        }
+        
+        private bool ShouldSpawnOnAllTargets()
+        {
+            if (currentSkill == null || currentTargets == null || currentTargets.Count <= 1)
+                return false;
+            
+            return currentSkill.TargetType == TargetType.AllAllies || 
+                   currentSkill.TargetType == TargetType.AllEnemies || 
+                   currentSkill.TargetType == TargetType.Everyone;
         }
 
         private VFXConfiguration GetVFXConfiguration(string vfxId)

@@ -20,6 +20,7 @@ MonoBehaviour:
   targetType: 0
   numberOfTargets: 1
   rangeType: 1
+  numberOfHits: 1
   energyCost: 3
   energyRegenPerTurn: 0
   effects:
@@ -40,12 +41,18 @@ MonoBehaviour:
     canStack: 0
     maxStacks: 0
   requiresQTE: 0
-  qteType: None
+  qteType: 0
   qteDifficulty: 1
   qteTimeLimit: 2
+  qteMetaId: 
+  useCinematic: 0
+  cinematicId: 
+  targetBoneName: 
+  useCustomBlendDuration: 0
+  customBlendDuration: 0.5
+  useCameraShake: 0
+  shakeAmplitude: 1
   icon: {fileID: 21300000, guid: 5ff18442396a733438a67c9fc4a54022, type: 3}
-  skillEffectPrefab: {fileID: 0}
-  castSound: {fileID: 0}
-  impactSound: {fileID: 0}
+  vfxConfiguration: {fileID: 11400000, guid: 4283369cebfe69a45bedaf33fd1e10d1, type: 2}
   passiveTrigger: 0
   hpThresholdPercent: 50

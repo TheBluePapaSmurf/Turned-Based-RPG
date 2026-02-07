@@ -299,15 +299,29 @@ namespace Soulcast.Combat.VFX
                     break;
 
                 case VFXType.Blast:
-                    spawnPoint = FindBoneTransform("Spine02");
-                    if (spawnPoint == null && caster.VisualRepresentation != null)
+                    if (ShouldSpawnBlastOnTarget())
                     {
-                        spawnPoint = caster.VisualRepresentation.transform;
+                        if (currentTarget != null && currentTarget.VisualRepresentation != null)
+                        {
+                            spawnPoint = currentTarget.VisualRepresentation.transform;
+                        }
+                    }
+                    else
+                    {
+                        spawnPoint = FindBoneTransform("Spine02");
+                        if (spawnPoint == null && caster.VisualRepresentation != null)
+                        {
+                            spawnPoint = caster.VisualRepresentation.transform;
+                        }
                     }
                     break;
 
                 case VFXType.Buff:
-                    if (caster.VisualRepresentation != null)
+                    if (currentTarget != null && currentTarget.VisualRepresentation != null)
+                    {
+                        spawnPoint = currentTarget.VisualRepresentation.transform;
+                    }
+                    else if (caster.VisualRepresentation != null)
                     {
                         spawnPoint = caster.VisualRepresentation.transform;
                     }
@@ -326,6 +340,14 @@ namespace Soulcast.Combat.VFX
             }
 
             return spawnPoint ?? (caster.VisualRepresentation != null ? caster.VisualRepresentation.transform : transform);
+        }
+        
+        private bool ShouldSpawnBlastOnTarget()
+        {
+            if (currentTarget == null || currentTarget == caster)
+                return false;
+            
+            return true;
         }
 
         private Transform FindBoneTransform(string boneName)

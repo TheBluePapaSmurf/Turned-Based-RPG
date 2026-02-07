@@ -25,6 +25,7 @@ namespace Soulcast.Combat.UI
         [Header("Camera Settings")]
         [SerializeField] private CinemachineCamera targetSelectionCamera;
         [SerializeField] private List<Transform> enemyCameraPositions = new List<Transform>();
+        [SerializeField] private List<Transform> playerCameraPositions = new List<Transform>();
         [SerializeField] private float cameraTransitionDuration = 0.15f;
 
         private CombatManager combatManager;
@@ -417,27 +418,49 @@ namespace Soulcast.Combat.UI
 
         private Transform GetCameraPositionForSpawnIndex(int spawnIndex)
         {
-            if (enemyCameraPositions == null || enemyCameraPositions.Count == 0)
+            bool usePlayerCameras = ShouldUsePlayerCameras();
+            List<Transform> cameraPositions = usePlayerCameras ? playerCameraPositions : enemyCameraPositions;
+            string targetType = usePlayerCameras ? "player" : "enemy";
+            
+            if (cameraPositions == null || cameraPositions.Count == 0)
             {
-                Debug.LogWarning("Geen enemy camera posities geconfigureerd!");
+                Debug.LogWarning($"Geen {targetType} camera posities geconfigureerd!");
                 return null;
             }
 
-            if (spawnIndex < 0 || spawnIndex >= enemyCameraPositions.Count)
+            if (spawnIndex < 0 || spawnIndex >= cameraPositions.Count)
             {
-                Debug.LogWarning($"Spawn index {spawnIndex} is buiten bereik van camera posities (0-{enemyCameraPositions.Count - 1})");
+                Debug.LogWarning($"Spawn index {spawnIndex} is buiten bereik van {targetType} camera posities (0-{cameraPositions.Count - 1})");
                 return null;
             }
 
-            Transform camPos = enemyCameraPositions[spawnIndex];
+            Transform camPos = cameraPositions[spawnIndex];
             if (camPos == null)
             {
-                Debug.LogWarning($"Camera positie voor spawn index {spawnIndex} is niet toegewezen!");
+                Debug.LogWarning($"{targetType} camera positie voor spawn index {spawnIndex} is niet toegewezen!");
                 return null;
             }
 
-            Debug.Log($"✓ Camera positie voor spawn index {spawnIndex}: {camPos.name}");
+            Debug.Log($"✓ {targetType} camera positie voor spawn index {spawnIndex}: {camPos.name}");
             return camPos;
+        }
+        
+        private bool ShouldUsePlayerCameras()
+        {
+            if (currentSkill != null && currentSkill.TargetType == TargetType.Team)
+            {
+                return true;
+            }
+            
+            return !IsEnemyTarget(CurrentTarget);
+        }
+        
+        private bool IsEnemyTarget(CombatantController target)
+        {
+            if (target == null || currentCaster == null)
+                return true;
+            
+            return target.Team != currentCaster.Team;
         }
 
         private void OnDestroy()

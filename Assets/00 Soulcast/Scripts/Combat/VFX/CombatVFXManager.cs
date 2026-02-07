@@ -103,16 +103,35 @@ namespace Soulcast.Combat.VFX
             if (!enableVFX || skill == null || targets == null || targets.Count == 0)
                 return;
 
-            CombatantController primaryTarget = targets[0];
-
             if (skill.VFXConfiguration != null && skill.VFXConfiguration.Configuration != null)
             {
-                SpawnVFXFromConfigurationData(skill.VFXConfiguration, caster, primaryTarget, onDamageCallback);
+                if (ShouldSpawnOnAllTargets(skill))
+                {
+                    foreach (CombatantController target in targets)
+                    {
+                        if (target != null && target.IsAlive)
+                        {
+                            SpawnVFXFromConfigurationData(skill.VFXConfiguration, caster, target, onDamageCallback);
+                        }
+                    }
+                }
+                else
+                {
+                    CombatantController primaryTarget = targets[0];
+                    SpawnVFXFromConfigurationData(skill.VFXConfiguration, caster, primaryTarget, onDamageCallback);
+                }
             }
             else
             {
                 Debug.LogWarning($"[CombatVFXManager] Skill {skill.SkillName} has no VFX configured. Please assign a VFXConfigurationData.");
             }
+        }
+        
+        private bool ShouldSpawnOnAllTargets(SkillData skill)
+        {
+            return skill.TargetType == TargetType.AllAllies || 
+                   skill.TargetType == TargetType.AllEnemies || 
+                   skill.TargetType == TargetType.Everyone;
         }
 
         public void SpawnSkillImpactVFX(
