@@ -188,7 +188,8 @@ namespace Soulcast.Inventory
                         serializedMonster.currentStars,
                         isEnemy: false,
                         chapterId: 0,
-                        existingInstanceId: serializedMonster.uniqueInstanceId
+                        existingInstanceId: serializedMonster.uniqueInstanceId,
+                        isPlayerCharacter: serializedMonster.isPlayerCharacter
                     );
                     instance.GainExperience(serializedMonster.currentExperience);
                     instance.SetLocked(serializedMonster.isLocked);
@@ -329,6 +330,16 @@ namespace Soulcast.Inventory
         public List<MonsterInstance> GetMonstersByStars(int stars)
         {
             return monsterInstances.Values.Where(m => m.CurrentStars == stars).ToList();
+        }
+        
+        public MonsterInstance GetPlayerMonster()
+        {
+            return monsterInstances.Values.FirstOrDefault(m => m.IsPlayerCharacter);
+        }
+        
+        public bool HasPlayerMonster()
+        {
+            return GetPlayerMonster() != null;
         }
 
         public bool CollectSkill(string skillId)

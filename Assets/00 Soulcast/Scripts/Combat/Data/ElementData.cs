@@ -14,8 +14,6 @@ namespace Soulcast.Combat.Data
 
         [Header("Visuals")]
         [SerializeField] private Sprite icon;
-        [SerializeField] private Color primaryColor = Color.white;
-        [SerializeField] private Color secondaryColor = Color.white;
         [SerializeField] private GameObject particleEffectPrefab;
 
         [Header("Audio")]
@@ -27,8 +25,6 @@ namespace Soulcast.Combat.Data
         public ElementType ElementType => elementType;
         public string Description => description;
         public Sprite Icon => icon;
-        public Color PrimaryColor => primaryColor;
-        public Color SecondaryColor => secondaryColor;
         public GameObject ParticleEffectPrefab => particleEffectPrefab;
         public AudioClip SkillCastSound => skillCastSound;
         public AudioClip HitSound => hitSound;
@@ -43,11 +39,6 @@ namespace Soulcast.Combat.Data
             if (string.IsNullOrEmpty(elementName))
             {
                 elementName = elementType.ToString();
-            }
-
-            if (primaryColor == Color.white)
-            {
-                primaryColor = elementType.GetElementColor();
             }
         }
 

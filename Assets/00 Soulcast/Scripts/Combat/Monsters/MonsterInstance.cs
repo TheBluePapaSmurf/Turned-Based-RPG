@@ -19,6 +19,7 @@ namespace Soulcast.Combat.Monsters
         private string instanceId;
         private bool isEnemy;
         private int chapterId;
+        private bool isPlayerCharacter;
 
         public MonsterData MonsterData => monsterData;
         public int CurrentLevel => currentLevel;
@@ -37,8 +38,9 @@ namespace Soulcast.Combat.Monsters
         public Sprite Icon => monsterData.Portrait;
         public bool IsEnemy => isEnemy;
         public int ChapterId => chapterId;
+        public bool IsPlayerCharacter => isPlayerCharacter;
 
-        public MonsterInstance(MonsterData data, int level = 1, int stars = -1, bool isEnemy = false, int chapterId = 0, string existingInstanceId = null)
+        public MonsterInstance(MonsterData data, int level = 1, int stars = -1, bool isEnemy = false, int chapterId = 0, string existingInstanceId = null, bool isPlayerCharacter = false)
         {
             monsterData = data;
             currentLevel = Mathf.Max(1, level);
@@ -50,8 +52,14 @@ namespace Soulcast.Combat.Monsters
             instanceId = string.IsNullOrEmpty(existingInstanceId) ? System.Guid.NewGuid().ToString() : existingInstanceId;
             this.isEnemy = isEnemy;
             this.chapterId = chapterId;
+            this.isPlayerCharacter = isPlayerCharacter;
 
             RecalculateStats();
+        }
+        
+        public void SetPlayerCharacter(bool value)
+        {
+            isPlayerCharacter = value;
         }
 
         public void RecalculateStats()

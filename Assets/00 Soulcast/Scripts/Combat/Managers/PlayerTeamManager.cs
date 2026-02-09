@@ -94,12 +94,21 @@ namespace Soulcast.Combat.Managers
                 return;
             }
             
-            var firstMonster = allMonsters[0];
-            activeTeamMonsterIds.Add(firstMonster.InstanceId);
+            var playerMonster = Soulcast.Inventory.InventoryManager.Instance.GetPlayerMonster();
+            
+            if (playerMonster != null)
+            {
+                activeTeamMonsterIds.Add(playerMonster.InstanceId);
+                Debug.Log($"[PlayerTeamManager] Automatisch player monster '{playerMonster.MonsterName}' toegevoegd aan team");
+            }
+            else
+            {
+                var firstMonster = allMonsters[0];
+                activeTeamMonsterIds.Add(firstMonster.InstanceId);
+                Debug.Log($"[PlayerTeamManager] Automatisch {firstMonster.MonsterName} toegevoegd aan team (minimum team vereiste)");
+            }
             
             OnTeamChanged?.Invoke(GetActiveTeamInternal());
-            
-            Debug.Log($"[PlayerTeamManager] Automatisch {firstMonster.MonsterName} toegevoegd aan team (minimum team vereiste)");
         }
         
         private List<MonsterInstance> GetActiveTeamInternal()

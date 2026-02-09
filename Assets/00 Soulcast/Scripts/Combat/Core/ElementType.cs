@@ -35,19 +35,5 @@ namespace Soulcast.Combat
                 _ => 1f
             };
         }
-
-        public static Color GetElementColor(this ElementType element)
-        {
-            return element switch
-            {
-                ElementType.Fire => new Color(1f, 0.3f, 0f),
-                ElementType.Water => new Color(0f, 0.5f, 1f),
-                ElementType.Earth => new Color(0.6f, 0.4f, 0.2f),
-                ElementType.Wind => new Color(0.5f, 1f, 0.5f),
-                ElementType.Light => new Color(1f, 1f, 0.8f),
-                ElementType.Dark => new Color(0.3f, 0f, 0.5f),
-                _ => Color.white
-            };
-        }
     }
 }

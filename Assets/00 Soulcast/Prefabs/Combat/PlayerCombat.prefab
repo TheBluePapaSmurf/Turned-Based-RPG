@@ -49,7 +49,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8606755148461151098, guid: bf3896d80b06b09488a4c98cd6d5d851, type: 3}
       propertyPath: m_Name
-      value: PlayerCharacter Variant
+      value: PlayerCombat
       objectReference: {fileID: 0}
     - target: {fileID: 8606755148461151098, guid: bf3896d80b06b09488a4c98cd6d5d851, type: 3}
       propertyPath: m_TagString
@@ -218,32 +218,18 @@ PrefabInstance:
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 8606755148461151098, guid: bf3896d80b06b09488a4c98cd6d5d851, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 511608781399295243}
-    - targetCorrespondingSourceObject: {fileID: 8606755148461151098, guid: bf3896d80b06b09488a4c98cd6d5d851, type: 3}
-      insertIndex: -1
       addedObject: {fileID: 1427222810790742767}
     - targetCorrespondingSourceObject: {fileID: 8606755148461151098, guid: bf3896d80b06b09488a4c98cd6d5d851, type: 3}
       insertIndex: -1
       addedObject: {fileID: 5485353962943390904}
     - targetCorrespondingSourceObject: {fileID: 8606755148461151098, guid: bf3896d80b06b09488a4c98cd6d5d851, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 8505092980416298825}
+      addedObject: {fileID: 6780401613657425443}
   m_SourcePrefab: {fileID: 100100000, guid: bf3896d80b06b09488a4c98cd6d5d851, type: 3}
---- !u!4 &7212796520079576463 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 7226709226680909706, guid: bf3896d80b06b09488a4c98cd6d5d851, type: 3}
-  m_PrefabInstance: {fileID: 23483339010617861}
-  m_PrefabAsset: {fileID: 0}
---- !u!1 &8584489587401073023 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 8606755148461151098, guid: bf3896d80b06b09488a4c98cd6d5d851, type: 3}
-  m_PrefabInstance: {fileID: 23483339010617861}
-  m_PrefabAsset: {fileID: 0}
---- !u!114 &511608781399295243
+--- !u!114 &7338506412734536221 stripped
 MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
+  m_CorrespondingSourceObject: {fileID: 7315237000912168984, guid: bf3896d80b06b09488a4c98cd6d5d851, type: 3}
+  m_PrefabInstance: {fileID: 23483339010617861}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 8584489587401073023}
   m_Enabled: 1
@@ -251,17 +237,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e38e8b71b36509547b45eb1cbadd0489, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Soulcast.CharacterCustomization.CharacterCustomizer
-  customizationData: {fileID: 11400000, guid: 19d0dc50d8c170f49b6f4365a84f73bb, type: 2}
-  headPartsContainer: {fileID: 7212796520079576463}
-  headPartRotation: {x: 90, y: 270, z: 0}
-  currentAppearance:
-    gender: 0
-    bodyIndex: 0
-    headIndex: 0
-    hairIndex: 0
-    eyeIndex: 0
-    mouthIndex: 0
-    eyebrowIndex: 0
+--- !u!1 &8584489587401073023 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8606755148461151098, guid: bf3896d80b06b09488a4c98cd6d5d851, type: 3}
+  m_PrefabInstance: {fileID: 23483339010617861}
+  m_PrefabAsset: {fileID: 0}
 --- !u!143 &1427222810790742767
 CharacterController:
   m_ObjectHideFlags: 0
@@ -314,7 +294,7 @@ MonoBehaviour:
   m_ActionEvents:
   - m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 8505092980416298825}
+      - m_Target: {fileID: 0}
         m_TargetAssemblyTypeName: Soulcast.Player.PlayerMovementController, Assembly-CSharp
         m_MethodName: OnMove
         m_Mode: 0
@@ -341,7 +321,7 @@ MonoBehaviour:
   m_DefaultActionMap: Player
   m_SplitScreenIndex: -1
   m_Camera: {fileID: 0}
---- !u!114 &8505092980416298825
+--- !u!114 &6780401613657425443
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -350,14 +330,10 @@ MonoBehaviour:
   m_GameObject: {fileID: 8584489587401073023}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 48b02f344ee1bb44a9f78c527b8c2425, type: 3}
+  m_Script: {fileID: 11500000, guid: 7c89628f77697964bae7299d3ace3246, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Soulcast.Player.PlayerMovementController
-  walkSpeed: 3
-  runSpeed: 6
-  rotationSpeed: 10
-  gravityMultiplier: 2
-  animationSpeedSmoothTime: 0.1
+  m_EditorClassIdentifier: Assembly-CSharp::Soulcast.Combat.Player.PlayerCombatAppearanceLoader
+  characterCustomizer: {fileID: 7338506412734536221}
 --- !u!4 &8964955333116361669 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 8951615198464756160, guid: bf3896d80b06b09488a4c98cd6d5d851, type: 3}

@@ -1,4 +1,8 @@
 using Soulcast.SaveSystem;
+using Soulcast.Combat;
+using Soulcast.Combat.Data;
+using Soulcast.Combat.Monsters;
+using Soulcast.Inventory;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -10,8 +14,16 @@ namespace Soulcast.CharacterCustomization
         [Header("Character Reference")]
         [SerializeField] private CharacterCustomizer characterCustomizer;
 
+        [Header("Player Combat Prefab")]
+        [SerializeField] private GameObject playerCombatPrefab;
+
         [Header("Name Input Panel")]
         [SerializeField] private CharacterNameInputPanel nameInputPanel;
+        
+        [Header("Player Monster Selection")]
+        [SerializeField] private PlayerMonsterSelectionPanel monsterSelectionPanel;
+        [SerializeField] private GameObject appearancePanel;
+        [SerializeField] private GameObject monsterPanel;
 
         [Header("Gender Selection")]
         [SerializeField] private Button maleButton;
@@ -45,13 +57,21 @@ namespace Soulcast.CharacterCustomization
 
         [Header("Other Buttons")]
         [SerializeField] private Button randomizeButton;
-        [SerializeField] private Button confirmButton;
+        [SerializeField] private Button confirmAppearanceButton;
+        [SerializeField] private Button confirmMonsterButton;
+        [SerializeField] private Button backButton;
+        
+        private CharacterAppearanceData savedAppearance;
+        private string savedPlayerName;
+        private enum CreationStep { Appearance, MonsterSelection, NameInput, Complete }
+        private CreationStep currentStep = CreationStep.Appearance;
 
         private void OnEnable()
         {
             SetupButtonListeners();
             SetupNamePanelListeners();
             UpdateAllLabels();
+            ShowStep(CreationStep.Appearance);
         }
 
         private void OnDisable()
@@ -81,7 +101,9 @@ namespace Soulcast.CharacterCustomization
             if (mouthNextButton != null) mouthNextButton.onClick.AddListener(() => OnMouthChanged(1));
 
             if (randomizeButton != null) randomizeButton.onClick.AddListener(OnRandomizeButtonClicked);
-            if (confirmButton != null) confirmButton.onClick.AddListener(OnConfirmButtonClicked);
+            if (confirmAppearanceButton != null) confirmAppearanceButton.onClick.AddListener(OnConfirmAppearanceClicked);
+            if (confirmMonsterButton != null) confirmMonsterButton.onClick.AddListener(OnConfirmMonsterClicked);
+            if (backButton != null) backButton.onClick.AddListener(OnBackButtonClicked);
         }
 
         private void RemoveButtonListeners()
@@ -105,7 +127,9 @@ namespace Soulcast.CharacterCustomization
             if (mouthNextButton != null) mouthNextButton.onClick.RemoveAllListeners();
 
             if (randomizeButton != null) randomizeButton.onClick.RemoveListener(OnRandomizeButtonClicked);
-            if (confirmButton != null) confirmButton.onClick.RemoveListener(OnConfirmButtonClicked);
+            if (confirmAppearanceButton != null) confirmAppearanceButton.onClick.RemoveListener(OnConfirmAppearanceClicked);
+            if (confirmMonsterButton != null) confirmMonsterButton.onClick.RemoveListener(OnConfirmMonsterClicked);
+            if (backButton != null) backButton.onClick.RemoveListener(OnBackButtonClicked);
         }
 
         private void SetupNamePanelListeners()
@@ -174,29 +198,79 @@ namespace Soulcast.CharacterCustomization
             UpdateAllLabels();
         }
 
-        private void OnConfirmButtonClicked()
+        private void OnConfirmAppearanceClicked()
         {
+            savedAppearance = characterCustomizer.GetCurrentAppearance();
+            ShowStep(CreationStep.MonsterSelection);
+        }
+        
+        private void OnConfirmMonsterClicked()
+        {
+            if (monsterSelectionPanel == null)
+            {
+                Debug.LogError("Monster selection panel is not assigned!");
+                return;
+            }
+
+            if (!monsterSelectionPanel.HasValidSelection())
+            {
+                Debug.LogWarning("⚠️ Selecteer eerst een element voordat je doorgaat!");
+                return;
+            }
+
+            ShowStep(CreationStep.NameInput);
+        }
+        
+        private void OnBackButtonClicked()
+        {
+            if (currentStep == CreationStep.MonsterSelection)
+            {
+                ShowStep(CreationStep.Appearance);
+            }
+            else if (currentStep == CreationStep.NameInput)
+            {
+                ShowStep(CreationStep.MonsterSelection);
+            }
+        }
+
+        private void ShowStep(CreationStep step)
+        {
+            currentStep = step;
+            
+            if (appearancePanel != null) appearancePanel.SetActive(step == CreationStep.Appearance);
+            if (monsterPanel != null) monsterPanel.SetActive(step == CreationStep.MonsterSelection);
+            
             if (nameInputPanel != null)
             {
-                nameInputPanel.ShowPanel();
+                if (step == CreationStep.NameInput)
+                {
+                    nameInputPanel.ShowPanel();
+                }
+                else
+                {
+                    nameInputPanel.HidePanel();
+                }
             }
-            else
+            
+            if (backButton != null)
             {
-                Debug.LogWarning("Name Input Panel is not assigned!");
+                bool showBackButton = step == CreationStep.MonsterSelection || step == CreationStep.NameInput;
+                backButton.gameObject.SetActive(showBackButton);
             }
         }
 
         private void OnNameConfirmed(string playerName)
         {
-            CharacterAppearanceData finalAppearance = characterCustomizer.GetCurrentAppearance();
-            Debug.Log($"Character creation confirmed: Name={playerName}, Gender={finalAppearance.gender}, Body={finalAppearance.bodyIndex}");
+            savedPlayerName = playerName;
+            Debug.Log($"Character creation confirmed: Name={playerName}, Gender={savedAppearance.gender}");
 
-            FinalizeCharacterCreation(playerName, finalAppearance);
+            FinalizeCharacterCreation(playerName, savedAppearance);
         }
 
         private void OnNameCancelled()
         {
-            Debug.Log("Player cancelled name input, returning to character customization.");
+            Debug.Log("Player cancelled name input, returning to monster selection.");
+            ShowStep(CreationStep.MonsterSelection);
         }
 
         private void FinalizeCharacterCreation(string playerName, CharacterAppearanceData appearance)
@@ -206,14 +280,68 @@ namespace Soulcast.CharacterCustomization
             if (saveHandler != null)
             {
                 saveHandler.SaveCharacter(playerName, appearance);
-                Debug.Log($"Character '{playerName}' created and saved successfully!");
+                Debug.Log($"Character '{playerName}' saved successfully!");
+            }
 
-                SceneTransitionManager.Instance.LoadFirstLevel();
+            if (monsterSelectionPanel != null && monsterSelectionPanel.HasValidSelection())
+            {
+                CreatePlayerMonster(playerName, appearance);
             }
             else
             {
-                Debug.LogWarning("CharacterSaveHandler not found in scene. Character not saved.");
-                Debug.Log($"Character '{playerName}' created but not saved!");
+                Debug.LogWarning("Monster selectie niet compleet!");
+            }
+
+            SceneTransitionManager.Instance.LoadFirstLevel();
+        }
+
+        private void CreatePlayerMonster(string playerName, CharacterAppearanceData appearance)
+        {
+            ElementData selectedElement = monsterSelectionPanel.GetSelectedElement();
+            MonsterRole selectedRole = monsterSelectionPanel.GetSelectedRole();
+            int selectedStars = monsterSelectionPanel.GetSelectedStars();
+
+            MonsterData playerMonsterData = PlayerMonsterFactory.CreatePlayerMonsterData(
+                playerName,
+                appearance,
+                selectedElement,
+                selectedRole,
+                selectedStars
+            );
+
+            if (playerCombatPrefab != null)
+            {
+                PlayerMonsterFactory.AssignPlayerVisuals(
+                    playerMonsterData,
+                    portrait: null,
+                    modelPrefab: playerCombatPrefab,
+                    animator: null
+                );
+                Debug.Log($"[CharacterCustomizationUI] Assigned PlayerCombatPrefab to {playerName}");
+            }
+            else
+            {
+                Debug.LogWarning("[CharacterCustomizationUI] PlayerCombatPrefab is not assigned in Inspector!");
+            }
+
+            MonsterInstance playerInstance = new MonsterInstance(
+                playerMonsterData,
+                level: 1,
+                stars: selectedStars,
+                isEnemy: false,
+                chapterId: 0,
+                existingInstanceId: null,
+                isPlayerCharacter: true
+            );
+
+            if (InventoryManager.Instance != null)
+            {
+                InventoryManager.Instance.AddMonster(playerMonsterData, level: 1, stars: selectedStars);
+                Debug.Log($"[CharacterCustomizationUI] Player monster '{playerName}' added to inventory!");
+            }
+            else
+            {
+                Debug.LogError("[CharacterCustomizationUI] InventoryManager not found! Player monster not added.");
             }
         }
 

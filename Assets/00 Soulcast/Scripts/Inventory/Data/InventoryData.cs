@@ -52,6 +52,7 @@ namespace Soulcast.Inventory
         public bool isLocked;
         public string[] equippedRuneIds;
         public string uniqueInstanceId;
+        public bool isPlayerCharacter;
 
         public SerializableMonsterInstance(MonsterInstance monster)
         {
@@ -61,6 +62,7 @@ namespace Soulcast.Inventory
             currentExperience = monster.CurrentExperience;
             isLocked = monster.IsLocked;
             uniqueInstanceId = System.Guid.NewGuid().ToString();
+            isPlayerCharacter = monster.IsPlayerCharacter;
 
             equippedRuneIds = new string[6];
             for (int i = 0; i < 6; i++)
