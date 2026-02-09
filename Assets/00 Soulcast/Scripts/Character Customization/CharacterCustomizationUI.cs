@@ -16,13 +16,20 @@ namespace Soulcast.CharacterCustomization
 
         [Header("Player Combat Prefab")]
         [SerializeField] private GameObject playerCombatPrefab;
+        
+        [Header("Combat Style Skill Set")]
+        [SerializeField] private CombatStyleSkillSet combatStyleSkillSet;
 
         [Header("Name Input Panel")]
         [SerializeField] private CharacterNameInputPanel nameInputPanel;
         
+        [Header("Combat Style Selection")]
+        [SerializeField] private CombatStyleSelectionPanel combatStylePanel;
+        
         [Header("Player Monster Selection")]
         [SerializeField] private PlayerMonsterSelectionPanel monsterSelectionPanel;
         [SerializeField] private GameObject appearancePanel;
+        [SerializeField] private GameObject combatStylePanelObject;
         [SerializeField] private GameObject monsterPanel;
 
         [Header("Gender Selection")]
@@ -62,14 +69,16 @@ namespace Soulcast.CharacterCustomization
         [SerializeField] private Button backButton;
         
         private CharacterAppearanceData savedAppearance;
+        private CombatStyle savedCombatStyle;
         private string savedPlayerName;
-        private enum CreationStep { Appearance, MonsterSelection, NameInput, Complete }
+        private enum CreationStep { Appearance, CombatStyle, MonsterSelection, NameInput, Complete }
         private CreationStep currentStep = CreationStep.Appearance;
 
         private void OnEnable()
         {
             SetupButtonListeners();
             SetupNamePanelListeners();
+            SetupCombatStylePanelListeners();
             UpdateAllLabels();
             ShowStep(CreationStep.Appearance);
         }
@@ -78,6 +87,7 @@ namespace Soulcast.CharacterCustomization
         {
             RemoveButtonListeners();
             RemoveNamePanelListeners();
+            RemoveCombatStylePanelListeners();
         }
 
         private void SetupButtonListeners()
@@ -150,6 +160,24 @@ namespace Soulcast.CharacterCustomization
             }
         }
 
+        private void SetupCombatStylePanelListeners()
+        {
+            if (combatStylePanel != null)
+            {
+                combatStylePanel.OnStyleConfirmed += OnCombatStyleConfirmed;
+                combatStylePanel.OnStyleSelected += OnCombatStyleSelected;
+            }
+        }
+
+        private void RemoveCombatStylePanelListeners()
+        {
+            if (combatStylePanel != null)
+            {
+                combatStylePanel.OnStyleConfirmed -= OnCombatStyleConfirmed;
+                combatStylePanel.OnStyleSelected -= OnCombatStyleSelected;
+            }
+        }
+
         private void OnMaleButtonClicked()
         {
             characterCustomizer.SetGender(GenderType.Male);
@@ -203,6 +231,23 @@ namespace Soulcast.CharacterCustomization
             savedAppearance = characterCustomizer.GetCurrentAppearance();
             ShowStep(CreationStep.MonsterSelection);
         }
+
+        private void OnCombatStyleConfirmed(CombatStyle style)
+        {
+            savedCombatStyle = style;
+            savedAppearance = characterCustomizer.GetCurrentAppearance();
+            Debug.Log($"[CharacterCustomizationUI] Combat style confirmed: {style}");
+            Debug.Log($"[CharacterCustomizationUI] Weapon indices saved - Sword:{savedAppearance.swordIndex}, Shield:{savedAppearance.shieldIndex}, Spear:{savedAppearance.spearIndex}, Bow:{savedAppearance.bowIndex}, Wand:{savedAppearance.wandIndex}");
+            ShowStep(CreationStep.NameInput);
+        }
+
+        private void OnCombatStyleSelected(CombatStyle style)
+        {
+            if (characterCustomizer != null)
+            {
+                characterCustomizer.SetWeaponsByCombatStyle(style);
+            }
+        }
         
         private void OnConfirmMonsterClicked()
         {
@@ -218,7 +263,7 @@ namespace Soulcast.CharacterCustomization
                 return;
             }
 
-            ShowStep(CreationStep.NameInput);
+            ShowStep(CreationStep.CombatStyle);
         }
         
         private void OnBackButtonClicked()
@@ -227,9 +272,13 @@ namespace Soulcast.CharacterCustomization
             {
                 ShowStep(CreationStep.Appearance);
             }
-            else if (currentStep == CreationStep.NameInput)
+            else if (currentStep == CreationStep.CombatStyle)
             {
                 ShowStep(CreationStep.MonsterSelection);
+            }
+            else if (currentStep == CreationStep.NameInput)
+            {
+                ShowStep(CreationStep.CombatStyle);
             }
         }
 
@@ -238,7 +287,20 @@ namespace Soulcast.CharacterCustomization
             currentStep = step;
             
             if (appearancePanel != null) appearancePanel.SetActive(step == CreationStep.Appearance);
+            if (combatStylePanelObject != null) combatStylePanelObject.SetActive(step == CreationStep.CombatStyle);
             if (monsterPanel != null) monsterPanel.SetActive(step == CreationStep.MonsterSelection);
+            
+            if (combatStylePanel != null)
+            {
+                if (step == CreationStep.CombatStyle)
+                {
+                    combatStylePanel.ShowPanel();
+                }
+                else
+                {
+                    combatStylePanel.HidePanel();
+                }
+            }
             
             if (nameInputPanel != null)
             {
@@ -254,7 +316,7 @@ namespace Soulcast.CharacterCustomization
             
             if (backButton != null)
             {
-                bool showBackButton = step == CreationStep.MonsterSelection || step == CreationStep.NameInput;
+                bool showBackButton = step == CreationStep.CombatStyle || step == CreationStep.MonsterSelection || step == CreationStep.NameInput;
                 backButton.gameObject.SetActive(showBackButton);
             }
         }
@@ -262,9 +324,9 @@ namespace Soulcast.CharacterCustomization
         private void OnNameConfirmed(string playerName)
         {
             savedPlayerName = playerName;
-            Debug.Log($"Character creation confirmed: Name={playerName}, Gender={savedAppearance.gender}");
+            Debug.Log($"Character creation confirmed: Name={playerName}, Gender={savedAppearance.gender}, CombatStyle={savedCombatStyle}");
 
-            FinalizeCharacterCreation(playerName, savedAppearance);
+            FinalizeCharacterCreation(playerName, savedAppearance, savedCombatStyle);
         }
 
         private void OnNameCancelled()
@@ -273,19 +335,19 @@ namespace Soulcast.CharacterCustomization
             ShowStep(CreationStep.MonsterSelection);
         }
 
-        private void FinalizeCharacterCreation(string playerName, CharacterAppearanceData appearance)
+        private void FinalizeCharacterCreation(string playerName, CharacterAppearanceData appearance, CombatStyle combatStyle)
         {
             CharacterSaveHandler saveHandler = FindFirstObjectByType<CharacterSaveHandler>();
 
             if (saveHandler != null)
             {
-                saveHandler.SaveCharacter(playerName, appearance);
+                saveHandler.SaveCharacter(playerName, appearance, combatStyle);
                 Debug.Log($"Character '{playerName}' saved successfully!");
             }
 
             if (monsterSelectionPanel != null && monsterSelectionPanel.HasValidSelection())
             {
-                CreatePlayerMonster(playerName, appearance);
+                CreatePlayerMonster(playerName, appearance, combatStyle);
             }
             else
             {
@@ -295,7 +357,7 @@ namespace Soulcast.CharacterCustomization
             SceneTransitionManager.Instance.LoadFirstLevel();
         }
 
-        private void CreatePlayerMonster(string playerName, CharacterAppearanceData appearance)
+        private void CreatePlayerMonster(string playerName, CharacterAppearanceData appearance, CombatStyle combatStyle)
         {
             ElementData selectedElement = monsterSelectionPanel.GetSelectedElement();
             MonsterRole selectedRole = monsterSelectionPanel.GetSelectedRole();
@@ -323,6 +385,15 @@ namespace Soulcast.CharacterCustomization
             {
                 Debug.LogWarning("[CharacterCustomizationUI] PlayerCombatPrefab is not assigned in Inspector!");
             }
+            
+            if (combatStyleSkillSet != null)
+            {
+                PlayerMonsterFactory.AssignSkillsByCombatStyle(playerMonsterData, combatStyle, combatStyleSkillSet);
+            }
+            else
+            {
+                Debug.LogWarning("[CharacterCustomizationUI] CombatStyleSkillSet is not assigned in Inspector!");
+            }
 
             MonsterInstance playerInstance = new MonsterInstance(
                 playerMonsterData,
@@ -336,7 +407,7 @@ namespace Soulcast.CharacterCustomization
 
             if (InventoryManager.Instance != null)
             {
-                InventoryManager.Instance.AddMonster(playerMonsterData, level: 1, stars: selectedStars);
+                InventoryManager.Instance.AddMonster(playerMonsterData, level: 1, stars: selectedStars, isPlayerCharacter: true);
                 Debug.Log($"[CharacterCustomizationUI] Player monster '{playerName}' added to inventory!");
             }
             else

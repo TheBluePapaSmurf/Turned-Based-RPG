@@ -12,6 +12,7 @@ namespace Soulcast.Combat.Editor
         private SerializedProperty skillNameProp;
         private SerializedProperty skillTypeProp;
         private SerializedProperty descriptionProp;
+        private SerializedProperty allowedCombatStylesProp;
         private SerializedProperty targetTypeProp;
         private SerializedProperty numberOfTargetsProp;
         private SerializedProperty rangeTypeProp;
@@ -47,6 +48,7 @@ namespace Soulcast.Combat.Editor
             skillNameProp = serializedObject.FindProperty("skillName");
             skillTypeProp = serializedObject.FindProperty("skillType");
             descriptionProp = serializedObject.FindProperty("description");
+            allowedCombatStylesProp = serializedObject.FindProperty("allowedCombatStyles");
             targetTypeProp = serializedObject.FindProperty("targetType");
             numberOfTargetsProp = serializedObject.FindProperty("numberOfTargets");
             rangeTypeProp = serializedObject.FindProperty("rangeType");
@@ -90,6 +92,16 @@ namespace Soulcast.Combat.Editor
             EditorGUILayout.PropertyField(skillNameProp);
             EditorGUILayout.PropertyField(skillTypeProp);
             EditorGUILayout.PropertyField(descriptionProp);
+
+            EditorGUILayout.Space(10);
+            EditorGUILayout.LabelField("Combat Style Compatibility", EditorStyles.boldLabel);
+            EditorGUILayout.PropertyField(allowedCombatStylesProp, new GUIContent("Allowed Combat Styles"));
+            
+            string compatibilityInfo = skillData.GetCompatibilityDescription();
+            MessageType messageType = skillData.AllowedCombatStyles == CombatStyleFilter.None 
+                ? MessageType.Warning 
+                : MessageType.Info;
+            EditorGUILayout.HelpBox(compatibilityInfo, messageType);
 
             EditorGUILayout.Space(10);
             EditorGUILayout.LabelField("Targeting", EditorStyles.boldLabel);

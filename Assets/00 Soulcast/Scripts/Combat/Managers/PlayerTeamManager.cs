@@ -47,6 +47,7 @@ namespace Soulcast.Combat.Managers
         {
             SaveManager.OnBeforeSave += () => SaveState(SaveManager.Instance.GetCurrentSaveData());
             SaveManager.OnAfterLoad += () => LoadState(SaveManager.Instance.GetCurrentSaveData());
+            Soulcast.Inventory.InventoryManager.OnPlayerMonsterCreated += OnPlayerMonsterCreated;
         }
         
         public void SetActiveTeam(List<MonsterInstance> team)
@@ -213,6 +214,27 @@ namespace Soulcast.Combat.Managers
             }
         }
         
+        private void OnPlayerMonsterCreated(MonsterInstance playerMonster)
+        {
+            if (playerMonster == null)
+            {
+                Debug.LogWarning("[PlayerTeamManager] OnPlayerMonsterCreated called with null monster");
+                return;
+            }
+            
+            if (!activeTeamMonsterIds.Contains(playerMonster.InstanceId))
+            {
+                activeTeamMonsterIds.Insert(0, playerMonster.InstanceId);
+                Debug.Log($"[PlayerTeamManager] Player monster '{playerMonster.MonsterName}' (ID: {playerMonster.InstanceId}) automatically added to active team");
+                
+                OnTeamChanged?.Invoke(GetActiveTeamInternal());
+            }
+            else
+            {
+                Debug.Log($"[PlayerTeamManager] Player monster '{playerMonster.MonsterName}' already in team");
+            }
+        }
+        
         private void OnDestroy()
         {
             if (instance == this)
@@ -221,6 +243,7 @@ namespace Soulcast.Combat.Managers
             }
             
             Soulcast.Inventory.InventoryManager.OnInventoryLoaded -= RefreshTeamFromInventory;
+            Soulcast.Inventory.InventoryManager.OnPlayerMonsterCreated -= OnPlayerMonsterCreated;
         }
     }
     

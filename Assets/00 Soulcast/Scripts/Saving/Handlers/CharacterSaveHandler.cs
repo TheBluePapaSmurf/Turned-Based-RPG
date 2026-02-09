@@ -1,5 +1,6 @@
 using UnityEngine;
 using Soulcast.CharacterCustomization;
+using Soulcast.Combat;
 
 namespace Soulcast.SaveSystem
 {
@@ -29,7 +30,7 @@ namespace Soulcast.SaveSystem
             SaveManager.OnAfterLoad -= OnSaveLoaded;
         }
 
-        public void SaveCharacter(string playerName, CharacterAppearanceData appearance)
+        public void SaveCharacter(string playerName, CharacterAppearanceData appearance, CombatStyle combatStyle)
         {
             SaveData saveData = SaveManager.Instance.GetCurrentSaveData();
             
@@ -40,10 +41,11 @@ namespace Soulcast.SaveSystem
             }
             
             saveData.playerCharacter = new PlayerCharacterData(playerName, appearance);
+            saveData.playerCharacter.combatStyle = (int)combatStyle;
 
             SaveManager.Instance.SaveGame();
 
-            Debug.Log($"Character saved: {playerName}");
+            Debug.Log($"Character saved: {playerName}, Combat Style: {combatStyle}");
         }
 
         public void LoadCharacter()

@@ -33,14 +33,61 @@ namespace Soulcast.Combat.Data
             return playerMonster;
         }
 
-        public static void AssignPlayerSkills(MonsterData playerMonster, SkillData passive, SkillData basic, SkillData normal, SkillData special)
+        public static void AssignPlayerSkills(MonsterData playerMonster, SkillData passive, SkillData basic, SkillData normal, SkillData special, CombatStyle combatStyle)
         {
-            if (passive != null) SetPrivateField(playerMonster, "passiveSkill", passive);
-            if (basic != null) SetPrivateField(playerMonster, "basicSkill", basic);
-            if (normal != null) SetPrivateField(playerMonster, "normalSkill", normal);
-            if (special != null) SetPrivateField(playerMonster, "specialSkill", special);
+            if (passive != null)
+            {
+                if (passive.IsCompatibleWithCombatStyle(combatStyle))
+                    SetPrivateField(playerMonster, "passiveSkill", passive);
+                else
+                    Debug.LogWarning($"[PlayerMonsterFactory] Passive skill '{passive.SkillName}' is not compatible with {combatStyle}");
+            }
 
-            Debug.Log($"[PlayerMonsterFactory] Assigned skills to {playerMonster.MonsterName}");
+            if (basic != null)
+            {
+                if (basic.IsCompatibleWithCombatStyle(combatStyle))
+                    SetPrivateField(playerMonster, "basicSkill", basic);
+                else
+                    Debug.LogWarning($"[PlayerMonsterFactory] Basic skill '{basic.SkillName}' is not compatible with {combatStyle}");
+            }
+
+            if (normal != null)
+            {
+                if (normal.IsCompatibleWithCombatStyle(combatStyle))
+                    SetPrivateField(playerMonster, "normalSkill", normal);
+                else
+                    Debug.LogWarning($"[PlayerMonsterFactory] Normal skill '{normal.SkillName}' is not compatible with {combatStyle}");
+            }
+
+            if (special != null)
+            {
+                if (special.IsCompatibleWithCombatStyle(combatStyle))
+                    SetPrivateField(playerMonster, "specialSkill", special);
+                else
+                    Debug.LogWarning($"[PlayerMonsterFactory] Special skill '{special.SkillName}' is not compatible with {combatStyle}");
+            }
+
+            Debug.Log($"[PlayerMonsterFactory] Assigned validated skills to {playerMonster.MonsterName}");
+        }
+        
+        public static void AssignSkillsByCombatStyle(MonsterData playerMonster, CombatStyle combatStyle, CombatStyleSkillSet skillSet)
+        {
+            if (skillSet == null)
+            {
+                Debug.LogWarning("[PlayerMonsterFactory] CombatStyleSkillSet is null, cannot assign skills");
+                return;
+            }
+            
+            SkillSet skills = skillSet.GetSkillSetForCombatStyle(combatStyle);
+            if (skills != null)
+            {
+                AssignPlayerSkills(playerMonster, skills.passiveSkill, skills.basicSkill, skills.normalSkill, skills.specialSkill, combatStyle);
+                Debug.Log($"[PlayerMonsterFactory] Assigned {combatStyle} skill set to {playerMonster.MonsterName}");
+            }
+            else
+            {
+                Debug.LogWarning($"[PlayerMonsterFactory] No skill set found for combat style: {combatStyle}");
+            }
         }
 
         public static void AssignPlayerVisuals(MonsterData playerMonster, Sprite portrait, GameObject modelPrefab, RuntimeAnimatorController animator)

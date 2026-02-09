@@ -66,6 +66,19 @@ namespace Soulcast.Combat.Data
         WhenCriticalHP
     }
 
+    [Flags]
+    public enum CombatStyleFilter
+    {
+        None = 0,
+        Knight = 1 << 0,
+        Berserker = 1 << 1,
+        Assassin = 1 << 2,
+        Ranger = 1 << 3,
+        Wizard = 1 << 4,
+        Lancer = 1 << 5,
+        All = Knight | Berserker | Assassin | Ranger | Wizard | Lancer
+    }
+
     [Serializable]
     public class SkillEffect
     {
@@ -117,6 +130,10 @@ namespace Soulcast.Combat.Data
         [SerializeField] private string skillName;
         [SerializeField] private SkillType skillType;
         [SerializeField] [TextArea(3, 5)] private string description;
+
+        [Header("Combat Style Compatibility")]
+        [Tooltip("Welke combat styles kunnen deze skill gebruiken (selecteer meerdere voor universal skills)")]
+        [SerializeField] private CombatStyleFilter allowedCombatStyles = CombatStyleFilter.All;
 
         [Header("Targeting")]
         [SerializeField] private TargetType targetType;
@@ -174,6 +191,7 @@ namespace Soulcast.Combat.Data
         public string SkillName => skillName;
         public SkillType SkillType => skillType;
         public string Description => description;
+        public CombatStyleFilter AllowedCombatStyles => allowedCombatStyles;
         public TargetType TargetType => targetType;
         public int NumberOfTargets => numberOfTargets;
         public SkillRangeType RangeType => rangeType;
@@ -226,6 +244,26 @@ namespace Soulcast.Combat.Data
                 return false;
 
             return currentEnergy >= energyCost;
+        }
+
+        public bool IsCompatibleWithCombatStyle(CombatStyle combatStyle)
+        {
+            CombatStyleFilter styleFlag = ConvertCombatStyleToFilter(combatStyle);
+            return (allowedCombatStyles & styleFlag) != 0;
+        }
+
+        private CombatStyleFilter ConvertCombatStyleToFilter(CombatStyle combatStyle)
+        {
+            return combatStyle switch
+            {
+                CombatStyle.Knight => CombatStyleFilter.Knight,
+                CombatStyle.Berserker => CombatStyleFilter.Berserker,
+                CombatStyle.Assassin => CombatStyleFilter.Assassin,
+                CombatStyle.Ranger => CombatStyleFilter.Ranger,
+                CombatStyle.Wizard => CombatStyleFilter.Wizard,
+                CombatStyle.Lancer => CombatStyleFilter.Lancer,
+                _ => CombatStyleFilter.None
+            };
         }
 
         private void OnValidate()

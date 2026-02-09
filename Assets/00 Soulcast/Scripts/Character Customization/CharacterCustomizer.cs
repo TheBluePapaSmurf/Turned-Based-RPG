@@ -1,5 +1,6 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using UnityEngine;
+using Soulcast.Combat;
 
 namespace Soulcast.CharacterCustomization
 {
@@ -8,6 +9,8 @@ namespace Soulcast.CharacterCustomization
         [Header("References")]
         [SerializeField] private CharacterCustomizationData customizationData;
         [SerializeField] private Transform headPartsContainer;
+        [SerializeField] private Transform rightHandContainer;
+        [SerializeField] private Transform leftHandContainer;
 
         [Header("Head Parts Rotation")]
         [SerializeField] private Vector3 headPartRotation = new Vector3(90f, 270f, 0f);
@@ -25,6 +28,11 @@ namespace Soulcast.CharacterCustomization
         private GameObject currentEyeInstance;
         private GameObject currentMouthInstance;
         private GameObject currentEyebrowInstance;
+        private GameObject currentSwordInstance;
+        private GameObject currentShieldInstance;
+        private GameObject currentSpearInstance;
+        private GameObject currentBowInstance;
+        private GameObject currentWandInstance;
 
         private void Awake()
         {
@@ -142,6 +150,11 @@ namespace Soulcast.CharacterCustomization
             SetEyes(currentAppearance.eyeIndex);
             SetMouth(currentAppearance.mouthIndex);
             SetEyebrows(currentAppearance.eyebrowIndex);
+            SetSword(currentAppearance.swordIndex);
+            SetShield(currentAppearance.shieldIndex);
+            SetSpear(currentAppearance.spearIndex);
+            SetBow(currentAppearance.bowIndex);
+            SetWand(currentAppearance.wandIndex);
         }
 
         public void SetGender(GenderType gender)
@@ -253,6 +266,171 @@ namespace Soulcast.CharacterCustomization
             if (eyebrowPrefab != null)
             {
                 InstantiateHeadPart(eyebrowPrefab, out currentEyebrowInstance);
+            }
+        }
+
+        public void SetSword(int swordIndex)
+        {
+            if (customizationData == null) return;
+
+            currentAppearance.swordIndex = swordIndex;
+
+            SafeDestroy(currentSwordInstance);
+            currentSwordInstance = null;
+
+            if (swordIndex == 0) return;
+
+            GameObject swordPrefab = customizationData.GetSwordPrefab(swordIndex);
+            if (swordPrefab != null && rightHandContainer != null)
+            {
+                currentSwordInstance = Instantiate(swordPrefab, rightHandContainer);
+                currentSwordInstance.transform.localPosition = Vector3.zero;
+                currentSwordInstance.transform.localRotation = Quaternion.identity;
+                currentSwordInstance.transform.localScale = Vector3.one;
+            }
+        }
+
+        public void SetShield(int shieldIndex)
+        {
+            if (customizationData == null) return;
+
+            currentAppearance.shieldIndex = shieldIndex;
+
+            SafeDestroy(currentShieldInstance);
+            currentShieldInstance = null;
+
+            if (shieldIndex == 0) return;
+
+            GameObject weaponPrefab = currentAppearance.offhandWeaponType == OffhandWeaponType.Sword 
+                ? customizationData.GetSwordPrefab(shieldIndex) 
+                : customizationData.GetShieldPrefab(shieldIndex);
+                
+            if (weaponPrefab != null && leftHandContainer != null)
+            {
+                currentShieldInstance = Instantiate(weaponPrefab, leftHandContainer);
+                currentShieldInstance.transform.localPosition = Vector3.zero;
+                currentShieldInstance.transform.localRotation = Quaternion.identity;
+                currentShieldInstance.transform.localScale = Vector3.one;
+            }
+        }
+
+        public void SetSpear(int spearIndex)
+        {
+            if (customizationData == null) return;
+
+            currentAppearance.spearIndex = spearIndex;
+
+            SafeDestroy(currentSpearInstance);
+            currentSpearInstance = null;
+
+            if (spearIndex == 0) return;
+
+            GameObject spearPrefab = customizationData.GetSpearPrefab(spearIndex);
+            if (spearPrefab != null && rightHandContainer != null)
+            {
+                currentSpearInstance = Instantiate(spearPrefab, rightHandContainer);
+                currentSpearInstance.transform.localPosition = Vector3.zero;
+                currentSpearInstance.transform.localRotation = Quaternion.identity;
+                currentSpearInstance.transform.localScale = Vector3.one;
+            }
+        }
+
+        public void SetBow(int bowIndex)
+        {
+            if (customizationData == null) return;
+
+            currentAppearance.bowIndex = bowIndex;
+
+            SafeDestroy(currentBowInstance);
+            currentBowInstance = null;
+
+            if (bowIndex == 0) return;
+
+            GameObject bowPrefab = customizationData.GetBowPrefab(bowIndex);
+            if (bowPrefab != null && leftHandContainer != null)
+            {
+                currentBowInstance = Instantiate(bowPrefab, leftHandContainer);
+                currentBowInstance.transform.localPosition = Vector3.zero;
+                currentBowInstance.transform.localRotation = Quaternion.identity;
+                currentBowInstance.transform.localScale = Vector3.one;
+            }
+        }
+
+        public void SetWand(int wandIndex)
+        {
+            if (customizationData == null) return;
+
+            currentAppearance.wandIndex = wandIndex;
+
+            SafeDestroy(currentWandInstance);
+            currentWandInstance = null;
+
+            if (wandIndex == 0) return;
+
+            GameObject wandPrefab = customizationData.GetWandPrefab(wandIndex);
+            if (wandPrefab != null && rightHandContainer != null)
+            {
+                currentWandInstance = Instantiate(wandPrefab, rightHandContainer);
+                currentWandInstance.transform.localPosition = Vector3.zero;
+                currentWandInstance.transform.localRotation = Quaternion.identity;
+                currentWandInstance.transform.localScale = Vector3.one;
+            }
+        }
+
+        public void SetWeaponsByCombatStyle(CombatStyle combatStyle)
+        {
+            SetSword(0);
+            SetShield(0);
+            SetSpear(0);
+            SetBow(0);
+            SetWand(0);
+            currentAppearance.offhandWeaponType = OffhandWeaponType.None;
+
+            switch (combatStyle)
+            {
+                case CombatStyle.Knight:
+                    SetSword(1);
+                    currentAppearance.offhandWeaponType = OffhandWeaponType.Shield;
+                    SetShield(1);
+                    break;
+                case CombatStyle.Berserker:
+                    SetSword(1);
+                    break;
+                case CombatStyle.Assassin:
+                    SetSword(1);
+                    SetOffhandSword(1);
+                    break;
+                case CombatStyle.Ranger:
+                    SetBow(1);
+                    break;
+                case CombatStyle.Wizard:
+                    SetWand(1);
+                    break;
+                case CombatStyle.Lancer:
+                    SetSpear(1);
+                    break;
+            }
+        }
+
+        private void SetOffhandSword(int swordIndex)
+        {
+            if (customizationData == null) return;
+
+            currentAppearance.shieldIndex = swordIndex;
+            currentAppearance.offhandWeaponType = OffhandWeaponType.Sword;
+
+            SafeDestroy(currentShieldInstance);
+            currentShieldInstance = null;
+
+            if (swordIndex == 0) return;
+
+            GameObject swordPrefab = customizationData.GetSwordPrefab(swordIndex);
+            if (swordPrefab != null && leftHandContainer != null)
+            {
+                currentShieldInstance = Instantiate(swordPrefab, leftHandContainer);
+                currentShieldInstance.transform.localPosition = Vector3.zero;
+                currentShieldInstance.transform.localRotation = Quaternion.identity;
+                currentShieldInstance.transform.localScale = Vector3.one;
             }
         }
 

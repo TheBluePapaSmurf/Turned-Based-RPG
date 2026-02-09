@@ -48,6 +48,7 @@ namespace Soulcast.Inventory
         public static event Action<CurrencyType, int> OnCurrencyChanged;
         public static event Action<SoulStoneData, int> OnSoulStoneChanged;
         public static event Action<MonsterInstance> OnMonsterAdded;
+        public static event Action<MonsterInstance> OnPlayerMonsterCreated;
         public static event Action<string> OnMonsterRemoved;
         public static event Action<string> OnSkillCollected;
         public static event Action<string, int> OnRuneAdded;
@@ -260,7 +261,7 @@ namespace Soulcast.Inventory
             return GetCurrency(currencyType) >= amount;
         }
 
-        public MonsterInstance AddMonster(MonsterData monsterData, int level = 1, int stars = -1)
+        public MonsterInstance AddMonster(MonsterData monsterData, int level = 1, int stars = -1, bool isPlayerCharacter = false)
         {
             if (monsterData == null)
             {
@@ -275,7 +276,7 @@ namespace Soulcast.Inventory
                 return null;
             }
 
-            var instance = new MonsterInstance(monsterData, level, stars);
+            var instance = new MonsterInstance(monsterData, level, stars, isPlayerCharacter: isPlayerCharacter);
             var serializedMonster = new SerializableMonsterInstance(instance);
             serializedMonster.uniqueInstanceId = instance.InstanceId;
 
@@ -283,6 +284,13 @@ namespace Soulcast.Inventory
             monsterInstances[instance.InstanceId] = instance;
 
             OnMonsterAdded?.Invoke(instance);
+            
+            if (instance.IsPlayerCharacter)
+            {
+                OnPlayerMonsterCreated?.Invoke(instance);
+                Debug.Log($"[InventoryManager] Player monster created: {monsterData.MonsterName} with InstanceId: {instance.InstanceId}");
+            }
+            
             Debug.Log($"[InventoryManager] Monster added: {monsterData.MonsterName} ({inventoryData.monsters.Count}/{maxMonsterCapacity})");
             return instance;
         }

@@ -7,13 +7,14 @@ namespace Soulcast.Combat.Player
     public class PlayerCombatAppearanceLoader : MonoBehaviour
     {
         [SerializeField] private CharacterCustomizer characterCustomizer;
+        [SerializeField] private Animator animator;
 
         private void Start()
         {
-            LoadPlayerAppearance();
+            LoadPlayerAppearanceAndStyle();
         }
 
-        private void LoadPlayerAppearance()
+        private void LoadPlayerAppearanceAndStyle()
         {
             if (characterCustomizer == null)
             {
@@ -35,10 +36,33 @@ namespace Soulcast.Combat.Player
             }
 
             CharacterAppearanceData appearanceData = saveData.playerCharacter.ToCharacterAppearanceData();
-
             characterCustomizer.ApplyAppearance(appearanceData);
 
-            Debug.Log($"[PlayerCombatAppearanceLoader] Loaded player appearance: Gender={appearanceData.gender}, Body={appearanceData.bodyIndex}, Head={appearanceData.headIndex}, Hair={appearanceData.hairIndex}");
+            CombatStyle combatStyle = (CombatStyle)saveData.playerCharacter.combatStyle;
+            LoadCombatStyleAnimator(combatStyle);
+
+            Debug.Log($"[PlayerCombatAppearanceLoader] Loaded player appearance: Gender={appearanceData.gender}, Body={appearanceData.bodyIndex}, Head={appearanceData.headIndex}, Hair={appearanceData.hairIndex}, CombatStyle={combatStyle}");
+        }
+
+        private void LoadCombatStyleAnimator(CombatStyle style)
+        {
+            if (animator == null)
+            {
+                Debug.LogWarning("[PlayerCombatAppearanceLoader] Animator is not assigned!");
+                return;
+            }
+
+            RuntimeAnimatorController animatorController = CombatStyleData.GetAnimatorForStyle(style);
+            
+            if (animatorController != null)
+            {
+                animator.runtimeAnimatorController = animatorController;
+                Debug.Log($"[PlayerCombatAppearanceLoader] Loaded animator for style: {style}");
+            }
+            else
+            {
+                Debug.LogWarning($"[PlayerCombatAppearanceLoader] No animator controller found for style: {style}");
+            }
         }
 
         private void OnValidate()
@@ -46,6 +70,11 @@ namespace Soulcast.Combat.Player
             if (characterCustomizer == null)
             {
                 characterCustomizer = GetComponent<CharacterCustomizer>();
+            }
+            
+            if (animator == null)
+            {
+                animator = GetComponent<Animator>();
             }
         }
     }

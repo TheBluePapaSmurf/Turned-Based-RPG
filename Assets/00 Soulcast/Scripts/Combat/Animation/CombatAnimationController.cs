@@ -28,6 +28,7 @@ namespace Soulcast.Combat.Animation
         private Quaternion spawnRotation;
         private bool isDead;
         private bool isAnimating;
+        private CharacterController characterController;
         
         private SkillData currentSkill;
         private Vector3 currentTargetPosition;
@@ -71,6 +72,8 @@ namespace Soulcast.Combat.Animation
             {
                 navMeshAgent = GetComponent<NavMeshAgent>();
             }
+
+            characterController = GetComponent<CharacterController>();
 
             if (effectController == null)
             {
@@ -265,7 +268,16 @@ namespace Soulcast.Combat.Animation
                 if (Time.time - startTime > timeout)
                 {
                     Debug.LogWarning($"[MoveToPositionSimple] TIMEOUT after {timeout}s! Forcing position. Frames: {frameCount}");
-                    transform.position = targetPosition;
+                    if (characterController != null)
+                    {
+                        characterController.enabled = false;
+                        transform.position = targetPosition;
+                        characterController.enabled = true;
+                    }
+                    else
+                    {
+                        transform.position = targetPosition;
+                    }
                     break;
                 }
                 
@@ -275,9 +287,18 @@ namespace Soulcast.Combat.Animation
                     Debug.Log($"[MoveToPositionSimple] Moving... Distance remaining: {Vector3.Distance(transform.position, targetPosition):F2}, TimeScale: {Time.timeScale:F3}, DeltaTime: {Time.deltaTime:F4}");
                 }
                 
-                transform.position = Vector3.MoveTowards(transform.position, targetPosition, movementSpeed * Time.deltaTime);
-                
                 Vector3 direction = (targetPosition - transform.position).normalized;
+                float moveDistance = movementSpeed * Time.deltaTime;
+                
+                if (characterController != null && characterController.enabled)
+                {
+                    characterController.Move(direction * moveDistance);
+                }
+                else
+                {
+                    transform.position = Vector3.MoveTowards(transform.position, targetPosition, moveDistance);
+                }
+                
                 if (direction != Vector3.zero)
                 {
                     transform.rotation = Quaternion.Slerp(

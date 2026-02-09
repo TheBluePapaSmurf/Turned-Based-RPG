@@ -12,6 +12,14 @@ namespace Soulcast.CharacterCustomization
     }
 
     [Serializable]
+    public enum OffhandWeaponType
+    {
+        None,
+        Shield,
+        Sword
+    }
+
+    [Serializable]
     public class CharacterAppearanceData
     {
         public GenderType gender = GenderType.Male;
@@ -21,6 +29,12 @@ namespace Soulcast.CharacterCustomization
         public int eyeIndex = 0;
         public int mouthIndex = 0;
         public int eyebrowIndex = 0;
+        public int swordIndex = 0;
+        public int shieldIndex = 0;
+        public int spearIndex = 0;
+        public int bowIndex = 0;
+        public int wandIndex = 0;
+        public OffhandWeaponType offhandWeaponType = OffhandWeaponType.None;
 
         public CharacterAppearanceData Clone()
         {
@@ -32,7 +46,13 @@ namespace Soulcast.CharacterCustomization
                 hairIndex = this.hairIndex,
                 eyeIndex = this.eyeIndex,
                 mouthIndex = this.mouthIndex,
-                eyebrowIndex = this.eyebrowIndex
+                eyebrowIndex = this.eyebrowIndex,
+                swordIndex = this.swordIndex,
+                shieldIndex = this.shieldIndex,
+                spearIndex = this.spearIndex,
+                bowIndex = this.bowIndex,
+                wandIndex = this.wandIndex,
+                offhandWeaponType = this.offhandWeaponType
             };
         }
     }
@@ -47,6 +67,14 @@ namespace Soulcast.CharacterCustomization
         public GameObject[] eyePrefabs;
         public GameObject[] mouthPrefabs;
         public GameObject[] eyebrowPrefabs;
+
+        [Header("Weapon Prefabs")]
+        [Tooltip("Index 0 = geen wapen, Index 1+ = wapen variants")]
+        public GameObject[] swordPrefabs;
+        public GameObject[] shieldPrefabs;
+        public GameObject[] spearPrefabs;
+        public GameObject[] bowPrefabs;
+        public GameObject[] wandPrefabs;
 
         [Header("Body Skinned Mesh Names")]
         [Tooltip("Names of body GameObjects inside modular character prefab")]
@@ -64,6 +92,11 @@ namespace Soulcast.CharacterCustomization
         public int GetEyeCount() => eyePrefabs.Length;
         public int GetMouthCount() => mouthPrefabs.Length;
         public int GetEyebrowCount() => eyebrowPrefabs.Length;
+        public int GetSwordCount() => swordPrefabs?.Length ?? 0;
+        public int GetShieldCount() => shieldPrefabs?.Length ?? 0;
+        public int GetSpearCount() => spearPrefabs?.Length ?? 0;
+        public int GetBowCount() => bowPrefabs?.Length ?? 0;
+        public int GetWandCount() => wandPrefabs?.Length ?? 0;
 
         public GameObject GetHeadPrefab(GenderType gender, int index)
         {
@@ -94,6 +127,36 @@ namespace Soulcast.CharacterCustomization
         {
             if (eyebrowPrefabs == null || eyebrowPrefabs.Length == 0) return null;
             return eyebrowPrefabs[Mathf.Clamp(index, 0, eyebrowPrefabs.Length - 1)];
+        }
+
+        public GameObject GetSwordPrefab(int index)
+        {
+            if (swordPrefabs == null || swordPrefabs.Length == 0) return null;
+            return swordPrefabs[Mathf.Clamp(index, 0, swordPrefabs.Length - 1)];
+        }
+
+        public GameObject GetShieldPrefab(int index)
+        {
+            if (shieldPrefabs == null || shieldPrefabs.Length == 0) return null;
+            return shieldPrefabs[Mathf.Clamp(index, 0, shieldPrefabs.Length - 1)];
+        }
+
+        public GameObject GetSpearPrefab(int index)
+        {
+            if (spearPrefabs == null || spearPrefabs.Length == 0) return null;
+            return spearPrefabs[Mathf.Clamp(index, 0, spearPrefabs.Length - 1)];
+        }
+
+        public GameObject GetBowPrefab(int index)
+        {
+            if (bowPrefabs == null || bowPrefabs.Length == 0) return null;
+            return bowPrefabs[Mathf.Clamp(index, 0, bowPrefabs.Length - 1)];
+        }
+
+        public GameObject GetWandPrefab(int index)
+        {
+            if (wandPrefabs == null || wandPrefabs.Length == 0) return null;
+            return wandPrefabs[Mathf.Clamp(index, 0, wandPrefabs.Length - 1)];
         }
     }
 }
