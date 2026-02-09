@@ -15,6 +15,11 @@ namespace Soulcast.Player
         [Header("Gravity Settings")]
         [SerializeField] private float gravityMultiplier = 2f;
 
+        [Header("Jump Settings")]
+        [SerializeField] private float jumpHeight = 2f;
+        [SerializeField] private float coyoteTime = 0.2f;
+        [SerializeField] private float jumpBufferTime = 0.2f;
+
         [Header("Animation Settings")]
         [SerializeField] private float animationSpeedSmoothTime = 0.1f;
 
@@ -28,9 +33,16 @@ namespace Soulcast.Player
         private float currentAnimationSpeed;
         private float animationSpeedVelocity;
         private bool isRunning;
+        private bool isJumping;
+        private bool jumpRequested;
+        private float lastGroundedTime;
+        private float lastJumpRequestTime;
 
         private static readonly int SpeedHash = Animator.StringToHash("Speed");
         private static readonly int AttackHash = Animator.StringToHash("Attack");
+        private static readonly int JumpHash = Animator.StringToHash("Jump");
+        private static readonly int IsGroundedHash = Animator.StringToHash("IsGrounded");
+        private static readonly int VerticalVelocityHash = Animator.StringToHash("VerticalVelocity");
 
         private void Awake()
         {
@@ -40,11 +52,14 @@ namespace Soulcast.Player
 
             playerInputActions = new PlayerInputActions();
             playerInputActions.Player.Attack.performed += OnAttackPerformed;
+            playerInputActions.Player.Jump.performed += OnJumpPerformed;
         }
 
         private void Update()
         {
+            UpdateGroundedTimer();
             ApplyMovement();
+            HandleJump();
             ApplyGravity();
             UpdateAnimations();
         }
@@ -59,6 +74,12 @@ namespace Soulcast.Player
             playerInputActions.Player.Disable();
         }
 
+        private void OnDestroy()
+        {
+            playerInputActions.Player.Attack.performed -= OnAttackPerformed;
+            playerInputActions.Player.Jump.performed -= OnJumpPerformed;
+        }
+
         public void OnMove(InputAction.CallbackContext context)
         {
             movementInput = context.ReadValue<Vector2>();
@@ -69,6 +90,15 @@ namespace Soulcast.Player
             isRunning = context.ReadValueAsButton();
         }
 
+        public void OnJump(InputAction.CallbackContext context)
+        {
+            if (context.performed)
+            {
+                jumpRequested = true;
+                lastJumpRequestTime = Time.time;
+            }
+        }
+
         public void StopMovement()
         {
             movementInput = Vector2.zero;
@@ -76,6 +106,8 @@ namespace Soulcast.Player
             currentAnimationSpeed = 0f;
             animationSpeedVelocity = 0f;
             isRunning = false;
+            isJumping = false;
+            jumpRequested = false;
 
             if (animator != null)
             {
@@ -86,6 +118,46 @@ namespace Soulcast.Player
         private void OnAttackPerformed(InputAction.CallbackContext context)
         {
             animator.SetTrigger(AttackHash);
+        }
+
+        private void OnJumpPerformed(InputAction.CallbackContext context)
+        {
+            jumpRequested = true;
+            lastJumpRequestTime = Time.time;
+        }
+
+        private void UpdateGroundedTimer()
+        {
+            if (characterController.isGrounded)
+            {
+                lastGroundedTime = Time.time;
+            }
+        }
+
+        private void HandleJump()
+        {
+            bool canJump = Time.time - lastGroundedTime <= coyoteTime;
+            bool hasJumpRequest = jumpRequested && Time.time - lastJumpRequestTime <= jumpBufferTime;
+
+            if (canJump && hasJumpRequest && !isJumping)
+            {
+                PerformJump();
+            }
+
+            if (characterController.isGrounded && isJumping)
+            {
+                isJumping = false;
+            }
+        }
+
+        private void PerformJump()
+        {
+            float jumpVelocity = Mathf.Sqrt(2f * jumpHeight * Mathf.Abs(Physics.gravity.y) * gravityMultiplier);
+            verticalVelocity.y = jumpVelocity;
+            isJumping = true;
+            jumpRequested = false;
+
+            animator.SetTrigger(JumpHash);
         }
 
         private void ApplyMovement()
@@ -152,6 +224,8 @@ namespace Soulcast.Player
             );
 
             animator.SetFloat(SpeedHash, currentAnimationSpeed);
+            animator.SetBool(IsGroundedHash, characterController.isGrounded);
+            animator.SetFloat(VerticalVelocityHash, verticalVelocity.y);
         }
     }
 }

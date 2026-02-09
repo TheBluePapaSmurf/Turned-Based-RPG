@@ -152,15 +152,27 @@ namespace Soulcast.Combat.Core
                 bool canAct = currentCombatant.Monster.CanAct();
                 Debug.Log($"[TURN SKIP] {currentCombatant.Name} kan niet handelen (Alive: {currentCombatant.IsAlive}, CanAct: {canAct})");
                 
-                if (!canAct)
+                if (!currentCombatant.IsAlive)
+                {
+                    if (currentCombatant.AnimationController != null && !currentCombatant.AnimationController.IsDead)
+                    {
+                        Debug.Log($"[TURN SKIP] {currentCombatant.Name} is dood, speel death animation af");
+                        yield return StartCoroutine(currentCombatant.AnimationController.PlayDeathAnimation());
+                    }
+                    
+                    currentCombatant.Monster.ClearAllStatusEffects();
+                    turnController.RemoveDefeatedCombatants();
+                    Debug.Log($"[TURN SKIP] {currentCombatant.Name} verwijderd uit turn queue en status effecten gewist");
+                }
+                else if (!canAct)
                 {
                     Debug.Log($"[TURN SKIP] {currentCombatant.Name} wordt verhinderd door status effecten - verminderen crowd control durations");
                     currentCombatant.Monster.ProcessCrowdControlEffects();
-                }
-                
-                if (currentCombatant.AnimationController != null)
-                {
-                    currentCombatant.AnimationController.UpdateStatusEffectAnimations();
+                    
+                    if (currentCombatant.AnimationController != null)
+                    {
+                        currentCombatant.AnimationController.UpdateStatusEffectAnimations();
+                    }
                 }
                 
                 if (!turnController.AdvanceTurn())
@@ -332,6 +344,15 @@ namespace Soulcast.Combat.Core
             foreach (var coroutine in deathCoroutines)
             {
                 yield return coroutine;
+            }
+
+            foreach (var target in targets)
+            {
+                if (!target.IsAlive)
+                {
+                    target.Monster.ClearAllStatusEffects();
+                    Debug.Log($"[ExecuteAction] Status effecten gewist voor dode target: {target.Name}");
+                }
             }
 
             if (result != null && !result.WasSuccess)

@@ -440,6 +440,11 @@ namespace Soulcast.Combat.Animation
             isDead = true;
             isAnimating = true;
 
+            animator.speed = 1f;
+            
+            animator.SetBool(FreezeHash, false);
+            animator.SetBool(StunHash, false);
+
             animator.SetTrigger(DeathHash);
 
             yield return new WaitForSeconds(0.1f);

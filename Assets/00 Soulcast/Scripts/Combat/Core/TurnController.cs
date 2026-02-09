@@ -129,11 +129,30 @@ namespace Soulcast.Combat.Core
 
         public void RemoveDefeatedCombatants()
         {
+            int removedBeforeCurrent = 0;
+            
+            for (int i = 0; i < turnQueue.Count; i++)
+            {
+                if (!turnQueue[i].IsAlive)
+                {
+                    if (i < currentTurnIndex)
+                    {
+                        removedBeforeCurrent++;
+                    }
+                }
+            }
+            
             turnQueue.RemoveAll(c => !c.IsAlive);
             
-            if (currentTurnIndex >= turnQueue.Count)
+            currentTurnIndex -= removedBeforeCurrent;
+            
+            if (currentTurnIndex < 0)
             {
                 currentTurnIndex = 0;
+            }
+            else if (currentTurnIndex >= turnQueue.Count && turnQueue.Count > 0)
+            {
+                currentTurnIndex = turnQueue.Count - 1;
             }
         }
     }
