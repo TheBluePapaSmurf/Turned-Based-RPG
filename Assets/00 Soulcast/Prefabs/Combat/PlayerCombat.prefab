@@ -67,6 +67,14 @@ PrefabInstance:
       propertyPath: m_IsActive
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 7315237000912168984, guid: bf3896d80b06b09488a4c98cd6d5d851, type: 3}
+      propertyPath: leftHandContainer
+      value: 
+      objectReference: {fileID: 5335665484569050117}
+    - target: {fileID: 7315237000912168984, guid: bf3896d80b06b09488a4c98cd6d5d851, type: 3}
+      propertyPath: rightHandContainer
+      value: 
+      objectReference: {fileID: 6691984444482024366}
     - target: {fileID: 8606755148461151098, guid: bf3896d80b06b09488a4c98cd6d5d851, type: 3}
       propertyPath: m_Name
       value: PlayerCombat
@@ -251,10 +259,23 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 8606755148461151098, guid: bf3896d80b06b09488a4c98cd6d5d851, type: 3}
       insertIndex: -1
       addedObject: {fileID: 2616400093015955536}
+    - targetCorrespondingSourceObject: {fileID: 8606755148461151098, guid: bf3896d80b06b09488a4c98cd6d5d851, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 722510926013890429}
   m_SourcePrefab: {fileID: 100100000, guid: bf3896d80b06b09488a4c98cd6d5d851, type: 3}
 --- !u!4 &2632259136837078042 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 2653961885223583263, guid: bf3896d80b06b09488a4c98cd6d5d851, type: 3}
+  m_PrefabInstance: {fileID: 23483339010617861}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &5335665484569050117 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 5359136797401206272, guid: bf3896d80b06b09488a4c98cd6d5d851, type: 3}
+  m_PrefabInstance: {fileID: 23483339010617861}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &6691984444482024366 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 6669225893284823467, guid: bf3896d80b06b09488a4c98cd6d5d851, type: 3}
   m_PrefabInstance: {fileID: 23483339010617861}
   m_PrefabAsset: {fileID: 0}
 --- !u!4 &7212796520079576463 stripped
@@ -344,6 +365,19 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Soulcast.Combat.VFX.VFXAnimationEventReceiver
   vfxConfigurations: []
   currentSkill: {fileID: 0}
+--- !u!114 &722510926013890429
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8584489587401073023}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 42beda187557ef74587a03b79d97c715, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Soulcast.Combat.QTE.AnimationEventReceiver
+  logEvents: 1
 --- !u!95 &8927069174996653404 stripped
 Animator:
   m_CorrespondingSourceObject: {fileID: 8912693915797022553, guid: bf3896d80b06b09488a4c98cd6d5d851, type: 3}

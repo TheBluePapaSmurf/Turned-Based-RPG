@@ -19,6 +19,9 @@ namespace Soulcast.CharacterCustomization
         
         [Header("Combat Style Skill Set")]
         [SerializeField] private CombatStyleSkillSet combatStyleSkillSet;
+        
+        [Header("Portrait Capture")]
+        [SerializeField] private CharacterPortraitCapture portraitCapture;
 
         [Header("Name Input Panel")]
         [SerializeField] private CharacterNameInputPanel nameInputPanel;
@@ -326,7 +329,30 @@ namespace Soulcast.CharacterCustomization
             savedPlayerName = playerName;
             Debug.Log($"Character creation confirmed: Name={playerName}, Gender={savedAppearance.gender}, CombatStyle={savedCombatStyle}");
 
-            FinalizeCharacterCreation(playerName, savedAppearance, savedCombatStyle);
+            CapturePortraitAndFinalize(playerName, savedAppearance, savedCombatStyle);
+        }
+        
+        private void CapturePortraitAndFinalize(string playerName, CharacterAppearanceData appearance, CombatStyle combatStyle)
+        {
+            if (portraitCapture == null)
+            {
+                Debug.LogWarning("[CharacterCustomizationUI] PortraitCapture not assigned, proceeding without portrait.");
+                FinalizeCharacterCreation(playerName, appearance, combatStyle, null);
+                return;
+            }
+
+            if (characterCustomizer != null)
+            {
+                portraitCapture.SetCharacterTarget(characterCustomizer.transform);
+            }
+
+            portraitCapture.onPortraitCaptured.RemoveAllListeners();
+            portraitCapture.onPortraitCaptured.AddListener((sprite) =>
+            {
+                FinalizeCharacterCreation(playerName, appearance, combatStyle, sprite);
+            });
+
+            portraitCapture.CapturePortrait();
         }
 
         private void OnNameCancelled()
@@ -335,7 +361,7 @@ namespace Soulcast.CharacterCustomization
             ShowStep(CreationStep.MonsterSelection);
         }
 
-        private void FinalizeCharacterCreation(string playerName, CharacterAppearanceData appearance, CombatStyle combatStyle)
+        private void FinalizeCharacterCreation(string playerName, CharacterAppearanceData appearance, CombatStyle combatStyle, Sprite portrait)
         {
             CharacterSaveHandler saveHandler = FindFirstObjectByType<CharacterSaveHandler>();
 
@@ -347,7 +373,7 @@ namespace Soulcast.CharacterCustomization
 
             if (monsterSelectionPanel != null && monsterSelectionPanel.HasValidSelection())
             {
-                CreatePlayerMonster(playerName, appearance, combatStyle);
+                CreatePlayerMonster(playerName, appearance, combatStyle, portrait);
             }
             else
             {
@@ -357,7 +383,7 @@ namespace Soulcast.CharacterCustomization
             SceneTransitionManager.Instance.LoadFirstLevel();
         }
 
-        private void CreatePlayerMonster(string playerName, CharacterAppearanceData appearance, CombatStyle combatStyle)
+        private void CreatePlayerMonster(string playerName, CharacterAppearanceData appearance, CombatStyle combatStyle, Sprite portrait)
         {
             ElementData selectedElement = monsterSelectionPanel.GetSelectedElement();
             MonsterRole selectedRole = monsterSelectionPanel.GetSelectedRole();
@@ -375,10 +401,16 @@ namespace Soulcast.CharacterCustomization
             {
                 PlayerMonsterFactory.AssignPlayerVisuals(
                     playerMonsterData,
-                    portrait: null,
+                    portrait: portrait,
                     modelPrefab: playerCombatPrefab,
                     animator: null
                 );
+                
+                if (portrait != null)
+                {
+                    Debug.Log($"[CharacterCustomizationUI] Assigned runtime portrait to {playerName}");
+                }
+                
                 Debug.Log($"[CharacterCustomizationUI] Assigned PlayerCombatPrefab to {playerName}");
             }
             else
