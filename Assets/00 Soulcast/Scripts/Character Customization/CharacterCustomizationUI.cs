@@ -397,6 +397,12 @@ namespace Soulcast.CharacterCustomization
                 selectedStars
             );
 
+            if (portrait != null)
+            {
+                PlayerPortraitManager.SavePortrait(portrait);
+                Debug.Log($"[CharacterCustomizationUI] Portrait saved to persistent storage for {playerName}");
+            }
+
             if (playerCombatPrefab != null)
             {
                 PlayerMonsterFactory.AssignPlayerVisuals(
@@ -425,6 +431,19 @@ namespace Soulcast.CharacterCustomization
             else
             {
                 Debug.LogWarning("[CharacterCustomizationUI] CombatStyleSkillSet is not assigned in Inspector!");
+            }
+
+            SerializablePlayerMonsterData serializedMonster = PlayerMonsterFactory.SerializePlayerMonster(playerMonsterData);
+            
+            if (SaveManager.Instance != null && serializedMonster != null)
+            {
+                SaveManager.Instance.GetCurrentSaveData().playerMonsterData = serializedMonster;
+                SaveManager.Instance.SaveGame();
+                Debug.Log($"[CharacterCustomizationUI] Player monster data serialized and saved for {playerName}");
+            }
+            else
+            {
+                Debug.LogError("[CharacterCustomizationUI] SaveManager not found or serialization failed!");
             }
 
             MonsterInstance playerInstance = new MonsterInstance(

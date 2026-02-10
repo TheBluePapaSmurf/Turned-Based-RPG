@@ -1,5 +1,8 @@
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using Soulcast.Tutorial;
 
 namespace Soulcast.SaveSystem
@@ -9,6 +12,15 @@ namespace Soulcast.SaveSystem
         private const string SaveFileName = "GameSave.es3";
         private const string SaveDataKey = "SaveData";
         private const int CurrentSaveVersion = 1;
+
+        [Header("Scene Settings")]
+        [SerializeField] 
+        [Tooltip("Scenes waar NIET in opgeslagen mag worden (bijvoorbeeld Main Menu, Test Scenes)")]
+        private List<string> excludedSceneNames = new List<string>
+        {
+            "Main Menu",
+            "CombatTestScene"
+        };
 
         private static SaveManager instance;
         public static SaveManager Instance
@@ -71,6 +83,7 @@ namespace Soulcast.SaveSystem
             Debug.Log($"[SaveManager] SaveGame called - Invoking OnBeforeSave");
             OnBeforeSave?.Invoke();
 
+            SaveCurrentScene();
             currentSaveData.UpdateTimestamp();
 
             Debug.Log($"[SaveManager] Saving to file - Team IDs: {(currentSaveData.playerTeamData?.activeTeamMonsterIds != null ? string.Join(", ", currentSaveData.playerTeamData.activeTeamMonsterIds) : "null")}");
@@ -168,6 +181,51 @@ namespace Soulcast.SaveSystem
                 currentSaveData.tutorialProgress = progressData;
                 SaveGame();
             }
+        }
+
+        private void SaveCurrentScene()
+        {
+            Scene activeScene = SceneManager.GetActiveScene();
+            string sceneName = activeScene.name;
+            
+            if (IsSceneExcluded(sceneName))
+            {
+                Debug.Log($"[SaveManager] Scene '{sceneName}' is excluded from saving. Keeping previous scene: {currentSaveData.currentSceneName ?? "None"}");
+                return;
+            }
+            
+            currentSaveData.currentSceneName = sceneName;
+            Debug.Log($"[SaveManager] Saved current scene: {sceneName}");
+        }
+
+        private bool IsSceneExcluded(string sceneName)
+        {
+            return excludedSceneNames != null && excludedSceneNames.Contains(sceneName);
+        }
+
+        public void LoadSavedScene()
+        {
+            if (currentSaveData == null || string.IsNullOrEmpty(currentSaveData.currentSceneName))
+            {
+                Debug.LogWarning("[SaveManager] No saved scene to load");
+                return;
+            }
+            
+            string sceneToLoad = currentSaveData.currentSceneName;
+            
+            if (IsSceneExcluded(sceneToLoad))
+            {
+                Debug.LogWarning($"[SaveManager] Cannot load excluded scene: {sceneToLoad}");
+                return;
+            }
+            
+            Debug.Log($"[SaveManager] Loading saved scene: {sceneToLoad}");
+            SceneManager.LoadScene(sceneToLoad);
+        }
+
+        public string GetCurrentSavedScene()
+        {
+            return currentSaveData?.currentSceneName;
         }
 
         private void MigrateSaveData()

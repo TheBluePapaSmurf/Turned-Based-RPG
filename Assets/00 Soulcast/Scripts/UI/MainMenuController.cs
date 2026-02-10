@@ -17,6 +17,7 @@ namespace Soulcast.UI
         [SerializeField] private AudioClip mainMenuMusic;
 
         [Header("Scene Settings")]
+        [SerializeField] private string characterCreatorSceneName = "Character Creator";
         [SerializeField] private string gameSceneName = "Game";
 
         private void Start()
@@ -63,9 +64,25 @@ namespace Soulcast.UI
             if (SaveManager.Instance != null)
             {
                 SaveManager.Instance.LoadGame();
+                
+                string savedScene = SaveManager.Instance.GetCurrentSavedScene();
+                
+                if (!string.IsNullOrEmpty(savedScene))
+                {
+                    Debug.Log($"[MainMenuController] Loading saved scene: {savedScene}");
+                    SceneManager.LoadScene(savedScene);
+                }
+                else
+                {
+                    Debug.LogWarning("[MainMenuController] No saved scene found, loading default game scene");
+                    LoadGameScene();
+                }
             }
-
-            LoadGameScene();
+            else
+            {
+                Debug.LogError("[MainMenuController] SaveManager not found!");
+                LoadGameScene();
+            }
         }
 
         private void OnNewGameClicked()
@@ -77,7 +94,16 @@ namespace Soulcast.UI
                 SaveManager.Instance.StartNewGame();
             }
 
-            LoadGameScene();
+            if (!string.IsNullOrEmpty(characterCreatorSceneName))
+            {
+                Debug.Log($"[MainMenuController] Loading Character Creator: {characterCreatorSceneName}");
+                SceneManager.LoadScene(characterCreatorSceneName);
+            }
+            else
+            {
+                Debug.LogWarning("[MainMenuController] Character Creator scene not set, loading default game scene");
+                LoadGameScene();
+            }
         }
 
         private void OnQuitClicked()

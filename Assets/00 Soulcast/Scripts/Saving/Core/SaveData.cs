@@ -11,8 +11,10 @@ namespace Soulcast.SaveSystem
     {
         public int saveVersion = 1;
         public string lastSaveTime;
+        public string currentSceneName;
 
         public PlayerCharacterData playerCharacter;
+        public SerializablePlayerMonsterData playerMonsterData;
         public DialogueHistoryData dialogueHistory;
         public InventoryData inventoryData;
         public PlayerTeamData playerTeamData;
@@ -22,6 +24,7 @@ namespace Soulcast.SaveSystem
         {
             lastSaveTime = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss");
             playerCharacter = new PlayerCharacterData();
+            playerMonsterData = null;
             dialogueHistory = new DialogueHistoryData();
             inventoryData = new InventoryData();
             playerTeamData = new PlayerTeamData();

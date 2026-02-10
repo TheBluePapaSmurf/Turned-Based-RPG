@@ -1,5 +1,6 @@
 using UnityEngine;
 using Soulcast.CharacterCustomization;
+using Soulcast.SaveSystem;
 
 namespace Soulcast.Combat.Data
 {
@@ -31,6 +32,141 @@ namespace Soulcast.Combat.Data
 
             Debug.Log($"[PlayerMonsterFactory] Created player monster: {playerName} ({role}, {element.ElementName}, {baseStars}★)");
             return playerMonster;
+        }
+        
+        public static SerializablePlayerMonsterData SerializePlayerMonster(MonsterData playerMonster)
+        {
+            if (playerMonster == null)
+            {
+                Debug.LogError("[PlayerMonsterFactory] Cannot serialize null MonsterData");
+                return null;
+            }
+            
+            var serialized = new SerializablePlayerMonsterData
+            {
+                monsterId = playerMonster.MonsterId,
+                monsterName = playerMonster.MonsterName,
+                description = playerMonster.Description,
+                baseStars = playerMonster.BaseStars,
+                elementId = playerMonster.Element?.ElementId ?? string.Empty,
+                role = playerMonster.Role.ToString(),
+                baseStats = new BaseStatsData(playerMonster.BaseStats),
+                levelScalingFactor = playerMonster.LevelScalingFactor,
+                starScalingFactor = playerMonster.StarScalingFactor,
+                maxEnergy = playerMonster.MaxEnergy,
+                energyRegenPerTurn = playerMonster.EnergyRegenPerTurn,
+                passiveSkillId = playerMonster.PassiveSkill?.SkillId ?? string.Empty,
+                basicSkillId = playerMonster.BasicSkill?.SkillId ?? string.Empty,
+                normalSkillId = playerMonster.NormalSkill?.SkillId ?? string.Empty,
+                specialSkillId = playerMonster.SpecialSkill?.SkillId ?? string.Empty,
+                modelPrefabPath = GetAssetPath(playerMonster.ModelPrefab),
+                animatorControllerPath = GetAssetPath(playerMonster.AnimatorController)
+            };
+            
+            Debug.Log($"[PlayerMonsterFactory] Serialized player monster: {serialized.monsterName} (ID: {serialized.monsterId})");
+            return serialized;
+        }
+        
+        public static MonsterData DeserializePlayerMonster(
+            SerializablePlayerMonsterData data,
+            ElementDatabase elementDatabase,
+            SkillDatabase skillDatabase)
+        {
+            if (data == null)
+            {
+                Debug.LogError("[PlayerMonsterFactory] Cannot deserialize null data");
+                return null;
+            }
+            
+            MonsterData playerMonster = ScriptableObject.CreateInstance<MonsterData>();
+            
+            SetPrivateField(playerMonster, "monsterId", data.monsterId);
+            SetPrivateField(playerMonster, "monsterName", data.monsterName);
+            SetPrivateField(playerMonster, "description", data.description);
+            SetPrivateField(playerMonster, "baseStars", data.baseStars);
+            
+            ElementData element = null;
+            if (!string.IsNullOrEmpty(data.elementId) && elementDatabase != null)
+            {
+                element = elementDatabase.GetElementById(data.elementId);
+            }
+            SetPrivateField(playerMonster, "element", element);
+            
+            MonsterRole role = MonsterRole.Hybrid;
+            if (System.Enum.TryParse(data.role, out MonsterRole parsedRole))
+            {
+                role = parsedRole;
+            }
+            SetPrivateField(playerMonster, "role", role);
+            
+            SetPrivateField(playerMonster, "baseStats", data.baseStats.ToBaseStats());
+            SetPrivateField(playerMonster, "levelScalingFactor", data.levelScalingFactor);
+            SetPrivateField(playerMonster, "starScalingFactor", data.starScalingFactor);
+            SetPrivateField(playerMonster, "maxEnergy", data.maxEnergy);
+            SetPrivateField(playerMonster, "energyRegenPerTurn", data.energyRegenPerTurn);
+            
+            if (skillDatabase != null)
+            {
+                if (!string.IsNullOrEmpty(data.passiveSkillId))
+                {
+                    var skill = skillDatabase.GetSkillById(data.passiveSkillId);
+                    SetPrivateField(playerMonster, "passiveSkill", skill);
+                }
+                
+                if (!string.IsNullOrEmpty(data.basicSkillId))
+                {
+                    var skill = skillDatabase.GetSkillById(data.basicSkillId);
+                    SetPrivateField(playerMonster, "basicSkill", skill);
+                }
+                
+                if (!string.IsNullOrEmpty(data.normalSkillId))
+                {
+                    var skill = skillDatabase.GetSkillById(data.normalSkillId);
+                    SetPrivateField(playerMonster, "normalSkill", skill);
+                }
+                
+                if (!string.IsNullOrEmpty(data.specialSkillId))
+                {
+                    var skill = skillDatabase.GetSkillById(data.specialSkillId);
+                    SetPrivateField(playerMonster, "specialSkill", skill);
+                }
+            }
+            
+            if (!string.IsNullOrEmpty(data.modelPrefabPath))
+            {
+                GameObject prefab = Resources.Load<GameObject>(data.modelPrefabPath);
+                SetPrivateField(playerMonster, "modelPrefab", prefab);
+            }
+            
+            if (!string.IsNullOrEmpty(data.animatorControllerPath))
+            {
+                RuntimeAnimatorController animator = Resources.Load<RuntimeAnimatorController>(data.animatorControllerPath);
+                SetPrivateField(playerMonster, "animatorController", animator);
+            }
+            
+            Debug.Log($"[PlayerMonsterFactory] Deserialized player monster: {data.monsterName} ({role}, {element?.ElementName ?? "No Element"})");
+            return playerMonster;
+        }
+        
+        private static string GetAssetPath(Object asset)
+        {
+            if (asset == null) return string.Empty;
+            
+            #if UNITY_EDITOR
+            string path = UnityEditor.AssetDatabase.GetAssetPath(asset);
+            if (path.StartsWith("Assets/Resources/"))
+            {
+                path = path.Substring("Assets/Resources/".Length);
+                int extensionIndex = path.LastIndexOf('.');
+                if (extensionIndex > 0)
+                {
+                    path = path.Substring(0, extensionIndex);
+                }
+                return path;
+            }
+            #endif
+            
+            return asset.name;
         }
 
         public static void AssignPlayerSkills(MonsterData playerMonster, SkillData passive, SkillData basic, SkillData normal, SkillData special, CombatStyle combatStyle)

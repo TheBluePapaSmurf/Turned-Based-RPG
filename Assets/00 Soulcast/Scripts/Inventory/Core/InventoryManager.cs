@@ -33,6 +33,8 @@ namespace Soulcast.Inventory
         [SerializeField] private MonsterDatabase monsterDatabase;
         [SerializeField] private RuneDatabase runeDatabase;
         [SerializeField] private MaterialDatabase materialDatabase;
+        [SerializeField] private ElementDatabase elementDatabase;
+        [SerializeField] private SkillDatabase skillDatabase;
 
         [Header("Soul Stones")]
         [SerializeField] private List<SoulStoneData> availableSoulStones;
@@ -180,7 +182,47 @@ namespace Soulcast.Inventory
 
             foreach (var serializedMonster in inventoryData.monsters)
             {
-                var monsterData = monsterDatabase.GetMonsterById(serializedMonster.monsterDataId);
+                MonsterData monsterData = null;
+                
+                if (serializedMonster.isPlayerCharacter)
+                {
+                    SaveData saveData = SaveManager.Instance?.GetCurrentSaveData();
+                    if (saveData?.playerMonsterData != null)
+                    {
+                        monsterData = PlayerMonsterFactory.DeserializePlayerMonster(
+                            saveData.playerMonsterData,
+                            elementDatabase,
+                            skillDatabase
+                        );
+                        
+                        if (monsterData != null)
+                        {
+                            Sprite loadedPortrait = CharacterCustomization.PlayerPortraitManager.LoadPortrait();
+                            if (loadedPortrait != null)
+                            {
+                                PlayerMonsterFactory.AssignPlayerVisuals(monsterData, loadedPortrait, null, null);
+                                Debug.Log($"[InventoryManager] Loaded player portrait from persistent storage");
+                            }
+                            
+                            Debug.Log($"[InventoryManager] Deserialized player monster: {monsterData.MonsterName}");
+                        }
+                        else
+                        {
+                            Debug.LogError($"[InventoryManager] Failed to deserialize player monster!");
+                            continue;
+                        }
+                    }
+                    else
+                    {
+                        Debug.LogError($"[InventoryManager] Player monster data not found in SaveData! ID: {serializedMonster.monsterDataId}");
+                        continue;
+                    }
+                }
+                else
+                {
+                    monsterData = monsterDatabase.GetMonsterById(serializedMonster.monsterDataId);
+                }
+                
                 if (monsterData != null)
                 {
                     var instance = new MonsterInstance(

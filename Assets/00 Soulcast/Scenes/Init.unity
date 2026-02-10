@@ -189,7 +189,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!114 &144781429
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -266,6 +266,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 539a1f4994c1fc946b737967aa9fb2a6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Soulcast.SaveSystem.SaveManager
+  excludedSceneNames:
+  - Main Menu
+  - CombatTestScene
 --- !u!114 &473804715
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -974,9 +977,7 @@ MonoBehaviour:
     amount: 5
   - soulStone: {fileID: 11400000, guid: e6fe5085347099d429fff3842db0afaf, type: 2}
     amount: 0
-  starterMonsters:
-  - {fileID: 11400000, guid: 3e82b48f4dffeaa41b2bb457b3125f29, type: 2}
-  - {fileID: 11400000, guid: da4ce7210e2f0344d9fb8bee1cc87c69, type: 2}
+  starterMonsters: []
   defaultMonsterLevel: 1
   defaultMonsterStars: 3
   starterRunes:
@@ -1013,6 +1014,8 @@ MonoBehaviour:
   monsterDatabase: {fileID: 11400000, guid: e61d3c59bd6f5c0478fc30e70bc49a9f, type: 2}
   runeDatabase: {fileID: 11400000, guid: 32ba6a2df138e40469832a5ed6c3ff6d, type: 2}
   materialDatabase: {fileID: 0}
+  elementDatabase: {fileID: 11400000, guid: ce2988d220ae8d24186b4bf498fe8294, type: 2}
+  skillDatabase: {fileID: 11400000, guid: e8b75e49b05d7154cbc648baa6b67d8d, type: 2}
   availableSoulStones:
   - {fileID: 11400000, guid: 5572c0410b7808440926d4f2ce95c079, type: 2}
   - {fileID: 11400000, guid: 3be9e55839043f347bc7c22c33e55a15, type: 2}
