@@ -1,0 +1,172 @@
+using System.Collections;
+using UnityEngine;
+using UnityEngine.UI;
+using TMPro;
+using Soulcast.Combat.Core;
+using UnityEngine.SceneManagement;
+
+namespace Soulcast.Combat.UI
+{
+    public class CombatDefeatUI : MonoBehaviour
+    {
+        [Header("UI References")]
+        [SerializeField] private GameObject defeatPanel;
+        [SerializeField] private TextMeshProUGUI titleText;
+        [SerializeField] private TextMeshProUGUI messageText;
+        
+        [Header("Buttons")]
+        [SerializeField] private Button retryButton;
+        [SerializeField] private Button mainMenuButton;
+        
+        [Header("Animation Settings")]
+        [SerializeField] private float showDelay = 1.5f;
+        [SerializeField] private CanvasGroup panelCanvasGroup;
+        [SerializeField] private float fadeDuration = 0.5f;
+        
+        private void Awake()
+        {
+            if (defeatPanel != null)
+            {
+                defeatPanel.SetActive(false);
+            }
+            
+            if (retryButton != null)
+            {
+                retryButton.onClick.AddListener(OnRetryClicked);
+            }
+            
+            if (mainMenuButton != null)
+            {
+                mainMenuButton.onClick.AddListener(OnContinueClicked);
+            }
+            
+            if (panelCanvasGroup == null && defeatPanel != null)
+            {
+                panelCanvasGroup = defeatPanel.GetComponent<CanvasGroup>();
+                if (panelCanvasGroup == null)
+                {
+                    panelCanvasGroup = defeatPanel.AddComponent<CanvasGroup>();
+                }
+            }
+        }
+        
+        private void OnEnable()
+        {
+            Debug.Log("[CombatDefeatUI] OnEnable - Subscribing to CombatEvents.OnDefeat");
+            CombatEvents.OnDefeat += HandleDefeat;
+        }
+        
+        private void OnDisable()
+        {
+            Debug.Log("[CombatDefeatUI] OnDisable - Unsubscribing from CombatEvents.OnDefeat");
+            CombatEvents.OnDefeat -= HandleDefeat;
+        }
+        
+        private void HandleDefeat(CombatTeam loser)
+        {
+            Debug.Log($"[CombatDefeatUI] HandleDefeat called with loser: {loser}");
+            
+            if (loser == CombatTeam.Player)
+            {
+                Debug.Log("[CombatDefeatUI] Player lost - Starting ShowDefeatScreen coroutine");
+                StartCoroutine(ShowDefeatScreen());
+            }
+            else
+            {
+                Debug.Log($"[CombatDefeatUI] Loser is not Player, ignoring (loser: {loser})");
+            }
+        }
+        
+        private IEnumerator ShowDefeatScreen()
+        {
+            Debug.Log("[CombatDefeatUI] ShowDefeatScreen coroutine started");
+            
+            yield return new WaitForSeconds(showDelay);
+            
+            if (defeatPanel != null)
+            {
+                defeatPanel.SetActive(true);
+                Debug.Log("[CombatDefeatUI] Defeat panel activated");
+                
+                if (panelCanvasGroup != null)
+                {
+                    StartCoroutine(FadeInPanel());
+                }
+            }
+            
+            if (titleText != null)
+            {
+                titleText.text = "Defeat";
+            }
+            
+            if (messageText != null)
+            {
+                messageText.text = "Your team has been defeated...";
+            }
+            
+            if (retryButton != null)
+            {
+                retryButton.gameObject.SetActive(true);
+            }
+            
+            if (mainMenuButton != null)
+            {
+                mainMenuButton.gameObject.SetActive(true);
+            }
+            
+            Debug.Log("[CombatDefeatUI] ShowDefeatScreen coroutine completed");
+        }
+        
+        private IEnumerator FadeInPanel()
+        {
+            if (panelCanvasGroup == null)
+                yield break;
+            
+            panelCanvasGroup.alpha = 0f;
+            float elapsed = 0f;
+            
+            while (elapsed < fadeDuration)
+            {
+                elapsed += Time.deltaTime;
+                panelCanvasGroup.alpha = Mathf.Lerp(0f, 1f, elapsed / fadeDuration);
+                yield return null;
+            }
+            
+            panelCanvasGroup.alpha = 1f;
+        }
+        
+        private void OnRetryClicked()
+        {
+            Debug.Log("[CombatDefeatUI] Retry button clicked - Reloading current scene");
+            
+            string currentSceneName = SceneManager.GetActiveScene().name;
+            SceneManager.LoadScene(currentSceneName);
+        }
+
+        private void OnContinueClicked()
+        {
+            if (CombatTransitionManager.Instance != null && CombatTransitionManager.Instance.HasReturnScene)
+            {
+                Debug.Log("[CombatDefeatUI] Returning to overworld scene...");
+                CombatTransitionManager.Instance.ReturnToOverworld();
+            }
+            else
+            {
+                Debug.Log("[CombatDefeatUI] Geen return scene - blijven in huidige scene (test modus)");
+            }
+        }
+        
+        private void OnDestroy()
+        {
+            if (retryButton != null)
+            {
+                retryButton.onClick.RemoveListener(OnRetryClicked);
+            }
+            
+            if (mainMenuButton != null)
+            {
+                mainMenuButton.onClick.RemoveListener(OnContinueClicked);
+            }
+        }
+    }
+}

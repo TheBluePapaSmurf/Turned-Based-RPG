@@ -10,34 +10,25 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 01bd3be97db100a4ab9fb21d14984f34, type: 3}
-  m_Name: Sword Combo
+  m_Name: Fury Strike
   m_EditorClassIdentifier: Assembly-CSharp::Soulcast.Combat.Data.SkillData
-  skillId: SKILL_9B507F7828EB4CA2A500893BC3FCAAC1
-  skillName: Slash
-  skillType: 3
-  description: Slashes the enemy 3 times, each attack has an 25% chance to bleed
-    the enemy
-  allowedCombatStyles: 1
+  skillId: SKILL_399D98E8C475443E81A05EB103E52D1C
+  skillName: Fury Strike
+  skillType: 1
+  description: A powerfull strike with your weapon
+  allowedCombatStyles: 2
   targetType: 0
   numberOfTargets: 1
   rangeType: 1
-  numberOfHits: 3
-  energyCost: 6
+  numberOfHits: 1
+  energyCost: 0
   energyRegenPerTurn: 0
   effects:
   - effectType: 0
     statusEffect: 0
-    scalingMultiplier: 0.7
+    scalingMultiplier: 1.1
     scalingStat: 0
     baseChance: 100
-    turnDuration: 0
-    canStack: 0
-    maxStacks: 0
-  - effectType: 3
-    statusEffect: 1
-    scalingMultiplier: 0
-    scalingStat: 0
-    baseChance: 25
     turnDuration: 0
     canStack: 0
     maxStacks: 0
@@ -53,7 +44,7 @@ MonoBehaviour:
   customBlendDuration: 0.5
   useCameraShake: 0
   shakeAmplitude: 1
-  icon: {fileID: 21300000, guid: 41f1f9ad7cee29e4b88645b4cb42509b, type: 3}
+  icon: {fileID: 21300000, guid: 54d0942f5aee0014d8a3f97b6effe794, type: 3}
   vfxConfiguration: {fileID: 0}
   passiveTrigger: 0
   hpThresholdPercent: 50

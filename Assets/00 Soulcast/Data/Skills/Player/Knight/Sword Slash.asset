@@ -15,7 +15,8 @@ MonoBehaviour:
   skillId: SKILL_9B507F7828EB4CA2A500893BC3FCAAC1
   skillName: Slash
   skillType: 1
-  description: Slash an enemy with an sword
+  description: Slash an enemy with an sword, with an 30% chance to provoke the enemy
+    for 2 turns.
   allowedCombatStyles: 1
   targetType: 0
   numberOfTargets: 1
@@ -30,6 +31,14 @@ MonoBehaviour:
     scalingStat: 0
     baseChance: 100
     turnDuration: 0
+    canStack: 0
+    maxStacks: 0
+  - effectType: 3
+    statusEffect: 11
+    scalingMultiplier: 0
+    scalingStat: 0
+    baseChance: 30
+    turnDuration: 2
     canStack: 0
     maxStacks: 0
   requiresQTE: 0

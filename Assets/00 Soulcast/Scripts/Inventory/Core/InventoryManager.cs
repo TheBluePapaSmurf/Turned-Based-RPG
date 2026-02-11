@@ -105,12 +105,14 @@ namespace Soulcast.Inventory
         {
             SaveManager.OnBeforeSave += () => SaveState(SaveManager.Instance.GetCurrentSaveData());
             SaveManager.OnAfterLoad += () => LoadState(SaveManager.Instance.GetCurrentSaveData());
+            SaveManager.OnNewGameStarted += ResetInventory;
         }
 
         public void SaveState(SaveData saveData)
         {
             if (inventoryData != null)
             {
+                Debug.Log($"[InventoryManager] SaveState called - monsterInstances: {monsterInstances.Count}, before sync");
                 SyncMonsterInstancesToInventoryData();
                 saveData.inventoryData = inventoryData;
                 Debug.Log($"[InventoryManager] Saved {inventoryData.monsters.Count} monsters, {inventoryData.runes.Count} runes");
@@ -152,6 +154,17 @@ namespace Soulcast.Inventory
             }
             
             OnInventoryLoaded?.Invoke();
+        }
+
+        private void ResetInventory()
+        {
+            Debug.Log($"[InventoryManager] ResetInventory called - Current monsters: {monsterInstances.Count}, inventoryData.monsters: {inventoryData?.monsters?.Count ?? 0}");
+            
+            inventoryData = new InventoryData();
+            monsterInstances.Clear();
+            runeInstances.Clear();
+            
+            Debug.Log("[InventoryManager] Inventory reset for new game - All data cleared");
         }
 
         private void RebuildRuntimeInstances()
@@ -689,6 +702,7 @@ namespace Soulcast.Inventory
             {
                 SaveManager.OnBeforeSave -= () => SaveState(SaveManager.Instance.GetCurrentSaveData());
                 SaveManager.OnAfterLoad -= () => LoadState(SaveManager.Instance.GetCurrentSaveData());
+                SaveManager.OnNewGameStarted -= ResetInventory;
             }
         }
     }

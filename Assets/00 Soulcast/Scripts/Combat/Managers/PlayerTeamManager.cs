@@ -47,6 +47,7 @@ namespace Soulcast.Combat.Managers
         {
             SaveManager.OnBeforeSave += () => SaveState(SaveManager.Instance.GetCurrentSaveData());
             SaveManager.OnAfterLoad += () => LoadState(SaveManager.Instance.GetCurrentSaveData());
+            SaveManager.OnNewGameStarted += ResetTeam;
             Soulcast.Inventory.InventoryManager.OnPlayerMonsterCreated += OnPlayerMonsterCreated;
         }
         
@@ -173,6 +174,12 @@ namespace Soulcast.Combat.Managers
                 Debug.Log("[PlayerTeamManager] LoadState called - No team data to load, cleared team");
             }
         }
+
+        private void ResetTeam()
+        {
+            activeTeamMonsterIds.Clear();
+            Debug.Log("[PlayerTeamManager] Team reset for new game");
+        }
         
         private void RefreshTeamFromInventory()
         {
@@ -242,6 +249,9 @@ namespace Soulcast.Combat.Managers
                 instance = null;
             }
             
+            SaveManager.OnBeforeSave -= () => SaveState(SaveManager.Instance.GetCurrentSaveData());
+            SaveManager.OnAfterLoad -= () => LoadState(SaveManager.Instance.GetCurrentSaveData());
+            SaveManager.OnNewGameStarted -= ResetTeam;
             Soulcast.Inventory.InventoryManager.OnInventoryLoaded -= RefreshTeamFromInventory;
             Soulcast.Inventory.InventoryManager.OnPlayerMonsterCreated -= OnPlayerMonsterCreated;
         }

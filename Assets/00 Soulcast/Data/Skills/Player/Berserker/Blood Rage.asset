@@ -10,41 +10,41 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 01bd3be97db100a4ab9fb21d14984f34, type: 3}
-  m_Name: Heavy Slash
+  m_Name: Blood Rage
   m_EditorClassIdentifier: Assembly-CSharp::Soulcast.Combat.Data.SkillData
-  skillId: SKILL_9B507F7828EB4CA2A500893BC3FCAAC1
-  skillName: Heavy Slash
-  skillType: 1
-  description: Slash an enemy with an sword, with an 20% chance to stun
-  allowedCombatStyles: 1
-  targetType: 0
+  skillId: SKILL_1BCDBD8174F743ED8AA117EBE90CD5EA
+  skillName: Blood Rage
+  skillType: 2
+  description: Increase your attack power and critical chance drasaticly
+  allowedCombatStyles: 2
+  targetType: 1
   numberOfTargets: 1
-  rangeType: 1
+  rangeType: 0
   numberOfHits: 1
-  energyCost: 0
-  energyRegenPerTurn: 3
+  energyCost: 4
+  energyRegenPerTurn: 0
   effects:
-  - effectType: 0
-    statusEffect: 0
-    scalingMultiplier: 1.2
+  - effectType: 2
+    statusEffect: 17
+    scalingMultiplier: 0.3
     scalingStat: 0
     baseChance: 100
-    turnDuration: 0
+    turnDuration: 3
     canStack: 0
     maxStacks: 0
-  - effectType: 3
-    statusEffect: 15
-    scalingMultiplier: 0
+  - effectType: 2
+    statusEffect: 20
+    scalingMultiplier: 0.3
     scalingStat: 0
-    baseChance: 20
-    turnDuration: 0
+    baseChance: 100
+    turnDuration: 3
     canStack: 0
     maxStacks: 0
-  requiresQTE: 0
-  qteType: 0
+  requiresQTE: 1
+  qteType: 5
   qteDifficulty: 1
-  qteTimeLimit: 2
-  qteMetaId: 
+  qteTimeLimit: 2.5
+  qteMetaId: QTE_BloodFury
   useCinematic: 0
   cinematicId: 
   targetBoneName: 
@@ -52,7 +52,7 @@ MonoBehaviour:
   customBlendDuration: 0.5
   useCameraShake: 0
   shakeAmplitude: 1
-  icon: {fileID: 21300000, guid: ea7e21d1b0533a34286da5d0cfb22646, type: 3}
+  icon: {fileID: 21300000, guid: c8ddd6616dfe85a448eb7d2ad3fc032f, type: 3}
   vfxConfiguration: {fileID: 0}
   passiveTrigger: 0
   hpThresholdPercent: 50

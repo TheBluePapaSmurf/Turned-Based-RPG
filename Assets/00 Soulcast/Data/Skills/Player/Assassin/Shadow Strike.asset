@@ -15,7 +15,7 @@ MonoBehaviour:
   skillId: SKILL_B738822971AB4D23BEECA8D232A65D22
   skillName: Shadow Strike
   skillType: 2
-  description: 
+  description: Atacks from the shadow and get an speed boost for 2 turns
   allowedCombatStyles: 4
   targetType: 3
   numberOfTargets: 1
@@ -33,13 +33,13 @@ MonoBehaviour:
     canStack: 0
     maxStacks: 0
   - effectType: 2
-    statusEffect: 24
+    statusEffect: 30
     scalingMultiplier: 0.3
-    scalingStat: 0
+    scalingStat: 3
     baseChance: 100
     turnDuration: 2
-    canStack: 1
-    maxStacks: 9
+    canStack: 0
+    maxStacks: 1
   requiresQTE: 0
   qteType: 0
   qteDifficulty: 1

@@ -248,10 +248,12 @@ namespace Soulcast.Combat.Core
                 return;
             }
 
+            float effectValue = CalculateBuffValue(caster, effect);
+
             buffTarget.Monster.ApplyStatusEffect(
                 effect.statusEffect,
                 effect.turnDuration,
-                effect.scalingMultiplier,
+                effectValue,
                 caster.Monster
             );
         }
@@ -422,6 +424,30 @@ namespace Soulcast.Combat.Core
             CombatantController target)
         {
             return target;
+        }
+
+        private static float CalculateBuffValue(CombatantController caster, SkillEffect effect)
+        {
+            if (effect.statusEffect == StatusEffectType.Regeneration)
+            {
+                float scalingStat = GetScalingStat(caster, effect.scalingStat);
+                float healingValue = scalingStat * effect.scalingMultiplier;
+                return healingValue;
+            }
+
+            return effect.scalingMultiplier;
+        }
+
+        private static float GetScalingStat(CombatantController caster, StatScalingType scalingStat)
+        {
+            return scalingStat switch
+            {
+                StatScalingType.Attack => caster.Monster.Stats.FinalStats.attack,
+                StatScalingType.Defense => caster.Monster.Stats.FinalStats.defense,
+                StatScalingType.Health => caster.Monster.Stats.FinalStats.healthPoints,
+                StatScalingType.Speed => caster.Monster.Stats.FinalStats.speed,
+                _ => 0
+            };
         }
     }
 }

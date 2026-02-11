@@ -141,10 +141,12 @@ namespace Soulcast.SaveSystem
             DeleteSave();
             currentSaveData = new SaveData();
             isNewGame = true;
-            SaveGame();
             
-            Debug.Log("[SaveManager] New game started - flag set for starter inventory");
+            Debug.Log("[SaveManager] New game started - firing OnNewGameStarted event");
             OnNewGameStarted?.Invoke();
+            
+            SaveGame();
+            Debug.Log("[SaveManager] New game flag set for starter inventory");
         }
 
         public void ClearNewGameFlag()
