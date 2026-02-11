@@ -403,18 +403,25 @@ namespace Soulcast.CharacterCustomization
                 Debug.Log($"[CharacterCustomizationUI] Portrait saved to persistent storage for {playerName}");
             }
 
+            RuntimeAnimatorController animatorController = PlayerMonsterFactory.GetAnimatorForCombatStyle(combatStyle);
+            
             if (playerCombatPrefab != null)
             {
                 PlayerMonsterFactory.AssignPlayerVisuals(
                     playerMonsterData,
                     portrait: portrait,
                     modelPrefab: playerCombatPrefab,
-                    animator: null
+                    animator: animatorController
                 );
                 
                 if (portrait != null)
                 {
                     Debug.Log($"[CharacterCustomizationUI] Assigned runtime portrait to {playerName}");
+                }
+                
+                if (animatorController != null)
+                {
+                    Debug.Log($"[CharacterCustomizationUI] Assigned {combatStyle} animator controller to {playerName}");
                 }
                 
                 Debug.Log($"[CharacterCustomizationUI] Assigned PlayerCombatPrefab to {playerName}");

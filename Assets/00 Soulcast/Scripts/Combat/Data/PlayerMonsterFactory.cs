@@ -134,13 +134,29 @@ namespace Soulcast.Combat.Data
             
             if (!string.IsNullOrEmpty(data.modelPrefabPath))
             {
-                GameObject prefab = Resources.Load<GameObject>(data.modelPrefabPath);
+                GameObject prefab = LoadAsset<GameObject>(data.modelPrefabPath);
+                if (prefab == null)
+                {
+                    Debug.LogWarning($"[PlayerMonsterFactory] Could not load model prefab at path: {data.modelPrefabPath}");
+                }
+                else
+                {
+                    Debug.Log($"[PlayerMonsterFactory] Loaded model prefab: {data.modelPrefabPath}");
+                }
                 SetPrivateField(playerMonster, "modelPrefab", prefab);
             }
             
             if (!string.IsNullOrEmpty(data.animatorControllerPath))
             {
-                RuntimeAnimatorController animator = Resources.Load<RuntimeAnimatorController>(data.animatorControllerPath);
+                RuntimeAnimatorController animator = LoadAsset<RuntimeAnimatorController>(data.animatorControllerPath);
+                if (animator == null)
+                {
+                    Debug.LogWarning($"[PlayerMonsterFactory] Could not load animator controller at path: {data.animatorControllerPath}");
+                }
+                else
+                {
+                    Debug.Log($"[PlayerMonsterFactory] Loaded animator controller: {data.animatorControllerPath}");
+                }
                 SetPrivateField(playerMonster, "animatorController", animator);
             }
             
@@ -154,7 +170,18 @@ namespace Soulcast.Combat.Data
             
             #if UNITY_EDITOR
             string path = UnityEditor.AssetDatabase.GetAssetPath(asset);
-            if (path.StartsWith("Assets/Resources/"))
+            
+            if (path.StartsWith("Assets/00 Soulcast/"))
+            {
+                path = path.Substring("Assets/00 Soulcast/".Length);
+                int extensionIndex = path.LastIndexOf('.');
+                if (extensionIndex > 0)
+                {
+                    path = path.Substring(0, extensionIndex);
+                }
+                return path;
+            }
+            else if (path.StartsWith("Assets/Resources/"))
             {
                 path = path.Substring("Assets/Resources/".Length);
                 int extensionIndex = path.LastIndexOf('.');
@@ -232,7 +259,86 @@ namespace Soulcast.Combat.Data
             if (modelPrefab != null) SetPrivateField(playerMonster, "modelPrefab", modelPrefab);
             if (animator != null) SetPrivateField(playerMonster, "animatorController", animator);
         }
+        
+        public static RuntimeAnimatorController GetAnimatorForCombatStyle(CombatStyle combatStyle)
+        {
+            string animatorPath = combatStyle switch
+            {
+                CombatStyle.Knight => "Animator/Player/CombatStyles/SwordAndShieldStance",
+                CombatStyle.Berserker => "Animator/Player/CombatStyles/THS_Stance",
+                CombatStyle.Assassin => "Animator/Player/CombatStyles/DoubleSwordStance",
+                CombatStyle.Ranger => "Animator/Player/CombatStyles/BowAndArrowStance",
+                CombatStyle.Wizard => "Animator/Player/CombatStyles/MagicWandStance",
+                CombatStyle.Lancer => "Animator/Player/CombatStyles/SpearStance",
+                _ => null
+            };
+            
+            if (string.IsNullOrEmpty(animatorPath))
+            {
+                Debug.LogWarning($"[PlayerMonsterFactory] No animator mapping found for combat style: {combatStyle}");
+                return null;
+            }
+            
+            RuntimeAnimatorController animator = Resources.Load<RuntimeAnimatorController>(animatorPath);
+            if (animator == null)
+            {
+                Debug.LogError($"[PlayerMonsterFactory] Failed to load animator at path: {animatorPath}");
+            }
+            else
+            {
+                Debug.Log($"[PlayerMonsterFactory] Loaded animator for {combatStyle}: {animatorPath}");
+            }
+            
+            return animator;
+        }
 
+        private static T LoadAsset<T>(string path) where T : Object
+        {
+            if (string.IsNullOrEmpty(path))
+                return null;
+            
+            T asset = Resources.Load<T>(path);
+            if (asset != null)
+            {
+                Debug.Log($"[PlayerMonsterFactory] Loaded {typeof(T).Name} from Resources: {path}");
+                return asset;
+            }
+            
+            #if UNITY_EDITOR
+            string fullPath = $"Assets/00 Soulcast/{path}";
+            if (!fullPath.Contains("."))
+            {
+                fullPath += ".prefab";
+            }
+            
+            asset = UnityEditor.AssetDatabase.LoadAssetAtPath<T>(fullPath);
+            if (asset != null)
+            {
+                Debug.Log($"[PlayerMonsterFactory] Loaded {typeof(T).Name} from AssetDatabase: {fullPath}");
+                return asset;
+            }
+            
+            fullPath = $"Assets/{path}";
+            if (!fullPath.Contains("."))
+            {
+                if (typeof(T) == typeof(GameObject))
+                    fullPath += ".prefab";
+                else if (typeof(T) == typeof(RuntimeAnimatorController))
+                    fullPath += ".controller";
+            }
+            
+            asset = UnityEditor.AssetDatabase.LoadAssetAtPath<T>(fullPath);
+            if (asset != null)
+            {
+                Debug.Log($"[PlayerMonsterFactory] Loaded {typeof(T).Name} from AssetDatabase: {fullPath}");
+                return asset;
+            }
+            #endif
+            
+            Debug.LogWarning($"[PlayerMonsterFactory] Failed to load {typeof(T).Name} at path: {path}");
+            return null;
+        }
+        
         private static void SetPrivateField<T>(object obj, string fieldName, T value)
         {
             var field = obj.GetType().GetField(fieldName, System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);

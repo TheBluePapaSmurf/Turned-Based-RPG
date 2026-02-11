@@ -16,7 +16,7 @@ namespace Soulcast.Combat.UI
         
         [Header("Buttons")]
         [SerializeField] private Button retryButton;
-        [SerializeField] private Button mainMenuButton;
+        [SerializeField] private Button ReturnToLastSceneButton;
         
         [Header("Animation Settings")]
         [SerializeField] private float showDelay = 1.5f;
@@ -35,9 +35,9 @@ namespace Soulcast.Combat.UI
                 retryButton.onClick.AddListener(OnRetryClicked);
             }
             
-            if (mainMenuButton != null)
+            if (ReturnToLastSceneButton != null)
             {
-                mainMenuButton.onClick.AddListener(OnContinueClicked);
+                ReturnToLastSceneButton.onClick.AddListener(OnContinueClicked);
             }
             
             if (panelCanvasGroup == null && defeatPanel != null)
@@ -68,6 +68,12 @@ namespace Soulcast.Combat.UI
             
             if (loser == CombatTeam.Player)
             {
+                Debug.Log("[CombatDefeatUI] Player lost - Marking defeat in CombatTransitionManager");
+                if (CombatTransitionManager.Instance != null)
+                {
+                    CombatTransitionManager.Instance.MarkPlayerDefeat();
+                }
+                
                 Debug.Log("[CombatDefeatUI] Player lost - Starting ShowDefeatScreen coroutine");
                 StartCoroutine(ShowDefeatScreen());
             }
@@ -109,9 +115,9 @@ namespace Soulcast.Combat.UI
                 retryButton.gameObject.SetActive(true);
             }
             
-            if (mainMenuButton != null)
+            if (ReturnToLastSceneButton != null)
             {
-                mainMenuButton.gameObject.SetActive(true);
+                ReturnToLastSceneButton.gameObject.SetActive(true);
             }
             
             Debug.Log("[CombatDefeatUI] ShowDefeatScreen coroutine completed");
@@ -163,9 +169,9 @@ namespace Soulcast.Combat.UI
                 retryButton.onClick.RemoveListener(OnRetryClicked);
             }
             
-            if (mainMenuButton != null)
+            if (ReturnToLastSceneButton != null)
             {
-                mainMenuButton.onClick.RemoveListener(OnContinueClicked);
+                ReturnToLastSceneButton.onClick.RemoveListener(OnContinueClicked);
             }
         }
     }

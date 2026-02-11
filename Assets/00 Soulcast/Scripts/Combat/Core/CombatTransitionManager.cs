@@ -34,12 +34,14 @@ namespace Soulcast.Combat.Core
         private Quaternion playerReturnRotation;
         private string defeatedEnemyId;
         private bool hasPendingCombat = false;
+        private bool playerWonLastCombat = false;
         
         public bool HasPendingCombat => hasPendingCombat;
         public bool HasReturnScene => !string.IsNullOrEmpty(returnSceneName);
         public EnemyTeamManager.BattleRewards PendingRewards => pendingRewards;
         public Vector3 PlayerReturnPosition => playerReturnPosition;
         public Quaternion PlayerReturnRotation => playerReturnRotation;
+        public bool PlayerWonLastCombat => playerWonLastCombat;
         
         private void Awake()
         {
@@ -51,6 +53,48 @@ namespace Soulcast.Combat.Core
             
             instance = this;
             DontDestroyOnLoad(gameObject);
+            
+            SceneManager.sceneLoaded += OnSceneLoaded;
+        }
+        
+        private void OnDestroy()
+        {
+            SceneManager.sceneLoaded -= OnSceneLoaded;
+        }
+        
+        private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+        {
+            if (scene.name == returnSceneName && !string.IsNullOrEmpty(returnSceneName))
+            {
+                RestorePlayerPosition();
+            }
+        }
+        
+        private void RestorePlayerPosition()
+        {
+            GameObject player = GameObject.FindGameObjectWithTag("Player");
+            if (player != null)
+            {
+                CharacterController characterController = player.GetComponent<CharacterController>();
+                if (characterController != null)
+                {
+                    characterController.enabled = false;
+                }
+                
+                player.transform.position = playerReturnPosition;
+                player.transform.rotation = playerReturnRotation;
+                
+                if (characterController != null)
+                {
+                    characterController.enabled = true;
+                }
+                
+                Debug.Log($"[CombatTransitionManager] Player positie hersteld naar: {playerReturnPosition}");
+            }
+            else
+            {
+                Debug.LogWarning("[CombatTransitionManager] Player niet gevonden om positie te herstellen");
+            }
         }
         
         public void InitiateCombat(List<MonsterInstance> playerTeam, List<MonsterInstance> enemyTeam)
@@ -143,13 +187,33 @@ namespace Soulcast.Combat.Core
             pendingEnemyTeam = null;
             pendingRewards = null;
             
-            if (!string.IsNullOrEmpty(defeatedEnemyId))
+            if (playerWonLastCombat && !string.IsNullOrEmpty(defeatedEnemyId))
             {
                 Enemy.DefeatedEnemyTracker.Instance.MarkEnemyAsDefeated(defeatedEnemyId);
+                Debug.Log($"[CombatTransitionManager] Enemy {defeatedEnemyId} gemarkeerd als verslagen (player won)");
+                defeatedEnemyId = null;
+            }
+            else if (!playerWonLastCombat && !string.IsNullOrEmpty(defeatedEnemyId))
+            {
+                Debug.Log($"[CombatTransitionManager] Enemy {defeatedEnemyId} NIET gemarkeerd als verslagen (player lost)");
                 defeatedEnemyId = null;
             }
             
+            playerWonLastCombat = false;
+            
             Debug.Log("[CombatTransitionManager] Alle pending combat data gewist");
+        }
+        
+        public void MarkPlayerVictory()
+        {
+            playerWonLastCombat = true;
+            Debug.Log("[CombatTransitionManager] Player victory gemarkeerd");
+        }
+        
+        public void MarkPlayerDefeat()
+        {
+            playerWonLastCombat = false;
+            Debug.Log("[CombatTransitionManager] Player defeat gemarkeerd");
         }
         
         public void ReturnToOverworld()

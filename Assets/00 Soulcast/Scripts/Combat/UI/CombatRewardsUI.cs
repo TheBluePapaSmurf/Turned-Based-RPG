@@ -89,6 +89,12 @@ namespace Soulcast.Combat.UI
             Debug.Log($"[CombatRewardsUI] HandleVictory called with winner: {winner}");
             if (winner == CombatTeam.Player)
             {
+                Debug.Log("[CombatRewardsUI] Player won - Marking victory in CombatTransitionManager");
+                if (CombatTransitionManager.Instance != null)
+                {
+                    CombatTransitionManager.Instance.MarkPlayerVictory();
+                }
+                
                 Debug.Log("[CombatRewardsUI] Player won - Starting ShowVictoryRewards coroutine");
                 StartCoroutine(ShowVictoryRewards());
             }
