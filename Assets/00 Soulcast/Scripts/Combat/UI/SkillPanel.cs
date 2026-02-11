@@ -96,6 +96,15 @@ namespace Soulcast.Combat.UI
         {
             List<SkillData> skills = new List<SkillData>();
 
+            Debug.Log($"[SkillPanel] Getting skills for {combatant.Name}:");
+            Debug.Log($"[SkillPanel]   MonsterData: {(combatant.Monster.MonsterData != null ? "OK" : "NULL")}");
+            if (combatant.Monster.MonsterData != null)
+            {
+                Debug.Log($"[SkillPanel]   BasicSkill: {(combatant.Monster.MonsterData.BasicSkill != null ? combatant.Monster.MonsterData.BasicSkill.SkillName : "NULL")}");
+                Debug.Log($"[SkillPanel]   NormalSkill: {(combatant.Monster.MonsterData.NormalSkill != null ? combatant.Monster.MonsterData.NormalSkill.SkillName : "NULL")}");
+                Debug.Log($"[SkillPanel]   SpecialSkill: {(combatant.Monster.MonsterData.SpecialSkill != null ? combatant.Monster.MonsterData.SpecialSkill.SkillName : "NULL")}");
+            }
+
             if (combatant.Monster.MonsterData.BasicSkill != null)
                 skills.Add(combatant.Monster.MonsterData.BasicSkill);
 

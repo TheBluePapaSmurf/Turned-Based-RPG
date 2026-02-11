@@ -10,10 +10,12 @@ namespace Soulcast.Inventory.Editor
         private MonsterDatabase monsterDatabase;
         private RuneDatabase runeDatabase;
         private MaterialDatabase materialDatabase;
+        private SkillDatabase skillDatabase;
 
         private string monsterFolderPath = "Assets/00 Soulcast/Data/Monsters";
         private string runeFolderPath = "Assets/00 Soulcast/Data/Runes";
         private string materialFolderPath = "Assets/00 Soulcast/Data/Materials";
+        private string skillFolderPath = "Assets/00 Soulcast/Data/Skills";
 
         [MenuItem("Soul Casters/Database/Auto-Populate Databases")]
         public static void ShowWindow()
@@ -50,6 +52,13 @@ namespace Soulcast.Inventory.Editor
                 string path = AssetDatabase.GUIDToAssetPath(guids[0]);
                 materialDatabase = AssetDatabase.LoadAssetAtPath<MaterialDatabase>(path);
             }
+
+            guids = AssetDatabase.FindAssets("t:SkillDatabase");
+            if (guids.Length > 0)
+            {
+                string path = AssetDatabase.GUIDToAssetPath(guids[0]);
+                skillDatabase = AssetDatabase.LoadAssetAtPath<SkillDatabase>(path);
+            }
         }
 
         private void OnGUI()
@@ -71,6 +80,8 @@ namespace Soulcast.Inventory.Editor
             DrawRuneSection();
             EditorGUILayout.Space(5);
             DrawMaterialSection();
+            EditorGUILayout.Space(5);
+            DrawSkillSection();
 
             EditorGUILayout.Space(20);
 
@@ -143,11 +154,33 @@ namespace Soulcast.Inventory.Editor
             }
         }
 
+        private void DrawSkillSection()
+        {
+            EditorGUILayout.LabelField("Skill Database", EditorStyles.boldLabel);
+            skillDatabase = (SkillDatabase)EditorGUILayout.ObjectField(
+                "Database",
+                skillDatabase,
+                typeof(SkillDatabase),
+                false
+            );
+
+            skillFolderPath = EditorGUILayout.TextField("Folder Path", skillFolderPath);
+
+            int count = CountAssetsInFolder<SkillData>(skillFolderPath);
+            EditorGUILayout.LabelField($"Found: {count} SkillData assets");
+
+            if (GUILayout.Button("Populate Skill Database"))
+            {
+                PopulateSkillDatabase();
+            }
+        }
+
         private void PopulateAllDatabases()
         {
             PopulateMonsterDatabase();
             PopulateRuneDatabase();
             PopulateMaterialDatabase();
+            PopulateSkillDatabase();
 
             EditorUtility.DisplayDialog(
                 "Success",
@@ -238,6 +271,34 @@ namespace Soulcast.Inventory.Editor
             AssetDatabase.SaveAssets();
 
             Debug.Log($"Material Database populated with {materials.Length} materials");
+        }
+
+        private void PopulateSkillDatabase()
+        {
+            if (skillDatabase == null)
+            {
+                EditorUtility.DisplayDialog("Error", "Skill Database is not assigned!", "OK");
+                return;
+            }
+
+            var skills = LoadAllAssetsInFolder<SkillData>(skillFolderPath);
+            
+            SerializedObject so = new SerializedObject(skillDatabase);
+            SerializedProperty prop = so.FindProperty("skills");
+            
+            prop.ClearArray();
+            
+            for (int i = 0; i < skills.Length; i++)
+            {
+                prop.InsertArrayElementAtIndex(i);
+                prop.GetArrayElementAtIndex(i).objectReferenceValue = skills[i];
+            }
+
+            so.ApplyModifiedProperties();
+            EditorUtility.SetDirty(skillDatabase);
+            AssetDatabase.SaveAssets();
+
+            Debug.Log($"Skill Database populated with {skills.Length} skills");
         }
 
         private T[] LoadAllAssetsInFolder<T>(string folderPath) where T : Object

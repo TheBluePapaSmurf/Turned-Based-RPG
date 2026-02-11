@@ -54,6 +54,12 @@ namespace Soulcast.Inventory.UI
             }
 
             var data = monster.MonsterData;
+            
+            Debug.Log($"[MonsterSkillPanel] Updating skills for {monster.MonsterName}:");
+            Debug.Log($"[MonsterSkillPanel]   PassiveSkill: {(data.PassiveSkill != null ? data.PassiveSkill.SkillName : "NULL")}");
+            Debug.Log($"[MonsterSkillPanel]   BasicSkill: {(data.BasicSkill != null ? data.BasicSkill.SkillName : "NULL")}");
+            Debug.Log($"[MonsterSkillPanel]   NormalSkill: {(data.NormalSkill != null ? data.NormalSkill.SkillName : "NULL")}");
+            Debug.Log($"[MonsterSkillPanel]   SpecialSkill: {(data.SpecialSkill != null ? data.SpecialSkill.SkillName : "NULL")}");
 
             if (passiveSkillSlot != null)
                 passiveSkillSlot.SetSkill(data.PassiveSkill);

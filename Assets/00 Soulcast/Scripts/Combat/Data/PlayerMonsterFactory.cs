@@ -33,7 +33,7 @@ namespace Soulcast.Combat.Data
             Debug.Log($"[PlayerMonsterFactory] Created player monster: {playerName} ({role}, {element.ElementName}, {baseStars}★)");
             return playerMonster;
         }
-        
+
         public static SerializablePlayerMonsterData SerializePlayerMonster(MonsterData playerMonster)
         {
             if (playerMonster == null)
@@ -42,6 +42,10 @@ namespace Soulcast.Combat.Data
                 return null;
             }
             
+            Debug.Log($"[PlayerMonsterFactory] Serializing player monster: {playerMonster.MonsterName}");
+            Debug.Log($"[PlayerMonsterFactory]   ModelPrefab: {(playerMonster.ModelPrefab != null ? playerMonster.ModelPrefab.name : "NULL")}");
+            Debug.Log($"[PlayerMonsterFactory]   AnimatorController: {(playerMonster.AnimatorController != null ? playerMonster.AnimatorController.name : "NULL")}");
+
             var serialized = new SerializablePlayerMonsterData
             {
                 monsterId = playerMonster.MonsterId,
@@ -63,10 +67,14 @@ namespace Soulcast.Combat.Data
                 animatorControllerPath = GetAssetPath(playerMonster.AnimatorController)
             };
             
+            Debug.Log($"[PlayerMonsterFactory] Serialization result:");
+            Debug.Log($"[PlayerMonsterFactory]   modelPrefabPath: '{serialized.modelPrefabPath}'");
+            Debug.Log($"[PlayerMonsterFactory]   animatorControllerPath: '{serialized.animatorControllerPath}'");
+
             Debug.Log($"[PlayerMonsterFactory] Serialized player monster: {serialized.monsterName} (ID: {serialized.monsterId})");
             return serialized;
         }
-        
+
         public static MonsterData DeserializePlayerMonster(
             SerializablePlayerMonsterData data,
             ElementDatabase elementDatabase,
@@ -77,61 +85,99 @@ namespace Soulcast.Combat.Data
                 Debug.LogError("[PlayerMonsterFactory] Cannot deserialize null data");
                 return null;
             }
-            
+
             MonsterData playerMonster = ScriptableObject.CreateInstance<MonsterData>();
-            
+
             SetPrivateField(playerMonster, "monsterId", data.monsterId);
             SetPrivateField(playerMonster, "monsterName", data.monsterName);
             SetPrivateField(playerMonster, "description", data.description);
             SetPrivateField(playerMonster, "baseStars", data.baseStars);
-            
+
             ElementData element = null;
             if (!string.IsNullOrEmpty(data.elementId) && elementDatabase != null)
             {
                 element = elementDatabase.GetElementById(data.elementId);
             }
             SetPrivateField(playerMonster, "element", element);
-            
+
             MonsterRole role = MonsterRole.Hybrid;
             if (System.Enum.TryParse(data.role, out MonsterRole parsedRole))
             {
                 role = parsedRole;
             }
             SetPrivateField(playerMonster, "role", role);
-            
+
             SetPrivateField(playerMonster, "baseStats", data.baseStats.ToBaseStats());
             SetPrivateField(playerMonster, "levelScalingFactor", data.levelScalingFactor);
             SetPrivateField(playerMonster, "starScalingFactor", data.starScalingFactor);
             SetPrivateField(playerMonster, "maxEnergy", data.maxEnergy);
             SetPrivateField(playerMonster, "energyRegenPerTurn", data.energyRegenPerTurn);
-            
+
             if (skillDatabase != null)
             {
+                Debug.Log($"[PlayerMonsterFactory] Loading skills from database...");
+
                 if (!string.IsNullOrEmpty(data.passiveSkillId))
                 {
                     var skill = skillDatabase.GetSkillById(data.passiveSkillId);
+                    if (skill != null)
+                    {
+                        Debug.Log($"[PlayerMonsterFactory] Loaded PassiveSkill: {skill.SkillName} (ID: {data.passiveSkillId})");
+                    }
+                    else
+                    {
+                        Debug.LogWarning($"[PlayerMonsterFactory] PassiveSkill not found in database! ID: {data.passiveSkillId}");
+                    }
                     SetPrivateField(playerMonster, "passiveSkill", skill);
                 }
-                
+
                 if (!string.IsNullOrEmpty(data.basicSkillId))
                 {
                     var skill = skillDatabase.GetSkillById(data.basicSkillId);
+                    if (skill != null)
+                    {
+                        Debug.Log($"[PlayerMonsterFactory] Loaded BasicSkill: {skill.SkillName} (ID: {data.basicSkillId})");
+                    }
+                    else
+                    {
+                        Debug.LogWarning($"[PlayerMonsterFactory] BasicSkill not found in database! ID: {data.basicSkillId}");
+                    }
                     SetPrivateField(playerMonster, "basicSkill", skill);
                 }
-                
+
                 if (!string.IsNullOrEmpty(data.normalSkillId))
                 {
                     var skill = skillDatabase.GetSkillById(data.normalSkillId);
+                    if (skill != null)
+                    {
+                        Debug.Log($"[PlayerMonsterFactory] Loaded NormalSkill: {skill.SkillName} (ID: {data.normalSkillId})");
+                    }
+                    else
+                    {
+                        Debug.LogWarning($"[PlayerMonsterFactory] NormalSkill not found in database! ID: {data.normalSkillId}");
+                    }
                     SetPrivateField(playerMonster, "normalSkill", skill);
                 }
-                
+
                 if (!string.IsNullOrEmpty(data.specialSkillId))
                 {
                     var skill = skillDatabase.GetSkillById(data.specialSkillId);
+                    if (skill != null)
+                    {
+                        Debug.Log($"[PlayerMonsterFactory] Loaded SpecialSkill: {skill.SkillName} (ID: {data.specialSkillId})");
+                    }
+                    else
+                    {
+                        Debug.LogWarning($"[PlayerMonsterFactory] SpecialSkill not found in database! ID: {data.specialSkillId}");
+                    }
                     SetPrivateField(playerMonster, "specialSkill", skill);
                 }
             }
-            
+            else
+            {
+                Debug.LogError("[PlayerMonsterFactory] SkillDatabase is NULL! Cannot load skills!");
+            }
+
             if (!string.IsNullOrEmpty(data.modelPrefabPath))
             {
                 GameObject prefab = LoadAsset<GameObject>(data.modelPrefabPath);
@@ -145,7 +191,7 @@ namespace Soulcast.Combat.Data
                 }
                 SetPrivateField(playerMonster, "modelPrefab", prefab);
             }
-            
+
             if (!string.IsNullOrEmpty(data.animatorControllerPath))
             {
                 RuntimeAnimatorController animator = LoadAsset<RuntimeAnimatorController>(data.animatorControllerPath);
@@ -159,40 +205,46 @@ namespace Soulcast.Combat.Data
                 }
                 SetPrivateField(playerMonster, "animatorController", animator);
             }
-            
+
             Debug.Log($"[PlayerMonsterFactory] Deserialized player monster: {data.monsterName} ({role}, {element?.ElementName ?? "No Element"})");
             return playerMonster;
         }
-        
+
         private static string GetAssetPath(Object asset)
         {
             if (asset == null) return string.Empty;
-            
-            #if UNITY_EDITOR
+
+#if UNITY_EDITOR
             string path = UnityEditor.AssetDatabase.GetAssetPath(asset);
-            
+
             if (path.StartsWith("Assets/00 Soulcast/"))
             {
                 path = path.Substring("Assets/00 Soulcast/".Length);
+
                 int extensionIndex = path.LastIndexOf('.');
                 if (extensionIndex > 0)
                 {
                     path = path.Substring(0, extensionIndex);
                 }
+
+                Debug.Log($"[PlayerMonsterFactory] GetAssetPath: {UnityEditor.AssetDatabase.GetAssetPath(asset)} -> {path}");
                 return path;
             }
             else if (path.StartsWith("Assets/Resources/"))
             {
                 path = path.Substring("Assets/Resources/".Length);
+
                 int extensionIndex = path.LastIndexOf('.');
                 if (extensionIndex > 0)
                 {
                     path = path.Substring(0, extensionIndex);
                 }
+
+                Debug.Log($"[PlayerMonsterFactory] GetAssetPath (Resources): {UnityEditor.AssetDatabase.GetAssetPath(asset)} -> {path}");
                 return path;
             }
-            #endif
-            
+#endif
+
             return asset.name;
         }
 
@@ -232,7 +284,7 @@ namespace Soulcast.Combat.Data
 
             Debug.Log($"[PlayerMonsterFactory] Assigned validated skills to {playerMonster.MonsterName}");
         }
-        
+
         public static void AssignSkillsByCombatStyle(MonsterData playerMonster, CombatStyle combatStyle, CombatStyleSkillSet skillSet)
         {
             if (skillSet == null)
@@ -240,7 +292,7 @@ namespace Soulcast.Combat.Data
                 Debug.LogWarning("[PlayerMonsterFactory] CombatStyleSkillSet is null, cannot assign skills");
                 return;
             }
-            
+
             SkillSet skills = skillSet.GetSkillSetForCombatStyle(combatStyle);
             if (skills != null)
             {
@@ -259,7 +311,7 @@ namespace Soulcast.Combat.Data
             if (modelPrefab != null) SetPrivateField(playerMonster, "modelPrefab", modelPrefab);
             if (animator != null) SetPrivateField(playerMonster, "animatorController", animator);
         }
-        
+
         public static RuntimeAnimatorController GetAnimatorForCombatStyle(CombatStyle combatStyle)
         {
             string animatorPath = combatStyle switch
@@ -272,13 +324,13 @@ namespace Soulcast.Combat.Data
                 CombatStyle.Lancer => "Animator/Player/CombatStyles/SpearStance",
                 _ => null
             };
-            
+
             if (string.IsNullOrEmpty(animatorPath))
             {
                 Debug.LogWarning($"[PlayerMonsterFactory] No animator mapping found for combat style: {combatStyle}");
                 return null;
             }
-            
+
             RuntimeAnimatorController animator = Resources.Load<RuntimeAnimatorController>(animatorPath);
             if (animator == null)
             {
@@ -288,7 +340,7 @@ namespace Soulcast.Combat.Data
             {
                 Debug.Log($"[PlayerMonsterFactory] Loaded animator for {combatStyle}: {animatorPath}");
             }
-            
+
             return animator;
         }
 
@@ -296,28 +348,28 @@ namespace Soulcast.Combat.Data
         {
             if (string.IsNullOrEmpty(path))
                 return null;
-            
+
             T asset = Resources.Load<T>(path);
             if (asset != null)
             {
                 Debug.Log($"[PlayerMonsterFactory] Loaded {typeof(T).Name} from Resources: {path}");
                 return asset;
             }
-            
-            #if UNITY_EDITOR
+
+#if UNITY_EDITOR
             string fullPath = $"Assets/00 Soulcast/{path}";
             if (!fullPath.Contains("."))
             {
                 fullPath += ".prefab";
             }
-            
+
             asset = UnityEditor.AssetDatabase.LoadAssetAtPath<T>(fullPath);
             if (asset != null)
             {
                 Debug.Log($"[PlayerMonsterFactory] Loaded {typeof(T).Name} from AssetDatabase: {fullPath}");
                 return asset;
             }
-            
+
             fullPath = $"Assets/{path}";
             if (!fullPath.Contains("."))
             {
@@ -326,19 +378,19 @@ namespace Soulcast.Combat.Data
                 else if (typeof(T) == typeof(RuntimeAnimatorController))
                     fullPath += ".controller";
             }
-            
+
             asset = UnityEditor.AssetDatabase.LoadAssetAtPath<T>(fullPath);
             if (asset != null)
             {
                 Debug.Log($"[PlayerMonsterFactory] Loaded {typeof(T).Name} from AssetDatabase: {fullPath}");
                 return asset;
             }
-            #endif
-            
+#endif
+
             Debug.LogWarning($"[PlayerMonsterFactory] Failed to load {typeof(T).Name} at path: {path}");
             return null;
         }
-        
+
         private static void SetPrivateField<T>(object obj, string fieldName, T value)
         {
             var field = obj.GetType().GetField(fieldName, System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);

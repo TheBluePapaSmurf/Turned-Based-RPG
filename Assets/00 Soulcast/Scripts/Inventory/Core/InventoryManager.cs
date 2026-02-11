@@ -202,6 +202,14 @@ namespace Soulcast.Inventory
                     SaveData saveData = SaveManager.Instance?.GetCurrentSaveData();
                     if (saveData?.playerMonsterData != null)
                     {
+                        Debug.Log($"[InventoryManager] Deserializing player monster with:");
+                        Debug.Log($"[InventoryManager]   - elementDatabase: {(elementDatabase != null ? "OK" : "NULL")}");
+                        Debug.Log($"[InventoryManager]   - skillDatabase: {(skillDatabase != null ? "OK" : "NULL")}");
+                        Debug.Log($"[InventoryManager]   - passiveSkillId: {saveData.playerMonsterData.passiveSkillId}");
+                        Debug.Log($"[InventoryManager]   - basicSkillId: {saveData.playerMonsterData.basicSkillId}");
+                        Debug.Log($"[InventoryManager]   - normalSkillId: {saveData.playerMonsterData.normalSkillId}");
+                        Debug.Log($"[InventoryManager]   - specialSkillId: {saveData.playerMonsterData.specialSkillId}");
+                        
                         monsterData = PlayerMonsterFactory.DeserializePlayerMonster(
                             saveData.playerMonsterData,
                             elementDatabase,
@@ -210,6 +218,12 @@ namespace Soulcast.Inventory
                         
                         if (monsterData != null)
                         {
+                            Debug.Log($"[InventoryManager] After deserialization:");
+                            Debug.Log($"[InventoryManager]   - PassiveSkill: {(monsterData.PassiveSkill != null ? monsterData.PassiveSkill.SkillName : "NULL")}");
+                            Debug.Log($"[InventoryManager]   - BasicSkill: {(monsterData.BasicSkill != null ? monsterData.BasicSkill.SkillName : "NULL")}");
+                            Debug.Log($"[InventoryManager]   - NormalSkill: {(monsterData.NormalSkill != null ? monsterData.NormalSkill.SkillName : "NULL")}");
+                            Debug.Log($"[InventoryManager]   - SpecialSkill: {(monsterData.SpecialSkill != null ? monsterData.SpecialSkill.SkillName : "NULL")}");
+                            
                             Sprite loadedPortrait = CharacterCustomization.PlayerPortraitManager.LoadPortrait();
                             if (loadedPortrait != null)
                             {
