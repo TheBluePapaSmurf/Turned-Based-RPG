@@ -2,6 +2,7 @@ using UnityEngine;
 using UnityEditor;
 using System.Linq;
 using Soulcast.Combat.Data;
+using Soulcast.Combat.VFX;
 
 namespace Soulcast.Inventory.Editor
 {
@@ -11,17 +12,21 @@ namespace Soulcast.Inventory.Editor
         private RuneDatabase runeDatabase;
         private MaterialDatabase materialDatabase;
         private SkillDatabase skillDatabase;
+        private VFXConfigurationLibrary vfxLibrary;
 
         private string monsterFolderPath = "Assets/00 Soulcast/Data/Monsters";
         private string runeFolderPath = "Assets/00 Soulcast/Data/Runes";
         private string materialFolderPath = "Assets/00 Soulcast/Data/Materials";
         private string skillFolderPath = "Assets/00 Soulcast/Data/Skills";
+        private string vfxFolderPath = "Assets/00 Soulcast/Data/VFX";
+
+        private Vector2 scrollPosition;
 
         [MenuItem("Soul Casters/Database/Auto-Populate Databases")]
         public static void ShowWindow()
         {
             var window = GetWindow<DatabasePopulator>("Database Populator");
-            window.minSize = new Vector2(500, 400);
+            window.minSize = new Vector2(500, 600);
             window.Show();
         }
 
@@ -59,10 +64,19 @@ namespace Soulcast.Inventory.Editor
                 string path = AssetDatabase.GUIDToAssetPath(guids[0]);
                 skillDatabase = AssetDatabase.LoadAssetAtPath<SkillDatabase>(path);
             }
+
+            guids = AssetDatabase.FindAssets("t:VFXConfigurationLibrary");
+            if (guids.Length > 0)
+            {
+                string path = AssetDatabase.GUIDToAssetPath(guids[0]);
+                vfxLibrary = AssetDatabase.LoadAssetAtPath<VFXConfigurationLibrary>(path);
+            }
         }
 
         private void OnGUI()
         {
+            scrollPosition = EditorGUILayout.BeginScrollView(scrollPosition);
+            
             EditorGUILayout.Space(10);
             EditorGUILayout.LabelField("Database Auto-Populator", EditorStyles.boldLabel);
             EditorGUILayout.HelpBox(
@@ -89,6 +103,8 @@ namespace Soulcast.Inventory.Editor
             {
                 PopulateAllDatabases();
             }
+            
+            EditorGUILayout.EndScrollView();
         }
 
         private void DrawMonsterSection()
@@ -173,6 +189,25 @@ namespace Soulcast.Inventory.Editor
             {
                 PopulateSkillDatabase();
             }
+
+            EditorGUILayout.Space(20);
+            EditorGUILayout.LabelField("VFX Configuration Library", EditorStyles.boldLabel);
+            vfxLibrary = (VFXConfigurationLibrary)EditorGUILayout.ObjectField(
+                "Library",
+                vfxLibrary,
+                typeof(VFXConfigurationLibrary),
+                false
+            );
+
+            vfxFolderPath = EditorGUILayout.TextField("Folder Path", vfxFolderPath);
+
+            int vfxCount = CountAssetsInFolder<VFXConfigurationData>(vfxFolderPath);
+            EditorGUILayout.LabelField($"Found: {vfxCount} VFX Configuration assets");
+
+            if (GUILayout.Button("Populate VFX Library"))
+            {
+                PopulateVFXLibrary();
+            }
         }
 
         private void PopulateAllDatabases()
@@ -181,6 +216,7 @@ namespace Soulcast.Inventory.Editor
             PopulateRuneDatabase();
             PopulateMaterialDatabase();
             PopulateSkillDatabase();
+            PopulateVFXLibrary();
 
             EditorUtility.DisplayDialog(
                 "Success",
@@ -299,6 +335,34 @@ namespace Soulcast.Inventory.Editor
             AssetDatabase.SaveAssets();
 
             Debug.Log($"Skill Database populated with {skills.Length} skills");
+        }
+
+        private void PopulateVFXLibrary()
+        {
+            if (vfxLibrary == null)
+            {
+                EditorUtility.DisplayDialog("Error", "VFX Configuration Library is not assigned!", "OK");
+                return;
+            }
+
+            var vfxConfigs = LoadAllAssetsInFolder<VFXConfigurationData>(vfxFolderPath);
+            
+            SerializedObject so = new SerializedObject(vfxLibrary);
+            SerializedProperty prop = so.FindProperty("vfxConfigurations");
+            
+            prop.ClearArray();
+            
+            for (int i = 0; i < vfxConfigs.Length; i++)
+            {
+                prop.InsertArrayElementAtIndex(i);
+                prop.GetArrayElementAtIndex(i).objectReferenceValue = vfxConfigs[i];
+            }
+
+            so.ApplyModifiedProperties();
+            EditorUtility.SetDirty(vfxLibrary);
+            AssetDatabase.SaveAssets();
+
+            Debug.Log($"VFX Configuration Library populated with {vfxConfigs.Length} VFX configurations");
         }
 
         private T[] LoadAllAssetsInFolder<T>(string folderPath) where T : Object

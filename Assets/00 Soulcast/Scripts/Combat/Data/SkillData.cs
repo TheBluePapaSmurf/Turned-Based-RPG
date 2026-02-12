@@ -47,7 +47,11 @@ namespace Soulcast.Combat.Data
         Attack,
         Defense,
         Health,
-        Speed
+        Speed,
+        CriticalRate,
+        CriticalDamage,
+        Accuracy,
+        Resistance
     }
 
     public enum PassiveTriggerType
@@ -127,9 +131,15 @@ namespace Soulcast.Combat.Data
         [Header("Identity")]
         [ReadOnly]
         [SerializeField] private string skillId;
+        [Tooltip("Basis naam (wordt overschreven door elemental variants indien aanwezig)")]
         [SerializeField] private string skillName;
         [SerializeField] private SkillType skillType;
+        [Tooltip("Basis beschrijving (wordt overschreven door elemental variants indien aanwezig)")]
         [SerializeField] [TextArea(3, 5)] private string description;
+
+        [Header("Elemental Variants (Optioneel)")]
+        [Tooltip("Elemental skill variants - past naam, beschrijving, icon, VFX en effects aan per element")]
+        [SerializeField] private ElementalSkillVariantData elementalVariants;
 
         [Header("Combat Style Compatibility")]
         [Tooltip("Welke combat styles kunnen deze skill gebruiken (selecteer meerdere voor universal skills)")]
@@ -177,10 +187,11 @@ namespace Soulcast.Combat.Data
         [SerializeField] [Range(0f, 5f)] private float shakeAmplitude = 1f;
 
         [Header("Visuals")]
+        [Tooltip("Standaard icon (wordt overschreven door elemental variant indien aanwezig)")]
         [SerializeField] private Sprite icon;
 
         [Header("VFX Configuration")]
-        [Tooltip("VFX configuratie met alle visual effects en audio voor deze skill")]
+        [Tooltip("Standaard VFX configuratie (gebruikt wanneer geen elemental variant beschikbaar is)")]
         [SerializeField] private VFXConfigurationData vfxConfiguration;
 
         [Header("Passive Trigger (Passive Skills Only)")]
@@ -206,6 +217,7 @@ namespace Soulcast.Combat.Data
         public string QteMetaId => qteMetaId;
         public Sprite Icon => icon;
         public VFXConfigurationData VFXConfiguration => vfxConfiguration;
+        public ElementalSkillVariantData ElementalVariants => elementalVariants;
         public PassiveTriggerType PassiveTrigger => passiveTrigger;
         public int HpThresholdPercent => hpThresholdPercent;
         public bool UseCinematic => useCinematic;
@@ -214,6 +226,54 @@ namespace Soulcast.Combat.Data
         public float BlendDuration => useCustomBlendDuration ? customBlendDuration : 0.5f;
         public bool UseCameraShake => useCameraShake;
         public float ShakeAmplitude => shakeAmplitude;
+
+        public string GetSkillName(ElementType elementType = ElementType.Neutral)
+        {
+            if (elementalVariants != null)
+            {
+                return elementalVariants.GetSkillName(elementType, skillName);
+            }
+            return skillName;
+        }
+
+        public string GetDescription(ElementType elementType = ElementType.Neutral)
+        {
+            if (elementalVariants != null)
+            {
+                return elementalVariants.GetDescription(elementType, description);
+            }
+            return description;
+        }
+
+        public Sprite GetIcon(ElementType elementType = ElementType.Neutral)
+        {
+            if (elementalVariants != null)
+            {
+                return elementalVariants.GetIcon(elementType, icon);
+            }
+            return icon;
+        }
+
+        public VFXConfigurationData GetVFXConfiguration(ElementType elementType = ElementType.Neutral)
+        {
+            if (elementalVariants != null)
+            {
+                var elementalVFX = elementalVariants.GetVFXConfiguration(elementType);
+                if (elementalVFX != null)
+                    return elementalVFX;
+            }
+            
+            return vfxConfiguration;
+        }
+
+        public List<SkillEffect> GetEffects(ElementType elementType = ElementType.Neutral)
+        {
+            if (elementalVariants != null)
+            {
+                return elementalVariants.GetEffects(elementType, effects);
+            }
+            return effects;
+        }
 
         public string TriggerCondition
         {

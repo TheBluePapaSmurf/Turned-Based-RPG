@@ -27,6 +27,7 @@ namespace Soulcast.Combat.UI
 
         private SkillData skill;
         private CombatantController caster;
+        private ElementType elementType = ElementType.Neutral;
         private bool isUsable = false;
         private bool isPassive = false;
 
@@ -42,8 +43,9 @@ namespace Soulcast.Combat.UI
         {
             skill = skillData;
             caster = combatant;
+            elementType = combatant != null && combatant.Monster != null ? combatant.Monster.Element : ElementType.Neutral;
 
-            Debug.Log($"SkillButton.Initialize: GameObject={gameObject.name}, Skill={skill.SkillName}");
+            Debug.Log($"SkillButton.Initialize: GameObject={gameObject.name}, Skill={skill.GetSkillName(elementType)}, Element={elementType}");
 
             if (button == null)
             {
@@ -58,7 +60,7 @@ namespace Soulcast.Combat.UI
 
             if (skillNameText != null)
             {
-                skillNameText.text = skill.SkillName;
+                skillNameText.text = skill.GetSkillName(elementType);
             }
 
             if (energyCostText != null)
@@ -75,22 +77,23 @@ namespace Soulcast.Combat.UI
 
             if (iconImage != null)
             {
-                if (skill.Icon != null)
+                Sprite icon = skill.GetIcon(elementType);
+                if (icon != null)
                 {
-                    iconImage.sprite = skill.Icon;
+                    iconImage.sprite = icon;
                     iconImage.color = Color.white;
-                    Debug.Log($"SkillButton: Set icon for {skill.SkillName} - Icon: {skill.Icon.name}");
+                    Debug.Log($"SkillButton: Set icon for {skill.GetSkillName(elementType)} - Icon: {icon.name}");
                 }
                 else
                 {
                     iconImage.sprite = null;
                     iconImage.color = new Color(0.5f, 0.7f, 1f, 0.5f);
-                    Debug.LogWarning($"SkillButton: {skill.SkillName} has NO ICON!");
+                    Debug.LogWarning($"SkillButton: {skill.GetSkillName(elementType)} has NO ICON!");
                 }
             }
             else
             {
-                Debug.LogError($"SkillButton: iconImage is NULL for {skill.SkillName}!");
+                Debug.LogError($"SkillButton: iconImage is NULL for {skill.GetSkillName(elementType)}!");
             }
 
             if (tooltipPanel != null)
@@ -163,7 +166,7 @@ namespace Soulcast.Combat.UI
 
             if (tooltipTitleText != null)
             {
-                tooltipTitleText.text = skill.SkillName;
+                tooltipTitleText.text = skill.GetSkillName(elementType);
             }
 
             if (tooltipEnergyCostText != null)
@@ -180,8 +183,8 @@ namespace Soulcast.Combat.UI
 
             if (tooltipDescriptionText != null)
             {
-                string tooltip = $"<b>{skill.SkillName}</b>\n\n";
-                tooltip += $"{skill.Description}\n\n";
+                string tooltip = $"<b>{skill.GetSkillName(elementType)}</b>\n\n";
+                tooltip += $"{skill.GetDescription(elementType)}\n\n";
                 
                 if (isPassive)
                 {

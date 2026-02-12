@@ -108,6 +108,10 @@ PrefabInstance:
       propertyPath: m_IsActive
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 2060497672183268338, guid: bf3896d80b06b09488a4c98cd6d5d851, type: 3}
+      propertyPath: characterAnimator
+      value: 
+      objectReference: {fileID: 8927069174996653404}
     - target: {fileID: 2111498329657887834, guid: bf3896d80b06b09488a4c98cd6d5d851, type: 3}
       propertyPath: m_LocalRotation.w
       value: 0.7071068
@@ -671,3 +675,8 @@ MonoBehaviour:
   respawnDelay: 0.5
   showDebugLogs: 1
   respawnPoint: {fileID: 0}
+--- !u!95 &8927069174996653404 stripped
+Animator:
+  m_CorrespondingSourceObject: {fileID: 8912693915797022553, guid: bf3896d80b06b09488a4c98cd6d5d851, type: 3}
+  m_PrefabInstance: {fileID: 23483339010617861}
+  m_PrefabAsset: {fileID: 0}

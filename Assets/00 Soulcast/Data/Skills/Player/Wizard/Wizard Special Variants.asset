@@ -1,0 +1,91 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cf4436bf4a7a51e4cb14b57a7199caa9, type: 3}
+  m_Name: Wizard Special Variants
+  m_EditorClassIdentifier: Assembly-CSharp::Soulcast.Combat.Data.ElementalSkillVariantData
+  variants:
+  - elementType: 1
+    skillName: Inferno
+    description: Unleashes a devastating inferno that engulfs all enemies, dealing
+      massive fire damage and applying stacking burns.
+    icon: {fileID: 21300000, guid: f4d2c19d3b892d74e9f9084748eb9f83, type: 3}
+    vfxConfiguration: {fileID: 0}
+    elementalEffects:
+    - effectType: 0
+      statusEffect: 0
+      scalingMultiplier: 1.8
+      scalingStat: 0
+      baseChance: 100
+      turnDuration: 0
+      canStack: 0
+      maxStacks: 0
+    - effectType: 3
+      statusEffect: 4
+      scalingMultiplier: 0.1
+      scalingStat: 0
+      baseChance: 40
+      turnDuration: 4
+      canStack: 1
+      maxStacks: 9
+  - elementType: 2
+    skillName: Tidal Wave
+    description: Summons a massive wave that crashes into all enemies, dealing heavy
+      water damage and slowing them.
+    icon: {fileID: 21300000, guid: e9588c7f25f120142b0e6203f51d9109, type: 3}
+    vfxConfiguration: {fileID: 0}
+    elementalEffects:
+    - effectType: 0
+      statusEffect: 0
+      scalingMultiplier: 1.9
+      scalingStat: 0
+      baseChance: 100
+      turnDuration: 0
+      canStack: 0
+      maxStacks: 0
+    - effectType: 3
+      statusEffect: 14
+      scalingMultiplier: 0.1
+      scalingStat: 3
+      baseChance: 70
+      turnDuration: 2
+      canStack: 0
+      maxStacks: 0
+  - elementType: 3
+    skillName: 'Earthquake '
+    description: Causes a violent earthquake that damages all enemies and shatters
+      their defenses.
+    icon: {fileID: 21300000, guid: cf36d0ce63e340049a762297f66504a2, type: 3}
+    vfxConfiguration: {fileID: 0}
+    elementalEffects:
+    - effectType: 0
+      statusEffect: 0
+      scalingMultiplier: 2
+      scalingStat: 0
+      baseChance: 100
+      turnDuration: 0
+      canStack: 0
+      maxStacks: 0
+    - effectType: 3
+      statusEffect: 7
+      scalingMultiplier: 2
+      scalingStat: 0
+      baseChance: 60
+      turnDuration: 3
+      canStack: 0
+      maxStacks: 0
+  defaultVariant:
+    elementType: 0
+    skillName: 
+    description: 
+    icon: {fileID: 0}
+    vfxConfiguration: {fileID: 0}
+    elementalEffects: []

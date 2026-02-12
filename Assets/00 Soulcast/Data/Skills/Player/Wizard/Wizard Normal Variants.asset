@@ -1,0 +1,91 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cf4436bf4a7a51e4cb14b57a7199caa9, type: 3}
+  m_Name: Wizard Normal Variants
+  m_EditorClassIdentifier: Assembly-CSharp::Soulcast.Combat.Data.ElementalSkillVariantData
+  variants:
+  - elementType: 1
+    skillName: Flame Strike
+    description: Launches a concentrated bolt of fire at a single enemy, dealing
+      heavy fire damage with a 50% chance to burn.
+    icon: {fileID: 21300000, guid: c58c99394e54fb34e87946b3c44ec32b, type: 3}
+    vfxConfiguration: {fileID: 0}
+    elementalEffects:
+    - effectType: 0
+      statusEffect: 0
+      scalingMultiplier: 2
+      scalingStat: 0
+      baseChance: 0
+      turnDuration: 0
+      canStack: 0
+      maxStacks: 0
+    - effectType: 3
+      statusEffect: 4
+      scalingMultiplier: 0.1
+      scalingStat: 0
+      baseChance: 50
+      turnDuration: 3
+      canStack: 1
+      maxStacks: 9
+  - elementType: 2
+    skillName: Ice Shard
+    description: Fires a razor-sharp shard of ice at a single enemy, dealing piercing
+      water damage with a chance to freeze.
+    icon: {fileID: 21300000, guid: 4a4d2319583029c4e8b89f81168987a7, type: 3}
+    vfxConfiguration: {fileID: 0}
+    elementalEffects:
+    - effectType: 0
+      statusEffect: 0
+      scalingMultiplier: 2.2
+      scalingStat: 0
+      baseChance: 0
+      turnDuration: 0
+      canStack: 0
+      maxStacks: 0
+    - effectType: 3
+      statusEffect: 8
+      scalingMultiplier: 0
+      scalingStat: 0
+      baseChance: 40
+      turnDuration: 1
+      canStack: 0
+      maxStacks: 1
+  - elementType: 3
+    skillName: Boulder Crush
+    description: Hurls a massive boulder at a single enemy, dealing crushing earth
+      damage with a chance to stun.
+    icon: {fileID: 21300000, guid: c4537e1cad4023f4b97fbd5a8767b321, type: 3}
+    vfxConfiguration: {fileID: 0}
+    elementalEffects:
+    - effectType: 0
+      statusEffect: 0
+      scalingMultiplier: 2.4
+      scalingStat: 0
+      baseChance: 0
+      turnDuration: 0
+      canStack: 0
+      maxStacks: 0
+    - effectType: 3
+      statusEffect: 15
+      scalingMultiplier: 0
+      scalingStat: 0
+      baseChance: 35
+      turnDuration: 1
+      canStack: 0
+      maxStacks: 1
+  defaultVariant:
+    elementType: 0
+    skillName: 
+    description: 
+    icon: {fileID: 0}
+    vfxConfiguration: {fileID: 0}
+    elementalEffects: []

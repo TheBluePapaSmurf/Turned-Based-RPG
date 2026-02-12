@@ -1,0 +1,67 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 01bd3be97db100a4ab9fb21d14984f34, type: 3}
+  m_Name: Hunter's Mark
+  m_EditorClassIdentifier: Assembly-CSharp::Soulcast.Combat.Data.SkillData
+  skillId: SKILL_A1556977899A42E3B0EE2DB9A7B093B4
+  skillName: Hunter's Mark
+  skillType: 3
+  description: Mark your prey with lethal intent. The target becomes vulnerable to
+    all damage sources and suffers continuous bleeding damage over time.
+  allowedCombatStyles: 8
+  targetType: 0
+  numberOfTargets: 1
+  rangeType: 0
+  numberOfHits: 1
+  energyCost: 6
+  energyRegenPerTurn: 0
+  effects:
+  - effectType: 0
+    statusEffect: 0
+    scalingMultiplier: 2.5
+    scalingStat: 0
+    baseChance: 100
+    turnDuration: 0
+    canStack: 0
+    maxStacks: 0
+  - effectType: 3
+    statusEffect: 16
+    scalingMultiplier: 0.2
+    scalingStat: 0
+    baseChance: 40
+    turnDuration: 3
+    canStack: 0
+    maxStacks: 0
+  - effectType: 3
+    statusEffect: 1
+    scalingMultiplier: 0.2
+    scalingStat: 0
+    baseChance: 20
+    turnDuration: 4
+    canStack: 1
+    maxStacks: 9
+  requiresQTE: 0
+  qteType: 0
+  qteDifficulty: 1
+  qteTimeLimit: 2
+  qteMetaId: 
+  useCinematic: 0
+  cinematicId: 
+  targetBoneName: 
+  useCustomBlendDuration: 0
+  customBlendDuration: 0.5
+  useCameraShake: 0
+  shakeAmplitude: 1
+  icon: {fileID: 21300000, guid: c31af6a15e8b1e049a9195bb54a96a5a, type: 3}
+  vfxConfiguration: {fileID: 11400000, guid: 674d8d80f2bff9e4a881448d20ce5570, type: 2}
+  passiveTrigger: 0
+  hpThresholdPercent: 50

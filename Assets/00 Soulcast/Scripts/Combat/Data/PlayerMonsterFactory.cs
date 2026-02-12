@@ -41,10 +41,6 @@ namespace Soulcast.Combat.Data
                 Debug.LogError("[PlayerMonsterFactory] Cannot serialize null MonsterData");
                 return null;
             }
-            
-            Debug.Log($"[PlayerMonsterFactory] Serializing player monster: {playerMonster.MonsterName}");
-            Debug.Log($"[PlayerMonsterFactory]   ModelPrefab: {(playerMonster.ModelPrefab != null ? playerMonster.ModelPrefab.name : "NULL")}");
-            Debug.Log($"[PlayerMonsterFactory]   AnimatorController: {(playerMonster.AnimatorController != null ? playerMonster.AnimatorController.name : "NULL")}");
 
             var serialized = new SerializablePlayerMonsterData
             {
@@ -66,10 +62,6 @@ namespace Soulcast.Combat.Data
                 modelPrefabPath = GetAssetPath(playerMonster.ModelPrefab),
                 animatorControllerPath = GetAssetPath(playerMonster.AnimatorController)
             };
-            
-            Debug.Log($"[PlayerMonsterFactory] Serialization result:");
-            Debug.Log($"[PlayerMonsterFactory]   modelPrefabPath: '{serialized.modelPrefabPath}'");
-            Debug.Log($"[PlayerMonsterFactory]   animatorControllerPath: '{serialized.animatorControllerPath}'");
 
             Debug.Log($"[PlayerMonsterFactory] Serialized player monster: {serialized.monsterName} (ID: {serialized.monsterId})");
             return serialized;

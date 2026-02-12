@@ -4,6 +4,7 @@ using UnityEngine.EventSystems;
 using System.Collections.Generic;
 using Soulcast.Combat.Monsters;
 using Soulcast.Combat.Data;
+using Soulcast.Combat;
 
 namespace Soulcast.Inventory.UI
 {
@@ -54,24 +55,25 @@ namespace Soulcast.Inventory.UI
             }
 
             var data = monster.MonsterData;
+            ElementType elementType = monster.Element;
             
-            Debug.Log($"[MonsterSkillPanel] Updating skills for {monster.MonsterName}:");
-            Debug.Log($"[MonsterSkillPanel]   PassiveSkill: {(data.PassiveSkill != null ? data.PassiveSkill.SkillName : "NULL")}");
-            Debug.Log($"[MonsterSkillPanel]   BasicSkill: {(data.BasicSkill != null ? data.BasicSkill.SkillName : "NULL")}");
-            Debug.Log($"[MonsterSkillPanel]   NormalSkill: {(data.NormalSkill != null ? data.NormalSkill.SkillName : "NULL")}");
-            Debug.Log($"[MonsterSkillPanel]   SpecialSkill: {(data.SpecialSkill != null ? data.SpecialSkill.SkillName : "NULL")}");
+            Debug.Log($"[MonsterSkillPanel] Updating skills for {monster.MonsterName} (Element: {elementType}):");
+            Debug.Log($"[MonsterSkillPanel]   PassiveSkill: {(data.PassiveSkill != null ? data.PassiveSkill.GetSkillName(elementType) : "NULL")}");
+            Debug.Log($"[MonsterSkillPanel]   BasicSkill: {(data.BasicSkill != null ? data.BasicSkill.GetSkillName(elementType) : "NULL")}");
+            Debug.Log($"[MonsterSkillPanel]   NormalSkill: {(data.NormalSkill != null ? data.NormalSkill.GetSkillName(elementType) : "NULL")}");
+            Debug.Log($"[MonsterSkillPanel]   SpecialSkill: {(data.SpecialSkill != null ? data.SpecialSkill.GetSkillName(elementType) : "NULL")}");
 
             if (passiveSkillSlot != null)
-                passiveSkillSlot.SetSkill(data.PassiveSkill);
+                passiveSkillSlot.SetSkill(data.PassiveSkill, elementType);
             
             if (basicSkillSlot != null)
-                basicSkillSlot.SetSkill(data.BasicSkill);
+                basicSkillSlot.SetSkill(data.BasicSkill, elementType);
             
             if (normalSkillSlot != null)
-                normalSkillSlot.SetSkill(data.NormalSkill);
+                normalSkillSlot.SetSkill(data.NormalSkill, elementType);
             
             if (specialSkillSlot != null)
-                specialSkillSlot.SetSkill(data.SpecialSkill);
+                specialSkillSlot.SetSkill(data.SpecialSkill, elementType);
         }
 
         private void ClearSkills()
@@ -87,7 +89,8 @@ namespace Soulcast.Inventory.UI
             if (skill != null && skillTooltip != null && tooltipUI != null)
             {
                 skillTooltip.SetActive(true);
-                tooltipUI.ShowSkill(skill);
+                ElementType elementType = slot.CurrentElementType;
+                tooltipUI.ShowSkill(skill, elementType);
                 PositionTooltipNearSlot(slot);
             }
         }

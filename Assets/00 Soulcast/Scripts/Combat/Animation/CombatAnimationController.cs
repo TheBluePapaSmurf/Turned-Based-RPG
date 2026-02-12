@@ -119,6 +119,17 @@ namespace Soulcast.Combat.Animation
                 navMeshAgent.enabled = false;
             }
 
+            // Initialize VFX Event Receiver with the combatant
+            if (vfxEventReceiver != null)
+            {
+                vfxEventReceiver.Initialize(combatant);
+                Debug.Log($"[CombatAnimationController] VFXAnimationEventReceiver initialized with caster: {combatant.Name}");
+            }
+            else
+            {
+                Debug.LogWarning($"[CombatAnimationController] VFXAnimationEventReceiver is null for {combatant.Name}!");
+            }
+
             SetIdleState();
         }
 
@@ -141,6 +152,12 @@ namespace Soulcast.Combat.Animation
             isAnimating = true;
             currentSkill = skill;
             currentTargetPosition = targetPosition ?? transform.position;
+
+            // Set current skill on VFX Event Receiver
+            if (vfxEventReceiver != null)
+            {
+                vfxEventReceiver.SetCurrentSkill(skill);
+            }
 
             if (skill.RangeType == SkillRangeType.Melee && targetPosition.HasValue)
             {

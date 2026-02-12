@@ -4,6 +4,7 @@ using UnityEngine.EventSystems;
 using TMPro;
 using System;
 using Soulcast.Combat.Data;
+using Soulcast.Combat;
 
 namespace Soulcast.Inventory.UI
 {
@@ -18,10 +19,14 @@ namespace Soulcast.Inventory.UI
         [SerializeField] private GameObject emptyState;
 
         private SkillData currentSkill;
+        private ElementType currentElementType = ElementType.Neutral;
 
-        public void SetSkill(SkillData skill)
+        public ElementType CurrentElementType => currentElementType;
+
+        public void SetSkill(SkillData skill, ElementType elementType = ElementType.Neutral)
         {
             currentSkill = skill;
+            currentElementType = elementType;
 
             if (skill == null)
             {
@@ -29,11 +34,11 @@ namespace Soulcast.Inventory.UI
             }
             else
             {
-                ShowSkill(skill);
+                ShowSkill(skill, elementType);
             }
         }
 
-        private void ShowSkill(SkillData skill)
+        private void ShowSkill(SkillData skill, ElementType elementType)
         {
             if (emptyState != null)
                 emptyState.SetActive(false);
@@ -41,12 +46,12 @@ namespace Soulcast.Inventory.UI
             if (skillIcon != null)
             {
                 skillIcon.enabled = true;
-                skillIcon.sprite = skill.Icon;
+                skillIcon.sprite = skill.GetIcon(elementType);
             }
 
             if (skillNameText != null)
             {
-                skillNameText.text = skill.SkillName;
+                skillNameText.text = skill.GetSkillName(elementType);
             }
         }
 

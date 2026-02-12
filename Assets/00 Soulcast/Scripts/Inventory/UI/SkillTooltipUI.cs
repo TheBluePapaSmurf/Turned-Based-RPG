@@ -2,6 +2,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 using Soulcast.Combat.Data;
+using Soulcast.Combat;
 
 namespace Soulcast.Inventory.UI
 {
@@ -20,7 +21,7 @@ namespace Soulcast.Inventory.UI
         [Header("Effects")]
         [SerializeField] private TextMeshProUGUI effectsText;
 
-        public void ShowSkill(SkillData skill)
+        public void ShowSkill(SkillData skill, ElementType elementType = ElementType.Neutral)
         {
             if (skill == null)
             {
@@ -29,16 +30,16 @@ namespace Soulcast.Inventory.UI
             }
 
             if (skillNameText != null)
-                skillNameText.text = skill.SkillName;
+                skillNameText.text = skill.GetSkillName(elementType);
 
             if (skillTypeText != null)
                 skillTypeText.text = GetSkillTypeText(skill.SkillType);
 
             if (skillIcon != null)
-                skillIcon.sprite = skill.Icon;
+                skillIcon.sprite = skill.GetIcon(elementType);
 
             if (descriptionText != null)
-                descriptionText.text = skill.Description;
+                descriptionText.text = skill.GetDescription(elementType);
 
             if (cooldownText != null)
                 cooldownText.text = "No Cooldown";
@@ -53,7 +54,7 @@ namespace Soulcast.Inventory.UI
 
             if (effectsText != null)
             {
-                effectsText.text = FormatEffects(skill);
+                effectsText.text = FormatEffects(skill, elementType);
             }
         }
 
@@ -69,14 +70,16 @@ namespace Soulcast.Inventory.UI
             };
         }
 
-        private string FormatEffects(SkillData skill)
+        private string FormatEffects(SkillData skill, ElementType elementType)
         {
-            if (skill.Effects == null || skill.Effects.Count == 0)
+            var effects = skill.GetEffects(elementType);
+            
+            if (effects == null || effects.Count == 0)
                 return "No additional effects";
 
             string effectsText = "";
 
-            foreach (var effect in skill.Effects)
+            foreach (var effect in effects)
             {
                 effectsText += $"• {effect.GetEffectDescription()}\n";
             }

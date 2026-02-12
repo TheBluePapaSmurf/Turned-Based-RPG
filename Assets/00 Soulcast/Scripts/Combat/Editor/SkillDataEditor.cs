@@ -12,6 +12,7 @@ namespace Soulcast.Combat.Editor
         private SerializedProperty skillNameProp;
         private SerializedProperty skillTypeProp;
         private SerializedProperty descriptionProp;
+        private SerializedProperty elementalVariantsProp;
         private SerializedProperty allowedCombatStylesProp;
         private SerializedProperty targetTypeProp;
         private SerializedProperty numberOfTargetsProp;
@@ -41,6 +42,7 @@ namespace Soulcast.Combat.Editor
         private bool showCinematicSettings = true;
         private bool showVisualsAudio = true;
         private bool showPassiveSettings = true;
+        private bool showElementalVariants = true;
 
         private void OnEnable()
         {
@@ -48,6 +50,7 @@ namespace Soulcast.Combat.Editor
             skillNameProp = serializedObject.FindProperty("skillName");
             skillTypeProp = serializedObject.FindProperty("skillType");
             descriptionProp = serializedObject.FindProperty("description");
+            elementalVariantsProp = serializedObject.FindProperty("elementalVariants");
             allowedCombatStylesProp = serializedObject.FindProperty("allowedCombatStyles");
             targetTypeProp = serializedObject.FindProperty("targetType");
             numberOfTargetsProp = serializedObject.FindProperty("numberOfTargets");
@@ -92,6 +95,50 @@ namespace Soulcast.Combat.Editor
             EditorGUILayout.PropertyField(skillNameProp);
             EditorGUILayout.PropertyField(skillTypeProp);
             EditorGUILayout.PropertyField(descriptionProp);
+
+            EditorGUILayout.Space(10);
+            showElementalVariants = EditorGUILayout.BeginFoldoutHeaderGroup(showElementalVariants, "⚡ Elemental Variants (Wizard Skills)");
+            
+            if (showElementalVariants)
+            {
+                EditorGUI.indentLevel++;
+                
+                EditorGUILayout.HelpBox(
+                    "🔥💧🌍 MODULAIRE SKILL SYSTEEM\n\n" +
+                    "Eén skill die zich VOLLEDIG aanpast aan het element type:\n" +
+                    "• Skill Naam (Fireball/Waterball/Earthball)\n" +
+                    "• Beschrijving (element-specifieke tekst)\n" +
+                    "• Icon (element-specifieke sprite)\n" +
+                    "• VFX (element-specifieke particles)\n" +
+                    "• Effects (optioneel element-specifieke effecten)\n\n" +
+                    "Sleep een 'Elemental Skill Variants' asset hieronder om te activeren!",
+                    MessageType.Info);
+                
+                EditorGUILayout.Space(5);
+                EditorGUILayout.PropertyField(elementalVariantsProp, new GUIContent("Elemental Variants", "Elemental Skill Variants asset met Fire/Water/Earth configuraties"));
+                
+                if (elementalVariantsProp.objectReferenceValue != null)
+                {
+                    EditorGUILayout.Space(3);
+                    EditorGUILayout.HelpBox(
+                        "✓ Elemental systeem actief!\n\n" +
+                        "Basis Skill Name en Description worden gebruikt als fallback.\n" +
+                        "Element-specifieke varianten overschrijven deze waarden automatisch.",
+                        MessageType.None);
+                }
+                else
+                {
+                    EditorGUILayout.Space(3);
+                    EditorGUILayout.HelpBox(
+                        "⚪ Geen elemental variants - Skill gebruikt basis waarden voor alle elementen.\n\n" +
+                        "Tip: Creëer een Elemental Skill Variants asset voor Wizard skills!",
+                        MessageType.Warning);
+                }
+                
+                EditorGUI.indentLevel--;
+            }
+            
+            EditorGUILayout.EndFoldoutHeaderGroup();
 
             EditorGUILayout.Space(10);
             EditorGUILayout.LabelField("Combat Style Compatibility", EditorStyles.boldLabel);
@@ -288,14 +335,37 @@ namespace Soulcast.Combat.Editor
                 EditorGUI.indentLevel++;
                 
                 EditorGUILayout.LabelField("Icon", EditorStyles.boldLabel);
+                
+                if (elementalVariantsProp.objectReferenceValue != null)
+                {
+                    EditorGUILayout.HelpBox(
+                        "ℹ️ Met Elemental Variants actief:\n" +
+                        "• Dit is de FALLBACK icon\n" +
+                        "• Element-specifieke icons in Variants hebben prioriteit",
+                        MessageType.Info);
+                }
+                
                 EditorGUILayout.PropertyField(iconProp, GUIContent.none);
                 
                 EditorGUILayout.Space(5);
                 EditorGUILayout.LabelField("VFX Configuration", EditorStyles.boldLabel);
-                EditorGUILayout.HelpBox(
-                    "VFX Configuration Data bevat alle visual effects én audio (spawn/impact sounds) voor deze skill. " +
-                    "Sleep één VFX Configuration Data asset hieronder om complete visuals en audio in te stellen.",
-                    MessageType.Info);
+                
+                if (elementalVariantsProp.objectReferenceValue != null)
+                {
+                    EditorGUILayout.HelpBox(
+                        "ℹ️ Met Elemental Variants actief:\n" +
+                        "• Dit is de FALLBACK VFX\n" +
+                        "• Element-specifieke VFX in Variants hebben prioriteit\n" +
+                        "• Laat leeg als alle elementen eigen VFX hebben",
+                        MessageType.Info);
+                }
+                else
+                {
+                    EditorGUILayout.HelpBox(
+                        "VFX Configuration Data bevat alle visual effects én audio (spawn/impact sounds) voor deze skill. " +
+                        "Sleep één VFX Configuration Data asset hieronder om complete visuals en audio in te stellen.",
+                        MessageType.Info);
+                }
                 
                 EditorGUILayout.PropertyField(vfxConfigurationProp, new GUIContent("VFX Config", "Complete VFX configuratie met prefab, sounds en settings"));
                 

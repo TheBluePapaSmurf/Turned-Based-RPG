@@ -12,10 +12,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 01bd3be97db100a4ab9fb21d14984f34, type: 3}
   m_Name: Quick Slash
   m_EditorClassIdentifier: Assembly-CSharp::Soulcast.Combat.Data.SkillData
-  skillId: SKILL_B738822971AB4D23BEECA8D232A65D22
+  skillId: SKILL_236DD3568BE344B2A8666A17EDCBD472
   skillName: Quick Slash
   skillType: 1
-  description: A quick blow that bleeds the target with an 40% chance
+  description: A quick blow that bleeds the target with an 30% chance for 2 turns
   allowedCombatStyles: 4
   targetType: 0
   numberOfTargets: 1
@@ -36,7 +36,7 @@ MonoBehaviour:
     statusEffect: 1
     scalingMultiplier: 0.1
     scalingStat: 0
-    baseChance: 40
+    baseChance: 30
     turnDuration: 2
     canStack: 1
     maxStacks: 9
@@ -52,7 +52,7 @@ MonoBehaviour:
   customBlendDuration: 0.5
   useCameraShake: 0
   shakeAmplitude: 1
-  icon: {fileID: 21300000, guid: e0cb3cae1f8ce9e47b8bef4739bf6ba5, type: 3}
+  icon: {fileID: 0}
   vfxConfiguration: {fileID: 0}
   passiveTrigger: 0
   hpThresholdPercent: 50

@@ -193,6 +193,10 @@ namespace Soulcast.Combat.Core
                 StatScalingType.Defense => caster.Monster.Stats.FinalStats.defense,
                 StatScalingType.Health => caster.Monster.Stats.FinalStats.healthPoints,
                 StatScalingType.Speed => caster.Monster.Stats.FinalStats.speed,
+                StatScalingType.CriticalRate => caster.Monster.Stats.FinalStats.criticalRate,
+                StatScalingType.CriticalDamage => caster.Monster.Stats.FinalStats.criticalDamage,
+                StatScalingType.Accuracy => caster.Monster.Stats.FinalStats.accuracy,
+                StatScalingType.Resistance => caster.Monster.Stats.FinalStats.resistance,
                 _ => caster.Monster.Stats.FinalStats.attack
             };
 

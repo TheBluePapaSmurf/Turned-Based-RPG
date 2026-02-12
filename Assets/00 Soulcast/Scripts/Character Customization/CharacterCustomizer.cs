@@ -351,7 +351,7 @@ namespace Soulcast.CharacterCustomization
             {
                 currentBowInstance = Instantiate(bowPrefab, leftHandContainer);
                 currentBowInstance.transform.localPosition = Vector3.zero;
-                currentBowInstance.transform.localRotation = Quaternion.identity;
+                currentBowInstance.transform.localRotation = Quaternion.Euler(0f, -90f, 0f);
                 currentBowInstance.transform.localScale = Vector3.one;
             }
         }

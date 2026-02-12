@@ -21,6 +21,7 @@ namespace Soulcast.Combat
         Stun,
         Weaken,
 
+        AccuracyBuff,
         AttackBuff,
         Counterattack,
         CritDamageBuff,
@@ -62,6 +63,7 @@ namespace Soulcast.Combat
         {
             return effect switch
             {
+                StatusEffectType.AccuracyBuff or
                 StatusEffectType.AttackBuff or
                 StatusEffectType.DefenseBuff or
                 StatusEffectType.SpeedBuff or
@@ -109,6 +111,7 @@ namespace Soulcast.Combat
         {
             return effect switch
             {
+                StatusEffectType.AccuracyBuff or
                 StatusEffectType.AttackBuff or
                 StatusEffectType.CritRateBuff or
                 StatusEffectType.CritDamageBuff => BuffCategory.OffensiveBuff,
@@ -179,6 +182,7 @@ namespace Soulcast.Combat
                 StatusEffectType.DefenseBreak => "Reduced defense",
                 StatusEffectType.Provoke => "Forces single-target attacks on caster",
                 StatusEffectType.Oblivion => "Cannot receive buffs or heal",
+                StatusEffectType.AccuracyBuff => "Increased accuracy",
                 StatusEffectType.AttackBuff => "Increased attack power",
                 StatusEffectType.DefenseBuff => "Increased defense",
                 StatusEffectType.SpeedBuff => "Increased speed",
@@ -209,6 +213,7 @@ namespace Soulcast.Combat
                 StatusEffectType.Poison or
                 StatusEffectType.Bleed or
                 StatusEffectType.ContinuousDamage or
+                StatusEffectType.AccuracyBuff or
                 StatusEffectType.AttackBuff or
                 StatusEffectType.DefenseBuff or
                 StatusEffectType.SpeedBuff or
