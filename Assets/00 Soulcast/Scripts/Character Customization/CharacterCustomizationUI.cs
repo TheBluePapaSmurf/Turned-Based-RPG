@@ -15,7 +15,9 @@ namespace Soulcast.CharacterCustomization
         [SerializeField] private CharacterCustomizer characterCustomizer;
 
         [Header("Player Combat Prefab")]
-        [SerializeField] private GameObject playerCombatPrefab;
+        [SerializeField] 
+        [Tooltip("Optional: If not assigned, will load from Resources/Prefabs/Combat/PlayerCombat")]
+        private GameObject playerCombatPrefab;
         
         [Header("Combat Style Skill Set")]
         [SerializeField] private CombatStyleSkillSet combatStyleSkillSet;
@@ -405,12 +407,19 @@ namespace Soulcast.CharacterCustomization
 
             RuntimeAnimatorController animatorController = PlayerMonsterFactory.GetAnimatorForCombatStyle(combatStyle);
             
-            if (playerCombatPrefab != null)
+            // Load PlayerCombat prefab from Resources if not assigned in Inspector
+            GameObject combatPrefab = playerCombatPrefab;
+            if (combatPrefab == null)
+            {
+                combatPrefab = PlayerMonsterFactory.LoadPlayerCombatPrefab();
+            }
+            
+            if (combatPrefab != null)
             {
                 PlayerMonsterFactory.AssignPlayerVisuals(
                     playerMonsterData,
                     portrait: portrait,
-                    modelPrefab: playerCombatPrefab,
+                    modelPrefab: combatPrefab,
                     animator: animatorController
                 );
                 
@@ -428,7 +437,7 @@ namespace Soulcast.CharacterCustomization
             }
             else
             {
-                Debug.LogWarning("[CharacterCustomizationUI] PlayerCombatPrefab is not assigned in Inspector!");
+                Debug.LogError("[CharacterCustomizationUI] PlayerCombatPrefab could not be loaded! Check Inspector assignment or Resources folder.");
             }
             
             if (combatStyleSkillSet != null)

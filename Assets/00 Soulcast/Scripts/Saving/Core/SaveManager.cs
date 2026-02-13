@@ -11,7 +11,7 @@ namespace Soulcast.SaveSystem
     {
         private const string SaveFileName = "GameSave.es3";
         private const string SaveDataKey = "SaveData";
-        private const int CurrentSaveVersion = 1;
+        private const int CurrentSaveVersion = 2; // Bumped for Resources folder migration
 
         [Header("Scene Settings")]
         [SerializeField] 
@@ -232,8 +232,53 @@ namespace Soulcast.SaveSystem
 
         private void MigrateSaveData()
         {
-            Debug.Log($"Migrating save data from version {currentSaveData.saveVersion} to {CurrentSaveVersion}");
+            Debug.Log($"[SaveManager] Migrating save data from version {currentSaveData.saveVersion} to {CurrentSaveVersion}");
+            
+            // Migrate PlayerMonsterData paths for Resources folder
+            if (currentSaveData.playerMonsterData != null)
+            {
+                MigratePlayerMonsterPaths(currentSaveData.playerMonsterData);
+            }
+            
             currentSaveData.saveVersion = CurrentSaveVersion;
+            SaveGame(); // Save migrated data
+        }
+
+        private void MigratePlayerMonsterPaths(SaveSystem.SerializablePlayerMonsterData playerData)
+        {
+            bool pathsUpdated = false;
+
+            // Migrate modelPrefabPath
+            if (!string.IsNullOrEmpty(playerData.modelPrefabPath))
+            {
+                // Old format: "PlayerCombat"
+                // New format: "Prefabs/Combat/PlayerCombat"
+                if (playerData.modelPrefabPath == "PlayerCombat")
+                {
+                    playerData.modelPrefabPath = "Prefabs/Combat/PlayerCombat";
+                    Debug.Log($"[SaveManager] Migrated modelPrefabPath: PlayerCombat -> Prefabs/Combat/PlayerCombat");
+                    pathsUpdated = true;
+                }
+            }
+
+            // Migrate animatorControllerPath
+            if (!string.IsNullOrEmpty(playerData.animatorControllerPath))
+            {
+                // Old formats: "MagicWandStance", "SwordAndShieldStance", etc.
+                // New format: "Animator/Player/CombatStyles/MagicWandStance"
+                if (!playerData.animatorControllerPath.Contains("/"))
+                {
+                    string oldPath = playerData.animatorControllerPath;
+                    playerData.animatorControllerPath = $"Animator/Player/CombatStyles/{oldPath}";
+                    Debug.Log($"[SaveManager] Migrated animatorControllerPath: {oldPath} -> {playerData.animatorControllerPath}");
+                    pathsUpdated = true;
+                }
+            }
+
+            if (pathsUpdated)
+            {
+                Debug.Log($"[SaveManager] PlayerMonsterData paths successfully migrated to Resources folder structure");
+            }
         }
 
         private void OnApplicationQuit()

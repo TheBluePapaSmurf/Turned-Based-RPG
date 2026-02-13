@@ -209,20 +209,8 @@ namespace Soulcast.Combat.Data
 #if UNITY_EDITOR
             string path = UnityEditor.AssetDatabase.GetAssetPath(asset);
 
-            if (path.StartsWith("Assets/00 Soulcast/"))
-            {
-                path = path.Substring("Assets/00 Soulcast/".Length);
-
-                int extensionIndex = path.LastIndexOf('.');
-                if (extensionIndex > 0)
-                {
-                    path = path.Substring(0, extensionIndex);
-                }
-
-                Debug.Log($"[PlayerMonsterFactory] GetAssetPath: {UnityEditor.AssetDatabase.GetAssetPath(asset)} -> {path}");
-                return path;
-            }
-            else if (path.StartsWith("Assets/Resources/"))
+            // For Resources folder assets, return path relative to Resources
+            if (path.StartsWith("Assets/Resources/"))
             {
                 path = path.Substring("Assets/Resources/".Length);
 
@@ -233,6 +221,20 @@ namespace Soulcast.Combat.Data
                 }
 
                 Debug.Log($"[PlayerMonsterFactory] GetAssetPath (Resources): {UnityEditor.AssetDatabase.GetAssetPath(asset)} -> {path}");
+                return path;
+            }
+            // For 00 Soulcast folder assets (legacy)
+            else if (path.StartsWith("Assets/00 Soulcast/"))
+            {
+                path = path.Substring("Assets/00 Soulcast/".Length);
+
+                int extensionIndex = path.LastIndexOf('.');
+                if (extensionIndex > 0)
+                {
+                    path = path.Substring(0, extensionIndex);
+                }
+
+                Debug.Log($"[PlayerMonsterFactory] GetAssetPath (Soulcast): {UnityEditor.AssetDatabase.GetAssetPath(asset)} -> {path}");
                 return path;
             }
 #endif
@@ -297,6 +299,25 @@ namespace Soulcast.Combat.Data
             }
         }
 
+        public static GameObject LoadPlayerCombatPrefab()
+        {
+            const string prefabPath = "Prefabs/Combat/PlayerCombat";
+            
+            GameObject prefab = Resources.Load<GameObject>(prefabPath);
+            
+            if (prefab == null)
+            {
+                Debug.LogError($"[PlayerMonsterFactory] Failed to load PlayerCombat prefab from Resources: {prefabPath}");
+                Debug.LogError("[PlayerMonsterFactory] Make sure PlayerCombat.prefab is in Assets/Resources/Prefabs/Combat/");
+            }
+            else
+            {
+                Debug.Log($"[PlayerMonsterFactory] Loaded PlayerCombat prefab from Resources: {prefabPath}");
+            }
+            
+            return prefab;
+        }
+
         public static void AssignPlayerVisuals(MonsterData playerMonster, Sprite portrait, GameObject modelPrefab, RuntimeAnimatorController animator)
         {
             if (portrait != null) SetPrivateField(playerMonster, "portrait", portrait);
@@ -306,6 +327,27 @@ namespace Soulcast.Combat.Data
 
         public static RuntimeAnimatorController GetAnimatorForCombatStyle(CombatStyle combatStyle)
         {
+            // Try to load from CombatStyleDatabase first
+#if UNITY_EDITOR
+            string[] guids = UnityEditor.AssetDatabase.FindAssets("t:CombatStyleDatabase");
+            if (guids.Length > 0)
+            {
+                string dbPath = UnityEditor.AssetDatabase.GUIDToAssetPath(guids[0]);
+                CombatStyleDatabase database = UnityEditor.AssetDatabase.LoadAssetAtPath<CombatStyleDatabase>(dbPath);
+                
+                if (database != null)
+                {
+                    var styleEntry = database.GetStyleEntry(combatStyle);
+                    if (styleEntry != null && styleEntry.animatorController != null)
+                    {
+                        Debug.Log($"[PlayerMonsterFactory] Loaded animator for {combatStyle} from CombatStyleDatabase: {styleEntry.animatorController.name}");
+                        return styleEntry.animatorController;
+                    }
+                }
+            }
+#endif
+            
+            // Fallback to hardcoded paths for Resources loading (runtime)
             string animatorPath = combatStyle switch
             {
                 CombatStyle.Knight => "Animator/Player/CombatStyles/SwordAndShieldStance",
