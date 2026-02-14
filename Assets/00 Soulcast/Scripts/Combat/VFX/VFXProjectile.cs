@@ -14,6 +14,7 @@ namespace Soulcast.Combat.VFX
         private float lifetime = 5f;
         private float spawnTime;
         private bool hasHit = false;
+        private Quaternion initialLocalRotation; // Store the initial local rotation offset
 
         private Action<CombatantController> onHitCallback;
         private AudioClip impactSound;
@@ -44,6 +45,9 @@ namespace Soulcast.Combat.VFX
             this.onHitCallback = onHitCallback;
             this.spawnTime = Time.time;
 
+            // Store the initial local rotation (includes rotationOffset from VFXConfiguration)
+            initialLocalRotation = transform.localRotation;
+
             if (target != null)
             {
                 Vector3 targetPosition = target.position;
@@ -52,7 +56,9 @@ namespace Soulcast.Combat.VFX
                 Vector3 direction = (targetPosition - transform.position).normalized;
                 if (direction != Vector3.zero)
                 {
-                    transform.rotation = Quaternion.LookRotation(direction);
+                    // Apply LookRotation, then add the initial rotation offset
+                    Quaternion lookRotation = Quaternion.LookRotation(direction);
+                    transform.rotation = lookRotation * initialLocalRotation;
                 }
             }
         }
@@ -88,9 +94,12 @@ namespace Soulcast.Combat.VFX
             if (useHoming && directionToTarget != Vector3.zero)
             {
                 Quaternion targetRotation = Quaternion.LookRotation(directionToTarget);
+                // Apply the initial rotation offset to the homing rotation
+                Quaternion targetWithOffset = targetRotation * initialLocalRotation;
+                
                 transform.rotation = Quaternion.Slerp(
                     transform.rotation,
-                    targetRotation,
+                    targetWithOffset,
                     homingStrength * Time.deltaTime
                 );
             }

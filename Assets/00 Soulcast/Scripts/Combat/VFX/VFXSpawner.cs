@@ -194,6 +194,7 @@ namespace Soulcast.Combat.VFX
                 targetPoint = currentTarget.VisualRepresentation.transform;
             }
 
+            // Handle Hit VFX (single target)
             if (config.vfxType == VFXType.Hit && targetPoint != null)
             {
                 vfxInstance.transform.position = targetPoint.position;
@@ -213,6 +214,31 @@ namespace Soulcast.Combat.VFX
                     if (config.impactSound != null)
                     {
                         AudioSource.PlayClipAtPoint(config.impactSound, targetPoint.position, config.audioVolume);
+                    }
+                }
+            }
+            else if (config.vfxType == VFXType.Blast)
+            {
+                if (targetPoint != null)
+                {
+                    vfxInstance.transform.position = targetPoint.position;
+                }
+
+                if (config.applyDamageOnHit)
+                {
+                    if (config.damageDelay > 0f)
+                    {
+                        StartCoroutine(DelayedDamageApplication(currentTarget, config.damageDelay));
+                    }
+                    else
+                    {
+                        onDamageCallback?.Invoke(currentTarget);
+                    }
+
+                    if (config.impactSound != null)
+                    {
+                        Vector3 soundPosition = targetPoint != null ? targetPoint.position : vfxInstance.transform.position;
+                        AudioSource.PlayClipAtPoint(config.impactSound, soundPosition, config.audioVolume);
                     }
                 }
             }

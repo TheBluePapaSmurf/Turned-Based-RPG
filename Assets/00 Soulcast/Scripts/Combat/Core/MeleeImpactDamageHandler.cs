@@ -32,16 +32,14 @@ namespace Soulcast.Combat.Core
             if (attacker == null || target == null || skill == null)
                 return;
 
-            Debug.Log($"[MeleeImpactDamageHandler] ⚔️ Processing melee impact: {attacker.Name} -> {target.Name}");
+            var effects = skill.GetEffects(attacker.Monster.Element);
 
-            foreach (var effect in skill.Effects)
+            foreach (var effect in effects)
             {
                 if (effect.effectType == EffectType.Damage)
                 {
                     int damage = CalculateDamage(attacker, target, effect);
                     target.TakeDamage(damage);
-                    
-                    Debug.Log($"[MeleeImpactDamageHandler] ✓ Applied {damage} damage to {target.Name}");
                     
                     CombatEvents.RaiseDamageDealt(attacker, target, skill, damage);
                 }

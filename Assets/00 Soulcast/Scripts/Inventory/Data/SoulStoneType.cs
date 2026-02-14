@@ -17,6 +17,13 @@ namespace Soulcast.Inventory
         [SerializeField] private SoulStoneRarity rarity;
         [SerializeField] private Sprite icon;
 
+        [Header("UI Display")]
+        [Tooltip("Banner image shown in summon panel center display")]
+        [SerializeField] private Sprite bannerImage;
+        [Tooltip("Description text shown in summon panel")]
+        [TextArea(3, 5)]
+        [SerializeField] private string description;
+
         [Header("Summon Configuration")]
         [Tooltip("Cost per summon")]
         [SerializeField] private int summonCost = 1;
@@ -28,6 +35,8 @@ namespace Soulcast.Inventory
         public string StoneName => stoneName;
         public SoulStoneRarity Rarity => rarity;
         public Sprite Icon => icon;
+        public Sprite BannerImage => bannerImage;
+        public string Description => description;
         public int SummonCost => summonCost;
 
         public int GetRandomStars()

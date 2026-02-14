@@ -124,26 +124,29 @@ namespace Soulcast.Combat.VFX
                 return;
             }
 
-            Debug.Log($"[VFXAnimationEventReceiver] 🎬 SpawnVFXById called with ID: '{vfxId}'");
-            Debug.Log($"[VFXAnimationEventReceiver]    Current Skill: {(currentSkill != null ? currentSkill.SkillName : "NULL")}");
-            Debug.Log($"[VFXAnimationEventReceiver]    Caster: {(currentCaster != null ? currentCaster.Name : "NULL")}");
-            Debug.Log($"[VFXAnimationEventReceiver]    Caster Element: {(currentCaster != null && currentCaster.Monster != null ? currentCaster.Monster.Element.ToString() : "NULL")}");
-            Debug.Log($"[VFXAnimationEventReceiver]    Has Elemental Variants: {(currentSkill != null && currentSkill.ElementalVariants != null ? "YES" : "NO")}");
-
             VFXConfiguration config = GetVFXConfiguration(vfxId);
             if (config != null)
             {
-                Debug.Log($"[VFXAnimationEventReceiver] ✓ Spawning VFX: '{vfxId}' (Type: {config.vfxType})");
-                
                 if (vfxSpawner == null)
                 {
                     Debug.LogError($"[VFXAnimationEventReceiver] VFXSpawner is null! Call Initialize() first.");
                     return;
                 }
                 
-                if (ShouldSpawnOnAllTargets())
+                if (config.vfxType == VFXType.Blast && ShouldSpawnOnAllTargets())
                 {
-                    Debug.Log($"[VFXAnimationEventReceiver] Spawning VFX on all {currentTargets.Count} targets");
+                    vfxSpawner.SpawnVFX(config);
+                    
+                    foreach (CombatantController target in currentTargets)
+                    {
+                        if (target != null && target.IsAlive)
+                        {
+                            OnVFXDamageTriggered(target);
+                        }
+                    }
+                }
+                else if (ShouldSpawnOnAllTargets())
+                {
                     foreach (CombatantController target in currentTargets)
                     {
                         if (target != null && target.IsAlive)
@@ -192,86 +195,69 @@ namespace Soulcast.Combat.VFX
                 casterElement = currentCaster.Monster.Element;
             }
 
-            Debug.Log($"[VFXAnimationEventReceiver] 🔍 GetVFXConfiguration: Looking for VFX ID '{vfxId}' with element {casterElement}");
-
-            // PRIORITY 1: Check elemental variant VFX (ignores vfxId, uses element-specific config)
             if (currentSkill != null && currentSkill.ElementalVariants != null)
             {
-                Debug.Log($"[VFXAnimationEventReceiver]    → Priority 1: Checking Elemental Variants...");
                 VFXConfigurationData elementalVFX = currentSkill.ElementalVariants.GetVFXConfiguration(casterElement);
                 if (elementalVFX != null)
                 {
-                    Debug.Log($"[VFXAnimationEventReceiver]    ✓ FOUND Elemental VFX for {casterElement} element (VFX ID: {elementalVFX.Configuration.vfxId})");
                     return elementalVFX.Configuration;
                 }
-                else
-                {
-                    Debug.LogWarning($"[VFXAnimationEventReceiver]    ✗ Elemental Variants exists but returned NULL for {casterElement}");
-                }
-            }
-            else
-            {
-                Debug.Log($"[VFXAnimationEventReceiver]    → Priority 1: No Elemental Variants (skill null: {currentSkill == null}, variants null: {currentSkill?.ElementalVariants == null})");
             }
 
-            // PRIORITY 2: Check standard skill VFX (matches vfxId)
             if (currentSkill != null)
             {
-                Debug.Log($"[VFXAnimationEventReceiver]    → Priority 2: Checking Standard Skill VFX...");
                 VFXConfigurationData vfxConfig = currentSkill.GetVFXConfiguration(casterElement);
                 if (vfxConfig != null && vfxConfig.Configuration.vfxId == vfxId)
                 {
-                    Debug.Log($"[VFXAnimationEventReceiver]    ✓ FOUND Standard Skill VFX (VFX ID: {vfxId})");
                     return vfxConfig.Configuration;
-                }
-                else if (vfxConfig != null)
-                {
-                    Debug.LogWarning($"[VFXAnimationEventReceiver]    ✗ Standard VFX exists but ID mismatch: '{vfxConfig.Configuration.vfxId}' != '{vfxId}'");
-                }
-                else
-                {
-                    Debug.Log($"[VFXAnimationEventReceiver]    ✗ No Standard Skill VFX");
                 }
             }
 
-            // PRIORITY 3: Check VFX Library
             if (CombatVFXManager.Instance != null)
             {
-                Debug.Log($"[VFXAnimationEventReceiver]    → Priority 3: Checking VFX Library...");
                 VFXConfiguration libraryConfig = CombatVFXManager.Instance.GetVFXConfiguration(vfxId);
                 if (libraryConfig != null)
                 {
-                    Debug.Log($"[VFXAnimationEventReceiver]    ✓ FOUND Library VFX (VFX ID: {vfxId})");
                     return libraryConfig;
-                }
-                else
-                {
-                    Debug.Log($"[VFXAnimationEventReceiver]    ✗ Not found in Library");
                 }
             }
 
-            // PRIORITY 4: Check local configurations
             if (vfxConfigurations != null && vfxConfigurations.Length > 0)
             {
-                Debug.Log($"[VFXAnimationEventReceiver]    → Priority 4: Checking {vfxConfigurations.Length} Local VFX configs...");
                 foreach (var config in vfxConfigurations)
                 {
                     if (config != null && config.vfxId == vfxId)
                     {
-                        Debug.Log($"[VFXAnimationEventReceiver]    ✓ FOUND Local VFX (VFX ID: {vfxId})");
                         return config;
                     }
                 }
-                Debug.Log($"[VFXAnimationEventReceiver]    ✗ Not found in Local configs");
             }
 
-            Debug.LogError($"[VFXAnimationEventReceiver] ❌ VFX '{vfxId}' NOT FOUND in any source!");
+            Debug.LogError($"[VFXAnimationEventReceiver] VFX '{vfxId}' not found!");
             return null;
         }
 
         private void OnVFXDamageTriggered(CombatantController target)
         {
-            Debug.Log($"[VFXAnimationEventReceiver] VFX damage triggered on target: {target.Name}");
+            if (target == null || !target.IsAlive)
+            {
+                Debug.LogWarning($"[VFXAnimationEventReceiver] OnVFXDamageTriggered called but target is null or dead!");
+                return;
+            }
+
+            if (currentSkill == null)
+            {
+                Debug.LogWarning($"[VFXAnimationEventReceiver] OnVFXDamageTriggered called but currentSkill is null!");
+                return;
+            }
+
+            if (currentCaster == null)
+            {
+                Debug.LogWarning($"[VFXAnimationEventReceiver] OnVFXDamageTriggered called but currentCaster is null!");
+                return;
+            }
+            
+            CombatEvents.RaiseMeleeImpact(currentCaster, target, currentSkill);
         }
 
 #if UNITY_EDITOR
