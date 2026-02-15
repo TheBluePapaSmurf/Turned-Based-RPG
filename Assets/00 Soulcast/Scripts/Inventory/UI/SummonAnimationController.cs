@@ -6,6 +6,7 @@ using Soulcast.Combat.Monsters;
 using Soulcast.Combat.Data;
 using System;
 using System.Collections;
+using System.Collections.Generic;
 
 namespace Soulcast.Inventory.UI
 {
@@ -213,6 +214,29 @@ namespace Soulcast.Inventory.UI
             Debug.Log("[SummonAnimationController] Canvas deactivated");
         }
 
+        public void PlayMultiSummonSequence(List<MonsterInstance> monsters, SummonSequenceData sequenceData, Action<List<MonsterInstance>> onComplete)
+        {
+            if (isPlayingSequence)
+            {
+                Debug.LogWarning("[SummonAnimationController] Sequence already playing!");
+                return;
+            }
+
+            if (monsters == null || monsters.Count == 0)
+            {
+                Debug.LogError("[SummonAnimationController] No monsters to summon!");
+                return;
+            }
+
+            if (sequenceData == null)
+            {
+                Debug.LogError("[SummonAnimationController] SequenceData is null!");
+                return;
+            }
+
+            StartCoroutine(MultiSummonSequenceCoroutine(monsters, sequenceData, onComplete));
+        }
+
         public void PlaySummonSequence(MonsterData monsterData, MonsterInstance monsterInstance, SummonSequenceData sequenceData, Action<MonsterData> onComplete)
         {
             if (isPlayingSequence)
@@ -288,6 +312,99 @@ namespace Soulcast.Inventory.UI
 
             // Deactivate canvas after sequence complete
             DeactivateCanvas();
+        }
+
+        private IEnumerator MultiSummonSequenceCoroutine(List<MonsterInstance> monsters, SummonSequenceData sequenceData, Action<List<MonsterInstance>> onComplete)
+        {
+            isPlayingSequence = true;
+            currentSequence = sequenceData;
+            bool skipRequested = false;
+
+            Debug.Log($"[SummonAnimationController] === MULTI SUMMON START ({monsters.Count} monsters) ===");
+
+            // Phase 1: Fade in background
+            yield return FadeInBackground();
+
+            // Phase 2: Setup camera
+            SetupSummonCamera();
+
+            // Phase 3-5: Summon each monster sequentially
+            for (int i = 0; i < monsters.Count; i++)
+            {
+                // Check for skip input
+                if (CheckSkipInput())
+                {
+                    Debug.Log("[SummonAnimationController] Skip requested! Jumping to results...");
+                    skipRequested = true;
+                    break;
+                }
+
+                MonsterInstance monster = monsters[i];
+                Debug.Log($"[SummonAnimationController] Summoning monster {i + 1}/{monsters.Count}: {monster.MonsterName}");
+
+                // Quick summon VFX
+                yield return PlaySummonStartVFX();
+
+                // Spawn and reveal model (shorter duration for multi-summon)
+                yield return SpawnMonsterModel(monster.MonsterData);
+                yield return RevealMonsterQuick(monster.MonsterData);
+
+                // Short delay before next (unless last monster)
+                if (i < monsters.Count - 1)
+                {
+                    yield return new WaitForSecondsRealtime(0.3f);
+                    
+                    // Clean up current model
+                    if (currentMonsterModel != null)
+                    {
+                        Destroy(currentMonsterModel);
+                        currentMonsterModel = null;
+                    }
+                }
+            }
+
+            // Phase 6: Fade out
+            yield return FadeOutAndCleanup();
+
+            Debug.Log("[SummonAnimationController] === MULTI SUMMON COMPLETE ===");
+            isPlayingSequence = false;
+            onComplete?.Invoke(monsters);
+
+            // Keep canvas active - will be deactivated by result screen
+        }
+
+        private bool CheckSkipInput()
+        {
+            var mouse = UnityEngine.InputSystem.Mouse.current;
+            var keyboard = UnityEngine.InputSystem.Keyboard.current;
+
+            if (mouse != null && mouse.leftButton.wasPressedThisFrame)
+                return true;
+            
+            if (keyboard != null && (keyboard.spaceKey.wasPressedThisFrame || keyboard.enterKey.wasPressedThisFrame))
+                return true;
+
+            return false;
+        }
+
+        private IEnumerator RevealMonsterQuick(MonsterData monsterData)
+        {
+            if (currentMonsterModel == null) yield break;
+
+            float quickDuration = 0.8f; // Faster than single summon
+
+            // Animate model scale up
+            currentMonsterModel.transform.DOScale(Vector3.one, quickDuration)
+                .SetEase(Ease.OutBack)
+                .SetUpdate(true);
+
+            // Play idle animation
+            if (currentMonsterAnimator != null)
+            {
+                currentMonsterAnimator.SetTrigger("Idle");
+            }
+
+            yield return new WaitForSecondsRealtime(quickDuration);
         }
 
         private IEnumerator FadeInBackground()

@@ -83,6 +83,9 @@ namespace Soulcast.Inventory.UI
         [SerializeField] private Button closeResultButton;
         [SerializeField] private CanvasGroup resultPanelGroup;
 
+        [Header("Multi-Summon Result")]
+        [SerializeField] private MultiSummonResultUI multiSummonResultUI;
+
         [Header("Animation Settings")]
         [SerializeField] private float bannerSwitchDuration = 0.5f;
         [SerializeField] private float summonAnimationDuration = 1.5f;
@@ -351,16 +354,93 @@ namespace Soulcast.Inventory.UI
 
         private void PerformMultiSummon(SummonTypeData summonType, int amount)
         {
-            // For multi-summon, play simple animation and show all results
-            PlaySummonAnimation(() =>
+            Debug.Log($"[SummonUI] === STARTING MULTI SUMMON ({amount}x) ===");
+            
+            // Summon all monsters
+            List<MonsterInstance> summonedMonsters = new List<MonsterInstance>();
+            for (int i = 0; i < amount; i++)
             {
-                for (int i = 0; i < amount; i++)
+                MonsterInstance monster = SummonSystem.Instance.SummonMonster(summonType.soulStone);
+                if (monster != null)
                 {
-                    SummonSystem.Instance.SummonMonster(summonType.soulStone);
+                    summonedMonsters.Add(monster);
                 }
-                // Multi-summon results will be handled by event system
+            }
+
+            if (summonedMonsters.Count == 0)
+            {
+                Debug.LogError("[SummonUI] No monsters summoned!");
+                return;
+            }
+
+            Debug.Log($"[SummonUI] Successfully summoned {summonedMonsters.Count} monsters");
+
+            // Find animation controller
+            SummonAnimationController animController = FindSummonAnimationController();
+
+            if (animController != null && summonType.sequenceData != null)
+            {
+                // Activate canvas and play multi-summon sequence
+                animController.ActivateCanvas();
+                
+                animController.PlayMultiSummonSequence(
+                    summonedMonsters,
+                    summonType.sequenceData,
+                    (monsters) =>
+                    {
+                        Debug.Log("[SummonUI] Multi-summon animation complete! Showing results...");
+                        ShowMultiSummonResults(monsters);
+                        UpdateSummonButtonStates();
+                    }
+                );
+            }
+            else
+            {
+                // Fallback: Show results immediately
+                Debug.LogWarning("[SummonUI] No animation controller found, showing results directly");
+                ShowMultiSummonResults(summonedMonsters);
                 UpdateSummonButtonStates();
-            });
+            }
+        }
+
+        private void ShowMultiSummonResults(List<MonsterInstance> monsters)
+        {
+            // Find MultiSummonResultUI (even if GameObject is inactive)
+            MultiSummonResultUI resultUI = FindMultiSummonResultUI();
+            
+            if (resultUI != null)
+            {
+                resultUI.Show(monsters);
+            }
+            else
+            {
+                Debug.LogError("[SummonUI] MultiSummonResultUI not found! Make sure 'MultiSummonResultPanel' GameObject exists with MultiSummonResultUI component.");
+            }
+        }
+
+        private MultiSummonResultUI FindMultiSummonResultUI()
+        {
+            // First try the cached reference
+            if (multiSummonResultUI != null)
+            {
+                Debug.Log("[SummonUI] Using cached MultiSummonResultUI reference");
+                return multiSummonResultUI;
+            }
+
+            // Search for inactive GameObjects
+            Debug.Log("[SummonUI] Searching for MultiSummonResultUI (including inactive GameObjects)...");
+            
+            MultiSummonResultUI resultUI = FindObjectOfType<MultiSummonResultUI>(true);
+            
+            if (resultUI != null)
+            {
+                Debug.Log($"[SummonUI] Found MultiSummonResultUI on GameObject: {resultUI.gameObject.name}");
+                multiSummonResultUI = resultUI; // Cache it
+                return resultUI;
+            }
+
+            Debug.LogError("[SummonUI] MultiSummonResultUI not found in scene! Make sure 'MultiSummonResultPanel' GameObject exists with MultiSummonResultUI component.");
+            return null;
         }
 
         private void PlaySummonAnimation(System.Action onComplete)
