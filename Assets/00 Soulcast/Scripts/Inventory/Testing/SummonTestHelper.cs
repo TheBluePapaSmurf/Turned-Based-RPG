@@ -67,10 +67,17 @@ namespace Soulcast.Inventory.Testing
                 return;
             }
 
-            var monster = SummonSystem.Instance.SummonMonster(soulStone);
-            if (monster != null)
+            var reward = SummonSystem.Instance.SummonMonster(soulStone);
+            if (reward != null)
             {
-                Debug.Log($"✨ Test Summon Success! Got: {monster.MonsterName} ({monster.CurrentStars}★)");
+                if (reward.RewardType == SummonRewardType.Monster)
+                {
+                    Debug.Log($"✨ Test Summon Success! Got Monster: {reward.Monster.MonsterName} ({reward.Monster.CurrentStars}★)");
+                }
+                else
+                {
+                    Debug.Log($"✨ Test Summon Success! Got Fragments: {reward.FragmentMonsterData.MonsterName} x{reward.FragmentAmount} ({reward.FragmentStars}★)");
+                }
             }
             else
             {

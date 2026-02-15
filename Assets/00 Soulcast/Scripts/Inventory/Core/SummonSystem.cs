@@ -27,8 +27,12 @@ namespace Soulcast.Inventory
             }
         }
 
+        [Header("Configuration")]
+        [SerializeField] private SoulFragmentConfig fragmentConfig;
+
         public static event Action<MonsterInstance, SoulStoneData> OnMonsterSummoned;
         public static event Action<SoulStoneData, string> OnSummonFailed;
+        public static event Action<SummonReward, SoulStoneData> OnSummonRewardReceived;
 
         private void Awake()
         {
@@ -42,7 +46,7 @@ namespace Soulcast.Inventory
             DontDestroyOnLoad(gameObject);
         }
 
-        public MonsterInstance SummonMonster(SoulStoneData soulStone)
+        public SummonReward SummonMonster(SoulStoneData soulStone)
         {
             if (soulStone == null)
             {
@@ -84,7 +88,7 @@ namespace Soulcast.Inventory
                 return null;
             }
 
-            int targetStars = soulStone.GetRandomStars();
+            int targetStars = DetermineStarLevel(soulStone, out bool isFragmentReward);
 
             List<MonsterData> availableMonsters = InventoryManager.Instance.MonsterDatabase
                 .GetMonstersByStars(targetStars);
@@ -112,19 +116,126 @@ namespace Soulcast.Inventory
                 return null;
             }
 
-            MonsterInstance summonedMonster = InventoryManager.Instance.AddMonster(
-                selectedMonster,
-                level: 1,
-                stars: targetStars
-            );
+            SummonReward reward;
 
-            if (summonedMonster != null)
+            if (isFragmentReward)
             {
-                Debug.Log($"[SummonSystem] Summoned {summonedMonster.MonsterName} ({targetStars} stars) using {soulStone.StoneName} + {soulCoinCost} Soul Coins!");
-                OnMonsterSummoned?.Invoke(summonedMonster, soulStone);
+                FragmentDropRate fragmentConfig = soulStone.GetFragmentDropRateForStars(targetStars);
+                int fragmentAmount = UnityEngine.Random.Range(fragmentConfig.minFragments, fragmentConfig.maxFragments + 1);
+                
+                InventoryManager.Instance.AddSoulFragments(selectedMonster.MonsterId, fragmentAmount);
+                
+                reward = SummonReward.CreateFragmentReward(selectedMonster, fragmentAmount, targetStars);
+                
+                Debug.Log($"[SummonSystem] Received {fragmentAmount}x {selectedMonster.MonsterName} fragments ({targetStars} stars) using {soulStone.StoneName}!");
+            }
+            else
+            {
+                MonsterInstance summonedMonster = InventoryManager.Instance.AddMonster(
+                    selectedMonster,
+                    level: 1,
+                    stars: targetStars
+                );
+
+                if (summonedMonster != null)
+                {
+                    bool isDuplicate = InventoryManager.Instance.HasMonsterOfType(selectedMonster.MonsterId, summonedMonster.InstanceId);
+
+                    if (isDuplicate)
+                    {
+                        int fragmentAmount = GetFragmentValueForMonster(targetStars);
+                        InventoryManager.Instance.AddSoulFragments(selectedMonster.MonsterId, fragmentAmount);
+                        InventoryManager.Instance.RemoveMonster(summonedMonster.InstanceId);
+
+                        reward = SummonReward.CreateFragmentReward(selectedMonster, fragmentAmount, targetStars);
+                        
+                        Debug.Log($"[SummonSystem] Duplicate monster converted to {fragmentAmount}x {selectedMonster.MonsterName} fragments ({targetStars} stars)!");
+                    }
+                    else
+                    {
+                        reward = SummonReward.CreateMonsterReward(summonedMonster);
+                        
+                        Debug.Log($"[SummonSystem] Summoned {summonedMonster.MonsterName} ({targetStars} stars) using {soulStone.StoneName}!");
+                        OnMonsterSummoned?.Invoke(summonedMonster, soulStone);
+                    }
+                }
+                else
+                {
+                    OnSummonFailed?.Invoke(soulStone, "Fout bij toevoegen monster");
+                    return null;
+                }
             }
 
-            return summonedMonster;
+            OnSummonRewardReceived?.Invoke(reward, soulStone);
+            return reward;
+        }
+
+        private int DetermineStarLevel(SoulStoneData soulStone, out bool isFragmentReward)
+        {
+            float totalMonsterWeight = soulStone.GetTotalMonsterDropWeight();
+            float totalFragmentWeight = soulStone.GetTotalFragmentDropWeight();
+            float totalWeight = totalMonsterWeight + totalFragmentWeight;
+
+            float randomValue = UnityEngine.Random.Range(0f, totalWeight);
+
+            if (randomValue < totalMonsterWeight)
+            {
+                isFragmentReward = false;
+                return soulStone.GetRandomStars();
+            }
+            else
+            {
+                isFragmentReward = true;
+                
+                float fragmentRandomValue = UnityEngine.Random.Range(0f, totalFragmentWeight);
+                float currentWeight = 0f;
+
+                FragmentDropRate fragmentConfig = soulStone.GetFragmentDropRateForStars(1);
+                foreach (var fragmentRate in GetAllFragmentDropRates(soulStone))
+                {
+                    currentWeight += fragmentRate.weight;
+                    if (fragmentRandomValue <= currentWeight)
+                    {
+                        return fragmentRate.stars;
+                    }
+                }
+                
+                return fragmentConfig?.stars ?? 1;
+            }
+        }
+
+        private FragmentDropRate[] GetAllFragmentDropRates(SoulStoneData soulStone)
+        {
+            System.Collections.Generic.List<FragmentDropRate> rates = new System.Collections.Generic.List<FragmentDropRate>();
+            
+            for (int stars = 1; stars <= 5; stars++)
+            {
+                FragmentDropRate rate = soulStone.GetFragmentDropRateForStars(stars);
+                if (rate != null)
+                {
+                    rates.Add(rate);
+                }
+            }
+            
+            return rates.ToArray();
+        }
+
+        private int GetFragmentValueForMonster(int stars)
+        {
+            if (fragmentConfig != null)
+            {
+                return fragmentConfig.GetFragmentValueForStars(stars);
+            }
+            
+            switch (stars)
+            {
+                case 1: return 30;
+                case 2: return 50;
+                case 3: return 80;
+                case 4: return 120;
+                case 5: return 200;
+                default: return 30;
+            }
         }
 
         public bool CanSummon(SoulStoneData soulStone)

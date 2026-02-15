@@ -2,6 +2,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 using Soulcast.Combat.Monsters;
+using Soulcast.Combat.Data;
 using DG.Tweening;
 using System.Collections.Generic;
 
@@ -149,14 +150,14 @@ namespace Soulcast.Inventory.UI
 
         private void SubscribeToEvents()
         {
-            SummonSystem.OnMonsterSummoned += HandleMonsterSummoned;
+            SummonSystem.OnSummonRewardReceived += HandleSummonRewardReceived;
             SummonSystem.OnSummonFailed += HandleSummonFailed;
             InventoryManager.OnSoulStoneChanged += HandleSoulStoneChanged;
         }
 
         private void UnsubscribeFromEvents()
         {
-            SummonSystem.OnMonsterSummoned -= HandleMonsterSummoned;
+            SummonSystem.OnSummonRewardReceived -= HandleSummonRewardReceived;
             SummonSystem.OnSummonFailed -= HandleSummonFailed;
             InventoryManager.OnSoulStoneChanged -= HandleSoulStoneChanged;
         }
@@ -295,39 +296,37 @@ namespace Soulcast.Inventory.UI
             Debug.Log($"[SummonUI] Soul Stone: {(summonType.soulStone != null ? summonType.soulStone.name : "NULL")}");
             Debug.Log($"[SummonUI] Sequence Data: {(summonType.sequenceData != null ? summonType.sequenceData.name : "NULL")}");
 
-            // Summon monster through system
-            MonsterInstance summoned = SummonSystem.Instance.SummonMonster(summonType.soulStone);
+            SummonReward reward = SummonSystem.Instance.SummonMonster(summonType.soulStone);
             
-            if (summoned == null)
+            if (reward == null)
             {
-                Debug.LogWarning("[SummonUI] Summon failed - no monster returned!");
+                Debug.LogWarning("[SummonUI] Summon failed - no reward returned!");
                 return;
             }
 
-            Debug.Log($"[SummonUI] Monster summoned: {summoned.MonsterName} ({summoned.MonsterData.BaseStars}★)");
-            Debug.Log($"[SummonUI] Monster has model: {(summoned.MonsterData.ModelPrefab != null ? summoned.MonsterData.ModelPrefab.name : "NULL")}");
+            MonsterData rewardMonsterData = reward.RewardType == SummonRewardType.Monster 
+                ? reward.Monster.MonsterData 
+                : reward.FragmentMonsterData;
 
-            // Find animation controller (even if GameObject is inactive)
+            Debug.Log($"[SummonUI] Reward received: {rewardMonsterData.MonsterName} ({rewardMonsterData.BaseStars}★) - Type: {reward.RewardType}");
+            Debug.Log($"[SummonUI] Monster has model: {(rewardMonsterData.ModelPrefab != null ? rewardMonsterData.ModelPrefab.name : "NULL")}");
+
             SummonAnimationController animController = FindSummonAnimationController();
 
-            // Check if animation controller is available
             if (animController != null && summonType.sequenceData != null)
             {
                 Debug.Log("[SummonUI] Playing full 3D animation sequence...");
 
-                // Activate the SummonAnimationCanvas
                 animController.ActivateCanvas();
 
-                // Play full animation sequence
                 animController.PlaySummonSequence(
-                    summoned.MonsterData,
-                    summoned,
+                    rewardMonsterData,
+                    reward.RewardType == SummonRewardType.Monster ? reward.Monster : null,
                     summonType.sequenceData,
                     (monsterData) =>
                     {
                         Debug.Log("[SummonUI] Animation complete! Showing result panel...");
-                        // After animation completes, show result panel
-                        ShowResultPanel(summoned);
+                        ShowResultPanel(reward);
                         UpdateSummonButtonStates();
                     }
                 );
@@ -343,10 +342,9 @@ namespace Soulcast.Inventory.UI
                     Debug.LogWarning("[SummonUI] SequenceData not assigned for this summon type! Using fallback animation.");
                 }
 
-                // Fallback to simple animation if controller not available
                 PlaySummonAnimation(() =>
                 {
-                    ShowResultPanel(summoned);
+                    ShowResultPanel(reward);
                     UpdateSummonButtonStates();
                 });
             }
@@ -356,61 +354,74 @@ namespace Soulcast.Inventory.UI
         {
             Debug.Log($"[SummonUI] === STARTING MULTI SUMMON ({amount}x) ===");
             
-            // Summon all monsters
-            List<MonsterInstance> summonedMonsters = new List<MonsterInstance>();
+            List<SummonReward> summonRewards = new List<SummonReward>();
             for (int i = 0; i < amount; i++)
             {
-                MonsterInstance monster = SummonSystem.Instance.SummonMonster(summonType.soulStone);
-                if (monster != null)
+                SummonReward reward = SummonSystem.Instance.SummonMonster(summonType.soulStone);
+                if (reward != null)
                 {
-                    summonedMonsters.Add(monster);
+                    summonRewards.Add(reward);
                 }
             }
 
-            if (summonedMonsters.Count == 0)
+            if (summonRewards.Count == 0)
             {
-                Debug.LogError("[SummonUI] No monsters summoned!");
+                Debug.LogError("[SummonUI] No rewards received from summons!");
                 return;
             }
 
-            Debug.Log($"[SummonUI] Successfully summoned {summonedMonsters.Count} monsters");
+            Debug.Log($"[SummonUI] Successfully completed {summonRewards.Count} summons");
 
-            // Find animation controller
             SummonAnimationController animController = FindSummonAnimationController();
 
             if (animController != null && summonType.sequenceData != null)
             {
-                // Activate canvas and play multi-summon sequence
                 animController.ActivateCanvas();
                 
-                animController.PlayMultiSummonSequence(
-                    summonedMonsters,
-                    summonType.sequenceData,
-                    (monsters) =>
+                List<MonsterInstance> monstersForAnimation = new List<MonsterInstance>();
+                foreach (var reward in summonRewards)
+                {
+                    if (reward.RewardType == SummonRewardType.Monster)
                     {
-                        Debug.Log("[SummonUI] Multi-summon animation complete! Showing results...");
-                        ShowMultiSummonResults(monsters);
-                        UpdateSummonButtonStates();
+                        monstersForAnimation.Add(reward.Monster);
                     }
-                );
+                }
+                
+                if (monstersForAnimation.Count > 0)
+                {
+                    animController.PlayMultiSummonSequence(
+                        monstersForAnimation,
+                        summonType.sequenceData,
+                        (monsters) =>
+                        {
+                            Debug.Log("[SummonUI] Multi-summon animation complete! Showing results...");
+                            ShowMultiSummonResults(summonRewards);
+                            UpdateSummonButtonStates();
+                        }
+                    );
+                }
+                else
+                {
+                    Debug.Log("[SummonUI] No monsters to animate (all fragments), showing results directly");
+                    ShowMultiSummonResults(summonRewards);
+                    UpdateSummonButtonStates();
+                }
             }
             else
             {
-                // Fallback: Show results immediately
                 Debug.LogWarning("[SummonUI] No animation controller found, showing results directly");
-                ShowMultiSummonResults(summonedMonsters);
+                ShowMultiSummonResults(summonRewards);
                 UpdateSummonButtonStates();
             }
         }
 
-        private void ShowMultiSummonResults(List<MonsterInstance> monsters)
+        private void ShowMultiSummonResults(List<SummonReward> rewards)
         {
-            // Find MultiSummonResultUI (even if GameObject is inactive)
             MultiSummonResultUI resultUI = FindMultiSummonResultUI();
             
             if (resultUI != null)
             {
-                resultUI.Show(monsters);
+                resultUI.Show(rewards);
             }
             else
             {
@@ -461,13 +472,11 @@ namespace Soulcast.Inventory.UI
                 .SetUpdate(true);
         }
 
-        private void HandleMonsterSummoned(MonsterInstance monster, SoulStoneData soulStone)
+        private void HandleSummonRewardReceived(SummonReward reward, SoulStoneData soulStone)
         {
-            // Only show result panel if not using animation system
-            // (animation system handles result display in its callback)
             if (SummonAnimationController.Instance == null || !SummonAnimationController.Instance.isActiveAndEnabled)
             {
-                ShowResultPanel(monster);
+                ShowResultPanel(reward);
             }
             UpdateSummonButtonStates();
         }
@@ -508,7 +517,7 @@ namespace Soulcast.Inventory.UI
             return null;
         }
 
-        private void ShowResultPanel(MonsterInstance monster)
+        private void ShowResultPanel(SummonReward reward)
         {
             if (summonResultPanel == null || resultPanelGroup == null)
                 return;
@@ -517,16 +526,33 @@ namespace Soulcast.Inventory.UI
             resultPanelGroup.alpha = 0f;
             resultPanelGroup.transform.localScale = Vector3.zero;
 
-            if (resultMonsterIcon != null && monster.MonsterData.Portrait != null)
-                resultMonsterIcon.sprite = monster.MonsterData.Portrait;
+            MonsterData monsterData = reward.RewardType == SummonRewardType.Monster 
+                ? reward.Monster.MonsterData 
+                : reward.FragmentMonsterData;
+
+            int stars = reward.RewardType == SummonRewardType.Monster 
+                ? reward.Monster.CurrentStars 
+                : reward.FragmentStars;
+
+            if (resultMonsterIcon != null && monsterData.Portrait != null)
+                resultMonsterIcon.sprite = monsterData.Portrait;
 
             if (resultMonsterName != null)
-                resultMonsterName.text = monster.MonsterName;
+            {
+                if (reward.RewardType == SummonRewardType.Fragments)
+                {
+                    resultMonsterName.text = $"{monsterData.MonsterName} Fragments x{reward.FragmentAmount}";
+                }
+                else
+                {
+                    resultMonsterName.text = reward.Monster.MonsterName;
+                }
+            }
 
             if (resultMonsterStars != null)
             {
-                string stars = new string('★', monster.CurrentStars);
-                resultMonsterStars.text = stars;
+                string starText = new string('★', stars);
+                resultMonsterStars.text = starText;
             }
 
             Sequence resultSequence = DOTween.Sequence();

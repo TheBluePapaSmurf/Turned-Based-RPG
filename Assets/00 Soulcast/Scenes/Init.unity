@@ -374,6 +374,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5e3b349ab4893f24882a8056f251f8e9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Soulcast.Inventory.SummonSystem
+  fragmentConfig: {fileID: 11400000, guid: 6dcb8b1fc6a125449bb476aef4945d5f, type: 2}
 --- !u!1 &911319229
 GameObject:
   m_ObjectHideFlags: 0
@@ -979,7 +980,8 @@ MonoBehaviour:
     amount: 30
   - soulStone: {fileID: 11400000, guid: e6fe5085347099d429fff3842db0afaf, type: 2}
     amount: 0
-  starterMonsters: []
+  starterMonsters:
+  - {fileID: 11400000, guid: 3e82b48f4dffeaa41b2bb457b3125f29, type: 2}
   defaultMonsterLevel: 1
   defaultMonsterStars: 3
   starterRunes:

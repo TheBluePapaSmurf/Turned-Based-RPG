@@ -13,6 +13,7 @@ namespace Soulcast.Inventory
         public List<string> collectedSkillIds;
         public List<SerializableRuneInstance> runes;
         public Dictionary<string, int> materials;
+        public Dictionary<string, int> soulFragments;
 
         public InventoryData()
         {
@@ -26,6 +27,7 @@ namespace Soulcast.Inventory
             collectedSkillIds = new List<string>();
             runes = new List<SerializableRuneInstance>();
             materials = new Dictionary<string, int>();
+            soulFragments = new Dictionary<string, int>();
         }
     }
 

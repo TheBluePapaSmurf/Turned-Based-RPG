@@ -13,12 +13,16 @@ namespace Soulcast.Inventory.UI
         [SerializeField] private Image iconImage;
         [SerializeField] private Image elementIcon;
         [SerializeField] private TextMeshProUGUI levelText;
+        [SerializeField] private TextMeshProUGUI fragmentAmountText;
         
         [Header("Star Display")]
         [SerializeField] private Transform starsContainer;
         [SerializeField] private GameObject starPrefab;
 
         private MonsterInstance monsterInstance;
+        private MonsterData fragmentMonsterData;
+        private int fragmentAmount;
+        private bool isFragmentDisplay;
         private Button button;
 
         private void Awake()
@@ -33,7 +37,16 @@ namespace Soulcast.Inventory.UI
         public void Setup(MonsterInstance monster)
         {
             monsterInstance = monster;
+            isFragmentDisplay = false;
             UpdateDisplay();
+        }
+
+        public void SetupFragment(MonsterData monsterData, int amount, int stars)
+        {
+            fragmentMonsterData = monsterData;
+            fragmentAmount = amount;
+            isFragmentDisplay = true;
+            UpdateFragmentDisplay(stars);
         }
 
         private void UpdateDisplay()
@@ -63,8 +76,43 @@ namespace Soulcast.Inventory.UI
                 levelText.text = $"Lv.{monsterInstance.CurrentLevel}";
             }
 
+            if (fragmentAmountText != null)
+            {
+                fragmentAmountText.gameObject.SetActive(false);
+            }
+
             UpdateStarDisplay(monsterInstance.CurrentStars);
             UpdateElementIcon(data.Element);
+        }
+
+        private void UpdateFragmentDisplay(int stars)
+        {
+            if (fragmentMonsterData == null)
+            {
+                Debug.LogWarning("[MonsterItem] Fragment monster data is null!");
+                return;
+            }
+
+            Debug.Log($"[MonsterItem] Updating fragment display for {fragmentMonsterData.MonsterName} x{fragmentAmount}");
+
+            if (iconImage != null)
+            {
+                iconImage.sprite = fragmentMonsterData.Portrait;
+            }
+
+            if (levelText != null)
+            {
+                levelText.gameObject.SetActive(false);
+            }
+
+            if (fragmentAmountText != null)
+            {
+                fragmentAmountText.gameObject.SetActive(true);
+                fragmentAmountText.text = $"x{fragmentAmount}";
+            }
+
+            UpdateStarDisplay(stars);
+            UpdateElementIcon(fragmentMonsterData.Element);
         }
 
         private void UpdateStarDisplay(int starCount)

@@ -20,6 +20,24 @@ namespace Soulcast.Inventory.UI
         [Header("Tab Panels")]
         [SerializeField] private GameObject monstersPanel;
 
+        [Header("Tab Buttons")]
+        [SerializeField] private Button infoTabButton;
+        [SerializeField] private Button skillTabButton;
+        [SerializeField] private Button awakenTabButton;
+        [SerializeField] private Button monsterRuneTabButton;
+
+        [Header("Tab Highlights")]
+        [SerializeField] private GameObject infoTabHighlight;
+        [SerializeField] private GameObject skillTabHighlight;
+        [SerializeField] private GameObject awakenTabHighlight;
+        [SerializeField] private GameObject monsterRuneTabHighlight;
+
+        [Header("Content Panels")]
+        [SerializeField] private GameObject infoPanel;
+        [SerializeField] private GameObject skillPanel;
+        [SerializeField] private GameObject awakenPanel;
+        [SerializeField] private GameObject monsterRunePanel;
+
         [Header("Monster List")]
         [SerializeField] private Transform monsterListContent;
         [SerializeField] private GameObject monsterItemPrefab;
@@ -44,6 +62,16 @@ namespace Soulcast.Inventory.UI
 
         private MonsterInstance selectedMonster;
 
+        public enum TabType
+        {
+            Info,
+            Skills,
+            Awaken,
+            MonsterRune
+        }
+
+        private TabType currentTab = TabType.Info;
+
         private void Awake()
         {
             if (Instance == null)
@@ -54,6 +82,8 @@ namespace Soulcast.Inventory.UI
             {
                 Debug.LogWarning("[InventoryUI] Multiple InventoryUI instances detected!");
             }
+
+            SetupTabButtons();
         }
 
         private void OnEnable()
@@ -92,6 +122,58 @@ namespace Soulcast.Inventory.UI
             }
 
             ShowMonstersTab();
+            SwitchTab(TabType.Info);
+        }
+
+        private void SetupTabButtons()
+        {
+            if (infoTabButton != null)
+                infoTabButton.onClick.AddListener(() => SwitchTab(TabType.Info));
+
+            if (skillTabButton != null)
+                skillTabButton.onClick.AddListener(() => SwitchTab(TabType.Skills));
+
+            if (awakenTabButton != null)
+                awakenTabButton.onClick.AddListener(() => SwitchTab(TabType.Awaken));
+
+            if (monsterRuneTabButton != null)
+                monsterRuneTabButton.onClick.AddListener(() => SwitchTab(TabType.MonsterRune));
+        }
+
+        public void SwitchTab(TabType tab)
+        {
+            currentTab = tab;
+
+            if (infoPanel != null)
+                infoPanel.SetActive(tab == TabType.Info);
+
+            if (skillPanel != null)
+                skillPanel.SetActive(tab == TabType.Skills);
+
+            if (awakenPanel != null)
+                awakenPanel.SetActive(tab == TabType.Awaken);
+
+            if (monsterRunePanel != null)
+                monsterRunePanel.SetActive(tab == TabType.MonsterRune);
+
+            UpdateTabHighlights(tab);
+
+            Debug.Log($"[MonsterInventoryUI] Switched to tab: {tab}");
+        }
+
+        private void UpdateTabHighlights(TabType tab)
+        {
+            if (infoTabHighlight != null)
+                infoTabHighlight.SetActive(tab == TabType.Info);
+
+            if (skillTabHighlight != null)
+                skillTabHighlight.SetActive(tab == TabType.Skills);
+
+            if (awakenTabHighlight != null)
+                awakenTabHighlight.SetActive(tab == TabType.Awaken);
+
+            if (monsterRuneTabHighlight != null)
+                monsterRuneTabHighlight.SetActive(tab == TabType.MonsterRune);
         }
 
         public void OnInventoryOpened()

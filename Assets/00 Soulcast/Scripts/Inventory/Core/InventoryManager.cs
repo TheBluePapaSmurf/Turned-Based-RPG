@@ -59,12 +59,14 @@ namespace Soulcast.Inventory
         public static event Action<string, int> OnMaterialChanged;
         public static event Action OnMonsterInventoryFull;
         public static event Action OnRuneInventoryFull;
+        public static event Action<string, int> OnSoulFragmentsChanged;
 
         public IReadOnlyDictionary<CurrencyType, int> Currencies => inventoryData.currencies;
         public IReadOnlyCollection<MonsterInstance> Monsters => monsterInstances.Values;
         public IReadOnlyCollection<string> CollectedSkills => inventoryData.collectedSkillIds;
         public IReadOnlyCollection<RuneData> Runes => runeInstances.Values;
         public IReadOnlyDictionary<string, int> Materials => inventoryData.materials;
+        public IReadOnlyDictionary<string, int> SoulFragments => inventoryData.soulFragments;
         public MonsterDatabase MonsterDatabase => monsterDatabase;
         public RuneDatabase RuneDatabase => runeDatabase;
         public IReadOnlyList<SoulStoneData> AvailableSoulStones => availableSoulStones;
@@ -141,6 +143,12 @@ namespace Soulcast.Inventory
             if (saveData != null && saveData.inventoryData != null)
             {
                 inventoryData = saveData.inventoryData;
+                
+                if (inventoryData.soulFragments == null)
+                {
+                    inventoryData.soulFragments = new Dictionary<string, int>();
+                }
+                
                 RebuildRuntimeInstances();
                 Debug.Log($"[InventoryManager] Loaded inventory: {inventoryData.currencies[CurrencyType.SoulCoins]} Soul Coins, {inventoryData.monsters.Count} monsters, {inventoryData.runes.Count} runes");
             }
@@ -579,6 +587,98 @@ namespace Soulcast.Inventory
         public MaterialDatabase GetMaterialDatabase()
         {
             return materialDatabase;
+        }
+
+        public bool AddSoulFragments(string monsterId, int amount)
+        {
+            if (string.IsNullOrEmpty(monsterId))
+            {
+                Debug.LogError("Cannot add soul fragments with null or empty monster ID.");
+                return false;
+            }
+
+            if (amount <= 0)
+            {
+                Debug.LogWarning("Cannot add zero or negative soul fragment amount.");
+                return false;
+            }
+
+            if (!inventoryData.soulFragments.ContainsKey(monsterId))
+            {
+                inventoryData.soulFragments[monsterId] = 0;
+            }
+
+            inventoryData.soulFragments[monsterId] += amount;
+            OnSoulFragmentsChanged?.Invoke(monsterId, inventoryData.soulFragments[monsterId]);
+            
+            MonsterData monsterData = monsterDatabase?.GetMonsterById(monsterId);
+            string monsterName = monsterData?.MonsterName ?? monsterId;
+            Debug.Log($"[InventoryManager] Added {amount} soul fragments for {monsterName}. Total: {inventoryData.soulFragments[monsterId]}");
+            
+            return true;
+        }
+
+        public bool SpendSoulFragments(string monsterId, int amount)
+        {
+            if (string.IsNullOrEmpty(monsterId))
+            {
+                Debug.LogError("Cannot spend soul fragments with null or empty monster ID.");
+                return false;
+            }
+
+            if (amount <= 0)
+            {
+                Debug.LogWarning("Cannot spend zero or negative soul fragment amount.");
+                return false;
+            }
+
+            int currentAmount = GetSoulFragments(monsterId);
+            if (currentAmount < amount)
+            {
+                MonsterData monsterData = monsterDatabase?.GetMonsterById(monsterId);
+                string monsterName = monsterData?.MonsterName ?? monsterId;
+                Debug.LogWarning($"Not enough soul fragments for {monsterName}. Required: {amount}, Available: {currentAmount}");
+                return false;
+            }
+
+            inventoryData.soulFragments[monsterId] -= amount;
+            OnSoulFragmentsChanged?.Invoke(monsterId, inventoryData.soulFragments[monsterId]);
+            
+            MonsterData monster = monsterDatabase?.GetMonsterById(monsterId);
+            string name = monster?.MonsterName ?? monsterId;
+            Debug.Log($"[InventoryManager] Spent {amount} soul fragments for {name}. Remaining: {inventoryData.soulFragments[monsterId]}");
+            
+            return true;
+        }
+
+        public int GetSoulFragments(string monsterId)
+        {
+            if (string.IsNullOrEmpty(monsterId))
+                return 0;
+
+            return inventoryData.soulFragments.TryGetValue(monsterId, out int count) ? count : 0;
+        }
+
+        public bool HasSoulFragments(string monsterId, int amount)
+        {
+            return GetSoulFragments(monsterId) >= amount;
+        }
+
+        public Dictionary<string, int> GetAllSoulFragments()
+        {
+            return new Dictionary<string, int>(inventoryData.soulFragments);
+        }
+
+        public bool HasMonsterOfType(string monsterId, string excludeInstanceId = null)
+        {
+            foreach (var monster in monsterInstances.Values)
+            {
+                if (monster.MonsterId == monsterId && monster.InstanceId != excludeInstanceId)
+                {
+                    return true;
+                }
+            }
+            return false;
         }
 
         public int GetSoulStone(SoulStoneData soulStone)

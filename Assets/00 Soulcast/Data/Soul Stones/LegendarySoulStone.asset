@@ -20,6 +20,15 @@ MonoBehaviour:
   summonCost: 50000
   starDropRates:
   - stars: 4
-    weight: 75
-  - stars: 5
     weight: 25
+  - stars: 5
+    weight: 10
+  fragmentDropRates:
+  - stars: 4
+    weight: 40
+    minFragments: 15
+    maxFragments: 25
+  - stars: 5
+    weight: 20
+    minFragments: 10
+    maxFragments: 20

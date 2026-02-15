@@ -32,6 +32,7 @@ namespace Soulcast.Inventory.UI
         
         private GameObject currentCenterModel;
         private List<MonsterInstance> currentMonsters;
+        private List<SummonReward> currentRewards;
 
         private void Awake()
         {
@@ -48,6 +49,21 @@ namespace Soulcast.Inventory.UI
             Hide();
         }
 
+        public void Show(List<SummonReward> rewards)
+        {
+            if (rewards == null || rewards.Count == 0)
+            {
+                Debug.LogError("[MultiSummonResultUI] No rewards to display!");
+                return;
+            }
+
+            currentRewards = rewards;
+            Debug.Log($"[MultiSummonResultUI] Showing results for {rewards.Count} rewards");
+
+            resultPanel.SetActive(true);
+            StartCoroutine(ShowRewardsSequence(rewards));
+        }
+
         public void Show(List<MonsterInstance> monsters)
         {
             if (monsters == null || monsters.Count == 0)
@@ -61,6 +77,38 @@ namespace Soulcast.Inventory.UI
 
             resultPanel.SetActive(true);
             StartCoroutine(ShowResultsSequence(monsters));
+        }
+
+        private System.Collections.IEnumerator ShowRewardsSequence(List<SummonReward> rewards)
+        {
+            ClearMonsterItems();
+            ClearCenterModel();
+
+            resultCanvasGroup.alpha = 0f;
+            resultCanvasGroup.DOFade(1f, 0.5f).SetUpdate(true);
+
+            yield return new WaitForSecondsRealtime(0.3f);
+
+            for (int i = 0; i < rewards.Count; i++)
+            {
+                SpawnRewardItem(rewards[i], i);
+                yield return new WaitForSecondsRealtime(itemSpawnDelay);
+            }
+
+            yield return new WaitForSecondsRealtime(modelSpawnDelay);
+
+            SummonReward bestReward = GetBestReward(rewards);
+            if (bestReward != null)
+            {
+                if (bestReward.RewardType == SummonRewardType.Monster)
+                {
+                    SpawnCenterModelWithCamera(bestReward.Monster);
+                }
+                else
+                {
+                    SpawnFragmentCenterDisplay(bestReward);
+                }
+            }
         }
 
         private System.Collections.IEnumerator ShowResultsSequence(List<MonsterInstance> monsters)
@@ -102,7 +150,6 @@ namespace Soulcast.Inventory.UI
 
             GameObject itemObj = Instantiate(monsterItemPrefab, monsterItemsContainer);
             
-            // Get MonsterItem component (the actual component in the prefab)
             MonsterItem monsterItem = itemObj.GetComponent<MonsterItem>();
             if (monsterItem != null)
             {
@@ -114,11 +161,62 @@ namespace Soulcast.Inventory.UI
                 Debug.LogWarning("[MultiSummonResultUI] MonsterItemPrefab missing MonsterItem component!");
             }
 
-            // Spawn animation
             itemObj.transform.localScale = Vector3.zero;
             itemObj.transform.DOScale(Vector3.one, 0.3f)
                 .SetEase(Ease.OutBack)
                 .SetUpdate(true);
+        }
+
+        private void SpawnRewardItem(SummonReward reward, int index)
+        {
+            if (monsterItemPrefab == null || monsterItemsContainer == null)
+            {
+                Debug.LogError("[MultiSummonResultUI] MonsterItemPrefab or container not assigned!");
+                return;
+            }
+
+            GameObject itemObj = Instantiate(monsterItemPrefab, monsterItemsContainer);
+            
+            MonsterItem monsterItem = itemObj.GetComponent<MonsterItem>();
+            if (monsterItem != null)
+            {
+                if (reward.RewardType == SummonRewardType.Monster)
+                {
+                    monsterItem.Setup(reward.Monster);
+                    Debug.Log($"[MultiSummonResultUI] Set up MonsterItem #{index + 1}: {reward.Monster.MonsterName}");
+                }
+                else
+                {
+                    monsterItem.SetupFragment(reward.FragmentMonsterData, reward.FragmentAmount, reward.FragmentStars);
+                    Debug.Log($"[MultiSummonResultUI] Set up FragmentItem #{index + 1}: {reward.FragmentMonsterData.MonsterName} x{reward.FragmentAmount}");
+                }
+            }
+            else
+            {
+                Debug.LogWarning("[MultiSummonResultUI] MonsterItemPrefab missing MonsterItem component!");
+            }
+
+            itemObj.transform.localScale = Vector3.zero;
+            itemObj.transform.DOScale(Vector3.one, 0.3f)
+                .SetEase(Ease.OutBack)
+                .SetUpdate(true);
+        }
+
+        private void SpawnFragmentCenterDisplay(SummonReward reward)
+        {
+            Debug.Log($"[MultiSummonResultUI] Displaying fragment reward for: {reward.FragmentMonsterData.MonsterName}");
+        }
+
+        private SummonReward GetBestReward(List<SummonReward> rewards)
+        {
+            if (rewards == null || rewards.Count == 0)
+                return null;
+
+            return rewards
+                .OrderByDescending(r => r.RewardType == SummonRewardType.Monster ? 1 : 0)
+                .ThenByDescending(r => r.RewardType == SummonRewardType.Monster ? r.Monster.CurrentStars : r.FragmentStars)
+                .ThenByDescending(r => r.RewardType == SummonRewardType.Monster ? r.Monster.CurrentLevel : 0)
+                .FirstOrDefault();
         }
 
         private void SpawnCenterModelWithCamera(MonsterInstance monster)

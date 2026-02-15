@@ -32,6 +32,10 @@ namespace Soulcast.Inventory
         [Tooltip("Possible star values for this soul stone")]
         [SerializeField] private StarDropRate[] starDropRates;
 
+        [Header("Fragment Configuration")]
+        [Tooltip("Fragment drop rates per star level")]
+        [SerializeField] private FragmentDropRate[] fragmentDropRates;
+
         public string StoneName => stoneName;
         public SoulStoneRarity Rarity => rarity;
         public Sprite Icon => icon;
@@ -95,6 +99,36 @@ namespace Soulcast.Inventory
             return 0f;
         }
 
+        public FragmentDropRate GetFragmentDropRateForStars(int stars)
+        {
+            foreach (var fragmentRate in fragmentDropRates)
+            {
+                if (fragmentRate.stars == stars)
+                    return fragmentRate;
+            }
+            return null;
+        }
+
+        public float GetTotalMonsterDropWeight()
+        {
+            float total = 0f;
+            foreach (var rate in starDropRates)
+            {
+                total += rate.weight;
+            }
+            return total;
+        }
+
+        public float GetTotalFragmentDropWeight()
+        {
+            float total = 0f;
+            foreach (var fragmentRate in fragmentDropRates)
+            {
+                total += fragmentRate.weight;
+            }
+            return total;
+        }
+
         private void OnValidate()
         {
             if (string.IsNullOrEmpty(stoneName))
@@ -114,5 +148,23 @@ namespace Soulcast.Inventory
         [Tooltip("Drop weight/chance (higher = more common)")]
         [Range(0, 100)]
         public float weight = 50f;
+    }
+
+    [System.Serializable]
+    public class FragmentDropRate
+    {
+        [Tooltip("Number of stars for this fragment type")]
+        [Range(1, 5)]
+        public int stars = 1;
+
+        [Tooltip("Drop weight/chance for getting fragments instead of monster")]
+        [Range(0, 100)]
+        public float weight = 70f;
+
+        [Tooltip("Minimum fragments to receive")]
+        public int minFragments = 5;
+
+        [Tooltip("Maximum fragments to receive")]
+        public int maxFragments = 10;
     }
 }
