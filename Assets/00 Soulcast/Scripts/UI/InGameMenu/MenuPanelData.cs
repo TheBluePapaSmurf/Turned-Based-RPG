@@ -21,7 +21,7 @@ namespace Soulcast.UI.InGameMenu
         public string description;
 
         [Header("Panel Settings")]
-        [Tooltip("Het panel prefab dat moet worden geopend")]
+        [Tooltip("De panel prefab die moeten worden geopend")]
         public GameObject panelPrefab;
         
         [Tooltip("Volgorde in het menu (lager = eerder)")]

@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.InputSystem;
 using System;
 
 namespace Soulcast.UI.InGameMenu
@@ -15,12 +16,18 @@ namespace Soulcast.UI.InGameMenu
             [Tooltip("De panel ID die geopend moet worden (moet matchen met MenuPanelData.panelId)")]
             public string panelId;
             
+            [Tooltip("Optioneel: GameObject dat aan/uit gezet moet worden")]
+            public GameObject targetGameObject;
+            
+            [Tooltip("Optionele shortcut key (bijv. Key.I voor inventory)")]
+            public Key shortcutKey = Key.None;
+            
             [Tooltip("Optionele display naam (voor debugging)")]
             public string displayName;
         }
 
         [Header("Button Mappings")]
-        [Tooltip("Koppel alle buttons aan hun panel IDs")]
+        [Tooltip("Koppel alle buttons aan hun panel IDs en/of GameObjects")]
         public ButtonPanelMapping[] buttonMappings;
 
         private void Start()
@@ -28,9 +35,30 @@ namespace Soulcast.UI.InGameMenu
             ConnectButtons();
         }
 
+        private void Update()
+        {
+            CheckShortcuts();
+        }
+
         private void OnDestroy()
         {
             DisconnectButtons();
+        }
+
+        private void CheckShortcuts()
+        {
+            if (buttonMappings == null) return;
+
+            var keyboard = Keyboard.current;
+            if (keyboard == null) return;
+
+            foreach (var mapping in buttonMappings)
+            {
+                if (mapping.shortcutKey != Key.None && keyboard[mapping.shortcutKey].wasPressedThisFrame)
+                {
+                    HandleButtonAction(mapping);
+                }
+            }
         }
 
         private void ConnectButtons()
@@ -39,9 +67,9 @@ namespace Soulcast.UI.InGameMenu
 
             foreach (var mapping in buttonMappings)
             {
-                if (mapping.button != null && !string.IsNullOrEmpty(mapping.panelId))
+                if (mapping.button != null)
                 {
-                    mapping.button.onClick.AddListener(() => OnButtonClicked(mapping.panelId));
+                    mapping.button.onClick.AddListener(() => HandleButtonAction(mapping));
                 }
             }
 
@@ -61,9 +89,42 @@ namespace Soulcast.UI.InGameMenu
             }
         }
 
-        private void OnButtonClicked(string panelId)
+        private void HandleButtonAction(ButtonPanelMapping mapping)
         {
-            Debug.Log($"[CustomMenuButtonConnector] Button clicked for panel '{panelId}'.");
+            bool actionTaken = false;
+
+            // First priority: Toggle GameObject if assigned
+            if (mapping.targetGameObject != null)
+            {
+                ToggleGameObject(mapping);
+                actionTaken = true;
+            }
+
+            // Second priority: Open panel if panelId is set
+            if (!string.IsNullOrEmpty(mapping.panelId))
+            {
+                OpenPanel(mapping.panelId);
+                actionTaken = true;
+            }
+
+            if (!actionTaken)
+            {
+                Debug.LogWarning($"[CustomMenuButtonConnector] Button '{mapping.displayName}' has no action assigned (no GameObject or panelId)");
+            }
+        }
+
+        private void ToggleGameObject(ButtonPanelMapping mapping)
+        {
+            bool newState = !mapping.targetGameObject.activeSelf;
+            mapping.targetGameObject.SetActive(newState);
+            
+            string action = newState ? "activated" : "deactivated";
+            Debug.Log($"[CustomMenuButtonConnector] GameObject '{mapping.targetGameObject.name}' {action} via '{mapping.displayName}'");
+        }
+
+        private void OpenPanel(string panelId)
+        {
+            Debug.Log($"[CustomMenuButtonConnector] Opening panel '{panelId}'");
             
             if (InGameMenuManager.Instance != null)
             {

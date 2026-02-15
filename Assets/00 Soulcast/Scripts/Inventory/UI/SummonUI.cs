@@ -304,14 +304,21 @@ namespace Soulcast.Inventory.UI
             Debug.Log($"[SummonUI] Monster summoned: {summoned.MonsterName} ({summoned.MonsterData.BaseStars}★)");
             Debug.Log($"[SummonUI] Monster has model: {(summoned.MonsterData.ModelPrefab != null ? summoned.MonsterData.ModelPrefab.name : "NULL")}");
 
+            // Find animation controller (even if GameObject is inactive)
+            SummonAnimationController animController = FindSummonAnimationController();
+
             // Check if animation controller is available
-            if (SummonAnimationController.Instance != null && summonType.sequenceData != null)
+            if (animController != null && summonType.sequenceData != null)
             {
                 Debug.Log("[SummonUI] Playing full 3D animation sequence...");
 
+                // Activate the SummonAnimationCanvas
+                animController.ActivateCanvas();
+
                 // Play full animation sequence
-                SummonAnimationController.Instance.PlaySummonSequence(
+                animController.PlaySummonSequence(
                     summoned.MonsterData,
+                    summoned,
                     summonType.sequenceData,
                     (monsterData) =>
                     {
@@ -324,7 +331,7 @@ namespace Soulcast.Inventory.UI
             }
             else
             {
-                if (SummonAnimationController.Instance == null)
+                if (animController == null)
                 {
                     Debug.LogWarning("[SummonUI] SummonAnimationController not found in scene! Using fallback animation.");
                 }
@@ -394,6 +401,31 @@ namespace Soulcast.Inventory.UI
         {
             UpdateSummonButtonStates();
             UpdateSummonInfo(currentSelectedType);
+        }
+
+        private SummonAnimationController FindSummonAnimationController()
+        {
+            // First try to get the singleton instance (if GameObject is active)
+            if (SummonAnimationController.Instance != null)
+            {
+                Debug.Log("[SummonUI] Found active SummonAnimationController instance");
+                return SummonAnimationController.Instance;
+            }
+
+            // If not found, search for inactive GameObjects
+            Debug.Log("[SummonUI] Searching for SummonAnimationController (including inactive GameObjects)...");
+            
+            // FindObjectOfType with includeInactive = true
+            SummonAnimationController controller = FindObjectOfType<SummonAnimationController>(true);
+            
+            if (controller != null)
+            {
+                Debug.Log($"[SummonUI] Found SummonAnimationController on GameObject: {controller.gameObject.name}");
+                return controller;
+            }
+
+            Debug.LogError("[SummonUI] SummonAnimationController not found in scene! Make sure 'SummonAnimationCanvas' GameObject exists with SummonAnimationController component.");
+            return null;
         }
 
         private void ShowResultPanel(MonsterInstance monster)

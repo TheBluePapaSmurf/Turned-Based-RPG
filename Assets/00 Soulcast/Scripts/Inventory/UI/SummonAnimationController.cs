@@ -41,13 +41,14 @@ namespace Soulcast.Inventory.UI
         [SerializeField] private CanvasGroup summonUIGroup;
         [SerializeField] private Image rarityGlowImage;
         [SerializeField] private TextMeshProUGUI tapToContinueText;
+        [SerializeField] private SummonMonsterInfoDisplay monsterInfoDisplay;
 
         [Header("Animation Durations")]
         [Tooltip("Duration of background fade in")]
         [SerializeField] private float fadeInDuration = 0.5f;
         
         [Tooltip("How long the summon VFX plays before monster appears (can be overridden per sequence)")]
-        [SerializeField] private float summonVFXDuration = 2f;
+        [SerializeField] private float summonVFXDuration = 3.5f;
         
         [Tooltip("Duration of monster scale-up animation")]
         [SerializeField] private float modelSpawnDuration = 1.5f;
@@ -68,9 +69,7 @@ namespace Soulcast.Inventory.UI
         private SummonSequenceData currentSequence;
         private bool isPlayingSequence;
         private Action<MonsterData> onSequenceComplete;
-        
-        private UnityEngine.Camera mainCamera;
-        private bool mainCameraWasActive;
+        private MonsterInstance currentMonsterInstance;
 
         private void Awake()
         {
@@ -80,9 +79,6 @@ namespace Soulcast.Inventory.UI
                 return;
             }
             Instance = this;
-
-            // Optional: Keep across scenes
-            // DontDestroyOnLoad(gameObject);
 
             // Create RenderTexture
             CreateRenderTexture();
@@ -112,6 +108,16 @@ namespace Soulcast.Inventory.UI
             }
 
             Debug.Log("[SummonAnimationController] Initialized and ready!");
+        }
+
+        private void OnEnable()
+        {
+            // Ensure singleton reference is set when GameObject is activated
+            if (Instance == null)
+            {
+                Instance = this;
+                Debug.Log("[SummonAnimationController] Instance set on Enable");
+            }
         }
 
         private void CreateRenderTexture()
@@ -195,7 +201,19 @@ namespace Soulcast.Inventory.UI
             }
         }
 
-        public void PlaySummonSequence(MonsterData monsterData, SummonSequenceData sequenceData, Action<MonsterData> onComplete)
+        public void ActivateCanvas()
+        {
+            gameObject.SetActive(true);
+            Debug.Log("[SummonAnimationController] Canvas activated");
+        }
+
+        public void DeactivateCanvas()
+        {
+            gameObject.SetActive(false);
+            Debug.Log("[SummonAnimationController] Canvas deactivated");
+        }
+
+        public void PlaySummonSequence(MonsterData monsterData, MonsterInstance monsterInstance, SummonSequenceData sequenceData, Action<MonsterData> onComplete)
         {
             if (isPlayingSequence)
             {
@@ -226,6 +244,7 @@ namespace Soulcast.Inventory.UI
             Debug.Log($"[SummonAnimationController] Model prefab: {monsterData.ModelPrefab.name}");
 
             currentSequence = sequenceData;
+            currentMonsterInstance = monsterInstance;
             onSequenceComplete = onComplete;
             StartCoroutine(SummonSequenceCoroutine(monsterData));
         }
@@ -266,27 +285,14 @@ namespace Soulcast.Inventory.UI
             Debug.Log("[SummonAnimationController] === SEQUENCE COMPLETE ===");
             isPlayingSequence = false;
             onSequenceComplete?.Invoke(monsterData);
+
+            // Deactivate canvas after sequence complete
+            DeactivateCanvas();
         }
 
         private IEnumerator FadeInBackground()
         {
             if (blackBackgroundGroup == null) yield break;
-
-            // Find and disable Main Camera
-            if (mainCamera == null)
-            {
-                mainCamera = UnityEngine.Camera.main;
-            }
-
-            if (mainCamera != null && mainCamera != summonCamera)
-            {
-                mainCameraWasActive = mainCamera.gameObject.activeSelf;
-                if (mainCameraWasActive)
-                {
-                    Debug.Log("[SummonAnimationController] Disabling Main Camera");
-                    mainCamera.gameObject.SetActive(false);
-                }
-            }
 
             // Show render display
             if (renderDisplay != null)
@@ -347,11 +353,38 @@ namespace Soulcast.Inventory.UI
                     Debug.Log($"[SummonAnimationController] Playing summon start VFX: {vfxPrefab.name} for {vfxDuration}s");
                     GameObject vfxInstance = Instantiate(vfxPrefab, vfxSpawnPoint.position, vfxSpawnPoint.rotation);
                     
-                    // Auto-play particle systems if present
+                    // Try to play the main particle system
+                    ParticleSystem mainParticle = vfxInstance.GetComponent<ParticleSystem>();
+                    if (mainParticle != null)
+                    {
+                        Debug.Log($"[SummonAnimationController] Found main ParticleSystem, playing...");
+                        
+                        // Ensure it uses unscaled time (works during pause)
+                        var mainModule = mainParticle.main;
+                        mainModule.useUnscaledTime = true;
+                        
+                        mainParticle.Play(true); // Play with children
+                    }
+                    else
+                    {
+                        Debug.LogWarning($"[SummonAnimationController] No ParticleSystem on root of {vfxPrefab.name}");
+                    }
+                    
+                    // Also get all child particle systems
                     ParticleSystem[] particles = vfxInstance.GetComponentsInChildren<ParticleSystem>();
+                    Debug.Log($"[SummonAnimationController] Found {particles.Length} particle systems in VFX");
+                    
                     foreach (var ps in particles)
                     {
-                        ps.Play();
+                        // Ensure unscaled time
+                        var module = ps.main;
+                        module.useUnscaledTime = true;
+                        
+                        if (!ps.isPlaying)
+                        {
+                            Debug.Log($"[SummonAnimationController] Starting particle: {ps.gameObject.name}");
+                            ps.Play();
+                        }
                     }
 
                     yield return new WaitForSecondsRealtime(vfxDuration);
@@ -392,7 +425,16 @@ namespace Soulcast.Inventory.UI
                 yield break;
             }
 
-            Debug.Log($"[SummonAnimationController] Monster instantiated successfully! Has Animator: {currentMonsterAnimator != null}");
+            // Set animator to Unscaled Time so it works during Time.timeScale = 0
+            if (currentMonsterAnimator != null)
+            {
+                currentMonsterAnimator.updateMode = AnimatorUpdateMode.UnscaledTime;
+                Debug.Log($"[SummonAnimationController] Monster instantiated successfully! Animator set to UnscaledTime");
+            }
+            else
+            {
+                Debug.Log($"[SummonAnimationController] Monster instantiated successfully! No Animator found");
+            }
 
             // Start hidden (scale 0)
             currentMonsterModel.transform.localScale = Vector3.zero;
@@ -419,11 +461,26 @@ namespace Soulcast.Inventory.UI
                 Debug.Log($"[SummonAnimationController] Playing spawn VFX: {spawnVFXPrefab.name}");
                 GameObject vfxInstance = Instantiate(spawnVFXPrefab, currentMonsterModel.transform.position, Quaternion.identity);
                 
-                // Auto-play particle systems
+                // Try to play the main particle system
+                ParticleSystem mainParticle = vfxInstance.GetComponent<ParticleSystem>();
+                if (mainParticle != null)
+                {
+                    var mainModule = mainParticle.main;
+                    mainModule.useUnscaledTime = true;
+                    mainParticle.Play(true); // Play with children
+                }
+                
+                // Auto-play all particle systems
                 ParticleSystem[] particles = vfxInstance.GetComponentsInChildren<ParticleSystem>();
                 foreach (var ps in particles)
                 {
-                    ps.Play();
+                    var module = ps.main;
+                    module.useUnscaledTime = true;
+                    
+                    if (!ps.isPlaying)
+                    {
+                        ps.Play();
+                    }
                 }
                 
                 Destroy(vfxInstance, 5f);
@@ -442,6 +499,19 @@ namespace Soulcast.Inventory.UI
                 currentMonsterAnimator.SetTrigger("Idle");
             }
 
+            yield return new WaitForSecondsRealtime(spawnDuration);
+
+            // Move monster to the left (-2.5 on X axis)
+            Debug.Log($"[SummonAnimationController] Moving monster to X: -2.5");
+            Vector3 targetPosition = currentMonsterModel.transform.position;
+            targetPosition.x -= 2.5f;
+            
+            yield return currentMonsterModel.transform.DOMove(targetPosition, 0.5f)
+                .SetEase(Ease.OutQuad)
+                .SetUpdate(true)
+                .WaitForCompletion();
+
+            // Now show UI after monster has moved
             // Show rarity glow
             if (rarityGlowImage != null)
             {
@@ -450,13 +520,17 @@ namespace Soulcast.Inventory.UI
                 rarityGlowImage.DOFade(0.8f, 0.5f).SetUpdate(true);
             }
 
+            // Display monster info
+            if (monsterInfoDisplay != null)
+            {
+                monsterInfoDisplay.DisplayMonsterInfo(monsterData, currentMonsterInstance);
+            }
+
             // Fade in UI
             if (summonUIGroup != null)
             {
                 summonUIGroup.DOFade(1f, 0.5f).SetUpdate(true);
             }
-
-            yield return new WaitForSecondsRealtime(spawnDuration);
 
             // Play celebrate animation
             if (currentMonsterAnimator != null && currentSequence != null && !string.IsNullOrEmpty(currentSequence.celebrateAnimationTrigger))
@@ -540,17 +614,13 @@ namespace Soulcast.Inventory.UI
                 currentMonsterAnimator = null;
             }
 
+            // Clear monster instance reference
+            currentMonsterInstance = null;
+
             // Deactivate camera
             if (summonCamera != null)
             {
                 summonCamera.gameObject.SetActive(false);
-            }
-
-            // Re-enable Main Camera
-            if (mainCamera != null && mainCameraWasActive)
-            {
-                Debug.Log("[SummonAnimationController] Re-enabling Main Camera");
-                mainCamera.gameObject.SetActive(true);
             }
         }
 
