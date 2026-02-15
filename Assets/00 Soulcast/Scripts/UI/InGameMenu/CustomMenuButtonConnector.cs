@@ -38,6 +38,7 @@ namespace Soulcast.UI.InGameMenu
         private void Update()
         {
             CheckShortcuts();
+            CheckEscapeKey();
         }
 
         private void OnDestroy()
@@ -57,6 +58,36 @@ namespace Soulcast.UI.InGameMenu
                 if (mapping.shortcutKey != Key.None && keyboard[mapping.shortcutKey].wasPressedThisFrame)
                 {
                     HandleButtonAction(mapping);
+                }
+            }
+        }
+
+        private void CheckEscapeKey()
+        {
+            if (buttonMappings == null) return;
+
+            var keyboard = Keyboard.current;
+            if (keyboard == null) return;
+
+            // Check if ESC was pressed
+            if (keyboard[Key.Escape].wasPressedThisFrame)
+            {
+                // Find any active target GameObjects and deactivate them
+                bool deactivatedAny = false;
+
+                foreach (var mapping in buttonMappings)
+                {
+                    if (mapping.targetGameObject != null && mapping.targetGameObject.activeSelf)
+                    {
+                        mapping.targetGameObject.SetActive(false);
+                        Debug.Log($"[CustomMenuButtonConnector] ESC pressed: Deactivated '{mapping.targetGameObject.name}'");
+                        deactivatedAny = true;
+                    }
+                }
+
+                if (!deactivatedAny)
+                {
+                    Debug.Log("[CustomMenuButtonConnector] ESC pressed: No active target GameObjects to deactivate");
                 }
             }
         }
