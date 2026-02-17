@@ -169,7 +169,18 @@ namespace Soulcast.Inventory.UI
             
             if (monsterInstance != null)
             {
-                InventoryUI.Instance?.ShowMonsterDetails(monsterInstance);
+                if (MonsterInventoryUI.Instance != null)
+                {
+                    MonsterInventoryUI.Instance.ShowMonsterDetails(monsterInstance);
+                }
+                else if (InventoryUI.Instance != null)
+                {
+                    InventoryUI.Instance.ShowMonsterDetails(monsterInstance);
+                }
+                else
+                {
+                    Debug.LogWarning("[MonsterItem] No inventory UI instance found!");
+                }
             }
         }
 

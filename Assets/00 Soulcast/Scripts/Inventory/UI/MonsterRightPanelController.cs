@@ -32,12 +32,6 @@ namespace Soulcast.Inventory.UI
         public void SetMonster(MonsterInstance monster)
         {
             currentMonster = monster;
-            
-            if (runePanelMonsterSelector != null)
-            {
-                runePanelMonsterSelector.SyncWithSelectedMonster(monster);
-            }
-            
             RefreshCurrentPanel();
         }
 

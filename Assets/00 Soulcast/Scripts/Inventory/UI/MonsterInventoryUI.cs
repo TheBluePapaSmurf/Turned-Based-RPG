@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
+using System;
 using System.Collections.Generic;
 using Soulcast.Combat;
 using Soulcast.Combat.Monsters;
@@ -12,10 +13,8 @@ namespace Soulcast.Inventory.UI
     public class MonsterInventoryUI : MonoBehaviour
     {
         public static MonsterInventoryUI Instance { get; private set; }
-
-        [Header("Currency Display")]
-        [SerializeField] private TextMeshProUGUI soulCoinsText;
-        [SerializeField] private TextMeshProUGUI crystalsText;
+        
+        public static event Action<MonsterInstance> OnMonsterSelected;
 
         [Header("Tab Panels")]
         [SerializeField] private GameObject monstersPanel;
@@ -46,19 +45,15 @@ namespace Soulcast.Inventory.UI
         [SerializeField] private Transform skillListContent;
         [SerializeField] private GameObject skillItemPrefab;
 
-        [Header("Rune List")]
-        [SerializeField] private Transform runeListContent;
-        [SerializeField] private GameObject runeItemPrefab;
-        [SerializeField] private RuneRarityDatabase runeRarityDatabase;
-
         [Header("Monster Details")]
         [SerializeField] private MonsterRightPanelController monsterRightPanelController;
         [SerializeField] private GameObject monsterLeftPanel;
         [SerializeField] private GameObject monsterRuneSlots;
+        [SerializeField] private Monster3DPreview monster3DPreview;
+        [SerializeField] private EquippedRunePreview equippedRunePreview;
 
         private List<GameObject> monsterListItems = new List<GameObject>();
         private List<GameObject> skillListItems = new List<GameObject>();
-        private List<GameObject> runeListItems = new List<GameObject>();
 
         private MonsterInstance selectedMonster;
 
@@ -88,29 +83,21 @@ namespace Soulcast.Inventory.UI
 
         private void OnEnable()
         {
-            InventoryManager.OnCurrencyChanged += UpdateCurrencyDisplay;
             InventoryManager.OnMonsterAdded += OnMonsterChanged;
             InventoryManager.OnMonsterRemoved += OnMonsterRemoved;
             InventoryManager.OnSkillCollected += OnSkillCollected;
-            InventoryManager.OnRuneAdded += OnRuneChanged;
-            InventoryManager.OnRuneRemoved += OnRuneRemoved;
         }
 
         private void OnDisable()
         {
-            InventoryManager.OnCurrencyChanged -= UpdateCurrencyDisplay;
             InventoryManager.OnMonsterAdded -= OnMonsterChanged;
             InventoryManager.OnMonsterRemoved -= OnMonsterRemoved;
             InventoryManager.OnSkillCollected -= OnSkillCollected;
-            InventoryManager.OnRuneAdded -= OnRuneChanged;
-            InventoryManager.OnRuneRemoved -= OnRuneRemoved;
         }
 
         private void Start()
         {
             RefreshAllLists();
-            UpdateCurrencyDisplay(CurrencyType.SoulCoins, InventoryManager.Instance.GetCurrency(CurrencyType.SoulCoins));
-            UpdateCurrencyDisplay(CurrencyType.Crystals, InventoryManager.Instance.GetCurrency(CurrencyType.Crystals));
             
             if (monsterRightPanelController == null)
             {
@@ -157,8 +144,32 @@ namespace Soulcast.Inventory.UI
                 monsterRunePanel.SetActive(tab == TabType.MonsterRune);
 
             UpdateTabHighlights(tab);
+            UpdateMonster3DDisplayVisibility(tab);
+            
+            if (tab == TabType.MonsterRune && selectedMonster != null)
+            {
+                OnMonsterSelected?.Invoke(selectedMonster);
+                Debug.Log($"[MonsterInventoryUI] Syncing selected monster to Rune Panel: {selectedMonster.MonsterName}");
+            }
 
             Debug.Log($"[MonsterInventoryUI] Switched to tab: {tab}");
+        }
+
+        private void UpdateMonster3DDisplayVisibility(TabType tab)
+        {
+            if (monster3DPreview != null)
+            {
+                bool shouldShow = tab != TabType.MonsterRune;
+                monster3DPreview.gameObject.SetActive(shouldShow);
+                
+                if (shouldShow && selectedMonster != null)
+                {
+                    monster3DPreview.ShowMonster(selectedMonster);
+                    Debug.Log($"[MonsterInventoryUI] Refreshing 3D preview for: {selectedMonster.MonsterName}");
+                }
+                
+                Debug.Log($"[MonsterInventoryUI] Monster3DDisplay {(shouldShow ? "enabled" : "disabled")} for tab: {tab}");
+            }
         }
 
         private void UpdateTabHighlights(TabType tab)
@@ -205,23 +216,10 @@ namespace Soulcast.Inventory.UI
             SelectFirstMonster();
         }
 
-        private void UpdateCurrencyDisplay(CurrencyType type, int amount)
-        {
-            if (type == CurrencyType.SoulCoins && soulCoinsText != null)
-            {
-                soulCoinsText.text = amount.ToString("N0");
-            }
-            else if (type == CurrencyType.Crystals && crystalsText != null)
-            {
-                crystalsText.text = amount.ToString("N0");
-            }
-        }
-
         private void RefreshAllLists()
         {
             RefreshMonsterList();
             RefreshSkillList();
-            RefreshRuneList();
         }
 
         private void RefreshMonsterList()
@@ -298,43 +296,6 @@ namespace Soulcast.Inventory.UI
             }
         }
 
-        private void RefreshRuneList()
-        {
-            foreach (var item in runeListItems)
-            {
-                Destroy(item);
-            }
-            runeListItems.Clear();
-
-            var runesWithIds = InventoryManager.Instance.GetAllRunesWithInstanceIds();
-            foreach (var kvp in runesWithIds)
-            {
-                CreateRuneListItem(kvp.Value, kvp.Key);
-            }
-        }
-
-        private void CreateRuneListItem(RuneData rune, string instanceId)
-        {
-            if (runeItemPrefab == null)
-            {
-                Debug.LogWarning("[InventoryUI] RuneItemPrefab is null!");
-                return;
-            }
-
-            GameObject item = Instantiate(runeItemPrefab, runeListContent);
-            runeListItems.Add(item);
-
-            RuneItem runeItem = item.GetComponent<RuneItem>();
-            if (runeItem != null)
-            {
-                runeItem.Setup(rune, instanceId);
-            }
-            else
-            {
-                Debug.LogError("[InventoryUI] RuneItemPrefab missing RuneItem component!");
-            }
-        }
-
         private void SelectMonster(MonsterInstance monster)
         {
             selectedMonster = monster;
@@ -343,17 +304,40 @@ namespace Soulcast.Inventory.UI
 
         public void ShowMonsterDetails(MonsterInstance monster)
         {
+            Debug.Log($"[MonsterInventoryUI] ShowMonsterDetails called for: {monster?.MonsterName}");
+            
             if (monsterRightPanelController == null)
             {
-                Debug.LogWarning("[InventoryUI] MonsterRightPanelController is not assigned!");
+                Debug.LogWarning("[MonsterInventoryUI] MonsterRightPanelController is not assigned!");
                 return;
             }
 
             selectedMonster = monster;
             monsterRightPanelController.gameObject.SetActive(true);
-            monsterRightPanelController.ResetToDefaultState();
             monsterRightPanelController.SetMonster(monster);
             HighlightSelectedMonsterInList(monster);
+
+            if (monster3DPreview != null)
+            {
+                Debug.Log("[MonsterInventoryUI] Updating 3D preview");
+                monster3DPreview.ShowMonster(monster);
+            }
+            else
+            {
+                Debug.LogWarning("[MonsterInventoryUI] monster3DPreview is null!");
+            }
+
+            if (equippedRunePreview != null)
+            {
+                Debug.Log("[MonsterInventoryUI] Updating rune preview");
+                equippedRunePreview.ShowMonsterRunes(monster);
+            }
+            else
+            {
+                Debug.LogWarning("[MonsterInventoryUI] equippedRunePreview is null!");
+            }
+            
+            OnMonsterSelected?.Invoke(monster);
         }
 
         private void SelectFirstMonster()
@@ -412,16 +396,6 @@ namespace Soulcast.Inventory.UI
                 if (monsterRightPanelController != null)
                     monsterRightPanelController.gameObject.SetActive(false);
             }
-        }
-
-        private void OnRuneChanged(string runeInstanceId, int level)
-        {
-            RefreshRuneList();
-        }
-
-        private void OnRuneRemoved(string runeInstanceId)
-        {
-            RefreshRuneList();
         }
 
         private void OnSkillCollected(string skillId)

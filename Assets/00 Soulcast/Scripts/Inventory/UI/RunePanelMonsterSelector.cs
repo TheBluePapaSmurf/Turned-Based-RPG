@@ -6,47 +6,19 @@ namespace Soulcast.Inventory.UI
     public class RunePanelMonsterSelector : MonoBehaviour
     {
         [Header("References")]
-        [SerializeField] private MonsterSelectionScrollView monsterScrollView;
         [SerializeField] private MonsterHeaderDisplay monsterHeader;
         [SerializeField] private MonsterRunePanel runePanel;
 
+        private MonsterInstance currentMonster;
+
         private void OnEnable()
         {
-            if (monsterScrollView != null)
-            {
-                monsterScrollView.OnMonsterSelected += OnMonsterSelected;
-            }
+            MonsterInventoryUI.OnMonsterSelected += OnMonsterSelected;
         }
 
         private void OnDisable()
         {
-            if (monsterScrollView != null)
-            {
-                monsterScrollView.OnMonsterSelected -= OnMonsterSelected;
-            }
-        }
-
-        private void Start()
-        {
-            RefreshMonsterList();
-        }
-
-        public void RefreshMonsterList()
-        {
-            if (monsterScrollView != null)
-            {
-                monsterScrollView.RefreshMonsterList();
-            }
-        }
-
-        public void SyncWithSelectedMonster(MonsterInstance monster)
-        {
-            if (monsterScrollView != null && monster != null)
-            {
-                monsterScrollView.SelectMonsterSilently(monster);
-                UpdateMonsterHeader(monster);
-                UpdateRunePanel(monster);
-            }
+            MonsterInventoryUI.OnMonsterSelected -= OnMonsterSelected;
         }
 
         private void OnMonsterSelected(MonsterInstance monster)
@@ -57,16 +29,11 @@ namespace Soulcast.Inventory.UI
                 return;
             }
 
+            currentMonster = monster;
             UpdateMonsterHeader(monster);
             UpdateRunePanel(monster);
 
-            MonsterRightPanelController panelController = GetComponentInParent<MonsterRightPanelController>();
-            if (panelController != null)
-            {
-                panelController.SetMonster(monster);
-            }
-
-            Debug.Log($"[RunePanelMonsterSelector] Selected: {monster.MonsterData.MonsterName} - Lv.{monster.CurrentLevel}");
+            Debug.Log($"[RunePanelMonsterSelector] Monster selected: {monster.MonsterData.MonsterName} - Lv.{monster.CurrentLevel}");
         }
 
         private void UpdateMonsterHeader(MonsterInstance monster)
@@ -87,12 +54,7 @@ namespace Soulcast.Inventory.UI
 
         public MonsterInstance GetCurrentlySelectedMonster()
         {
-            if (monsterScrollView != null)
-            {
-                return monsterScrollView.GetCurrentlySelectedMonster();
-            }
-
-            return null;
+            return currentMonster;
         }
     }
 }
