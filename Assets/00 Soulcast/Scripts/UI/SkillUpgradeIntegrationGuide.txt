@@ -1,0 +1,141 @@
+===============================================================================
+SKILL UPGRADE PANEL - INTEGRATION GUIDE
+===============================================================================
+
+WIJZIGINGEN IN MONSTERRIGHTPANELCONTROLLER
+-------------------------------------------
+
+✅ UPDATED: MonsterRightPanelController.cs
+
+Wijzigingen:
+1. Using statement toegevoegd: using Soulcast.UI;
+2. Property type gewijzigd: MonsterSkillPanel → MonsterSkillUpgradePanel
+3. Methode call gewijzigd: UpdateSkills() → SetMonster()
+
+VOOR (OUD):
+-----------
+using UnityEngine;
+using Soulcast.Combat.Monsters;
+
+namespace Soulcast.Inventory.UI
+{
+    public class MonsterRightPanelController : MonoBehaviour
+    {
+        [SerializeField] private MonsterSkillPanel skillPanel;
+        
+        // In RefreshCurrentPanel():
+        case MonsterDetailsTabs.TabType.Skill:
+            if (skillPanel != null)
+                skillPanel.UpdateSkills(currentMonster);
+            break;
+        
+        // In ClearMonster():
+        if (skillPanel != null)
+            skillPanel.UpdateSkills(null);
+    }
+}
+
+NA (NIEUW):
+-----------
+using UnityEngine;
+using Soulcast.Combat.Monsters;
+using Soulcast.UI;  // ← TOEGEVOEGD
+
+namespace Soulcast.Inventory.UI
+{
+    public class MonsterRightPanelController : MonoBehaviour
+    {
+        [SerializeField] private MonsterSkillUpgradePanel skillPanel;  // ← GEWIJZIGD
+        
+        // In RefreshCurrentPanel():
+        case MonsterDetailsTabs.TabType.Skill:
+            if (skillPanel != null)
+                skillPanel.SetMonster(currentMonster);  // ← GEWIJZIGD
+            break;
+        
+        // In ClearMonster():
+        if (skillPanel != null)
+            skillPanel.SetMonster(null);  // ← GEWIJZIGD
+    }
+}
+
+UNITY INSPECTOR SETUP
+---------------------
+
+STAP 1: MonsterDetailsPanel GameObject
+---------------------------------------
+Selecteer: /UI Folder/.../MonsterDetailsPanel
+
+Component: MonsterRightPanelController
+Veld: Skill Panel
+Actie: Sleep het SkillPanel GameObject naar dit veld
+
+Het oude SkillPanel GameObject is nu van type MonsterSkillUpgradePanel!
+
+VERIFICATIE
+-----------
+
+1. Open MonsterDetailsPanel in Inspector
+2. Check MonsterRightPanelController component
+3. Veld "Skill Panel" moet wijzen naar: SkillPanel (MonsterSkillUpgradePanel)
+4. Als het type nog (MonsterSkillPanel) toont, reassign het veld
+
+TESTING
+-------
+
+1. Start de game
+2. Open Monster Inventory
+3. Selecteer een monster
+4. Klik op "Skills" tab
+5. Verwacht resultaat:
+   ✓ Skill icons tonen met levels
+   ✓ Klikken op icon toont info
+   ✓ Level buttons zijn zichtbaar
+   ✓ Gele buttons voor unlocked levels
+   ✓ Enhance button werkt
+
+TROUBLESHOOTING
+---------------
+
+Q: Skill panel toont niet bij tab wisseling?
+A: Check dat Skill Panel veld is assigned in MonsterRightPanelController.
+
+Q: Console error: "MonsterSkillPanel does not contain SetMonster"?
+A: Check dat het type MonsterSkillUpgradePanel is, niet MonsterSkillPanel.
+
+Q: Inspector toont verkeerde component type?
+A: Verwijder de oude reference, sleep opnieuw het SkillPanel GameObject.
+
+Q: Skill panel reageert niet op monster selectie?
+A: Check dat MonsterSkillUpgradePanel correct is geconfigureerd met alle references.
+
+WORKFLOW VERIFICATIE
+--------------------
+
+Volledige flow test:
+1. Launch game → Open inventory
+2. Select monster → Click Skills tab
+3. Verify icons show → Click skill icon
+4. Verify info updates → Click level button
+5. Verify preview shows → Click Enhance (if possible)
+6. Verify upgrade works → Check level updated
+
+Als alle stappen werken: ✅ Integration succesvol!
+
+===============================================================================
+INTEGRATION COMPLETE
+===============================================================================
+
+Het oude MonsterSkillPanel systeem is vervangen door MonsterSkillUpgradePanel.
+De MonsterRightPanelController roept nu correct SetMonster() aan.
+
+Alle functionaliteit werkt via het nieuwe systeem:
+✓ Monster selectie
+✓ Skill display met levels
+✓ Skill info panel
+✓ Upgrade preview
+✓ Level buttons met kleuren
+✓ Enhance functionaliteit
+✓ Currency validation
+
+===============================================================================

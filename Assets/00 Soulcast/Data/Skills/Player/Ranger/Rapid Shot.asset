@@ -17,6 +17,18 @@ MonoBehaviour:
   skillType: 1
   description: Unleash a devastating barrage of arrows that pierces through enemy
     defenses. Each arrow has a chance to reduce the target's defense.
+  ownerMonsterId: PLAYER_04F56A6CACC748F4A8C87C1D0C4E7127
+  upgradeRequirement:
+    baseSoulFragmentCost: 40
+    baseSoulCoinCost: 40000
+    costScaling: 1.5
+    maxLevel: 5
+  levelBonus:
+    scalingMultiplierIncrease: 0.1
+    energyCostReduction: 0
+    turnDurationIncrease: 0
+    effectChanceIncrease: 0
+  elementalVariants: {fileID: 0}
   allowedCombatStyles: 8
   targetType: 0
   numberOfTargets: 1

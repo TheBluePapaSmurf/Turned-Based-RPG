@@ -13,6 +13,7 @@ namespace Soulcast.Combat.UI
         [SerializeField] private Slider energySlider;
         [SerializeField] private Image hpFillImage;
         [SerializeField] private Image energyFillImage;
+        [SerializeField] private Image levelBackgroundImage;
         [SerializeField] private TextMeshProUGUI levelText;
         [SerializeField] private TextMeshProUGUI hpText;
         [SerializeField] private TextMeshProUGUI energyText;
@@ -47,6 +48,7 @@ namespace Soulcast.Combat.UI
             if (combatant != null && combatant.Monster != null)
             {
                 InitializeSliders();
+                UpdateElementColor();
                 SubscribeToEvents();
                 UpdateDisplay();
                 UpdateEffectIcons();
@@ -79,6 +81,19 @@ namespace Soulcast.Combat.UI
                 {
                     energyFillImage = energySlider.fillRect.GetComponent<Image>();
                 }
+            }
+        }
+
+        private void UpdateElementColor()
+        {
+            if (levelBackgroundImage != null && combatant != null && combatant.Monster != null)
+            {
+                ElementType elementType = combatant.Monster.Element;
+                Color elementColor = elementType.GetElementColor();
+                
+                levelBackgroundImage.color = elementColor;
+                
+                Debug.Log($"[FloatingHealthBar] Set element color for {combatant.Monster.MonsterName}: {elementType} = {elementColor}");
             }
         }
 

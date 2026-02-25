@@ -1,0 +1,270 @@
+===============================================================================
+STARTER INVENTORY TROUBLESHOOTING GUIDE
+===============================================================================
+
+HOW IT WORKS (NEW GAME FLOW)
+-----------------------------
+
+CORRECT FLOW:
+1. User clicks "New Game" button
+   ↓
+2. SaveManager.StartNewGame()
+   ↓
+3. DeleteSave() - Verwijdert oude save
+   ↓
+4. OnNewGameStarted event fired
+   ↓
+5. InventoryManager.ResetInventory() - Wist alle inventory data
+   ↓
+6. StarterInventory.OnNewGameStarted() - Geeft starter items!
+   ↓
+7. WaitForEndOfFrame() - Wacht tot alles klaar is
+   ↓
+8. SaveGame() - Slaat NIEUWE inventory op (MET starter items!) ✅
+
+TIMING IS CRITICAL:
+- StarterInventory subscribes op OnNewGameStarted event
+- Items worden gegeven NA reset
+- Save gebeurt NA starter inventory (end of frame)
+- Hierdoor blijven starter items behouden!
+
+PROBLEEM: Starter inventory wordt niet gegeven bij nieuwe game
+--------------------------------------------------------------
+
+CHECKLIST:
+----------
+
+1. STARTERINVENTORY COMPONENT AANWEZIG?
+   ✓ Check: GameObject "Inventory" in Init scene
+   ✓ Check: Component "StarterInventory" is toegevoegd
+   ✓ Locatie: /Inventory GameObject in Init scene
+
+2. ENABLE STARTER INVENTORY ENABLED?
+   ✓ Open: Inventory GameObject
+   ✓ Find: StarterInventory component
+   ✓ Check: "Enable Starter Inventory" = TRUE
+
+3. STARTER ITEMS GECONFIGUREERD?
+   ✓ Starter Soul Coins: Moet > 0 zijn (bijv. 500000)
+   ✓ Starter Crystals: Moet > 0 zijn (bijv. 250)
+   ✓ Starter Soul Stones: Array moet items hebben
+   ✓ Starter Monsters: Array moet monsters hebben
+   ✓ Starter Runes: Array moet runes hebben
+
+4. SAVE FILE VERWIJDERD?
+   Delete save file op een van deze locaties:
+   - Windows: %AppData%/LocalLow/[CompanyName]/[GameName]/
+   - Mac: ~/Library/Application Support/[CompanyName]/[GameName]/
+   - Editor: Assets/Easy Save 3/Saves/
+
+5. SAVMANAGER.STARTNEWGAME() AANGEROEPEN?
+   Check of character creation SaveManager.StartNewGame() roept aan
+
+CONSOLE DEBUG FLOW
+------------------
+
+Bij een CORRECTE setup zie je deze logs:
+
+[StarterInventory] Checking conditions:
+[StarterInventory]   - IsNewGame: True              ← MOET TRUE zijn voor nieuwe game
+[StarterInventory]   - SaveExists: False            ← MOET FALSE zijn voor nieuwe game
+[StarterInventory]   - onlyGiveIfNoSaveExists: True
+[StarterInventory] ✓ New game detected, giving starter inventory.
+[StarterInventory] Giving starter inventory...
+[StarterInventory] Added 500000 Soul Coins
+[StarterInventory] Added 250 Crystals
+[StarterInventory] Added 10x Normal Soul Stone
+[StarterInventory] Added monster: Fairy Queen (Lv.1, 3★)
+[StarterInventory] Added monster: Werewolf (Lv.1, 3★)
+[StarterInventory] Starter inventory granted successfully!
+
+PROBLEEM SCENARIOS
+------------------
+
+SCENARIO 1: IsNewGame = FALSE
+------------------------------
+Console output:
+[StarterInventory]   - IsNewGame: False
+[StarterInventory]   - SaveExists: False
+[StarterInventory] ✓ No save file exists, giving starter inventory.
+
+Dit betekent:
+- SaveManager.StartNewGame() is NIET aangeroepen
+- MAAR save file bestaat ook niet
+- Dus StarterInventory geeft alsnog items (via fallback)
+
+FIX: Ensure character creation calls SaveManager.StartNewGame()
+
+SCENARIO 2: SaveExists = TRUE
+------------------------------
+Console output:
+[StarterInventory]   - IsNewGame: False
+[StarterInventory]   - SaveExists: True
+[StarterInventory] ✗ Save file exists and not a new game, skipping starter inventory.
+
+Dit betekent:
+- Er is nog een oude save file
+- StarterInventory wordt NIET gegeven
+
+FIX: Delete de save file en probeer opnieuw
+
+SCENARIO 3: enableStarterInventory = FALSE
+-------------------------------------------
+Console output:
+[StarterInventory] Starter inventory is disabled in settings.
+
+FIX: Set "Enable Starter Inventory" = TRUE in Inspector
+
+SCENARIO 4: Geen logs van StarterInventory
+-------------------------------------------
+Dit betekent:
+- StarterInventory component ontbreekt
+- Of GameObject "Inventory" is inactive
+- Of Init scene is niet geladen
+
+FIX: Check dat Inventory GameObject bestaat en active is
+
+OPLOSSINGEN
+-----------
+
+FIX 1: ENSURE CHARACTER CREATION CALLS STARTNEWGAME()
+------------------------------------------------------
+In je character creation script:
+
+using Soulcast.SaveSystem;
+
+public class CharacterCreation : MonoBehaviour
+{
+    private void OnCharacterCreated()
+    {
+        // CRITICAL: Set nieuwe game flag!
+        SaveManager.Instance.StartNewGame();
+        
+        // Rest van je code...
+    }
+}
+
+Dit zorgt ervoor dat:
+- Save file wordt gedelete
+- IsNewGame flag wordt gezet
+- OnNewGameStarted event wordt gefired
+- StarterInventory detecteert nieuwe game
+
+FIX 2: MANUAL STARTER INVENTORY GEVEN
+--------------------------------------
+Als alternatief, in character creation:
+
+using Soulcast.Inventory.Testing;
+
+public class CharacterCreation : MonoBehaviour
+{
+    private void OnCharacterCreated()
+    {
+        // Find StarterInventory en roep direct aan
+        StarterInventory starter = FindObjectOfType<StarterInventory>();
+        if (starter != null)
+        {
+            starter.GiveStarterInventory();
+        }
+    }
+}
+
+FIX 3: FORCE STARTER INVENTORY (TESTING)
+-----------------------------------------
+Voor testing kun je:
+1. Select Inventory GameObject
+2. Find StarterInventory component
+3. Set "Only Give If No Save Exists" = FALSE
+4. Dit forceert altijd starter inventory (ook bij bestaande save)
+
+WAARSCHUWING: Zet dit terug naar TRUE voor production!
+
+FIX 4: DELETE SAVE FILE
+------------------------
+Windows:
+1. Win + R
+2. Type: %AppData%/LocalLow/
+3. Find: [CompanyName]/[GameName]/
+4. Delete alle .es3 files
+
+Mac:
+1. Finder → Go → Go to Folder
+2. Type: ~/Library/Application Support/
+3. Find: [CompanyName]/[GameName]/
+4. Delete alle .es3 files
+
+Editor:
+1. In Unity Project window
+2. Navigate: Assets/Easy Save 3/Saves/
+3. Delete alle files
+
+TESTING WORKFLOW
+----------------
+
+1. DELETE save file
+2. START game
+3. CHECK Console:
+   - Zie je StarterInventory logs?
+   - IsNewGame = true?
+   - Wordt starter inventory gegeven?
+
+4. OPEN Inventory UI
+5. CHECK:
+   - Zie je soul coins? (500000)
+   - Zie je crystals? (250)
+   - Zie je monsters? (Fairy Queen, Werewolf, Orc)
+   - Zie je soul stones?
+   - Zie je runes?
+
+6. SAVE & RELOAD
+7. CHECK:
+   - Items blijven opgeslagen?
+   - Geen EXTRA items bij reload?
+
+ADVANCED: CONTEXT MENU TESTING
+-------------------------------
+Voor snelle testing:
+
+1. SELECT Inventory GameObject in Init scene
+2. RIGHT-CLICK StarterInventory component
+3. Choose: "Give Starter Inventory"
+4. Instant starter inventory! (bypasses alle checks)
+
+Dit is handig voor:
+- Testing zonder nieuwe game
+- Quick item testing
+- Development testing
+
+COMMON MISTAKES
+---------------
+
+❌ Save file niet gedelete
+✓ Delete save file voor nieuwe game test
+
+❌ CharacterCreation roept StartNewGame() niet aan
+✓ Add SaveManager.Instance.StartNewGame() call
+
+❌ StarterInventory component disabled
+✓ Check GameObject en Component zijn active
+
+❌ Starter items arrays zijn leeg
+✓ Configure arrays met items in Inspector
+
+❌ Wrong scene (niet Init scene)
+✓ Ensure StarterInventory is in Init scene
+
+VERIFICATION STEPS
+------------------
+
+1. ✓ Inventory GameObject exists in Init scene
+2. ✓ StarterInventory component is attached
+3. ✓ enableStarterInventory = TRUE
+4. ✓ Starter arrays are configured (not empty)
+5. ✓ Save file is deleted
+6. ✓ CharacterCreation calls StartNewGame()
+7. ✓ Console shows starter inventory logs
+8. ✓ Items appear in inventory UI
+
+Als ALLE stappen ✓ zijn, werkt het systeem!
+
+===============================================================================

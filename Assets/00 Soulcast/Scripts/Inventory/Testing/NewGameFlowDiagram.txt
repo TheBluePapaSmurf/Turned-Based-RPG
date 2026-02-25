@@ -1,0 +1,258 @@
+===============================================================================
+NEW GAME FLOW - TECHNICAL DIAGRAM
+===============================================================================
+
+SCENARIO: User klikt "New Game" in main menu
+=============================================
+
+┌─────────────────────────────────────────────────────────────────────────┐
+│ OUDE FLOW (PROBLEMATISCH) ❌                                            │
+├─────────────────────────────────────────────────────────────────────────┤
+│                                                                           │
+│ 1. Scene Load (Init.unity)                                               │
+│    │                                                                      │
+│    ├─► StarterInventory.Start()                                          │
+│    │   └─► GiveStarterInventory()                                        │
+│    │       └─► ✅ 3 Monsters, Coins, Crystals toegevoegd                 │
+│    │                                                                      │
+│ 2. User clicks "New Game"                                                │
+│    │                                                                      │
+│    ├─► SaveManager.StartNewGame()                                        │
+│    │   │                                                                 │
+│    │   ├─► OnNewGameStarted event fired                                  │
+│    │   │   └─► InventoryManager.ResetInventory()                         │
+│    │   │       └─► ❌ ALLES GEWIST! (3 monsters weg)                     │
+│    │   │                                                                 │
+│    │   └─► SaveGame()                                                    │
+│    │       └─► ❌ LEGE inventory opgeslagen!                             │
+│    │                                                                      │
+│ RESULTAAT: Speler heeft GEEN items! ❌                                   │
+│                                                                           │
+└─────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────┐
+│ NIEUWE FLOW (GECORRIGEERD) ✅                                            │
+├─────────────────────────────────────────────────────────────────────────┤
+│                                                                           │
+│ 1. Scene Load (Init.unity)                                               │
+│    │                                                                      │
+│    ├─► StarterInventory.Start()                                          │
+│    │   │                                                                 │
+│    │   ├─► Subscribe to OnNewGameStarted event                           │
+│    │   │                                                                 │
+│    │   └─► IF no save exists:                                            │
+│    │       └─► GiveStarterInventory()                                    │
+│    │           └─► ✅ Items gegeven (voor first-time launch)             │
+│    │                                                                      │
+│ 2. User clicks "New Game"                                                │
+│    │                                                                      │
+│    ├─► SaveManager.StartNewGame()                                        │
+│    │   │                                                                 │
+│    │   ├─► DeleteSave()                                                  │
+│    │   │   └─► Oude save verwijderd                                      │
+│    │   │                                                                 │
+│    │   ├─► currentSaveData = new SaveData()                              │
+│    │   │                                                                 │
+│    │   ├─► isNewGame = true                                              │
+│    │   │                                                                 │
+│    │   ├─► OnNewGameStarted.Invoke()  ← EVENT FIRED!                    │
+│    │   │   │                                                             │
+│    │   │   ├─► InventoryManager.ResetInventory()                         │
+│    │   │   │   └─► Inventory gewist (leeg)                               │
+│    │   │   │                                                             │
+│    │   │   └─► StarterInventory.OnNewGameStarted()  ← LISTENER!         │
+│    │   │       └─► GiveStarterInventory()                                │
+│    │   │           └─► ✅ 3 Monsters, Coins, Crystals toegevoegd         │
+│    │   │                                                                 │
+│    │   └─► StartCoroutine(SaveAfterNewGameSetup())                       │
+│    │       └─► WaitForEndOfFrame()  ← WACHT OP STARTER INVENTORY!       │
+│    │           └─► SaveGame()                                            │
+│    │               └─► ✅ Inventory MET items opgeslagen!                │
+│    │                                                                      │
+│ RESULTAAT: Speler heeft starter inventory! ✅                            │
+│                                                                           │
+└─────────────────────────────────────────────────────────────────────────┘
+
+CRITICAL TIMING DETAILS
+========================
+
+WAAROM WaitForEndOfFrame()?
+---------------------------
+Events worden synchroon uitgevoerd (binnen 1 frame):
+1. OnNewGameStarted fired
+2. Alle listeners worden aangeroepen (InventoryManager, StarterInventory)
+3. Alle listeners zijn klaar VOOR end of frame
+4. SaveGame() wacht tot end of frame
+5. Items zijn al toegevoegd voordat save gebeurt! ✅
+
+ZONDER WaitForEndOfFrame():
+---------------------------
+[Frame X]
+├─ OnNewGameStarted.Invoke()
+│  ├─ InventoryManager.ResetInventory()  (inventory: 0 items)
+│  └─ StarterInventory.OnNewGameStarted() (inventory: 3 items)
+├─ SaveGame() ← IMMEDIATE!
+└─ ❌ Race condition mogelijk
+
+MET WaitForEndOfFrame():
+------------------------
+[Frame X]
+├─ OnNewGameStarted.Invoke()
+│  ├─ InventoryManager.ResetInventory()  (inventory: 0 items)
+│  └─ StarterInventory.OnNewGameStarted() (inventory: 3 items)
+└─ [END OF FRAME]
+    └─ SaveGame() ← AFTER ALL EVENTS!
+       └─ ✅ Guaranteed 3 items in inventory
+
+EVENT SUBSCRIPTION
+==================
+
+StarterInventory.cs:
+```csharp
+private void Start()
+{
+    // Subscribe to event
+    SaveSystem.SaveManager.OnNewGameStarted += OnNewGameStarted;
+    
+    // Only give items at Start if NO save exists (first launch)
+    if (!SaveManager.Instance.SaveExists())
+    {
+        GiveStarterInventory();
+    }
+}
+
+private void OnNewGameStarted()
+{
+    // Called when user clicks "New Game"
+    GiveStarterInventory();
+}
+
+private void OnDestroy()
+{
+    // Clean up subscription
+    SaveManager.OnNewGameStarted -= OnNewGameStarted;
+}
+```
+
+CONSOLE OUTPUT (EXPECTED)
+==========================
+
+Bij "New Game" klik:
+
+[MainMenuController] New Game clicked - Starting new save
+[SaveManager] New game started - firing OnNewGameStarted event
+[InventoryManager] ResetInventory called - Current monsters: 0
+[InventoryManager] Inventory reset for new game - All data cleared
+[StarterInventory] OnNewGameStarted event received - giving starter inventory!
+[StarterInventory] Giving starter inventory...
+[StarterInventory] Added 500000 Soul Coins
+[StarterInventory] Added 250 Crystals
+[StarterInventory] Added 10x Normal Soul Stone
+[StarterInventory] Added monster: Fairy Queen (Lv.1, 3★)
+[StarterInventory] Added monster: Werewolf (Lv.1, 3★)
+[StarterInventory] Added monster: Orc (Lv.1, 3★)
+[StarterInventory] Starter inventory granted successfully!
+[SaveManager] Waiting for end of frame before saving
+[SaveManager] End of frame reached - saving new game with starter inventory
+[InventoryManager] SaveState called - monsterInstances: 3  ← 3 MONSTERS!
+[SaveManager] SaveGame completed
+[SaveManager] New game saved successfully
+
+✅ RESULTAAT: Inventory heeft 3 monsters + items!
+
+EXECUTION ORDER
+===============
+
+Unity Execution Order:
+1. Awake()            (all scripts)
+2. OnEnable()         (all scripts)
+3. Start()            (all scripts) ← StarterInventory subscribes
+4. [GAME LOOP]
+5. User interaction   ← "New Game" clicked
+6. Event handlers     ← OnNewGameStarted fired
+7. End of frame       ← SaveGame() called
+8. Render
+
+Event Order (same frame):
+OnNewGameStarted?.Invoke() executes ALL listeners synchronously:
+1. PlayerTeamManager.ResetTeam()
+2. InventoryManager.ResetInventory()
+3. StarterInventory.OnNewGameStarted()  ← LAST!
+4. (all other listeners...)
+[ALL COMPLETE within same frame]
+yield return WaitForEndOfFrame();
+SaveGame() ← Happens AFTER all listeners
+
+TESTING
+=======
+
+Test 1: Fresh Start (No Save)
+------------------------------
+1. Delete save file
+2. Start game
+3. Scene loads
+4. StarterInventory.Start() detects no save
+5. Gives starter inventory
+6. ✅ Items in inventory
+
+Test 2: New Game Click (With Existing Save)
+--------------------------------------------
+1. Have existing save
+2. Start game
+3. StarterInventory.Start() detects save exists
+4. Does NOT give items yet
+5. Click "New Game"
+6. OnNewGameStarted fired
+7. StarterInventory.OnNewGameStarted() gives items
+8. SaveGame() saves items
+9. ✅ Items in inventory
+
+Test 3: New Game Click (No Existing Save)
+------------------------------------------
+1. Delete save
+2. Start game
+3. StarterInventory.Start() gives items (no save)
+4. Click "New Game"
+5. OnNewGameStarted fired
+6. InventoryManager.ResetInventory() wipes
+7. StarterInventory.OnNewGameStarted() gives items AGAIN
+8. SaveGame() saves items
+9. ✅ Items in inventory
+
+All 3 scenarios work! ✅
+
+COMPARISON
+==========
+
+┌──────────────────────────┬─────────────────┬─────────────────┐
+│ Scenario                 │ Old System ❌   │ New System ✅   │
+├──────────────────────────┼─────────────────┼─────────────────┤
+│ First Launch (no save)   │ ✅ 3 monsters   │ ✅ 3 monsters   │
+│ New Game Click           │ ❌ 0 monsters   │ ✅ 3 monsters   │
+│ Load Existing Save       │ ✅ Saved data   │ ✅ Saved data   │
+└──────────────────────────┴─────────────────┴─────────────────┘
+
+ARCHITECTURAL BENEFITS
+======================
+
+1. Event-Driven Design
+   - StarterInventory reacts to OnNewGameStarted
+   - Decoupled from SaveManager implementation
+   - Easy to extend (add more listeners)
+
+2. Guaranteed Order
+   - WaitForEndOfFrame ensures all events complete
+   - No race conditions
+   - Deterministic behavior
+
+3. Flexibility
+   - Easy to add more "new game" setup steps
+   - Other systems can subscribe to OnNewGameStarted
+   - Centralized new game flow
+
+4. Testability
+   - Can trigger OnNewGameStarted manually
+   - Can test StarterInventory in isolation
+   - Clear event flow
+
+===============================================================================

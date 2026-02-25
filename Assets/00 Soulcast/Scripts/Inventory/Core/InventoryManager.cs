@@ -60,6 +60,7 @@ namespace Soulcast.Inventory
         public static event Action OnMonsterInventoryFull;
         public static event Action OnRuneInventoryFull;
         public static event Action<string, int> OnSoulFragmentsChanged;
+        public static event Action<string, int> OnSkillUpgraded;
 
         public IReadOnlyDictionary<CurrencyType, int> Currencies => inventoryData.currencies;
         public IReadOnlyCollection<MonsterInstance> Monsters => monsterInstances.Values;
@@ -98,7 +99,6 @@ namespace Soulcast.Inventory
             else
             {
                 inventoryData = new InventoryData();
-                Debug.Log("[InventoryManager] No save file found, initialized empty inventory.");
                 OnInventoryLoaded?.Invoke();
             }
         }
@@ -114,10 +114,8 @@ namespace Soulcast.Inventory
         {
             if (inventoryData != null)
             {
-                Debug.Log($"[InventoryManager] SaveState called - monsterInstances: {monsterInstances.Count}, before sync");
                 SyncMonsterInstancesToInventoryData();
                 saveData.inventoryData = inventoryData;
-                Debug.Log($"[InventoryManager] Saved {inventoryData.monsters.Count} monsters, {inventoryData.runes.Count} runes");
             }
         }
 
@@ -149,8 +147,12 @@ namespace Soulcast.Inventory
                     inventoryData.soulFragments = new Dictionary<string, int>();
                 }
                 
+                if (inventoryData.skillLevels == null)
+                {
+                    inventoryData.skillLevels = new Dictionary<string, int>();
+                }
+                
                 RebuildRuntimeInstances();
-                Debug.Log($"[InventoryManager] Loaded inventory: {inventoryData.currencies[CurrencyType.SoulCoins]} Soul Coins, {inventoryData.monsters.Count} monsters, {inventoryData.runes.Count} runes");
             }
             else
             {
@@ -158,7 +160,6 @@ namespace Soulcast.Inventory
                 {
                     inventoryData = new InventoryData();
                 }
-                Debug.LogWarning("[InventoryManager] No inventory data found in save file.");
             }
             
             OnInventoryLoaded?.Invoke();
@@ -166,13 +167,9 @@ namespace Soulcast.Inventory
 
         private void ResetInventory()
         {
-            Debug.Log($"[InventoryManager] ResetInventory called - Current monsters: {monsterInstances.Count}, inventoryData.monsters: {inventoryData?.monsters?.Count ?? 0}");
-            
             inventoryData = new InventoryData();
             monsterInstances.Clear();
             runeInstances.Clear();
-            
-            Debug.Log("[InventoryManager] Inventory reset for new game - All data cleared");
         }
 
         private void RebuildRuntimeInstances()
@@ -810,6 +807,117 @@ namespace Soulcast.Inventory
             return inventoryData.runes.Count < maxRuneCapacity;
         }
 
+        public int GetSkillLevel(string skillId)
+        {
+            if (string.IsNullOrEmpty(skillId))
+                return 1;
+
+            if (inventoryData.skillLevels == null)
+            {
+                inventoryData.skillLevels = new Dictionary<string, int>();
+                return 1;
+            }
+
+            return inventoryData.skillLevels.TryGetValue(skillId, out int level) ? level : 1;
+        }
+
+        public bool UpgradeSkill(SkillData skill)
+        {
+            if (skill == null)
+            {
+                Debug.LogError("[InventoryManager] Cannot upgrade null skill.");
+                return false;
+            }
+
+            if (string.IsNullOrEmpty(skill.OwnerMonsterId))
+            {
+                Debug.LogError($"[InventoryManager] Skill '{skill.SkillName}' heeft geen owner monster ID ingesteld.");
+                return false;
+            }
+
+            int currentLevel = GetSkillLevel(skill.SkillId);
+            
+            if (!skill.CanUpgrade(currentLevel))
+            {
+                Debug.LogWarning($"[InventoryManager] Skill '{skill.SkillName}' is al op max level ({skill.GetMaxLevel()}).");
+                return false;
+            }
+
+            int upgradeCost = skill.GetUpgradeCost(currentLevel);
+            
+            if (!HasSoulFragments(skill.OwnerMonsterId, upgradeCost))
+            {
+                int currentFragments = GetSoulFragments(skill.OwnerMonsterId);
+                MonsterData ownerMonster = monsterDatabase?.GetMonsterById(skill.OwnerMonsterId);
+                string monsterName = ownerMonster?.MonsterName ?? skill.OwnerMonsterId;
+                
+                Debug.LogWarning($"[InventoryManager] Niet genoeg soul fragments voor '{skill.SkillName}'. Nodig: {upgradeCost}x {monsterName} fragments, Beschikbaar: {currentFragments}");
+                return false;
+            }
+
+            if (!SpendSoulFragments(skill.OwnerMonsterId, upgradeCost))
+            {
+                Debug.LogError($"[InventoryManager] Fout bij uitgeven van soul fragments voor '{skill.SkillName}'.");
+                return false;
+            }
+
+            if (inventoryData.skillLevels == null)
+            {
+                inventoryData.skillLevels = new Dictionary<string, int>();
+            }
+
+            int newLevel = currentLevel + 1;
+            inventoryData.skillLevels[skill.SkillId] = newLevel;
+
+            MonsterData monster = monsterDatabase?.GetMonsterById(skill.OwnerMonsterId);
+            string name = monster?.MonsterName ?? skill.OwnerMonsterId;
+            
+            Debug.Log($"[InventoryManager] Skill '{skill.SkillName}' upgraded naar level {newLevel}! Gebruikt: {upgradeCost}x {name} fragments.");
+            OnSkillUpgraded?.Invoke(skill.SkillId, newLevel);
+            
+            return true;
+        }
+
+        public bool CanUpgradeSkill(SkillData skill)
+        {
+            if (skill == null || string.IsNullOrEmpty(skill.OwnerMonsterId))
+                return false;
+
+            int currentLevel = GetSkillLevel(skill.SkillId);
+            
+            if (!skill.CanUpgrade(currentLevel))
+                return false;
+
+            int upgradeCost = skill.GetUpgradeCost(currentLevel);
+            return HasSoulFragments(skill.OwnerMonsterId, upgradeCost);
+        }
+
+        public (int currentLevel, int maxLevel, int upgradeCost, int availableFragments, bool canUpgrade) GetSkillUpgradeInfo(SkillData skill)
+        {
+            if (skill == null || string.IsNullOrEmpty(skill.OwnerMonsterId))
+            {
+                return (1, 1, 0, 0, false);
+            }
+
+            int currentLevel = GetSkillLevel(skill.SkillId);
+            int maxLevel = skill.GetMaxLevel();
+            int upgradeCost = skill.GetUpgradeCost(currentLevel);
+            int availableFragments = GetSoulFragments(skill.OwnerMonsterId);
+            bool canUpgrade = CanUpgradeSkill(skill);
+
+            return (currentLevel, maxLevel, upgradeCost, availableFragments, canUpgrade);
+        }
+
+        public Dictionary<string, int> GetAllSkillLevels()
+        {
+            if (inventoryData.skillLevels == null)
+            {
+                inventoryData.skillLevels = new Dictionary<string, int>();
+            }
+            
+            return new Dictionary<string, int>(inventoryData.skillLevels);
+        }
+
         private void OnDestroy()
         {
             if (instance == this)
@@ -817,6 +925,9 @@ namespace Soulcast.Inventory
                 SaveManager.OnBeforeSave -= () => SaveState(SaveManager.Instance.GetCurrentSaveData());
                 SaveManager.OnAfterLoad -= () => LoadState(SaveManager.Instance.GetCurrentSaveData());
                 SaveManager.OnNewGameStarted -= ResetInventory;
+                
+                // Clear instance reference for Editor cleanup
+                instance = null;
             }
         }
     }

@@ -13,10 +13,23 @@ MonoBehaviour:
   m_Name: Blood Drain
   m_EditorClassIdentifier: Assembly-CSharp::Soulcast.Combat.Data.SkillData
   skillId: SKILL_855E7C08CBAB437785D7B3879C4A30C2
-  skillName: 
+  skillName: Blood Drain
   skillType: 2
   description: Bijt in de vijand en draineert levenskracht. Healt voor 40% van schade
     en 60% kans voor Attack Break.
+  ownerMonsterId: MONSTER_BC6F7D6FBA9645B6BD584AD6F610F47D
+  upgradeRequirement:
+    baseSoulFragmentCost: 40
+    baseSoulCoinCost: 50000
+    costScaling: 1.5
+    maxLevel: 5
+  levelBonus:
+    scalingMultiplierIncrease: 0.1
+    energyCostReduction: 0
+    turnDurationIncrease: 0
+    effectChanceIncrease: 0
+  elementalVariants: {fileID: 0}
+  allowedCombatStyles: 63
   targetType: 0
   numberOfTargets: 1
   rangeType: 1

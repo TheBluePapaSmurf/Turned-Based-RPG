@@ -18,6 +18,18 @@ MonoBehaviour:
   description: Attacks all enemies 5 times in a blind rage, dealing 3.5x ATK damage.
     30% chance to Stun enemies for 1 turn. When HP is below 50%, damage increases
     to 4.2x ATK.
+  ownerMonsterId: MONSTER_9B8FB9A14C2248DAAD7ABC4F76918F23
+  upgradeRequirement:
+    baseSoulFragmentCost: 40
+    costScaling: 1.5
+    maxLevel: 5
+  levelBonus:
+    scalingMultiplierIncrease: 0.1
+    energyCostReduction: 0
+    turnDurationIncrease: 0
+    effectChanceIncrease: 0
+  elementalVariants: {fileID: 0}
+  allowedCombatStyles: 63
   targetType: 3
   numberOfTargets: 1
   rangeType: 1

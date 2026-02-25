@@ -80,16 +80,12 @@ namespace Soulcast.SaveSystem
 
         public void SaveGame()
         {
-            Debug.Log($"[SaveManager] SaveGame called - Invoking OnBeforeSave");
             OnBeforeSave?.Invoke();
 
             SaveCurrentScene();
             currentSaveData.UpdateTimestamp();
 
-            Debug.Log($"[SaveManager] Saving to file - Team IDs: {(currentSaveData.playerTeamData?.activeTeamMonsterIds != null ? string.Join(", ", currentSaveData.playerTeamData.activeTeamMonsterIds) : "null")}");
             ES3.Save(SaveDataKey, currentSaveData, SaveFileName);
-
-            Debug.Log($"Game saved successfully at {currentSaveData.lastSaveTime}");
 
             OnAfterSave?.Invoke();
         }
@@ -111,8 +107,6 @@ namespace Soulcast.SaveSystem
                 Debug.LogWarning($"Save version mismatch. Current: {CurrentSaveVersion}, Loaded: {currentSaveData.saveVersion}");
                 MigrateSaveData();
             }
-
-            Debug.Log($"Game loaded successfully. Last save: {currentSaveData.lastSaveTime}");
 
             OnAfterLoad?.Invoke();
         }
@@ -142,17 +136,21 @@ namespace Soulcast.SaveSystem
             currentSaveData = new SaveData();
             isNewGame = true;
             
-            Debug.Log("[SaveManager] New game started - firing OnNewGameStarted event");
             OnNewGameStarted?.Invoke();
             
+            StartCoroutine(SaveAfterNewGameSetup());
+        }
+
+        private System.Collections.IEnumerator SaveAfterNewGameSetup()
+        {
+            yield return new WaitForEndOfFrame();
+            
             SaveGame();
-            Debug.Log("[SaveManager] New game flag set for starter inventory");
         }
 
         public void ClearNewGameFlag()
         {
             isNewGame = false;
-            Debug.Log("[SaveManager] New game flag cleared");
         }
 
         public SaveData GetCurrentSaveData()
@@ -287,6 +285,11 @@ namespace Soulcast.SaveSystem
             {
                 SaveGame();
             }
+            
+            // Cleanup for Editor to prevent "not cleaned up" warnings
+            #if UNITY_EDITOR
+            CleanupInstance();
+            #endif
         }
 
         private void OnApplicationPause(bool pauseStatus)
@@ -294,6 +297,19 @@ namespace Soulcast.SaveSystem
             if (pauseStatus && currentSaveData != null && SaveExists())
             {
                 SaveGame();
+            }
+        }
+
+        private void OnDestroy()
+        {
+            CleanupInstance();
+        }
+
+        private void CleanupInstance()
+        {
+            if (instance == this)
+            {
+                instance = null;
             }
         }
     }

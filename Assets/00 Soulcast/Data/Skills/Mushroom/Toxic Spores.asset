@@ -17,9 +17,23 @@ MonoBehaviour:
   skillType: 2
   description: Verspreidt giftige sporen over het hele vijandelijke team. 70% kans
     voor Poison en 60% voor Heal Block.
+  ownerMonsterId: MONSTER_CBB4E7A3A084469D87540348F6C5F1C2
+  upgradeRequirement:
+    baseSoulFragmentCost: 40
+    baseSoulCoinCost: 40000
+    costScaling: 1.5
+    maxLevel: 5
+  levelBonus:
+    scalingMultiplierIncrease: 0.1
+    energyCostReduction: 0
+    turnDurationIncrease: 0
+    effectChanceIncrease: 0
+  elementalVariants: {fileID: 0}
+  allowedCombatStyles: 63
   targetType: 3
   numberOfTargets: 1
   rangeType: 0
+  numberOfHits: 1
   energyCost: 3
   energyRegenPerTurn: 0
   effects:
@@ -48,12 +62,18 @@ MonoBehaviour:
     canStack: 1
     maxStacks: 0
   requiresQTE: 0
-  qteType: None
+  qteType: 0
   qteDifficulty: 1
   qteTimeLimit: 2
+  qteMetaId: 
+  useCinematic: 0
+  cinematicId: 
+  targetBoneName: 
+  useCustomBlendDuration: 0
+  customBlendDuration: 0.5
+  useCameraShake: 0
+  shakeAmplitude: 1
   icon: {fileID: 21300000, guid: dd9908a2f2800394b9d1a8f22675ab37, type: 3}
-  skillEffectPrefab: {fileID: 0}
-  castSound: {fileID: 0}
-  impactSound: {fileID: 0}
+  vfxConfiguration: {fileID: 0}
   passiveTrigger: 0
   hpThresholdPercent: 50

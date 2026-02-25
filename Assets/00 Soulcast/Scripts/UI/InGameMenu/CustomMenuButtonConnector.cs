@@ -127,7 +127,29 @@ namespace Soulcast.UI.InGameMenu
             // First priority: Toggle GameObject if assigned
             if (mapping.targetGameObject != null)
             {
-                ToggleGameObject(mapping);
+                // Check if target has a MenuPanel component
+                MenuPanel menuPanel = mapping.targetGameObject.GetComponent<MenuPanel>();
+                
+                if (menuPanel != null)
+                {
+                    // Use MenuPanel API instead of direct GameObject toggle
+                    if (menuPanel.IsOpen)
+                    {
+                        menuPanel.Close();
+                        Debug.Log($"[CustomMenuButtonConnector] Closed MenuPanel on '{mapping.targetGameObject.name}' via '{mapping.displayName}'");
+                    }
+                    else
+                    {
+                        menuPanel.Open();
+                        Debug.Log($"[CustomMenuButtonConnector] Opened MenuPanel on '{mapping.targetGameObject.name}' via '{mapping.displayName}'");
+                    }
+                }
+                else
+                {
+                    // No MenuPanel found, use simple GameObject toggle
+                    ToggleGameObject(mapping);
+                }
+                
                 actionTaken = true;
             }
 
@@ -146,11 +168,19 @@ namespace Soulcast.UI.InGameMenu
 
         private void ToggleGameObject(ButtonPanelMapping mapping)
         {
-            bool newState = !mapping.targetGameObject.activeSelf;
-            mapping.targetGameObject.SetActive(newState);
-            
-            string action = newState ? "activated" : "deactivated";
-            Debug.Log($"[CustomMenuButtonConnector] GameObject '{mapping.targetGameObject.name}' {action} via '{mapping.displayName}'");
+            // Check if GameObject is already active
+            if (mapping.targetGameObject.activeSelf)
+            {
+                // If already active, deactivate it
+                mapping.targetGameObject.SetActive(false);
+                Debug.Log($"[CustomMenuButtonConnector] GameObject '{mapping.targetGameObject.name}' deactivated via '{mapping.displayName}'");
+            }
+            else
+            {
+                // If inactive, activate it
+                mapping.targetGameObject.SetActive(true);
+                Debug.Log($"[CustomMenuButtonConnector] GameObject '{mapping.targetGameObject.name}' activated via '{mapping.displayName}'");
+            }
         }
 
         private void OpenPanel(string panelId)

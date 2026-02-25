@@ -16,9 +16,23 @@ MonoBehaviour:
   skillName: Hellfire Claw
   skillType: 1
   description: Krabt met brandende klauwen. 30% kans om Burn toe te passen.
+  ownerMonsterId: MONSTER_605A83FB169B444296B03BE502C63591
+  upgradeRequirement:
+    baseSoulFragmentCost: 40
+    baseSoulCoinCost: 40000
+    costScaling: 1.5
+    maxLevel: 5
+  levelBonus:
+    scalingMultiplierIncrease: 0.1
+    energyCostReduction: 0
+    turnDurationIncrease: 0
+    effectChanceIncrease: 0
+  elementalVariants: {fileID: 0}
+  allowedCombatStyles: 63
   targetType: 0
   numberOfTargets: 1
   rangeType: 1
+  numberOfHits: 1
   energyCost: 0
   energyRegenPerTurn: 0
   effects:
@@ -39,12 +53,18 @@ MonoBehaviour:
     canStack: 0
     maxStacks: 0
   requiresQTE: 0
-  qteType: None
+  qteType: 0
   qteDifficulty: 1
   qteTimeLimit: 2
+  qteMetaId: 
+  useCinematic: 0
+  cinematicId: 
+  targetBoneName: 
+  useCustomBlendDuration: 0
+  customBlendDuration: 0.5
+  useCameraShake: 0
+  shakeAmplitude: 1
   icon: {fileID: 21300000, guid: 79f5e3a56b5af8a459b7299d686fd0ad, type: 3}
-  skillEffectPrefab: {fileID: 0}
-  castSound: {fileID: 0}
-  impactSound: {fileID: 0}
+  vfxConfiguration: {fileID: 0}
   passiveTrigger: 0
   hpThresholdPercent: 50

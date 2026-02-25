@@ -1,0 +1,263 @@
+===============================================================================
+SAVE/LOAD DEBUG TEST - MONSTERS VERDWIJNEN BUG
+===============================================================================
+
+PROBLEEM: Monsters verdwijnen na tweede load
+=============================================
+
+SYMPTOMEN:
+1. New game → Starter inventory → OPGESLAGEN ✅
+2. Quit + Restart → Load game → Monsters CORRECT GELADEN ✅
+3. Quit + Restart → Load game → Monsters VERDWENEN ❌
+
+TEST PROCEDURE
+==============
+
+STAP 1: DELETE OUDE SAVE
+-------------------------
+1. Sluit Unity
+2. Delete save file:
+   - Windows: %AppData%/LocalLow/[CompanyName]/[GameName]/
+   - Find SaveData.es3 en delete
+
+STAP 2: NEW GAME (EERSTE KEER)
+-------------------------------
+1. Start Unity
+2. Play mode
+3. New Game
+4. Check Console:
+
+VERWACHT:
+```
+[StarterInventory] Registering for OnNewGameStarted event
+[StarterInventory] Checking conditions at Start:
+[StarterInventory]   - IsNewGame: False
+[StarterInventory]   - SaveExists: False
+[StarterInventory] ✓ No save file exists at startup, giving starter inventory
+[StarterInventory] Giving starter inventory...
+[StarterInventory] Added monster: Fairy Queen (Lv.1, 3★)
+[StarterInventory] Added monster: Werewolf (Lv.1, 3★)
+[StarterInventory] Added monster: Orc (Lv.1, 3★)
+[StarterInventory] Starter inventory granted successfully!
+[MainMenuController] New Game clicked
+[SaveManager] New game started - firing OnNewGameStarted event
+[InventoryManager] ResetInventory called - Current monsters: 3
+[InventoryManager] Inventory reset for new game - All data cleared
+[StarterInventory] OnNewGameStarted event received - giving starter inventory!
+[StarterInventory] Giving starter inventory...
+[StarterInventory] Added monster: Fairy Queen (Lv.1, 3★)
+[StarterInventory] Added monster: Werewolf (Lv.1, 3★)
+[StarterInventory] Added monster: Orc (Lv.1, 3★)
+[StarterInventory] Starter inventory granted successfully!
+[SaveManager] Waiting for end of frame before saving
+[SaveManager] End of frame reached - saving new game
+[SaveManager] ========== SAVE GAME START ==========
+[InventoryManager] ========== SAVE STATE START ==========
+[InventoryManager] SaveState called - monsterInstances: 3
+[InventoryManager] Saved 3 monsters, 12 runes     ← CRITICAL: 3 MONSTERS!
+[InventoryManager] ========== SAVE STATE END ==========
+[SaveManager] ========== SAVE GAME END ==========
+```
+
+5. Check Inventory UI:
+   ✅ Moet 3 monsters tonen
+
+6. STOP play mode
+
+STAP 3: EERSTE LOAD
+--------------------
+1. START play mode (opnieuw)
+2. Continue Game / Load Game
+3. Check Console:
+
+VERWACHT:
+```
+[InventoryManager] InitializeInventory called
+[InventoryManager] Save file exists, loading...
+[InventoryManager] ========== LOAD STATE START ==========
+[InventoryManager] LoadState called - saveData: EXISTS
+[InventoryManager] inventoryData in save: EXISTS
+[InventoryManager] Before RebuildRuntimeInstances - monsters in data: 3  ← MOET 3 ZIJN!
+[InventoryManager] After RebuildRuntimeInstances - monsterInstances: 3   ← MOET 3 ZIJN!
+[InventoryManager] Loaded inventory: 500000 Soul Coins, 3 monsters
+[InventoryManager] ========== LOAD STATE END ==========
+```
+
+4. Check Inventory UI:
+   ✅ Moet 3 monsters tonen
+
+5. STOP play mode
+
+STAP 4: TWEEDE LOAD (PROBLEEM!)
+--------------------------------
+1. START play mode (opnieuw)
+2. Continue Game / Load Game
+3. Check Console CAREFULLY:
+
+VERWACHT (CORRECT):
+```
+[InventoryManager] InitializeInventory called
+[InventoryManager] Save file exists, loading...
+[InventoryManager] ========== LOAD STATE START ==========
+[InventoryManager] Before RebuildRuntimeInstances - monsters in data: 3  ← MOET 3 ZIJN!
+[InventoryManager] After RebuildRuntimeInstances - monsterInstances: 3   ← MOET 3 ZIJN!
+[InventoryManager] ========== LOAD STATE END ==========
+```
+
+MOGELIJK (INCORRECT - BUG!):
+```
+[InventoryManager] InitializeInventory called
+[InventoryManager] Save file exists, loading...
+[InventoryManager] ========== LOAD STATE START ==========
+[InventoryManager] Before RebuildRuntimeInstances - monsters in data: 0  ← BUG! 0 MONSTERS!
+[InventoryManager] After RebuildRuntimeInstances - monsterInstances: 0   ← BUG!
+[InventoryManager] ========== LOAD STATE END ==========
+```
+
+4. Check Inventory UI:
+   ❌ Mogelijk 0 monsters?
+
+CONSOLE OUTPUT ANALYSE
+=======================
+
+LET OP DEZE MARKERS:
+--------------------
+[SaveManager] ========== SAVE GAME START ==========
+[SaveManager] ========== SAVE GAME END ==========
+[SaveManager] ========== LOAD GAME START ==========
+[SaveManager] ========== LOAD GAME END ==========
+[InventoryManager] ========== SAVE STATE START ==========
+[InventoryManager] ========== SAVE STATE END ==========
+[InventoryManager] ========== LOAD STATE START ==========
+[InventoryManager] ========== LOAD STATE END ==========
+
+CRITICAL NUMBERS:
+-----------------
+1. Bij SAVE:
+   [InventoryManager] Saved X monsters
+   → X MOET > 0 zijn
+
+2. Bij LOAD:
+   [InventoryManager] Before RebuildRuntimeInstances - monsters in data: X
+   → X MOET overeenkomen met saved aantal
+
+3. Na REBUILD:
+   [InventoryManager] After RebuildRuntimeInstances - monsterInstances: X
+   → X MOET hetzelfde zijn als in data
+
+MOGELIJKE PROBLEMEN
+===================
+
+SCENARIO A: SaveData wordt overschreven
+----------------------------------------
+Check in Console:
+- Is er een SAVE tussen twee LOADs?
+- Wordt SaveGame() aangeroepen zonder dat je dat wilt?
+
+SYMPTOOM:
+```
+[LOAD] monsters: 3  ✅
+... game code ...
+[SAVE] monsters: 0  ❌  ← PROBLEEM! Waarom 0?
+[LOAD] monsters: 0  ❌  ← Gevolg
+```
+
+SCENARIO B: LoadState krijgt oude/lege data
+--------------------------------------------
+Check in Console:
+- Zegt LoadState "monsters in data: 3"?
+- Of zegt het "monsters in data: 0"?
+
+SYMPTOOM:
+```
+[LOAD] LoadState called - saveData: EXISTS
+[LOAD] Before RebuildRuntimeInstances - monsters in data: 0  ← PROBLEEM!
+```
+
+SCENARIO C: RebuildRuntimeInstances faalt
+------------------------------------------
+Check in Console:
+- Before rebuild: X monsters
+- After rebuild: 0 monsters ← PROBLEEM!
+
+SYMPTOOM:
+```
+[LOAD] Before RebuildRuntimeInstances - monsters in data: 3  ✅
+[LOAD] After RebuildRuntimeInstances - monsterInstances: 0   ❌
+```
+
+SCENARIO D: OnNewGameStarted fired bij load
+--------------------------------------------
+Check in Console:
+- Zie je "OnNewGameStarted event received" bij LOAD?
+- Wordt ResetInventory aangeroepen?
+
+SYMPTOOM:
+```
+[LOAD] monsters in data: 3  ✅
+[InventoryManager] ResetInventory called  ❌ ← PROBLEEM! Waarom reset bij load?
+[InventoryManager] Inventory reset for new game - All data cleared
+```
+
+WHAT TO SHARE
+=============
+
+Kopieer de VOLLEDIGE Console output van:
+
+1. NEW GAME flow (vanaf StarterInventory tot einde save)
+2. EERSTE LOAD flow (vanaf InitializeInventory tot einde load)
+3. TWEEDE LOAD flow (vanaf InitializeInventory tot einde load)
+
+Focus op:
+- Alle ========== markers
+- Alle "monsters" counts
+- Alle "ResetInventory" calls
+- Alle "SaveState" / "LoadState" calls
+
+EXPECTED vs ACTUAL
+==================
+
+EXPECTED (CORRECT):
+-------------------
+NEW GAME:
+  Save: 3 monsters ✅
+
+FIRST LOAD:
+  Load: 3 monsters ✅
+  (geen auto-save bij load)
+
+SECOND LOAD:
+  Load: 3 monsters ✅
+  (geen auto-save bij load)
+
+ACTUAL (BUG):
+-------------
+NEW GAME:
+  Save: 3 monsters ✅
+
+FIRST LOAD:
+  Load: 3 monsters ✅
+  (mogelijk: unexpected save?)
+
+SECOND LOAD:
+  Load: 0 monsters ❌
+  (waarom?)
+
+QUICK CHECK
+===========
+
+Als je geen tijd hebt voor volledige test:
+
+1. Start game
+2. New game
+3. Check: 3 monsters? ✅
+4. STOP + START
+5. Load game
+6. Check: 3 monsters? ✅
+7. STOP + START
+8. Load game
+9. Check: 3 monsters? ❌ 0 monsters?
+
+Copy ALLE console logs en share!
+
+===============================================================================

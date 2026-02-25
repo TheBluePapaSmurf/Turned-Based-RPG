@@ -17,8 +17,23 @@ MonoBehaviour:
   skillType: 2
   description: Verhoogt de verdediging van een bondgenoot sterk en beschermt tegen
     negatieve effecten. Geeft +50% DEF (3 beurten) en Immunity tegen debuffs (2 beurten).
+  ownerMonsterId: PLAYER_0CB15E4272AF48F8903712119D51BEB0
+  upgradeRequirement:
+    baseSoulFragmentCost: 40
+    baseSoulCoinCost: 40000
+    costScaling: 1.5
+    maxLevel: 5
+  levelBonus:
+    scalingMultiplierIncrease: 0.1
+    energyCostReduction: 0
+    turnDurationIncrease: 0
+    effectChanceIncrease: 0
+  elementalVariants: {fileID: 0}
+  allowedCombatStyles: 63
   targetType: 0
   numberOfTargets: 1
+  rangeType: 0
+  numberOfHits: 1
   energyCost: 2
   energyRegenPerTurn: 0
   effects:
@@ -28,18 +43,29 @@ MonoBehaviour:
     scalingStat: 1
     baseChance: 100
     turnDuration: 3
+    canStack: 0
+    maxStacks: 1
   - effectType: 2
     statusEffect: 19
     scalingMultiplier: 0
     scalingStat: 1
     baseChance: 100
     turnDuration: 2
+    canStack: 0
+    maxStacks: 1
   requiresQTE: 0
-  qteType: None
+  qteType: 0
   qteDifficulty: 1
   qteTimeLimit: 2
+  qteMetaId: 
+  useCinematic: 0
+  cinematicId: 
+  targetBoneName: 
+  useCustomBlendDuration: 0
+  customBlendDuration: 0.5
+  useCameraShake: 0
+  shakeAmplitude: 1
   icon: {fileID: 21300000, guid: 7dd120463e7f6a249a0dfa4886c1b5a9, type: 3}
-  skillEffectPrefab: {fileID: 0}
-  castSound: {fileID: 0}
-  impactSound: {fileID: 0}
-  triggerCondition: 
+  vfxConfiguration: {fileID: 0}
+  passiveTrigger: 0
+  hpThresholdPercent: 50

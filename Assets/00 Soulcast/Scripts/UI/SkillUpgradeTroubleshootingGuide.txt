@@ -1,0 +1,245 @@
+===============================================================================
+SKILL UPGRADE PANEL - TROUBLESHOOTING GUIDE
+===============================================================================
+
+PROBLEEM: Skills worden niet geüpdatet bij monster selectie
+-----------------------------------------------------------
+
+SYMPTOMEN:
+- Je selecteert een monster in de scrollview
+- De skill icons veranderen niet
+- Oude skills blijven zichtbaar
+- Of verkeerde skills worden getoond
+
+MOGELIJKE OORZAKEN & OPLOSSINGEN
+---------------------------------
+
+1. SKILL ICON REFERENCES NIET TOEGEWEZEN
+=========================================
+
+Check in MonsterSkillUpgradePanel component:
+- Passive Skill Icon: Moet wijzen naar PassiveIcon GameObject
+- Basic Skill Icon: Moet wijzen naar BasicIcon GameObject  
+- Normal Skill Icon: Moet wijzen naar NormalIcon GameObject
+- Special Skill Icon: Moet wijzen naar SpecialIcon GameObject
+
+Verify:
+□ Alle 4 velden zijn gevuld
+□ Elk veld wijst naar correct GameObject
+□ Elk GameObject heeft SkillIconButton component
+
+2. SKILLICONBUTTON COMPONENT ONTBREEKT
+=======================================
+
+Elk skill icon GameObject MOET hebben:
+- Component: SkillIconButton
+- Skill Icon Image: Image component voor icon
+- Skill Level Text: TextMeshProUGUI voor "Lvl. 1/3"
+- Empty Slot Indicator: (optioneel) voor lege slots
+
+Verify:
+□ Alle skill icons hebben SkillIconButton component
+□ Alle references in SkillIconButton zijn toegewezen
+□ Image en Text components zijn aanwezig
+
+3. MONSTER DATA HEEFT GEEN SKILLS
+==================================
+
+Check of het monster skills heeft:
+- Open MonsterData asset in Inspector
+- Check Passive/Basic/Normal/Special skill velden
+- Verify dat skills zijn toegewezen
+
+Verify:
+□ Monster heeft minimaal 1 skill toegewezen
+□ Skills zijn niet null
+□ Skill assets bestaan en zijn geladen
+
+4. ELEMENT TYPE NIET CORRECT
+=============================
+
+Voor Wizard monsters met elemental variants:
+- Monster heeft een Element property
+- Skills moeten elemental variants hebben
+- Element wordt doorgegeven aan GetIcon()
+
+Verify:
+□ Monster.Element is correct gezet
+□ Voor non-wizard: Element = Neutral
+□ Voor wizard: Element = Fire/Water/Earth
+
+5. MONSTERRIGHTPANELCONTROLLER NIET GEÜPDATET
+==============================================
+
+Check MonsterRightPanelController:
+- Moet MonsterSkillUpgradePanel gebruiken (niet MonsterSkillPanel)
+- Moet SetMonster() aanroepen (niet UpdateSkills())
+
+Verify:
+□ Type is MonsterSkillUpgradePanel
+□ Method call is SetMonster()
+□ Skill Panel veld is toegewezen
+
+DEBUG LOGGING
+-------------
+
+Met de nieuwe debug logs kun je checken:
+
+1. Open Console venster
+2. Selecteer een monster
+3. Klik op Skills tab
+4. Check de logs:
+
+[MonsterSkillUpgradePanel] Updating skills for [MonsterName] (Element: X)
+[MonsterSkillUpgradePanel] PassiveSkill: [SkillName]
+[MonsterSkillUpgradePanel] BasicSkill: [SkillName]
+[MonsterSkillUpgradePanel] NormalSkill: [SkillName]
+[MonsterSkillUpgradePanel] SpecialSkill: [SkillName]
+
+[SkillIconButton] SetSkill called: [SkillName] (Element: X)
+[SkillIconButton] Updating display for [SkillName] on [IconName]
+[SkillIconButton] Icon set successfully
+[SkillIconButton] Level set to [Level]
+
+[MonsterSkillUpgradePanel] Selecting skill: [SkillName]
+
+VERWACHTE OUTPUT:
+-----------------
+
+Als alles correct werkt zie je:
+1. "Updating skills for" met correcte monster naam
+2. Skills listed met correcte namen (of NULL)
+3. Voor elke skill: "SetSkill called"
+4. Voor elke skill: "Updating display"
+5. Voor elke skill: "Icon set successfully"
+6. "Selecting skill" met eerste beschikbare skill
+
+FOUTE OUTPUT VOORBEELDEN:
+-------------------------
+
+PROBLEEM: Geen "Updating skills" log
+OORZAAK: SetMonster() wordt niet aangeroepen
+FIX: Check MonsterRightPanelController routing
+
+PROBLEEM: "SetSkill called: NULL" voor alle skills
+OORZAAK: Monster heeft geen skills toegewezen
+FIX: Wijs skills toe aan MonsterData
+
+PROBLEEM: "No icon found for [SkillName]"
+OORZAAK: Skill heeft geen icon
+FIX: Wijs icon toe aan SkillData
+
+PROBLEEM: Geen "Selecting skill" log
+OORZAAK: Alle skills zijn null
+FIX: Check dat monster minimaal 1 skill heeft
+
+STAP-VOOR-STAP DEBUG PROCES
+---------------------------
+
+STAP 1: VERIFY COMPONENT SETUP
+□ MonsterSkillUpgradePanel op SkillPanel
+□ 4x SkillIconButton components op icon GameObjects
+□ Alle references toegewezen in Inspector
+
+STAP 2: TEST IN PLAY MODE
+□ Start game
+□ Open Console (clear logs)
+□ Open Monster Inventory
+□ Selecteer monster
+□ Klik Skills tab
+
+STAP 3: CHECK CONSOLE OUTPUT
+□ Zie je "Updating skills for [MonsterName]"?
+  → NEE: MonsterRightPanelController roept SetMonster niet aan
+  → JA: Ga verder
+
+□ Zie je skills listed (niet alle NULL)?
+  → NEE: Monster heeft geen skills toegewezen
+  → JA: Ga verder
+
+□ Zie je "SetSkill called" voor elke skill?
+  → NEE: SkillIconButton components ontbreken
+  → JA: Ga verder
+
+□ Zie je "Icon set successfully"?
+  → NEE: Skills hebben geen icons of icon reference ontbreekt
+  → JA: Ga verder
+
+□ Zie je "Selecting skill"?
+  → NEE: Alle skills zijn null
+  → JA: Systeem werkt correct!
+
+STAP 4: TEST SKILL SWITCHING
+□ Klik op verschillende skill icons
+□ Zie je "Selecting skill" in console?
+□ Updates skill info panel?
+□ Updates upgrade panel?
+
+STAP 5: TEST MONSTER SWITCHING
+□ Selecteer ander monster in scrollview
+□ Klik Skills tab opnieuw
+□ Zie je "Updating skills" met nieuwe monster naam?
+□ Zien skill icons er anders uit?
+□ Updates skill info correct?
+
+COMMON FIXES
+------------
+
+FIX 1: REASSIGN REFERENCES
+- Selecteer SkillPanel
+- Find MonsterSkillUpgradePanel component
+- Drag skill icon GameObjects naar velden
+- Save scene
+
+FIX 2: ADD MISSING COMPONENTS
+- Selecteer elk skill icon GameObject
+- Add Component: SkillIconButton
+- Assign Image en Text references
+- Save scene
+
+FIX 3: VERIFY MONSTER HAS SKILLS
+- Open MonsterData asset
+- Assign skills to Passive/Basic/Normal/Special
+- Save asset
+
+FIX 4: CHECK SKILL ICONS
+- Open SkillData asset
+- Assign icon sprite
+- Save asset
+
+FIX 5: VERIFY PANEL ROUTING
+- Check MonsterRightPanelController
+- Verify Skill Panel field points to correct GameObject
+- Verify type is MonsterSkillUpgradePanel
+
+TESTING CHECKLIST
+-----------------
+
+□ Monster selecteren toont correcte skills
+□ Skills hebben juiste icons
+□ Level text toont correct level
+□ Klikken op skill toont skill info
+□ Info panel update bij skill selectie
+□ Upgrade panel update bij skill selectie
+□ Level buttons tonen correct
+□ Switching tussen monsters werkt
+□ Switching tussen skills werkt
+□ Console toont geen errors
+
+ALS ALLES NOG NIET WERKT
+-------------------------
+
+Stuur de Console output naar het team:
+1. Clear Console
+2. Selecteer monster
+3. Klik Skills tab
+4. Copy alle logs
+5. Paste in bug report
+
+Include screenshots van:
+- MonsterSkillUpgradePanel Inspector
+- SkillIconButton Inspector (van elk icon)
+- MonsterData Inspector
+- Console output
+
+===============================================================================

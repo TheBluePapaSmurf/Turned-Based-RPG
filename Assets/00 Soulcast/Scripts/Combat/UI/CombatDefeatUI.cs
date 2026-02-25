@@ -143,10 +143,47 @@ namespace Soulcast.Combat.UI
         
         private void OnRetryClicked()
         {
-            Debug.Log("[CombatDefeatUI] Retry button clicked - Reloading current scene");
+            Debug.Log("[CombatDefeatUI] Retry button clicked - Restarting combat with same teams");
             
-            string currentSceneName = SceneManager.GetActiveScene().name;
-            SceneManager.LoadScene(currentSceneName);
+            // Ensure CombatTransitionManager has the pending combat data
+            if (CombatTransitionManager.Instance != null && CombatTransitionManager.Instance.HasPendingCombat)
+            {
+                Debug.Log("[CombatDefeatUI] Pending combat found - Healing teams and reloading combat scene");
+                
+                // Heal both teams to full HP before retry
+                CombatTransitionManager.Instance.HealPendingTeams();
+                
+                // Simply reload the scene - CombatSceneController will use the pending teams
+                string currentSceneName = SceneManager.GetActiveScene().name;
+                SceneManager.LoadScene(currentSceneName);
+            }
+            else
+            {
+                Debug.LogWarning("[CombatDefeatUI] No pending combat data found - Cannot retry");
+                
+                // Fallback: if we don't have pending teams, try to reconstruct them
+                if (Soulcast.Combat.Managers.PlayerTeamManager.Instance != null)
+                {
+                    var playerTeam = Soulcast.Combat.Managers.PlayerTeamManager.Instance.GetActiveTeam();
+                    
+                    // Try to find an EnemyTeamManager in the scene
+                    var enemyTeamManager = FindFirstObjectByType<Soulcast.Enemy.EnemyTeamManager>();
+                    
+                    if (enemyTeamManager != null && playerTeam != null && playerTeam.Count > 0)
+                    {
+                        var enemyTeam = enemyTeamManager.GetTeam();
+                        
+                        Debug.Log($"[CombatDefeatUI] Reconstructing combat: {playerTeam.Count} vs {enemyTeam.Count}");
+                        
+                        // Reinitialize combat through CombatTransitionManager
+                        CombatTransitionManager.Instance.InitiateCombat(playerTeam, enemyTeam, enemyTeamManager.Rewards);
+                    }
+                    else
+                    {
+                        Debug.LogError("[CombatDefeatUI] Cannot retry - no valid teams found");
+                    }
+                }
+            }
         }
 
         private void OnContinueClicked()

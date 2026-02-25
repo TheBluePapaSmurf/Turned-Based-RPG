@@ -88,6 +88,7 @@ namespace Soulcast.Combat.Data
 
 #if UNITY_EDITOR
             UpdateBaseStats();
+            AssignOwnerToSkills();
 #endif
         }
 
@@ -96,6 +97,7 @@ namespace Soulcast.Combat.Data
             GenerateUniqueId();
 #if UNITY_EDITOR
             UpdateBaseStats();
+            AssignOwnerToSkills();
 #endif
         }
 
@@ -110,6 +112,55 @@ namespace Soulcast.Combat.Data
                 baseStats = MonsterStatGenerator.GenerateStatsForRole(role, baseStars);
                 previousBaseStars = baseStars;
                 previousRole = role;
+                UnityEditor.EditorUtility.SetDirty(this);
+            }
+        }
+
+        private void AssignOwnerToSkills()
+        {
+            if (string.IsNullOrEmpty(monsterId))
+                return;
+
+            bool needsSave = false;
+
+            if (passiveSkill != null && passiveSkill.OwnerMonsterId != monsterId)
+            {
+                UnityEditor.SerializedObject so = new UnityEditor.SerializedObject(passiveSkill);
+                UnityEditor.SerializedProperty prop = so.FindProperty("ownerMonsterId");
+                prop.stringValue = monsterId;
+                so.ApplyModifiedProperties();
+                needsSave = true;
+            }
+
+            if (basicSkill != null && basicSkill.OwnerMonsterId != monsterId)
+            {
+                UnityEditor.SerializedObject so = new UnityEditor.SerializedObject(basicSkill);
+                UnityEditor.SerializedProperty prop = so.FindProperty("ownerMonsterId");
+                prop.stringValue = monsterId;
+                so.ApplyModifiedProperties();
+                needsSave = true;
+            }
+
+            if (normalSkill != null && normalSkill.OwnerMonsterId != monsterId)
+            {
+                UnityEditor.SerializedObject so = new UnityEditor.SerializedObject(normalSkill);
+                UnityEditor.SerializedProperty prop = so.FindProperty("ownerMonsterId");
+                prop.stringValue = monsterId;
+                so.ApplyModifiedProperties();
+                needsSave = true;
+            }
+
+            if (specialSkill != null && specialSkill.OwnerMonsterId != monsterId)
+            {
+                UnityEditor.SerializedObject so = new UnityEditor.SerializedObject(specialSkill);
+                UnityEditor.SerializedProperty prop = so.FindProperty("ownerMonsterId");
+                prop.stringValue = monsterId;
+                so.ApplyModifiedProperties();
+                needsSave = true;
+            }
+
+            if (needsSave)
+            {
                 UnityEditor.EditorUtility.SetDirty(this);
             }
         }

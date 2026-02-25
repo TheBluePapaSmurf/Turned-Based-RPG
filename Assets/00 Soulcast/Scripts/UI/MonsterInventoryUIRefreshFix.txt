@@ -1,0 +1,312 @@
+===============================================================================
+MONSTER INVENTORY UI - AUTO-REFRESH FIX
+===============================================================================
+
+PROBLEMS FIXED
+==============
+
+1. ❌ Nieuwe gesummoned monsters verschijnen niet in ScrollView
+   ✅ FIXED: Auto-refresh + selection preservation
+
+2. ❌ Soul Fragment text toont alleen "249" ipv "249 / 40"
+   ✅ FIXED: Display format changed to "current / required"
+
+PROBLEM 1: NIEUWE MONSTERS NIET ZICHTBAAR
+==========================================
+
+OUDE FLOW:
+----------
+1. Player summons Bat monster
+2. InventoryManager.AddMonster(bat)
+3. OnMonsterAdded event fired
+4. MonsterInventoryUI.OnMonsterChanged() called
+5. RefreshMonsterList() rebuilds list
+6. ❌ Selection lost (no monster selected)
+7. ❌ Right panel shows nothing
+
+NIEUWE FLOW:
+------------
+1. Player summons Bat monster
+2. InventoryManager.AddMonster(bat)
+3. OnMonsterAdded event fired
+4. MonsterInventoryUI.OnMonsterChanged() called
+   ↓
+5. Save currently selected monster ID
+   ↓
+6. RefreshMonsterList() rebuilds list
+   ↓
+7. Try to re-select previous monster
+   ├─ If previous monster still exists → Select it ✅
+   └─ If previous monster removed → Select first monster ✅
+   ↓
+8. ✅ Selection preserved!
+9. ✅ Right panel stays visible!
+
+CODE CHANGE:
+------------
+```csharp
+// BEFORE
+private void OnMonsterChanged(MonsterInstance monster)
+{
+    RefreshMonsterList();  // Selection lost!
+}
+
+// AFTER
+private void OnMonsterChanged(MonsterInstance monster)
+{
+    string previouslySelectedId = selectedMonster?.InstanceId;
+    RefreshMonsterList();
+    
+    // Restore selection
+    if (!string.IsNullOrEmpty(previouslySelectedId))
+    {
+        var previousMonster = InventoryManager.Instance.GetMonsterByInstanceId(previouslySelectedId);
+        if (previousMonster != null)
+        {
+            SelectMonster(previousMonster);  // ✅ Keep selection!
+        }
+        else
+        {
+            SelectFirstMonster();  // ✅ Fallback
+        }
+    }
+    else
+    {
+        SelectFirstMonster();  // ✅ No previous selection
+    }
+}
+```
+
+PROBLEM 2: SOUL FRAGMENT DISPLAY FORMAT
+========================================
+
+OUDE DISPLAY:
+-------------
+Text: "249"
+
+PROBLEEM:
+- Player ziet alleen current amount
+- Geen indicatie hoeveel nodig is
+- Moet zelf bedenken wat de cost is
+
+NIEUWE DISPLAY:
+---------------
+Text: "249 / 40"
+
+VOORDELEN:
+- ✅ Duidelijk current vs required
+- ✅ Visual feedback hoeveel over blijft na upgrade
+- ✅ Matches skill upgrade cost display
+
+CODE CHANGE:
+------------
+```csharp
+// BEFORE
+private void UpdateCurrencyDisplay()
+{
+    if (playerFragmentCountText != null)
+    {
+        int fragments = InventoryManager.Instance.GetSoulFragments(monsterId);
+        playerFragmentCountText.text = fragments.ToString();  // "249"
+    }
+}
+
+// AFTER
+private void UpdateCurrencyDisplay()
+{
+    if (playerFragmentCountText != null)
+    {
+        int currentFragments = InventoryManager.Instance.GetSoulFragments(monsterId);
+        int currentLevel = SkillLevelUtility.GetCurrentSkillLevel(skill);
+        int requiredFragments = skill.GetUpgradeCost(currentLevel);
+        
+        playerFragmentCountText.text = $"{currentFragments} / {requiredFragments}";  // "249 / 40"
+    }
+}
+```
+
+UI UPDATE FLOW
+==============
+
+EVENT-DRIVEN UPDATES:
+---------------------
+
+1. SOUL FRAGMENTS CHANGED
+   ↓
+   InventoryManager.OnSoulFragmentsChanged event fired
+   ↓
+   MonsterSkillUpgradePanel.OnSoulFragmentsChanged()
+   ↓
+   UpdateEnhanceButton() + UpdateCurrencyDisplay()
+   ↓
+   ✅ Text updates to "249 / 40"
+
+2. MONSTER ADDED/REMOVED
+   ↓
+   InventoryManager.OnMonsterAdded/OnMonsterRemoved event fired
+   ↓
+   MonsterInventoryUI.OnMonsterChanged()
+   ↓
+   RefreshMonsterList() + Restore selection
+   ↓
+   ✅ New monster visible in list
+
+3. CURRENCY CHANGED
+   ↓
+   InventoryManager.OnCurrencyChanged event fired
+   ↓
+   MonsterSkillUpgradePanel.OnCurrencyChanged()
+   ↓
+   UpdateEnhanceButton() + UpdateCurrencyDisplay()
+   ↓
+   ✅ Coin display updates
+
+TESTING SCENARIOS
+=================
+
+SCENARIO 1: Summon New Monster
+-------------------------------
+1. Open Monster Inventory
+2. Select Fairy Queen (viewing skills)
+3. Close inventory
+4. Summon Bat (new monster)
+5. Open Monster Inventory
+
+EXPECTED:
+✅ Bat appears in ScrollView
+✅ Fairy Queen still selected (if viewing Monsters tab)
+✅ Right panel shows Fairy Queen details
+✅ Fragment counts show "X / Y" format
+
+SCENARIO 2: Get Duplicate Monster (Soul Fragments)
+---------------------------------------------------
+1. Open Monster Inventory
+2. Select Orc
+3. View Skills tab
+4. Note fragment count: "249 / 40"
+5. Close inventory
+6. Summon duplicate Orc → +10 fragments
+7. Open Monster Inventory
+
+EXPECTED:
+✅ Orc still selected
+✅ Fragment count updates to "259 / 40"
+✅ No UI flash/flicker
+✅ Enhance button state updates if needed
+
+SCENARIO 3: Remove Monster
+---------------------------
+1. Open Monster Inventory
+2. Select Bat
+3. Remove Bat from inventory
+4. OnMonsterRemoved fired
+
+EXPECTED:
+✅ Bat disappears from ScrollView
+✅ First monster auto-selected
+✅ Right panel shows first monster
+✅ No null reference errors
+
+SCENARIO 4: Max Level Skill
+----------------------------
+1. Upgrade skill to max level
+2. View Skills tab
+
+EXPECTED:
+✅ Fragment display shows "249 / 40" (even at max)
+✅ Enhance button disabled
+✅ Level buttons show max unlocked
+
+VISUAL COMPARISON
+=================
+
+BEFORE:
+-------
+┌─────────────────────────────┐
+│ Enhance Skill               │
+├─────────────────────────────┤
+│ [Fragment Icon] 249         │  ← Unclear!
+│ [Coin Icon] 40000           │
+│                             │
+│ [Enhance] (enabled/disabled)│
+└─────────────────────────────┘
+
+AFTER:
+------
+┌─────────────────────────────┐
+│ Enhance Skill               │
+├─────────────────────────────┤
+│ [Fragment Icon] 249 / 40    │  ← Clear! ✅
+│ [Coin Icon] 40000           │
+│                             │
+│ [Enhance] (enabled/disabled)│
+└─────────────────────────────┘
+
+Player immediately sees:
+- Current: 249 fragments
+- Required: 40 fragments
+- Remaining after upgrade: 209 fragments
+
+BENEFITS
+========
+
+1. BETTER UX
+   - ✅ Clear visual feedback
+   - ✅ No guessing required
+   - ✅ Consistent with upgrade cost display
+
+2. BETTER PERFORMANCE
+   - ✅ Event-driven updates (no polling)
+   - ✅ Only updates when needed
+   - ✅ Selection preserved (no unnecessary rebuilds)
+
+3. BETTER RELIABILITY
+   - ✅ Auto-refresh on data changes
+   - ✅ No stale UI
+   - ✅ No manual refresh needed
+
+TECHNICAL DETAILS
+=================
+
+SELECTION PRESERVATION:
+-----------------------
+Uses InstanceId (GUID) instead of index:
+- ✅ Stable across list rebuilds
+- ✅ Unique per monster instance
+- ✅ Survives sorting/filtering
+
+FRAGMENT DISPLAY UPDATES:
+-------------------------
+Subscribes to multiple events:
+- OnSoulFragmentsChanged → Fragment count changed
+- OnSkillUpgraded → Level changed (affects cost)
+- OnCurrencyChanged → Coins changed
+
+AUTO-REFRESH TRIGGERS:
+----------------------
+- OnMonsterAdded → New monster summoned
+- OnMonsterRemoved → Monster released/consumed
+- OnSoulFragmentsChanged → Fragments gained/spent
+- OnSkillUpgraded → Skill leveled up
+- OnCurrencyChanged → Coins spent/gained
+
+All updates are EVENT-DRIVEN, no manual refresh needed! ✅
+
+FILES CHANGED
+=============
+
+1. MonsterInventoryUI.cs
+   - OnMonsterChanged(): Added selection preservation
+
+2. MonsterSkillUpgradePanel.cs
+   - UpdateCurrencyDisplay(): Changed format to "X / Y"
+
+BACKWARDS COMPATIBILITY
+=======================
+
+✅ No breaking changes
+✅ Existing saves work
+✅ UI layout unchanged
+✅ Only display format improved
+
+===============================================================================

@@ -1,5 +1,6 @@
 using UnityEngine;
 using Soulcast.Combat.Monsters;
+using Soulcast.UI;
 
 namespace Soulcast.Inventory.UI
 {
@@ -10,7 +11,7 @@ namespace Soulcast.Inventory.UI
 
         [Header("Panel Components")]
         [SerializeField] private MonsterInfoPanel infoPanel;
-        [SerializeField] private MonsterSkillPanel skillPanel;
+        [SerializeField] private MonsterSkillUpgradePanel skillPanel;
         [SerializeField] private MonsterRunePanel runePanel;
         [SerializeField] private RunePanelMonsterSelector runePanelMonsterSelector;
 
@@ -65,7 +66,7 @@ namespace Soulcast.Inventory.UI
 
                 case MonsterDetailsTabs.TabType.Skill:
                     if (skillPanel != null)
-                        skillPanel.UpdateSkills(currentMonster);
+                        skillPanel.SetMonster(currentMonster);
                     break;
 
                 case MonsterDetailsTabs.TabType.Awaken:
@@ -94,7 +95,7 @@ namespace Soulcast.Inventory.UI
                 infoPanel.UpdateMonsterInfo(null);
             
             if (skillPanel != null)
-                skillPanel.UpdateSkills(null);
+                skillPanel.SetMonster(null);
             
             if (runePanel != null)
                 runePanel.UpdateRunes(null);

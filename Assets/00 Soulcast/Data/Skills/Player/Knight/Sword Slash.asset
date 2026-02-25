@@ -17,6 +17,18 @@ MonoBehaviour:
   skillType: 1
   description: Slash an enemy with an sword, with an 30% chance to provoke the enemy
     for 2 turns.
+  ownerMonsterId: PLAYER_0CB15E4272AF48F8903712119D51BEB0
+  upgradeRequirement:
+    baseSoulFragmentCost: 40
+    baseSoulCoinCost: 40000
+    costScaling: 1.5
+    maxLevel: 5
+  levelBonus:
+    scalingMultiplierIncrease: 0.1
+    energyCostReduction: 0
+    turnDurationIncrease: 0
+    effectChanceIncrease: 0
+  elementalVariants: {fileID: 0}
   allowedCombatStyles: 1
   targetType: 0
   numberOfTargets: 1

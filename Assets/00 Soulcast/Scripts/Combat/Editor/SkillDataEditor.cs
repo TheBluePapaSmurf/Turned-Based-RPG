@@ -37,12 +37,16 @@ namespace Soulcast.Combat.Editor
         private SerializedProperty customBlendDurationProp;
         private SerializedProperty useCameraShakeProp;
         private SerializedProperty shakeAmplitudeProp;
+        private SerializedProperty ownerMonsterIdProp;
+        private SerializedProperty upgradeRequirementProp;
+        private SerializedProperty levelBonusProp;
 
         private bool showQTESettings = true;
         private bool showCinematicSettings = true;
         private bool showVisualsAudio = true;
         private bool showPassiveSettings = true;
         private bool showElementalVariants = true;
+        private bool showSkillLeveling = true;
 
         private void OnEnable()
         {
@@ -75,6 +79,9 @@ namespace Soulcast.Combat.Editor
             customBlendDurationProp = serializedObject.FindProperty("customBlendDuration");
             useCameraShakeProp = serializedObject.FindProperty("useCameraShake");
             shakeAmplitudeProp = serializedObject.FindProperty("shakeAmplitude");
+            ownerMonsterIdProp = serializedObject.FindProperty("ownerMonsterId");
+            upgradeRequirementProp = serializedObject.FindProperty("upgradeRequirement");
+            levelBonusProp = serializedObject.FindProperty("levelBonus");
         }
 
         public override void OnInspectorGUI()
@@ -375,6 +382,137 @@ namespace Soulcast.Combat.Editor
                     EditorGUILayout.HelpBox(
                         "✓ VFX systeem actief - Alle visual effects en audio worden via deze VFX Configuration afgehandeld.",
                         MessageType.None);
+                }
+                
+                EditorGUI.indentLevel--;
+            }
+            
+            EditorGUILayout.EndFoldoutHeaderGroup();
+
+            EditorGUILayout.Space(10);
+            showSkillLeveling = EditorGUILayout.BeginFoldoutHeaderGroup(showSkillLeveling, "🔼 Skill Leveling Systeem");
+            
+            if (showSkillLeveling)
+            {
+                EditorGUI.indentLevel++;
+                
+                EditorGUILayout.HelpBox(
+                    "⭐ SKILL UPGRADE SYSTEEM\n\n" +
+                    "Skills kunnen geüpgraded worden met soul fragments van het owner monster.\n" +
+                    "Monster Owner ID wordt AUTOMATISCH ingesteld door MonsterData!\n\n" +
+                    "Configureer hier:\n" +
+                    "• Upgrade kosten (soul fragments)\n" +
+                    "• Maximum level\n" +
+                    "• Level bonussen (damage, energy, duur, chance)",
+                    MessageType.Info);
+                
+                EditorGUILayout.Space(5);
+                
+                GUI.enabled = false;
+                EditorGUILayout.PropertyField(ownerMonsterIdProp, new GUIContent("Owner Monster ID", "Wordt automatisch ingesteld door MonsterData"));
+                GUI.enabled = true;
+                
+                if (string.IsNullOrEmpty(ownerMonsterIdProp.stringValue))
+                {
+                    EditorGUILayout.HelpBox(
+                        "⚠️ Geen owner monster ingesteld!\n\n" +
+                        "Voeg deze skill toe aan een MonsterData asset (Passive/Basic/Normal/Special slot).\n" +
+                        "Unity zal de owner automatisch instellen.",
+                        MessageType.Warning);
+                }
+                else
+                {
+                    EditorGUILayout.HelpBox(
+                        "✓ Owner monster is ingesteld - Skill kan worden geüpgraded met soul fragments!",
+                        MessageType.None);
+                }
+                
+                EditorGUILayout.Space(10);
+                EditorGUILayout.LabelField("Upgrade Requirement", EditorStyles.boldLabel);
+                
+                SerializedProperty baseCostProp = upgradeRequirementProp.FindPropertyRelative("baseSoulFragmentCost");
+                SerializedProperty baseCoinCostProp = upgradeRequirementProp.FindPropertyRelative("baseSoulCoinCost");
+                SerializedProperty costScalingProp = upgradeRequirementProp.FindPropertyRelative("costScaling");
+                SerializedProperty maxLevelProp = upgradeRequirementProp.FindPropertyRelative("maxLevel");
+                
+                EditorGUILayout.PropertyField(baseCostProp, new GUIContent("Base Fragment Cost", "Aantal soul fragments voor level 1 → 2"));
+                EditorGUILayout.PropertyField(baseCoinCostProp, new GUIContent("Base Coin Cost", "Aantal soul coins voor level 1 → 2"));
+                EditorGUILayout.PropertyField(costScalingProp, new GUIContent("Cost Scaling", "Multiplier per level (bijv. 1.5 = +50% per level)"));
+                EditorGUILayout.PropertyField(maxLevelProp, new GUIContent("Max Level", "Maximum skill level"));
+                
+                EditorGUILayout.Space(5);
+                if (baseCostProp.intValue > 0 && maxLevelProp.intValue > 1)
+                {
+                    EditorGUILayout.LabelField("Upgrade Cost Preview:", EditorStyles.miniBoldLabel);
+                    int totalFragmentCost = 0;
+                    int totalCoinCost = 0;
+                    
+                    for (int level = 1; level < maxLevelProp.intValue; level++)
+                    {
+                        int fragmentCost = Mathf.RoundToInt(baseCostProp.intValue * Mathf.Pow(costScalingProp.floatValue, level - 1));
+                        int coinCost = Mathf.RoundToInt(baseCoinCostProp.intValue * Mathf.Pow(costScalingProp.floatValue, level - 1));
+                        totalFragmentCost += fragmentCost;
+                        totalCoinCost += coinCost;
+                        EditorGUILayout.LabelField($"  Level {level} → {level + 1}: {fragmentCost} fragments + {coinCost:N0} coins", EditorStyles.miniLabel);
+                    }
+                    
+                    EditorGUILayout.Space(3);
+                    EditorGUILayout.LabelField($"Total voor max level: {totalFragmentCost} fragments + {totalCoinCost:N0} coins", EditorStyles.boldLabel);
+                }
+                
+                EditorGUILayout.Space(10);
+                EditorGUILayout.LabelField("Level Bonussen", EditorStyles.boldLabel);
+                
+                SerializedProperty scalingIncreaseProp = levelBonusProp.FindPropertyRelative("scalingMultiplierIncrease");
+                SerializedProperty energyReductionProp = levelBonusProp.FindPropertyRelative("energyCostReduction");
+                SerializedProperty durationIncreaseProp = levelBonusProp.FindPropertyRelative("turnDurationIncrease");
+                SerializedProperty chanceIncreaseProp = levelBonusProp.FindPropertyRelative("effectChanceIncrease");
+                
+                EditorGUILayout.PropertyField(scalingIncreaseProp, new GUIContent("Scaling Multiplier Increase", "Per level damage/healing boost (0.15 = +15% per level)"));
+                
+                if (scalingIncreaseProp.floatValue > 0 && maxLevelProp.intValue > 1)
+                {
+                    float maxBonus = scalingIncreaseProp.floatValue * (maxLevelProp.intValue - 1) * 100f;
+                    EditorGUILayout.LabelField($"  → Max bonus op level {maxLevelProp.intValue}: +{maxBonus:F0}%", EditorStyles.miniLabel);
+                }
+                
+                EditorGUILayout.PropertyField(energyReductionProp, new GUIContent("Energy Cost Reduction", "Per level energy cost reductie"));
+                
+                if (energyReductionProp.intValue > 0 && maxLevelProp.intValue > 1)
+                {
+                    int maxReduction = energyReductionProp.intValue * (maxLevelProp.intValue - 1);
+                    int finalCost = Mathf.Max(0, energyCostProp.intValue - maxReduction);
+                    EditorGUILayout.LabelField($"  → Energy cost op level {maxLevelProp.intValue}: {finalCost} (van {energyCostProp.intValue})", EditorStyles.miniLabel);
+                }
+                
+                EditorGUILayout.PropertyField(durationIncreaseProp, new GUIContent("Turn Duration Increase", "Per level extra turns voor effects"));
+                
+                if (durationIncreaseProp.intValue > 0 && maxLevelProp.intValue > 1)
+                {
+                    int maxBonus = durationIncreaseProp.intValue * (maxLevelProp.intValue - 1);
+                    EditorGUILayout.LabelField($"  → Max bonus op level {maxLevelProp.intValue}: +{maxBonus} turn(s)", EditorStyles.miniLabel);
+                }
+                
+                EditorGUILayout.PropertyField(chanceIncreaseProp, new GUIContent("Effect Chance Increase", "Per level extra application chance (%)"));
+                
+                if (chanceIncreaseProp.intValue > 0 && maxLevelProp.intValue > 1)
+                {
+                    int maxBonus = chanceIncreaseProp.intValue * (maxLevelProp.intValue - 1);
+                    EditorGUILayout.LabelField($"  → Max bonus op level {maxLevelProp.intValue}: +{maxBonus}%", EditorStyles.miniLabel);
+                }
+                
+                EditorGUILayout.Space(5);
+                bool hasAnyBonus = scalingIncreaseProp.floatValue > 0 || 
+                                   energyReductionProp.intValue > 0 || 
+                                   durationIncreaseProp.intValue > 0 || 
+                                   chanceIncreaseProp.intValue > 0;
+                                   
+                if (!hasAnyBonus)
+                {
+                    EditorGUILayout.HelpBox(
+                        "⚠️ Geen level bonussen geconfigureerd!\n\n" +
+                        "Stel ten minste één bonus in om skills upgradeable te maken.",
+                        MessageType.Warning);
                 }
                 
                 EditorGUI.indentLevel--;

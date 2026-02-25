@@ -84,6 +84,65 @@ namespace Soulcast.Combat.Data
     }
 
     [Serializable]
+    public class SkillLevelBonus
+    {
+        [Header("Damage & Healing Boost")]
+        [Tooltip("Percentage increase in scaling multiplier per level (e.g., 0.1 = +10% per level)")]
+        [Range(0f, 1f)]
+        public float scalingMultiplierIncrease = 0.1f;
+
+        [Header("Energy Cost Reduction")]
+        [Tooltip("Energy cost reduction per level")]
+        [Range(0, 5)]
+        public int energyCostReduction = 0;
+
+        [Header("Duration Increase")]
+        [Tooltip("Additional turn duration per level")]
+        [Range(0, 3)]
+        public int turnDurationIncrease = 0;
+
+        [Header("Effect Chance Increase")]
+        [Tooltip("Percentage increase in effect application chance per level (e.g., 5 = +5% per level)")]
+        [Range(0, 20)]
+        public int effectChanceIncrease = 0;
+    }
+
+    [Serializable]
+    public class SkillUpgradeRequirement
+    {
+        [Header("Upgrade Cost")]
+        [Tooltip("Base aantal soul fragments nodig voor eerste upgrade (van level 1 naar 2)")]
+        public int baseSoulFragmentCost = 40;
+
+        [Tooltip("Base aantal soul coins nodig voor eerste upgrade (van level 1 naar 2)")]
+        public int baseSoulCoinCost = 50000;
+
+        [Tooltip("Cost multiplier per level (bijv. 1.5 = +50% per level)")]
+        [Range(1f, 3f)]
+        public float costScaling = 1.5f;
+
+        [Tooltip("Maximum skill level")]
+        [Range(1, 10)]
+        public int maxLevel = 5;
+
+        public int GetCostForLevel(int currentLevel)
+        {
+            if (currentLevel >= maxLevel)
+                return 0;
+            
+            return Mathf.RoundToInt(baseSoulFragmentCost * Mathf.Pow(costScaling, currentLevel - 1));
+        }
+
+        public int GetCoinCostForLevel(int currentLevel)
+        {
+            if (currentLevel >= maxLevel)
+                return 0;
+            
+            return Mathf.RoundToInt(baseSoulCoinCost * Mathf.Pow(costScaling, currentLevel - 1));
+        }
+    }
+
+    [Serializable]
     public class SkillEffect
     {
         [Header("Effect Type")]
@@ -136,6 +195,12 @@ namespace Soulcast.Combat.Data
         [SerializeField] private SkillType skillType;
         [Tooltip("Basis beschrijving (wordt overschreven door elemental variants indien aanwezig)")]
         [SerializeField] [TextArea(3, 5)] private string description;
+
+        [Header("Skill Leveling")]
+        [Tooltip("Monster ID van het monster dat deze skill bezit (nodig voor soul fragment cost)")]
+        [SerializeField] private string ownerMonsterId;
+        [SerializeField] private SkillUpgradeRequirement upgradeRequirement = new SkillUpgradeRequirement();
+        [SerializeField] private SkillLevelBonus levelBonus = new SkillLevelBonus();
 
         [Header("Elemental Variants (Optioneel)")]
         [Tooltip("Elemental skill variants - past naam, beschrijving, icon, VFX en effects aan per element")]
@@ -202,6 +267,9 @@ namespace Soulcast.Combat.Data
         public string SkillName => skillName;
         public SkillType SkillType => skillType;
         public string Description => description;
+        public string OwnerMonsterId => ownerMonsterId;
+        public SkillUpgradeRequirement UpgradeRequirement => upgradeRequirement;
+        public SkillLevelBonus LevelBonus => levelBonus;
         public CombatStyleFilter AllowedCombatStyles => allowedCombatStyles;
         public TargetType TargetType => targetType;
         public int NumberOfTargets => numberOfTargets;
@@ -273,6 +341,64 @@ namespace Soulcast.Combat.Data
                 return elementalVariants.GetEffects(elementType, effects);
             }
             return effects;
+        }
+
+        public float GetScalingMultiplierAtLevel(float baseScaling, int skillLevel)
+        {
+            if (skillLevel <= 1)
+                return baseScaling;
+
+            int levelsGained = skillLevel - 1;
+            return baseScaling * (1f + (levelBonus.scalingMultiplierIncrease * levelsGained));
+        }
+
+        public int GetEnergyCostAtLevel(int skillLevel)
+        {
+            if (skillLevel <= 1)
+                return energyCost;
+
+            int levelsGained = skillLevel - 1;
+            int reducedCost = energyCost - (levelBonus.energyCostReduction * levelsGained);
+            return Mathf.Max(0, reducedCost);
+        }
+
+        public int GetTurnDurationAtLevel(int baseTurnDuration, int skillLevel)
+        {
+            if (skillLevel <= 1)
+                return baseTurnDuration;
+
+            int levelsGained = skillLevel - 1;
+            return baseTurnDuration + (levelBonus.turnDurationIncrease * levelsGained);
+        }
+
+        public int GetEffectChanceAtLevel(int baseChance, int skillLevel)
+        {
+            if (skillLevel <= 1)
+                return baseChance;
+
+            int levelsGained = skillLevel - 1;
+            int increasedChance = baseChance + (levelBonus.effectChanceIncrease * levelsGained);
+            return Mathf.Min(100, increasedChance);
+        }
+
+        public int GetUpgradeCost(int currentLevel)
+        {
+            return upgradeRequirement.GetCostForLevel(currentLevel);
+        }
+
+        public int GetUpgradeCoinCost(int currentLevel)
+        {
+            return upgradeRequirement.GetCoinCostForLevel(currentLevel);
+        }
+
+        public bool CanUpgrade(int currentLevel)
+        {
+            return currentLevel < upgradeRequirement.maxLevel;
+        }
+
+        public int GetMaxLevel()
+        {
+            return upgradeRequirement.maxLevel;
         }
 
         public string TriggerCondition

@@ -2,6 +2,8 @@ using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.EventSystems;
 using Soulcast.Combat.Monsters;
+using Soulcast.CharacterCustomization;
+using Soulcast.SaveSystem;
 
 namespace Soulcast.Inventory.UI
 {
@@ -127,6 +129,11 @@ namespace Soulcast.Inventory.UI
                 SetLayerRecursively(currentModelInstance, LayerMaskToLayer(previewLayer));
             }
 
+            if (monster.IsPlayerCharacter)
+            {
+                ApplyPlayerCustomization(currentModelInstance);
+            }
+
             Animator animator = currentModelInstance.GetComponent<Animator>();
             if (animator != null)
             {
@@ -135,6 +142,34 @@ namespace Soulcast.Inventory.UI
             }
 
             Debug.Log($"[Monster3DPreview] Showing 3D model for {monster.MonsterName}");
+        }
+
+        private void ApplyPlayerCustomization(GameObject playerModel)
+        {
+            if (SaveManager.Instance == null)
+            {
+                Debug.LogWarning("[Monster3DPreview] SaveManager not found, cannot apply player customization");
+                return;
+            }
+
+            SaveData saveData = SaveManager.Instance.GetCurrentSaveData();
+            if (saveData == null || saveData.playerCharacter == null)
+            {
+                Debug.LogWarning("[Monster3DPreview] No player character data found");
+                return;
+            }
+
+            CharacterCustomizer customizer = playerModel.GetComponent<CharacterCustomizer>();
+            if (customizer != null)
+            {
+                CharacterAppearanceData appearance = saveData.playerCharacter.ToCharacterAppearanceData();
+                customizer.ApplyAppearance(appearance);
+                Debug.Log("[Monster3DPreview] Applied player customization to preview model");
+            }
+            else
+            {
+                Debug.LogWarning("[Monster3DPreview] CharacterCustomizer component not found on player model");
+            }
         }
 
         public void ClearPreview()

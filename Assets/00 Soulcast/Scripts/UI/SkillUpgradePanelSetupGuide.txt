@@ -1,0 +1,256 @@
+===============================================================================
+MONSTER SKILL UPGRADE PANEL - SETUP GUIDE
+===============================================================================
+
+OVERVIEW
+--------
+Dit systeem bevat alles voor skill upgrades:
+- Skill icons met levels
+- Skill info display
+- Skill upgrade preview
+- Level buttons (unlocked = geel)
+- Enhance button met kosten check
+
+NIEUWE COMPONENTS
+-----------------
+1. MonsterSkillUpgradePanel.cs - Hoofdcomponent
+2. SkillIconButton.cs - Voor skill icons met level display
+3. SkillLevelButton.cs - Voor level knoppen (1-5)
+
+SETUP STAPPEN
+-------------
+
+STEP 1: SKILLPANEL HOOFDOBJECT
+-------------------------------
+1. Selecteer jouw SkillPanel GameObject
+2. Verwijder de oude components:
+   - Remove: MonsterSkillPanel
+   - Remove: SkillUpgradeUI
+3. Add Component: MonsterSkillUpgradePanel
+
+STEP 2: SKILL ICONS SETUP
+--------------------------
+Voor elke skill icon (Passive, Basic, Normal, Special):
+
+1. Selecteer de skill icon GameObject
+2. Add Component: SkillIconButton
+3. Wijs toe in Inspector:
+   - Skill Icon Image: De Image component voor het icon
+   - Skill Level Text: Het child TextMeshProUGUI object (Lvl.1/3 etc)
+   - Empty Slot Indicator: (optioneel) GameObject dat toont als slot leeg is
+
+4. In MonsterSkillUpgradePanel (op SkillPanel):
+   - Passive Skill Icon: Sleep het Passive icon GameObject
+   - Basic Skill Icon: Sleep het Basic icon GameObject
+   - Normal Skill Icon: Sleep het Normal icon GameObject
+   - Special Skill Icon: Sleep het Special icon GameObject
+
+STEP 3: SKILL INFO PANEL
+-------------------------
+Dit is je linker scroll view met skill beschrijving:
+
+In MonsterSkillUpgradePanel wijs toe:
+- Skill Info Name Text: De TextMeshProUGUI voor skill naam
+- Skill Info Description Text: De TextMeshProUGUI voor beschrijving
+- Skill Info Effects Text: De TextMeshProUGUI voor "Lvl 2. +15%, Lvl 3. +10%" etc
+
+STEP 4: SKILL UPGRADE PANEL
+----------------------------
+Dit is je rechter panel met upgrade preview:
+
+In MonsterSkillUpgradePanel wijs toe:
+- Upgrade Skill Name Text: "Skill Name (Lvl.1)" of "Skill Name (Lvl.1 → Lvl.2)"
+- Upgrade Energy Cost Text: "6 Energy" of "Passive"
+- Upgrade Effects Text: Gedetailleerde breakdown van effects
+
+STEP 5: SKILL LEVEL BUTTONS
+----------------------------
+Voor elke level button (1, 2, 3, 4, 5):
+
+1. Selecteer de button GameObject
+2. Add Component: SkillLevelButton
+3. Wijs toe:
+   - Level Text: TextMeshProUGUI met level nummer
+   - Background Image: Image component voor kleur
+
+4. In MonsterSkillUpgradePanel:
+   - Skill Level Buttons: Array van 5 buttons (in volgorde!)
+   - Unlocked Level Color: Geel (voor unlocked levels)
+   - Locked Level Color: Grijs (voor locked levels)
+   - Preview Level Color: Blauw (voor preview level)
+
+STEP 6: ENHANCE BUTTON
+-----------------------
+In MonsterSkillUpgradePanel wijs toe:
+- Enhance Skill Button: De Button component
+- Fragment Cost Text: "0/40" display
+- Coin Cost Text: "50,000" display
+- Fragment Icon: Icon image (optioneel)
+
+STEP 7: CURRENCY DISPLAY
+-------------------------
+Top-right display van totale resources:
+
+In MonsterSkillUpgradePanel wijs toe:
+- Player Fragment Count Text: Totaal aantal fragments
+- Player Coin Count Text: Totaal aantal soul coins
+
+HIERARCHIE VOORBEELD
+--------------------
+
+SkillPanel (MonsterSkillUpgradePanel)
+├── SkillIcons
+│   ├── PassiveIcon (SkillIconButton)
+│   │   ├── Icon (Image)
+│   │   └── LevelText (TextMeshProUGUI) "Lvl. 1/3"
+│   ├── BasicIcon (SkillIconButton)
+│   ├── NormalIcon (SkillIconButton)
+│   └── SpecialIcon (SkillIconButton)
+│
+├── SkillInfoScrollView
+│   └── Content
+│       ├── SkillNameText (TextMeshProUGUI)
+│       ├── SkillDescriptionText (TextMeshProUGUI)
+│       └── SkillEffectsText (TextMeshProUGUI)
+│
+├── SkillUpgradePanel
+│   ├── TitleText (TextMeshProUGUI) "Skill Name (Lvl.1)"
+│   ├── EnergyCostText (TextMeshProUGUI) "6 Energy"
+│   ├── EffectsText (TextMeshProUGUI)
+│   │
+│   ├── LevelButtons
+│   │   ├── SkillLevelButton (1) (SkillLevelButton)
+│   │   ├── SkillLevelButton (2) (SkillLevelButton)
+│   │   ├── SkillLevelButton (3) (SkillLevelButton)
+│   │   ├── SkillLevelButton (4) (SkillLevelButton)
+│   │   └── SkillLevelButton (5) (SkillLevelButton)
+│   │
+│   └── EnhanceButton
+│       ├── FragmentIcon (Image)
+│       ├── FragmentCostText (TextMeshProUGUI) "0/40"
+│       ├── CoinIcon (Image)
+│       └── CoinCostText (TextMeshProUGUI) "50,000"
+│
+└── CurrencyDisplay
+    ├── FragmentCount (TextMeshProUGUI)
+    └── CoinCount (TextMeshProUGUI)
+
+HOE HET WERKT
+-------------
+
+1. SKILL SELECTEREN
+   - Klik op een skill icon
+   - Skill info panel toont skill details
+   - Upgrade panel toont current level stats
+   - Level buttons worden gekleurd (geel = unlocked)
+
+2. LEVEL PREVIEW
+   - Klik op een level button
+   - Upgrade panel toont "Skill Name (Lvl.1 → Lvl.2)"
+   - Effects tonen breakdown: "BaseAttack (100%) + increase (15%) = 115%"
+   - Enhance button toont upgrade kosten
+
+3. SKILL UPGRADEN
+   - Ensure je op next level (+1) staat
+   - Check dat je genoeg fragments EN coins hebt
+   - Klik Enhance Skill
+   - Systeem checkt beide resources
+   - Bij success: Spend coins → Spend fragments → Upgrade skill
+   - Bij fail: Refund coins (fragments niet gespendeerd)
+
+4. AUTO-UPDATES
+   - Na upgrade: Icons tonen nieuwe level
+   - Level buttons: Nieuwe level wordt geel
+   - Preview springt naar nieuwe current level
+   - Costs updaten voor volgende level
+
+FORMULES
+--------
+
+Fragment Cost:
+  Level 1 → 2: baseCost = 40 fragments
+  Level 2 → 3: baseCost * (1.5^1) = 60 fragments
+  Level 3 → 4: baseCost * (1.5^2) = 90 fragments
+  Level 4 → 5: baseCost * (1.5^3) = 135 fragments
+
+Soul Coin Cost:
+  Coins = Fragment Cost * 1000
+  Bijv: 40 fragments = 40,000 coins
+
+Effect Breakdown (level 2, +15% per level):
+  "BaseAttack damage (100%) + skill damage increase (15%) = 115% of ATK as damage"
+
+VOORBEELD TEKSTEN
+-----------------
+
+SKILL INFO EFFECTS:
+  "Lvl 1. 100% of ATK as damage
+   Lvl 2. Damage +15%
+   Lvl 3. Damage +10%
+   Lvl 4. Damage +5%
+   Lvl 5. Energy cost -1"
+
+UPGRADE EFFECTS (Level 1):
+  "100% of ATK as damage"
+
+UPGRADE EFFECTS (Level 2, detailed):
+  "BaseAttack damage (100%) + skill damage increase (15%) = 115% of ATK as damage"
+
+UPGRADE EFFECTS (Buff skill):
+  "Applies SpeedBuff for 3 turn(s) (90% chance)"
+
+KLEUREN
+-------
+Unlocked Level: Color.yellow (RGB: 255, 255, 0)
+Locked Level: Color.gray (RGB: 128, 128, 128)
+Preview Level: Light blue (RGB: 128, 128, 255)
+
+TROUBLESHOOTING
+---------------
+
+Q: Skill icons tonen geen level?
+A: Check dat SkillIconButton component aanwezig is en Skill Level Text is assigned.
+
+Q: Enhance button is altijd disabled?
+A: Check dat:
+   - Je op next level staat (current + 1)
+   - Skill heeft een ownerMonsterId
+   - Je genoeg fragments EN coins hebt
+
+Q: Level buttons reageren niet?
+A: Check dat SkillLevelButton component er op zit en OnLevelButtonClicked event bindt.
+
+Q: Effects tekst klopt niet?
+A: Check dat SkillData correct geconfigureerd is met levelBonus settings.
+
+Q: Kleuren werken niet?
+A: Wijs Background Image toe in SkillLevelButton en stel kleuren in op MonsterSkillUpgradePanel.
+
+INTEGRATION MET BESTAANDE CODE
+-------------------------------
+
+Dit systeem integreert met:
+- InventoryManager: Voor fragments, coins, skill levels
+- SkillUpgradeManager: Voor upgrade logic
+- SkillLevelUtility: Voor level calculations
+- MonsterInstance: Voor current monster data
+
+Roep aan vanuit MonsterInventoryUI of MonsterDetailsPanel:
+  monsterSkillUpgradePanel.SetMonster(selectedMonster);
+
+===============================================================================
+KLAAR VOOR GEBRUIK!
+===============================================================================
+
+Volg de setup stappen, wijs alle references toe, en je skill upgrade UI is klaar!
+
+Het systeem handelt automatisch:
+✓ Skill level display op icons
+✓ Info panel updates bij selectie
+✓ Upgrade preview met gedetailleerde breakdown
+✓ Level button kleuren (geel = unlocked)
+✓ Cost display en validation
+✓ Currency checks (fragments + coins)
+✓ Auto-refresh na upgrades
+
+===============================================================================

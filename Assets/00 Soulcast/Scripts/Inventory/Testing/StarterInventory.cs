@@ -56,37 +56,37 @@ namespace Soulcast.Inventory.Testing
                 return;
             }
 
+            SaveSystem.SaveManager.OnNewGameStarted += OnNewGameStarted;
+
             bool shouldGiveStarterInventory = false;
 
-            if (SaveSystem.SaveManager.Instance.IsNewGame)
+            if (onlyGiveIfNoSaveExists && !SaveSystem.SaveManager.Instance.SaveExists())
             {
-                Debug.Log("[StarterInventory] New game detected, giving starter inventory.");
-                shouldGiveStarterInventory = true;
-            }
-            else if (onlyGiveIfNoSaveExists && !SaveSystem.SaveManager.Instance.SaveExists())
-            {
-                Debug.Log("[StarterInventory] No save file exists, giving starter inventory.");
                 shouldGiveStarterInventory = true;
             }
             else if (!onlyGiveIfNoSaveExists)
             {
-                Debug.Log("[StarterInventory] Force giving starter inventory (onlyGiveIfNoSaveExists is disabled).");
                 shouldGiveStarterInventory = true;
-            }
-            else
-            {
-                Debug.Log("[StarterInventory] Save file exists and not a new game, skipping starter inventory.");
             }
 
             if (shouldGiveStarterInventory)
             {
                 GiveStarterInventory();
-                
-                if (SaveSystem.SaveManager.Instance.IsNewGame)
-                {
-                    SaveSystem.SaveManager.Instance.ClearNewGameFlag();
-                }
             }
+        }
+
+        private void OnDestroy()
+        {
+            if (SaveSystem.SaveManager.Instance != null)
+            {
+                SaveSystem.SaveManager.OnNewGameStarted -= OnNewGameStarted;
+            }
+        }
+
+        private void OnNewGameStarted()
+        {
+            GiveStarterInventory();
+            SaveSystem.SaveManager.Instance.ClearNewGameFlag();
         }
 
         [ContextMenu("Give Starter Inventory")]
@@ -103,16 +103,12 @@ namespace Soulcast.Inventory.Testing
                 Debug.Log("[StarterInventory] Clearing existing inventory...");
             }
 
-            Debug.Log("[StarterInventory] Giving starter inventory...");
-
             GiveStarterCurrency();
             GiveStarterSoulStones();
             GiveStarterMonsters();
             GiveStarterRunes();
             GiveStarterMaterials();
             GiveStarterSkills();
-
-            Debug.Log("[StarterInventory] Starter inventory granted successfully!");
         }
 
         private void GiveStarterCurrency()

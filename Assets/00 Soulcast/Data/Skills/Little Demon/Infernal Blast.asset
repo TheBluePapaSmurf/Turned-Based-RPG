@@ -17,9 +17,23 @@ MonoBehaviour:
   skillType: 2
   description: Vuurt een helse vuurbal af die gegarandeerd Burn toepast. Hoge single
     target damage.
+  ownerMonsterId: MONSTER_605A83FB169B444296B03BE502C63591
+  upgradeRequirement:
+    baseSoulFragmentCost: 40
+    baseSoulCoinCost: 40000
+    costScaling: 1.5
+    maxLevel: 5
+  levelBonus:
+    scalingMultiplierIncrease: 0.1
+    energyCostReduction: 0
+    turnDurationIncrease: 0
+    effectChanceIncrease: 0
+  elementalVariants: {fileID: 0}
+  allowedCombatStyles: 63
   targetType: 0
   numberOfTargets: 1
   rangeType: 0
+  numberOfHits: 1
   energyCost: 4
   energyRegenPerTurn: 0
   effects:
@@ -40,12 +54,18 @@ MonoBehaviour:
     canStack: 1
     maxStacks: 5
   requiresQTE: 0
-  qteType: None
+  qteType: 0
   qteDifficulty: 1
   qteTimeLimit: 2
+  qteMetaId: 
+  useCinematic: 0
+  cinematicId: 
+  targetBoneName: 
+  useCustomBlendDuration: 0
+  customBlendDuration: 0.5
+  useCameraShake: 0
+  shakeAmplitude: 1
   icon: {fileID: 21300000, guid: 4cc8f3f502ff5b44bad009777d08e3b1, type: 3}
-  skillEffectPrefab: {fileID: 0}
-  castSound: {fileID: 0}
-  impactSound: {fileID: 0}
+  vfxConfiguration: {fileID: 0}
   passiveTrigger: 0
   hpThresholdPercent: 50

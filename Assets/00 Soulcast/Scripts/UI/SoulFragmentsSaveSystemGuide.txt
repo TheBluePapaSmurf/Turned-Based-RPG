@@ -1,0 +1,230 @@
+===============================================================================
+SOUL FRAGMENTS & SKILL LEVELS - SAVE SYSTEM GUIDE
+===============================================================================
+
+VRAAG: Worden soul fragments per monster opgeslagen?
+ANTWOORD: JA! ✅
+
+HOE HET WERKT
+-------------
+
+InventoryData bevat:
+```csharp
+public Dictionary<string, int> soulFragments;  // Monster ID → Fragment Count
+public Dictionary<string, int> skillLevels;     // Skill ID → Skill Level
+```
+
+Beide dictionaries worden AUTOMATISCH opgeslagen door Easy Save 3!
+
+SAVE FLOW
+---------
+
+1. Player doet iets (bijv. summon duplicate monster)
+   ↓
+2. InventoryManager.AddSoulFragments(monsterId, amount)
+   ↓
+3. inventoryData.soulFragments[monsterId] += amount
+   ↓
+4. Later: SaveManager triggers save
+   ↓
+5. InventoryManager.SaveState(saveData)
+   ↓
+6. saveData.inventoryData = inventoryData
+   ↓
+7. Easy Save 3 serializes HELE InventoryData (inclusief dictionaries!)
+   ↓
+8. Opgeslagen naar disk! ✅
+
+LOAD FLOW
+---------
+
+1. Game start of load game
+   ↓
+2. SaveManager triggers load
+   ↓
+3. InventoryManager.LoadState(saveData)
+   ↓
+4. inventoryData = saveData.inventoryData
+   ↓
+5. Alle dictionaries worden restored!
+   ↓
+6. Soul fragments per monster zijn terug! ✅
+
+DATA STRUCTUUR
+--------------
+
+In de save file worden fragments opgeslagen als:
+```json
+{
+  "inventoryData": {
+    "soulFragments": {
+      "MONSTER_ABC123": 45,
+      "MONSTER_DEF456": 120,
+      "MONSTER_GHI789": 8
+    },
+    "skillLevels": {
+      "SKILL_XYZ123": 3,
+      "SKILL_UVW456": 5,
+      "SKILL_RST789": 2
+    }
+  }
+}
+```
+
+VOORBEELD
+---------
+
+Speler heeft:
+- 38 Fairy Queen fragments
+- 120 Orc fragments
+- 5 Dragon fragments
+
+Na save en reload:
+- ✅ 38 Fairy Queen fragments
+- ✅ 120 Orc fragments
+- ✅ 5 Dragon fragments
+
+Hetzelfde voor skill levels:
+- Skill "Savage Cleave" level 3
+- Skill "Fire Breath" level 5
+- Skill "Healing Touch" level 2
+
+Na save en reload:
+- ✅ Savage Cleave nog steeds level 3
+- ✅ Fire Breath nog steeds level 5
+- ✅ Healing Touch nog steeds level 2
+
+VERIFICATIE
+-----------
+
+Test met SaveSystemTest component:
+
+1. Create empty GameObject in scene
+2. Add Component: SaveSystemTest
+3. Right-click component in Inspector
+4. Gebruik context menu opties:
+
+   A. "Add Test Fragments"
+      - Voegt random fragments toe aan alle monsters
+      - Check Console voor amounts
+
+   B. "Test Soul Fragments Save"
+      - Print alle huidige fragment counts
+      - Shows monster names + amounts
+
+   C. "Test Skill Levels Save"
+      - Print alle skill levels
+      - Shows skill IDs + levels
+
+   D. "Trigger Manual Save"
+      - Forces een save
+      - Useful voor testing
+
+TEST SCENARIO
+-------------
+
+1. Start game
+2. Add SaveSystemTest component
+3. Right-click → "Add Test Fragments"
+4. Check Console: Zie fragment amounts
+5. Right-click → "Test Soul Fragments Save"
+6. Note de fragment counts
+7. Right-click → "Trigger Manual Save"
+8. STOP game
+9. START game again
+10. Right-click → "Test Soul Fragments Save"
+11. VERIFY: Fragments zijn hetzelfde! ✅
+
+ADVANCED: EASY SAVE 3
+---------------------
+
+Easy Save 3 ondersteunt:
+✅ Dictionary<string, int> serialization
+✅ Dictionary<string, string> serialization
+✅ Dictionary<TKey, TValue> voor alle basic types
+✅ Nested dictionaries
+✅ Custom types in dictionaries
+
+Dit betekent dat ALLE data in InventoryData automatisch wordt opgeslagen:
+- currencies (Dictionary<CurrencyType, int>)
+- materials (Dictionary<string, int>)
+- soulFragments (Dictionary<string, int>)
+- skillLevels (Dictionary<string, int>)
+
+BELANGRIJK: [Serializable] Attribute
+-------------------------------------
+
+InventoryData is marked als [Serializable]:
+```csharp
+[Serializable]
+public class InventoryData
+{
+    public Dictionary<string, int> soulFragments;
+    public Dictionary<string, int> skillLevels;
+    // ... etc
+}
+```
+
+Dit zorgt ervoor dat Easy Save 3 het kan serializen!
+
+BACKWARDS COMPATIBILITY
+-----------------------
+
+Als een oude save file GEEN skillLevels of soulFragments heeft:
+- Dictionary wordt initialized als empty
+- No crashes
+- Player start met 0 fragments (correct!)
+
+In InventoryData constructor:
+```csharp
+public InventoryData()
+{
+    // ...
+    soulFragments = new Dictionary<string, int>();
+    skillLevels = new Dictionary<string, int>();
+}
+```
+
+TROUBLESHOOTING
+---------------
+
+Q: Fragments verdwijnen na reload?
+A: Check of SaveManager.SaveGame() wordt aangeroepen
+   - Auto-save bij scene change?
+   - Manual save button werkt?
+   - Check Console voor save logs
+
+Q: Skill levels resetten?
+A: Check of InventoryData.skillLevels bestaat in save file
+   - Test met SaveSystemTest component
+   - Verify save file met Easy Save browser
+
+Q: Sommige fragments worden niet opgeslagen?
+A: Check of AddSoulFragments correct wordt aangeroepen
+   - Check Console logs
+   - Verify monster ID is correct
+   - Test met "Add Test Fragments"
+
+SAVE FILE LOCATIE
+-----------------
+
+Easy Save 3 save files staan in:
+- Windows: %AppData%/LocalLow/[CompanyName]/[GameName]/
+- Mac: ~/Library/Application Support/[CompanyName]/[GameName]/
+- Editor: Assets/Easy Save 3/Saves/
+
+File format: .es3 (Easy Save 3 format)
+
+CONCLUSIE
+---------
+
+✅ Soul fragments per monster worden opgeslagen
+✅ Skill levels per skill worden opgeslagen
+✅ Automatisch via Easy Save 3
+✅ Geen extra code nodig
+✅ Backwards compatible
+✅ Testbaar met SaveSystemTest
+
+Alles werkt out-of-the-box! 🎉
+
+===============================================================================

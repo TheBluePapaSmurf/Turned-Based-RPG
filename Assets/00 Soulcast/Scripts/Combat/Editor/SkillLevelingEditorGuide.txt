@@ -1,0 +1,179 @@
+===============================================================================
+SKILL LEVELING - EDITOR GUIDE
+===============================================================================
+
+De SkillDataEditor is nu uitgebreid met een volledige Skill Leveling sectie!
+
+WAAR TE VINDEN
+--------------
+1. Open een SkillData asset in de Inspector
+2. Scroll naar beneden naar de sectie "🔼 Skill Leveling Systeem"
+3. Klik op de foldout om uit te klappen
+
+WAT STAAT ER IN
+---------------
+
+📋 INFORMATIE PANEL
+- Uitleg van het skill upgrade systeem
+- Melding dat Owner Monster ID automatisch wordt ingesteld
+- Configuratie tips
+
+🔑 OWNER MONSTER ID (Read-only)
+- Toont het Monster ID van het monster dat deze skill bezit
+- Wordt AUTOMATISCH ingesteld door MonsterData.OnValidate()
+- Grijs (disabled) omdat je dit niet handmatig moet wijzigen
+- Waarschuwing als het leeg is
+
+⚙️ UPGRADE REQUIREMENT
+Drie configureerbare velden:
+
+1. Base Fragment Cost
+   - Aantal soul fragments voor level 1 → 2
+   - Standaard: 40
+   - Tooltip: "Aantal soul fragments voor level 1 → 2"
+
+2. Cost Scaling
+   - Multiplier per level
+   - Standaard: 1.5 (= +50% per level)
+   - Range: 1.0 - 3.0
+   - Tooltip: "Multiplier per level (bijv. 1.5 = +50% per level)"
+
+3. Max Level
+   - Maximum skill level
+   - Standaard: 5
+   - Range: 1 - 10
+   - Tooltip: "Maximum skill level"
+
+📊 UPGRADE COST PREVIEW
+Automatisch berekende weergave van alle upgrade kosten:
+- "Level 1 → 2: 40 fragments"
+- "Level 2 → 3: 60 fragments"
+- "Level 3 → 4: 90 fragments"
+- etc.
+- "Total voor max level: 325 fragments"
+
+Dit helpt je om de totale investment te zien voordat je de skill balanceert!
+
+🎁 LEVEL BONUSSEN
+Vier verschillende bonus types:
+
+1. Scaling Multiplier Increase
+   - Damage/healing boost per level
+   - Bijv: 0.15 = +15% per level
+   - Range: 0.0 - 1.0
+   - Live preview: "→ Max bonus op level 5: +60%"
+
+2. Energy Cost Reduction
+   - Energy cost reductie per level
+   - Bijv: 1 = -1 energy per level
+   - Range: 0 - 5
+   - Live preview: "→ Energy cost op level 5: 0 (van 3)"
+
+3. Turn Duration Increase
+   - Extra turns voor effects per level
+   - Bijv: 1 = +1 turn per level
+   - Range: 0 - 3
+   - Live preview: "→ Max bonus op level 5: +4 turn(s)"
+
+4. Effect Chance Increase
+   - Extra application chance per level
+   - Bijv: 5 = +5% per level
+   - Range: 0 - 20
+   - Live preview: "→ Max bonus op level 5: +20%"
+
+⚠️ VALIDATIE
+Als geen enkele bonus is ingesteld, krijg je een waarschuwing:
+"⚠️ Geen level bonussen geconfigureerd!
+Stel ten minste één bonus in om skills upgradeable te maken."
+
+WORKFLOW
+--------
+
+1. CREATE SKILL
+   - Maak een nieuwe SkillData asset
+   - Configureer basis properties (naam, type, effects, etc.)
+
+2. ASSIGN TO MONSTER
+   - Open MonsterData asset
+   - Wijs skill toe aan Passive/Basic/Normal/Special slot
+   - Unity stelt automatisch ownerMonsterId in!
+
+3. CONFIGURE LEVELING
+   - Open de skill weer
+   - Scroll naar "🔼 Skill Leveling Systeem"
+   - Owner Monster ID is nu ingevuld (groen vinkje)
+   - Configureer upgrade costs en bonussen
+   - Bekijk live previews om te balanceren
+
+4. SAVE & TEST
+   - Skill is nu klaar voor upgrades in-game!
+   - Spelers kunnen upgraden via SkillUpgradeManager
+
+VOORBEELD: SAVAGE CLEAVE
+-------------------------
+
+Als je Savage Cleave opent zie je:
+
+Owner Monster ID: "MONSTER_9B8FB9A14C2248DAAD7ABC4F76918F23"
+✓ Owner monster is ingesteld - Skill kan worden geüpgraded!
+
+Upgrade Requirement:
+  Base Fragment Cost: 40
+  Cost Scaling: 1.5
+  Max Level: 5
+
+Upgrade Cost Preview:
+  Level 1 → 2: 40 fragments
+  Level 2 → 3: 60 fragments
+  Level 3 → 4: 90 fragments
+  Level 4 → 5: 135 fragments
+  Total voor max level: 325 fragments
+
+Level Bonussen:
+  Scaling Multiplier Increase: 0.15
+    → Max bonus op level 5: +60%
+  Energy Cost Reduction: 0
+  Turn Duration Increase: 0
+  Effect Chance Increase: 0
+
+TIPS
+----
+
+🎯 DAMAGE SKILLS
+Set Scaling Multiplier Increase hoog (0.15-0.20)
+Dit maakt damage upgrades voelbaar!
+
+⚡ BUFF/DEBUFF SKILLS
+Gebruik alle vier bonussen voor balanced upgrades:
+- Scaling: 0.10 (sterkere effects)
+- Energy: 1 (goedkoper)
+- Duration: 1 (langer)
+- Chance: 5 (betrouwbaarder)
+
+❤️ HEALING SKILLS
+Set lagere costs en moderate scaling:
+- Base Cost: 30 (toegankelijker)
+- Scaling: 0.12 (+12% per level)
+- Cost Scaling: 1.4 (mildere groei)
+
+💥 ULTIMATE SKILLS
+Maak ze duur maar krachtig:
+- Base Cost: 50-80
+- Cost Scaling: 1.8-2.0
+- Scaling Multiplier: 0.20-0.25
+
+🛡️ PASSIVE SKILLS
+Focus alleen op Scaling Multiplier
+(Energy is altijd 0 voor passives)
+
+VISUAL FEEDBACK
+---------------
+
+✓ Groene melding = Owner ingesteld, alles OK
+⚠️ Gele waarschuwing = Actie vereist
+📊 Live previews = Direct zien wat impact is
+💡 Info boxes = Uitleg en tips
+
+De editor geeft je alle tools om skills perfect te balanceren!
+
+===============================================================================

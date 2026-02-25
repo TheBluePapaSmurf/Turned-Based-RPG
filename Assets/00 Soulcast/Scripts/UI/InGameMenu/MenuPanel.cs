@@ -26,7 +26,9 @@ namespace Soulcast.UI.InGameMenu
             if (closeButton != null)
                 closeButton.onClick.AddListener(Close);
 
-            gameObject.SetActive(false);
+            // Don't force SetActive(false) here - it causes issues when Open() is called
+            // on an inactive GameObject (SetActive triggers Awake, which then calls SetActive(false))
+            // Instead, ensure panels are inactive by default in the scene/prefab
         }
 
         protected virtual void OnDestroy()

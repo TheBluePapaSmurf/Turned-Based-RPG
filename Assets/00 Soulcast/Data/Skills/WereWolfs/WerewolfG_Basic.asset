@@ -16,6 +16,19 @@ MonoBehaviour:
   skillName: Rock Smash
   skillType: 1
   description: A heavy punch that deals defense-based damage and triggers Provoke.
+  ownerMonsterId: MONSTER_70F0CC528DEF46EB96364E2651C0BF69
+  upgradeRequirement:
+    baseSoulFragmentCost: 40
+    baseSoulCoinCost: 40000
+    costScaling: 1.5
+    maxLevel: 5
+  levelBonus:
+    scalingMultiplierIncrease: 0.1
+    energyCostReduction: 0
+    turnDurationIncrease: 0
+    effectChanceIncrease: 0
+  elementalVariants: {fileID: 0}
+  allowedCombatStyles: 63
   targetType: 0
   numberOfTargets: 1
   rangeType: 1

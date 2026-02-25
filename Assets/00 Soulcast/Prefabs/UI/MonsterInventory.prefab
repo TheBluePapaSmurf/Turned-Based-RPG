@@ -782,7 +782,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
   m_AnchoredPosition: {x: 212.58835, y: -18.182}
-  m_SizeDelta: {x: 114.13, y: 27.101}
+  m_SizeDelta: {x: 0, y: 27.101}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &1472699073090925402
 CanvasRenderer:
@@ -3424,7 +3424,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 05ede1726f2b8834f8da818c12b83e8c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Soulcast.Inventory.UI.RunePanelMonsterSelector
-  monsterScrollView: {fileID: 8580999179781639560}
   monsterHeader: {fileID: 2575767628194914698}
   runePanel: {fileID: 7102607448106734219}
 --- !u!114 &6189728479559285057
@@ -5967,7 +5966,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Soulcast.Inventory.UI.MonsterRightPanelController
   tabsController: {fileID: 4832764459700108775}
   infoPanel: {fileID: 7440117261127467926}
-  skillPanel: {fileID: 3419102714912506279}
+  skillPanel: {fileID: 0}
   runePanel: {fileID: 7102607448106734219}
   runePanelMonsterSelector: {fileID: 5434754154784691553}
 --- !u!114 &4832764459700108775
@@ -5995,7 +5994,8 @@ MonoBehaviour:
   awakenHighlight: {fileID: 5216063240715343121}
   runeHighlight: {fileID: 7062897527748479656}
   monsterRuneSlots: {fileID: 2090785976768431753}
-  leftPanel: {fileID: 0}
+  runeInnerPanel: {fileID: 8047153162510452345}
+  leftPanel: {fileID: 6431485559003150926}
   fadeDuration: 0.2
   fadeEase: 9
 --- !u!1 &3384711326930440473
@@ -8869,7 +8869,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Soulcast.Inventory.UI.MonsterRightPanelController
   tabsController: {fileID: 4832764459700108775}
   infoPanel: {fileID: 7440117261127467926}
-  skillPanel: {fileID: 3419102714912506279}
+  skillPanel: {fileID: 0}
   runePanel: {fileID: 7102607448106734219}
   runePanelMonsterSelector: {fileID: 5434754154784691553}
 --- !u!1 &4867539131371527807
@@ -13852,7 +13852,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
   m_AnchoredPosition: {x: 80.535, y: -25}
-  m_SizeDelta: {x: 161.07, y: 50}
+  m_SizeDelta: {x: 0, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &667101600327300662
 CanvasRenderer:
@@ -15770,13 +15770,11 @@ MonoBehaviour:
   monsterItemPrefab: {fileID: 6786751742616583563, guid: 4293eca877aaa6f48a8a72e468b495a2, type: 3}
   skillListContent: {fileID: 5761511465822247919}
   skillItemPrefab: {fileID: 1660299203480464236, guid: 786c7dcfa2049e34a99bf10c8d07521f, type: 3}
-  runeListContent: {fileID: 8787908671319802839}
-  runeItemPrefab: {fileID: 7648049191846539173, guid: 0a5994eacade622409e7630e85f2ca17, type: 3}
-  runeRarityDatabase: {fileID: 11400000, guid: c6582f59dddb4a84ca5b5c5c5618564e, type: 2}
   monsterRightPanelController: {fileID: 4725960262696734152}
   monsterLeftPanel: {fileID: 6431485559003150926}
   monsterRuneSlots: {fileID: 2090785976768431753}
   monster3DPreview: {fileID: 3530399175929395741}
+  equippedRunePreview: {fileID: 0}
 --- !u!1 &8217806506343219601
 GameObject:
   m_ObjectHideFlags: 0

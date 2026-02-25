@@ -146,13 +146,15 @@ namespace Soulcast.Inventory.UI
             UpdateTabHighlights(tab);
             UpdateMonster3DDisplayVisibility(tab);
             
+            if (monsterRightPanelController != null && selectedMonster != null)
+            {
+                monsterRightPanelController.SetMonster(selectedMonster);
+            }
+            
             if (tab == TabType.MonsterRune && selectedMonster != null)
             {
                 OnMonsterSelected?.Invoke(selectedMonster);
-                Debug.Log($"[MonsterInventoryUI] Syncing selected monster to Rune Panel: {selectedMonster.MonsterName}");
             }
-
-            Debug.Log($"[MonsterInventoryUI] Switched to tab: {tab}");
         }
 
         private void UpdateMonster3DDisplayVisibility(TabType tab)
@@ -384,7 +386,25 @@ namespace Soulcast.Inventory.UI
 
         private void OnMonsterChanged(MonsterInstance monster)
         {
+            string previouslySelectedId = selectedMonster?.InstanceId;
             RefreshMonsterList();
+            
+            if (!string.IsNullOrEmpty(previouslySelectedId))
+            {
+                var previousMonster = InventoryManager.Instance.GetMonsterByInstanceId(previouslySelectedId);
+                if (previousMonster != null)
+                {
+                    SelectMonster(previousMonster);
+                }
+                else
+                {
+                    SelectFirstMonster();
+                }
+            }
+            else
+            {
+                SelectFirstMonster();
+            }
         }
 
         private void OnMonsterRemoved(string instanceId)

@@ -17,6 +17,18 @@ MonoBehaviour:
   skillType: 2
   description: Bounce forward in a fiery explosion, slamming into the enemy with
     increased force. Increased critical chance.
+  ownerMonsterId: MONSTER_2599BB8D5134437A866EB2F758B65CCB
+  upgradeRequirement:
+    baseSoulFragmentCost: 40
+    costScaling: 1.5
+    maxLevel: 5
+  levelBonus:
+    scalingMultiplierIncrease: 0.1
+    energyCostReduction: 0
+    turnDurationIncrease: 0
+    effectChanceIncrease: 0
+  elementalVariants: {fileID: 0}
+  allowedCombatStyles: 63
   targetType: 0
   numberOfTargets: 1
   rangeType: 1
@@ -53,8 +65,6 @@ MonoBehaviour:
   useCameraShake: 0
   shakeAmplitude: 1
   icon: {fileID: 21300000, guid: 7e54b2d109f923448a20aa85dc2416a0, type: 3}
-  skillEffectPrefab: {fileID: 0}
-  castSound: {fileID: 0}
-  impactSound: {fileID: 0}
+  vfxConfiguration: {fileID: 0}
   passiveTrigger: 0
   hpThresholdPercent: 50

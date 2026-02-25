@@ -171,13 +171,49 @@ namespace Soulcast.Combat.Core
             enemyTeam = pendingEnemyTeam;
         }
         
+        public void HealPendingTeams()
+        {
+            if (pendingPlayerTeam != null)
+            {
+                foreach (var monster in pendingPlayerTeam)
+                {
+                    if (monster != null)
+                    {
+                        monster.Stats.FullHeal();
+                    }
+                }
+                Debug.Log("[CombatTransitionManager] Player team fully healed for retry");
+            }
+            
+            if (pendingEnemyTeam != null)
+            {
+                foreach (var monster in pendingEnemyTeam)
+                {
+                    if (monster != null)
+                    {
+                        monster.Stats.FullHeal();
+                    }
+                }
+                Debug.Log("[CombatTransitionManager] Enemy team fully healed for retry");
+            }
+        }
+        
         public void ClearPendingTeams()
+        {
+            // Don't clear hasPendingCombat flag - keep it true for retry functionality
+            // Only clear teams when explicitly requested (e.g., on return to overworld)
+            // This allows retry to work properly
+            
+            Debug.Log("[CombatTransitionManager] ClearPendingTeams called - Teams remain available for retry");
+        }
+        
+        public void FullyClearPendingTeams()
         {
             hasPendingCombat = false;
             pendingPlayerTeam = null;
             pendingEnemyTeam = null;
             
-            Debug.Log("[CombatTransitionManager] Pending teams gewist (rewards blijven bewaard)");
+            Debug.Log("[CombatTransitionManager] Pending teams fully cleared");
         }
         
         public void ClearPendingCombat()
@@ -231,12 +267,18 @@ namespace Soulcast.Combat.Core
                 CombatTransitionEffect.Instance.PlayReturnTransition(() =>
                 {
                     SceneManager.LoadScene(returnSceneName);
+                    
+                    // Fully clear teams when returning to overworld (not just on combat clear)
+                    FullyClearPendingTeams();
                     ClearPendingCombat();
                 });
             }
             else
             {
                 SceneManager.LoadScene(returnSceneName);
+                
+                // Fully clear teams when returning to overworld (not just on combat clear)
+                FullyClearPendingTeams();
                 ClearPendingCombat();
             }
         }

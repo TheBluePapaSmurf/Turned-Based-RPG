@@ -38,6 +38,7 @@ namespace Soulcast.Inventory.UI
 
         [Header("Rune Tab Specific Panels")]
         [SerializeField] private GameObject monsterRuneSlots;
+        [SerializeField] private GameObject runeInnerPanel;
         [SerializeField] private GameObject leftPanel;
 
         [Header("Animation Settings")]
@@ -50,6 +51,7 @@ namespace Soulcast.Inventory.UI
         private CanvasGroup awakenCanvasGroup;
         private CanvasGroup runeCanvasGroup;
         private CanvasGroup monsterRuneSlotsCanvasGroup;
+        private CanvasGroup runeInnerPanelCanvasGroup;
         private CanvasGroup leftPanelCanvasGroup;
 
         private void Awake()
@@ -66,6 +68,7 @@ namespace Soulcast.Inventory.UI
             awakenCanvasGroup = GetOrAddCanvasGroup(awakenPanel);
             runeCanvasGroup = GetOrAddCanvasGroup(runePanel);
             monsterRuneSlotsCanvasGroup = GetOrAddCanvasGroup(monsterRuneSlots);
+            runeInnerPanelCanvasGroup = GetOrAddCanvasGroup(runeInnerPanel);
             leftPanelCanvasGroup = GetOrAddCanvasGroup(leftPanel);
         }
 
@@ -186,11 +189,13 @@ namespace Soulcast.Inventory.UI
             if (isRuneTab)
             {
                 ShowPanel(monsterRuneSlotsCanvasGroup, monsterRuneSlots, instant);
+                ShowPanel(runeInnerPanelCanvasGroup, runeInnerPanel, instant);
                 HidePanel(leftPanelCanvasGroup, leftPanel, true, instant);
             }
             else
             {
                 HidePanel(monsterRuneSlotsCanvasGroup, monsterRuneSlots, true, instant);
+                HidePanel(runeInnerPanelCanvasGroup, runeInnerPanel, true, instant);
                 ShowPanel(leftPanelCanvasGroup, leftPanel, instant);
             }
         }
@@ -212,6 +217,7 @@ namespace Soulcast.Inventory.UI
             if (awakenCanvasGroup != null) awakenCanvasGroup.DOKill();
             if (runeCanvasGroup != null) runeCanvasGroup.DOKill();
             if (monsterRuneSlotsCanvasGroup != null) monsterRuneSlotsCanvasGroup.DOKill();
+            if (runeInnerPanelCanvasGroup != null) runeInnerPanelCanvasGroup.DOKill();
             if (leftPanelCanvasGroup != null) leftPanelCanvasGroup.DOKill();
         }
     }
