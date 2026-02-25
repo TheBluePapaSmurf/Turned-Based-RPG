@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Soulcast.Combat.Core;
 using Soulcast.Combat.Data;
+using Soulcast.Combat.Monsters;
 using UnityEngine;
 
 namespace Soulcast.Combat.UI
@@ -77,6 +78,28 @@ namespace Soulcast.Combat.UI
                 currentPlayerCombatant = combatant;
                 isWaitingForAction = true;
 
+                if (combatant.Monster.HasStatusEffect(StatusEffectType.Provoke))
+                {
+                    Debug.Log($"{combatant.Name} is provoked! Auto-executing basic attack on provoker.");
+                    
+                    var basicSkill = combatant.GetBasicAttack();
+                    MonsterInstance provoker = combatant.Monster.GetProvoker();
+                    
+                    if (provoker != null && basicSkill != null)
+                    {
+                        CombatantController provokerCombatant = FindProvokerCombatant(provoker);
+                        if (provokerCombatant != null && provokerCombatant.IsAlive)
+                        {
+                            List<CombatantController> targets = new List<CombatantController> { provokerCombatant };
+                            combatManager.ExecutePlayerAction(basicSkill, targets);
+                            isWaitingForAction = false;
+                            return;
+                        }
+                    }
+                    
+                    Debug.LogWarning("Provoker not found or invalid, allowing normal skill selection");
+                }
+
                 if (skillPanel != null)
                 {
                     Debug.Log($"PlayerActionController: Showing skill panel for {combatant.Name}");
@@ -100,6 +123,21 @@ namespace Soulcast.Combat.UI
                     skillPanel.gameObject.SetActive(false);
                 }
             }
+        }
+
+        private CombatantController FindProvokerCombatant(MonsterInstance provoker)
+        {
+            if (provoker == null || combatManager == null) return null;
+
+            foreach (var combatant in combatManager.AllCombatants)
+            {
+                if (combatant.Monster == provoker)
+                {
+                    return combatant;
+                }
+            }
+
+            return null;
         }
 
         private void OnTurnEnd(CombatantController combatant)

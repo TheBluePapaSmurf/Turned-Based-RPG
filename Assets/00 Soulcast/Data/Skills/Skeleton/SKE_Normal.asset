@@ -1,0 +1,71 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 01bd3be97db100a4ab9fb21d14984f34, type: 3}
+  m_Name: SKE_Normal
+  m_EditorClassIdentifier: Assembly-CSharp::Soulcast.Combat.Data.SkillData
+  skillId: SKILL_4A5CFC81382249698A0F109853814C0E
+  skillName: Boulder Thrust
+  skillType: 2
+  description: Thrusts forward with crushing force, dealing high damage with a 40%
+    chance to inflict Defense Break for 3 turns.
+  ownerMonsterId: MONSTER_A9216656CB5749B5A30B9F94F0052363
+  upgradeRequirement:
+    baseSoulFragmentCost: 40
+    baseSoulCoinCost: 50000
+    costScaling: 1.5
+    maxLevel: 5
+  levelBonus:
+    scalingMultiplierIncrease: 0.1
+    energyCostReduction: 0
+    turnDurationIncrease: 0
+    effectChanceIncrease: 0
+  elementalVariants: {fileID: 0}
+  allowedCombatStyles: 63
+  targetType: 0
+  numberOfTargets: 1
+  rangeType: 1
+  numberOfHits: 1
+  energyCost: 3
+  energyRegenPerTurn: 0
+  effects:
+  - effectType: 0
+    statusEffect: 0
+    scalingMultiplier: 1.6
+    scalingStat: 0
+    baseChance: 100
+    turnDuration: 0
+    canStack: 0
+    maxStacks: 0
+  - effectType: 3
+    statusEffect: 7
+    scalingMultiplier: 0.4
+    scalingStat: 1
+    baseChance: 40
+    turnDuration: 3
+    canStack: 0
+    maxStacks: 0
+  requiresQTE: 0
+  qteType: 0
+  qteDifficulty: 1
+  qteTimeLimit: 2
+  qteMetaId: 
+  useCinematic: 0
+  cinematicId: 
+  targetBoneName: 
+  useCustomBlendDuration: 0
+  customBlendDuration: 0.5
+  useCameraShake: 0
+  shakeAmplitude: 1
+  icon: {fileID: 21300000, guid: a2cb6fdbdbd9e994eacafd266ba5e54c, type: 3}
+  vfxConfiguration: {fileID: 0}
+  passiveTrigger: 0
+  hpThresholdPercent: 50

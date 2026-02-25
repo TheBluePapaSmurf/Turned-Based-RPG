@@ -106,8 +106,6 @@ namespace Soulcast.Combat.Core
                 {
                     break;
                 }
-
-                yield return new WaitForSeconds(turnDelay);
             }
 
             yield return StartCoroutine(EndCombat());
@@ -123,7 +121,7 @@ namespace Soulcast.Combat.Core
 
             CombatEvents.RaiseCombatStart();
 
-            yield return new WaitForSeconds(turnDelay);
+            yield return null;
         }
 
         private IEnumerator ExecuteTurn()
@@ -213,7 +211,7 @@ namespace Soulcast.Combat.Core
             
             TriggerPassiveSkills(PassiveTriggerType.OnTurnStart, combatant);
             
-            yield return new WaitForSeconds(turnDelay);
+            yield return null;
         }
 
         private IEnumerator ProcessTurnEnd(CombatantController combatant)
@@ -222,7 +220,7 @@ namespace Soulcast.Combat.Core
             
             TriggerPassiveSkills(PassiveTriggerType.OnTurnEnd, combatant);
             
-            yield return new WaitForSeconds(turnDelay);
+            yield return null;
         }
 
         public void ExecutePlayerAction(SkillData skill, List<CombatantController> targets)
@@ -244,18 +242,43 @@ namespace Soulcast.Combat.Core
 
         private IEnumerator ExecuteAIAction(CombatantController combatant)
         {
-            yield return new WaitForSeconds(actionDelay * 0.5f);
-
-            var usableSkills = combatant.GetUsableSkills();
-            
             SkillData selectedSkill = null;
-            if (usableSkills.Count > 0)
+            List<CombatantController> targets = null;
+
+            if (combatant.Monster.HasStatusEffect(StatusEffectType.Provoke))
             {
-                selectedSkill = usableSkills[Random.Range(0, usableSkills.Count)];
-            }
-            else
-            {
+                Debug.Log($"{combatant.Name} is provoked! Forcing basic attack on provoker.");
+                
                 selectedSkill = combatant.GetBasicAttack();
+                
+                MonsterInstance provoker = combatant.Monster.GetProvoker();
+                if (provoker != null)
+                {
+                    CombatantController provokerCombatant = FindCombatantByMonsterInstance(provoker);
+                    if (provokerCombatant != null && provokerCombatant.IsAlive)
+                    {
+                        targets = new List<CombatantController> { provokerCombatant };
+                        Debug.Log($"{combatant.Name} will attack provoker: {provokerCombatant.Name}");
+                    }
+                    else
+                    {
+                        Debug.LogWarning($"Provoker not found or dead, using normal AI logic");
+                    }
+                }
+            }
+
+            if (selectedSkill == null)
+            {
+                var usableSkills = combatant.GetUsableSkills();
+                
+                if (usableSkills.Count > 0)
+                {
+                    selectedSkill = usableSkills[Random.Range(0, usableSkills.Count)];
+                }
+                else
+                {
+                    selectedSkill = combatant.GetBasicAttack();
+                }
             }
 
             if (selectedSkill == null)
@@ -264,7 +287,10 @@ namespace Soulcast.Combat.Core
                 yield break;
             }
 
-            var targets = SelectTargetsForAI(combatant, selectedSkill);
+            if (targets == null)
+            {
+                targets = SelectTargetsForAI(combatant, selectedSkill);
+            }
             
             if (targets.Count > 0)
             {
@@ -291,7 +317,6 @@ namespace Soulcast.Combat.Core
                 {
                     Debug.Log($"[ExecuteAction] Starting move to target: {targetPosition.Value}");
                     yield return StartCoroutine(caster.AnimationController.MoveToTargetCoroutine(targetPosition.Value));
-                    yield return new WaitForSeconds(0.05f);
                     Debug.Log($"[ExecuteAction] Move to target complete");
                 }
                 else if (skill.RangeType == SkillRangeType.Ranged && targetPosition.HasValue)
@@ -330,7 +355,6 @@ namespace Soulcast.Combat.Core
                 if (skill.RangeType == SkillRangeType.Melee)
                 {
                     Debug.Log($"[ExecuteAction] About to return to spawn position. Current timeScale: {Time.timeScale:F3}");
-                    yield return new WaitForSeconds(0.1f);
                     Debug.Log($"[ExecuteAction] Starting ReturnToSpawnPositionCoroutine...");
                     yield return StartCoroutine(caster.AnimationController.ReturnToSpawnPositionCoroutine());
                     Debug.Log($"[ExecuteAction] ReturnToSpawnPositionCoroutine complete!");
@@ -359,8 +383,6 @@ namespace Soulcast.Combat.Core
             {
                 Debug.Log($"Skill uitvoering mislukt: {result.FailReason}\")");
             }
-            
-            yield return new WaitForSeconds(actionDelay);
             
             currentState = CombatState.TurnEnd;
         }
@@ -432,6 +454,21 @@ namespace Soulcast.Combat.Core
         {
             var allyList = caster.Team == CombatTeam.Player ? playerTeam : enemyTeam;
             return allyList.Where(c => c.IsAlive).ToList();
+        }
+
+        private CombatantController FindCombatantByMonsterInstance(MonsterInstance monsterInstance)
+        {
+            if (monsterInstance == null) return null;
+
+            foreach (var combatant in allCombatants)
+            {
+                if (combatant.Monster == monsterInstance)
+                {
+                    return combatant;
+                }
+            }
+
+            return null;
         }
 
         public List<CombatantController> GetTurnQueue()

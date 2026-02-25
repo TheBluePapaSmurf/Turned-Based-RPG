@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: Hellfire Claw
   m_EditorClassIdentifier: Assembly-CSharp::Soulcast.Combat.Data.SkillData
   skillId: SKILL_3A821467C9474DCE9399107AA5F2BC5B
-  skillName: Hellfire Claw
+  skillName: Hellfire Bonk
   skillType: 1
-  description: Krabt met brandende klauwen. 30% kans om Burn toe te passen.
+  description: Smashes with mace, with an 30% chance to burn the target for 2 turns.
   ownerMonsterId: MONSTER_605A83FB169B444296B03BE502C63591
   upgradeRequirement:
     baseSoulFragmentCost: 40
@@ -38,7 +38,7 @@ MonoBehaviour:
   effects:
   - effectType: 0
     statusEffect: 0
-    scalingMultiplier: 1.1
+    scalingMultiplier: 1
     scalingStat: 0
     baseChance: 100
     turnDuration: 0
@@ -46,7 +46,7 @@ MonoBehaviour:
     maxStacks: 0
   - effectType: 3
     statusEffect: 4
-    scalingMultiplier: 0.3
+    scalingMultiplier: 0.1
     scalingStat: 0
     baseChance: 30
     turnDuration: 2

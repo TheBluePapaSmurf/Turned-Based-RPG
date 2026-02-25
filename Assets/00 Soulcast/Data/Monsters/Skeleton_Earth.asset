@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 950ca1aeb5e5a6242b34fba2e44a2bcf, type: 3}
+  m_Name: Skeleton_Earth
+  m_EditorClassIdentifier: Assembly-CSharp::Soulcast.Combat.Data.MonsterData
+  monsterId: MONSTER_A9216656CB5749B5A30B9F94F0052363
+  monsterName: Skeleton (Earth)
+  element: {fileID: 11400000, guid: db75065245658414baab174af99edd57, type: 2}
+  role: 0
+  description: A stone-armored skeleton warrior. Its heavy strikes shatter enemy
+    defenses.
+  baseStars: 2
+  baseStats:
+    healthPoints: 586
+    attack: 209
+    defense: 60
+    speed: 114
+    criticalRate: 25
+    criticalDamage: 70
+    accuracy: 20
+    resistance: 15
+  levelScalingFactor: 1.05
+  starScalingFactor: 1.15
+  maxEnergy: 10
+  energyRegenPerTurn: 2
+  passiveSkill: {fileID: 11400000, guid: fc048839a0b5168459e1d434c15e8871, type: 2}
+  basicSkill: {fileID: 11400000, guid: 963d543134e098845902f5bb86368956, type: 2}
+  normalSkill: {fileID: 11400000, guid: 3b0020a91b11d714d97c2faafb6a2ecf, type: 2}
+  specialSkill: {fileID: 0}
+  portrait: {fileID: 21300000, guid: 75a92c89f0cfaca4ebae02e9d2f5858f, type: 3}
+  modelPrefab: {fileID: 2781131624502393810, guid: 034eeee5a15406c41ad48394ae25e488, type: 3}
+  animatorController: {fileID: 9100000, guid: 467a8f94a58f33645a6834e81a0c78a3, type: 2}

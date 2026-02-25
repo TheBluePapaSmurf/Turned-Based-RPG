@@ -386,8 +386,6 @@ namespace Soulcast.Combat.Animation
             {
                 yield return null;
             }
-
-            yield return new WaitForSeconds(0.1f);
         }
 
         private IEnumerator ExecuteAttackAnimation(SkillData skill)
@@ -423,8 +421,6 @@ namespace Soulcast.Combat.Animation
                     string completionMethod = qteAnimationComplete ? "QTE event" : "Bool reset";
                     Debug.Log($"[ExecuteAttackAnimation] QTE animation complete via {completionMethod} - Elapsed: {elapsedTime:F2}s");
                 }
-                
-                yield return new WaitForSeconds(0.1f);
             }
             else
             {
@@ -447,8 +443,6 @@ namespace Soulcast.Combat.Animation
                 {
                     Debug.Log($"[ExecuteAttackAnimation] Animation complete - Elapsed: {elapsedTime:F2}s");
                 }
-
-                yield return new WaitForSeconds(0.1f);
             }
             
             animator.SetBool(attackBoolHash, false);

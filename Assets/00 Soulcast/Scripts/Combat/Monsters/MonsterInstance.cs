@@ -290,6 +290,12 @@ namespace Soulcast.Combat.Monsters
             return statusEffectManager.HasEffect(effectType);
         }
 
+        public MonsterInstance GetProvoker()
+        {
+            var provokeEffect = statusEffectManager.GetEffect(StatusEffectType.Provoke);
+            return provokeEffect?.Caster;
+        }
+
         public bool IsImmune(StatusEffectType effectType)
         {
             return statusEffectManager.IsImmune();

@@ -26,7 +26,7 @@ namespace Soulcast.Combat.UI
         [SerializeField] private CinemachineCamera targetSelectionCamera;
         [SerializeField] private List<Transform> enemyCameraPositions = new List<Transform>();
         [SerializeField] private List<Transform> playerCameraPositions = new List<Transform>();
-        [SerializeField] private float cameraTransitionDuration = 0.15f;
+        [SerializeField] private float cameraTransitionDuration = 0.0f;
 
         private CombatManager combatManager;
         private UnityEngine.Camera mainCamera;

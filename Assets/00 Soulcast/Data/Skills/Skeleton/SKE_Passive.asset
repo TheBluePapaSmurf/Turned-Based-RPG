@@ -10,17 +10,17 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 01bd3be97db100a4ab9fb21d14984f34, type: 3}
-  m_Name: Hellfire Apocalypse
+  m_Name: SKE_Passive
   m_EditorClassIdentifier: Assembly-CSharp::Soulcast.Combat.Data.SkillData
-  skillId: SKILL_2E99F11B0C7342E29720AC3C5E30B3F4
-  skillName: Hellfire Apocalypse
-  skillType: 3
-  description: Roept een helse inferno op alle vijanden. Doet extra schade op basis
-    van debuffs (+15% per debuff). Gegarandeerd Burn en 75% kans voor Defense Break.
-  ownerMonsterId: MONSTER_605A83FB169B444296B03BE502C63591
+  skillId: SKILL_5A53050CC2B74B90B89DB415D914E380
+  skillName: Stone Skin
+  skillType: 0
+  description: Gains a shield absorbing 10% of max HP at the start of battle. Earth
+    protects its servants.
+  ownerMonsterId: MONSTER_A9216656CB5749B5A30B9F94F0052363
   upgradeRequirement:
     baseSoulFragmentCost: 40
-    baseSoulCoinCost: 40000
+    baseSoulCoinCost: 50000
     costScaling: 1.5
     maxLevel: 5
   levelBonus:
@@ -30,37 +30,21 @@ MonoBehaviour:
     effectChanceIncrease: 0
   elementalVariants: {fileID: 0}
   allowedCombatStyles: 63
-  targetType: 3
+  targetType: 1
   numberOfTargets: 1
   rangeType: 0
   numberOfHits: 1
-  energyCost: 8
+  energyCost: 0
   energyRegenPerTurn: 0
   effects:
-  - effectType: 0
-    statusEffect: 0
-    scalingMultiplier: 2
-    scalingStat: 0
+  - effectType: 2
+    statusEffect: 30
+    scalingMultiplier: 0.1
+    scalingStat: 2
     baseChance: 100
     turnDuration: 0
     canStack: 0
     maxStacks: 0
-  - effectType: 3
-    statusEffect: 4
-    scalingMultiplier: 0.3
-    scalingStat: 0
-    baseChance: 100
-    turnDuration: 0
-    canStack: 1
-    maxStacks: 5
-  - effectType: 3
-    statusEffect: 7
-    scalingMultiplier: 0
-    scalingStat: 0
-    baseChance: 75
-    turnDuration: 0
-    canStack: 1
-    maxStacks: 5
   requiresQTE: 0
   qteType: 0
   qteDifficulty: 1
@@ -73,7 +57,7 @@ MonoBehaviour:
   customBlendDuration: 0.5
   useCameraShake: 0
   shakeAmplitude: 1
-  icon: {fileID: 21300000, guid: 1e1260b9f94015749b3221ff62aff43f, type: 3}
+  icon: {fileID: 21300000, guid: a1fcd4d5b5a47074a90eb59f8f619e10, type: 3}
   vfxConfiguration: {fileID: 0}
-  passiveTrigger: 0
+  passiveTrigger: 1
   hpThresholdPercent: 50
