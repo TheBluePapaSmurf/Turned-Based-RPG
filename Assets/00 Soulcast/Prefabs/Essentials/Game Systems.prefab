@@ -10,8 +10,6 @@ GameObject:
   m_Component:
   - component: {fileID: 6991236386679894260}
   - component: {fileID: 4376221691213742858}
-  - component: {fileID: 7786201872322263228}
-  - component: {fileID: 7696686485670526487}
   m_Layer: 0
   m_Name: Game Systems
   m_TagString: Untagged
@@ -46,37 +44,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 539a1f4994c1fc946b737967aa9fb2a6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Soulcast.SaveSystem.SaveManager
---- !u!114 &7786201872322263228
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8116196033015290269}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 740940e9158fa2049a66f31356fd7681, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Soulcast.DialogueSystem.DialogueManager
-  autoAdvanceSingleChoice: 1
-  autoAdvanceDelay: 0.5
-  waitForTypewriterToFinish: 1
-  endNodeDisplayDelay: 2
-  waitForTypewriterOnEndNode: 1
-  allowSkipEndNode: 1
-  endNodeSkipInputDelay: 0.3
-  inputCooldownAfterDialogueEnd: 0.3
-  disablePlayerMovement: 1
-  playerTag: Player
---- !u!114 &7696686485670526487
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8116196033015290269}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: dfc8d8470313731439307c79c5f98e7f, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Soulcast.DialogueSystem.DialogueHistoryTracker
+  excludedSceneNames:
+  - Main Menu
+  - CombatTestScene

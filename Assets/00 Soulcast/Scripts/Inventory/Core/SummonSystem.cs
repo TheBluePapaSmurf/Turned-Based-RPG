@@ -34,6 +34,27 @@ namespace Soulcast.Inventory
         public static event Action<SoulStoneData, string> OnSummonFailed;
         public static event Action<SummonReward, SoulStoneData> OnSummonRewardReceived;
 
+        /// <summary>
+        /// When set, the next call to SummonMonster will always produce this specific monster,
+        /// bypassing random selection AND duplicate detection. Cleared automatically after use.
+        /// Used by the tutorial to guarantee the Fairy Queen on first summon.
+        /// </summary>
+        private MonsterData guaranteedNextSummon;
+
+        /// <summary>
+        /// When true, the next summon skips duplicate detection so the monster is always added
+        /// to the collection even if the player already owns it. Cleared after one use.
+        /// </summary>
+        private bool skipDuplicateCheckOnNextSummon;
+
+        /// <summary>Registers a guaranteed monster for the next summon. Skips duplicate detection as well.</summary>
+        public void SetGuaranteedNextSummon(MonsterData monsterData)
+        {
+            guaranteedNextSummon = monsterData;
+            skipDuplicateCheckOnNextSummon = true;
+            Debug.Log($"[SummonSystem] Guaranteed next summon set to: {monsterData?.MonsterName} (duplicate check bypassed)");
+        }
+
         private void Awake()
         {
             if (instance != null && instance != this)
@@ -90,18 +111,33 @@ namespace Soulcast.Inventory
 
             int targetStars = DetermineStarLevel(soulStone, out bool isFragmentReward);
 
-            List<MonsterData> availableMonsters = InventoryManager.Instance.MonsterDatabase
-                .GetMonstersByStars(targetStars);
-
-            if (availableMonsters == null || availableMonsters.Count == 0)
+            // Override: guarantee a specific monster for the tutorial, bypassing random selection.
+            MonsterData selectedMonster;
+            bool bypassDuplicateCheck = false;
+            if (guaranteedNextSummon != null)
             {
-                string errorMessage = $"Geen monsters gevonden met {targetStars} sterren";
-                Debug.LogWarning($"[SummonSystem] {errorMessage}");
-                OnSummonFailed?.Invoke(soulStone, errorMessage);
-                return null;
+                selectedMonster = guaranteedNextSummon;
+                guaranteedNextSummon = null;
+                isFragmentReward = false;
+                bypassDuplicateCheck = skipDuplicateCheckOnNextSummon;
+                skipDuplicateCheckOnNextSummon = false;
+                targetStars = selectedMonster.BaseStars;
             }
+            else
+            {
+                List<MonsterData> availableMonsters = InventoryManager.Instance.MonsterDatabase
+                    .GetMonstersByStars(targetStars);
 
-            MonsterData selectedMonster = availableMonsters[UnityEngine.Random.Range(0, availableMonsters.Count)];
+                if (availableMonsters == null || availableMonsters.Count == 0)
+                {
+                    string errorMessage = $"Geen monsters gevonden met {targetStars} sterren";
+                    Debug.LogWarning($"[SummonSystem] {errorMessage}");
+                    OnSummonFailed?.Invoke(soulStone, errorMessage);
+                    return null;
+                }
+
+                selectedMonster = availableMonsters[UnityEngine.Random.Range(0, availableMonsters.Count)];
+            }
 
             if (!InventoryManager.Instance.SpendSoulStone(soulStone, 1))
             {
@@ -139,7 +175,9 @@ namespace Soulcast.Inventory
 
                 if (summonedMonster != null)
                 {
-                    bool isDuplicate = InventoryManager.Instance.HasMonsterOfType(selectedMonster.MonsterId, summonedMonster.InstanceId);
+                    // Skip duplicate check when the tutorial guarantees a specific monster.
+                    bool isDuplicate = !bypassDuplicateCheck &&
+                                       InventoryManager.Instance.HasMonsterOfType(selectedMonster.MonsterId, summonedMonster.InstanceId);
 
                     if (isDuplicate)
                     {

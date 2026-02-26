@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEditor;
 using Soulcast.CharacterCustomization;
-using Soulcast.DialogueSystem;
+using PixelCrushers.DialogueSystem;
 using UnityEditor.SceneManagement;
 using UnityEngine.SceneManagement;
 using System.Collections.Generic;
@@ -482,44 +482,33 @@ namespace Soulcast.NPCSystem
             sphere.radius = 0.5f;
         }
 
+        /// <summary>Adds or updates a Pixel Crushers DialogueSystemTrigger on the NPC with the conversation title from NPCGenerator.</summary>
         private void AddDialogueTrigger(GameObject npc, NPCGenerator generator)
         {
-            DialogueTrigger trigger = npc.GetComponent<DialogueTrigger>();
+            DialogueSystemTrigger trigger = npc.GetComponent<DialogueSystemTrigger>();
 
             if (trigger == null)
             {
-                trigger = npc.AddComponent<DialogueTrigger>();
+                trigger = npc.AddComponent<DialogueSystemTrigger>();
             }
 
             SerializedObject serializedTrigger = new SerializedObject(trigger);
 
-            SerializedProperty dialogueProp = serializedTrigger.FindProperty("dialogue");
-            if (dialogueProp != null && generator.NPCDialogue != null)
+            SerializedProperty triggerProp = serializedTrigger.FindProperty("trigger");
+            if (triggerProp != null)
             {
-                dialogueProp.objectReferenceValue = generator.NPCDialogue;
+                triggerProp.enumValueIndex = (int)DialogueSystemTriggerEvent.OnUse;
             }
 
-            SerializedProperty interactionDistanceProp = serializedTrigger.FindProperty("interactionDistance");
-            if (interactionDistanceProp != null)
+            SerializedProperty conversationProp = serializedTrigger.FindProperty("conversation");
+            if (conversationProp != null && !string.IsNullOrEmpty(generator.NPCConversationTitle))
             {
-                interactionDistanceProp.floatValue = generator.InteractionDistance;
-            }
-
-            SerializedProperty speakerOverrideProp = serializedTrigger.FindProperty("speakerNameOverride");
-            if (speakerOverrideProp != null && !string.IsNullOrEmpty(generator.NPCName))
-            {
-                speakerOverrideProp.stringValue = generator.NPCName;
-            }
-
-            SerializedProperty autoUseSelfNameProp = serializedTrigger.FindProperty("autoUseSelfName");
-            if (autoUseSelfNameProp != null && string.IsNullOrEmpty(generator.NPCName))
-            {
-                autoUseSelfNameProp.boolValue = true;
+                conversationProp.stringValue = generator.NPCConversationTitle;
             }
 
             serializedTrigger.ApplyModifiedProperties();
 
-            Debug.Log($"[NPCGenerator] Added DialogueTrigger with speaker name: '{generator.NPCName}'");
+            Debug.Log($"[NPCGenerator] Added DialogueSystemTrigger with conversation: '{generator.NPCConversationTitle}'");
         }
 
         private void ClearGeneratedNPCs(NPCGenerator generator)

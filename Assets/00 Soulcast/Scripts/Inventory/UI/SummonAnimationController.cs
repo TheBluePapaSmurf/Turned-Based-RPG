@@ -14,6 +14,12 @@ namespace Soulcast.Inventory.UI
     {
         public static SummonAnimationController Instance { get; private set; }
 
+        /// <summary>
+        /// Fires after the full summon sequence is complete and the canvas has been deactivated.
+        /// Triggered for both single and multi-summon flows.
+        /// </summary>
+        public static event Action OnSummonSequenceComplete;
+
         [Header("Camera Setup")]
         [SerializeField] private UnityEngine.Camera summonCamera;
         [SerializeField] private Transform modelSpawnPoint;
@@ -312,6 +318,8 @@ namespace Soulcast.Inventory.UI
 
             // Deactivate canvas after sequence complete
             DeactivateCanvas();
+
+            OnSummonSequenceComplete?.Invoke();
         }
 
         private IEnumerator MultiSummonSequenceCoroutine(List<MonsterInstance> monsters, SummonSequenceData sequenceData, Action<List<MonsterInstance>> onComplete)
@@ -371,6 +379,7 @@ namespace Soulcast.Inventory.UI
             onComplete?.Invoke(monsters);
 
             // Keep canvas active - will be deactivated by result screen
+            OnSummonSequenceComplete?.Invoke();
         }
 
         private bool CheckSkipInput()

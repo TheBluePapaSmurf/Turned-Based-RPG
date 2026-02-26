@@ -115,6 +115,19 @@ namespace Soulcast.Player
             }
         }
 
+        /// <summary>Disables the Player action map and clears all movement state. Used during dialogue and cutscenes.</summary>
+        public void FreezeMovementInput()
+        {
+            playerInputActions.Player.Disable();
+            StopMovement();
+        }
+
+        /// <summary>Re-enables the Player action map after dialogue or cutscenes.</summary>
+        public void UnfreezeMovementInput()
+        {
+            playerInputActions.Player.Enable();
+        }
+
         private void OnAttackPerformed(InputAction.CallbackContext context)
         {
             animator.SetTrigger(AttackHash);

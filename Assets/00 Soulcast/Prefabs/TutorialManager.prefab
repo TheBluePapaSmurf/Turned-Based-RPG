@@ -1,0 +1,108 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &969975455948272068
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 3512941743681870697}
+  - component: {fileID: 8168398577486929412}
+  - component: {fileID: 6437436071220970095}
+  m_Layer: 0
+  m_Name: TutorialManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &3512941743681870697
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 969975455948272068}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &8168398577486929412
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 969975455948272068}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 461ffd1aef4e04d4294ad98ab3e5a11b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Soulcast.Tutorial.TutorialProgressTracker
+  tutorialQuestId: Tutorial_Escape
+  onAwakeningStarted:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 0}
+        m_TargetAssemblyTypeName: 
+        m_MethodName: 
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: 
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+  onFirstSummonCompleted:
+    m_PersistentCalls:
+      m_Calls: []
+  onTeamAssigned:
+    m_PersistentCalls:
+      m_Calls: []
+  onFirstCombatCompleted:
+    m_PersistentCalls:
+      m_Calls: []
+  onRuneCollected:
+    m_PersistentCalls:
+      m_Calls: []
+  onSummonGateReached:
+    m_PersistentCalls:
+      m_Calls: []
+  onEscaped:
+    m_PersistentCalls:
+      m_Calls: []
+--- !u!114 &6437436071220970095
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 969975455948272068}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 13ba157b6a8089d4aaf8dd1e01031955, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Soulcast.Tutorial.TutorialConversationController
+  awakeningTitle: Tutorial/Awakening
+  teachSummonTitle: Tutorial/TeachSummon
+  summonSuccessTitle: Tutorial/SummonSuccess
+  teachTeamAssignTitle: Tutorial/TeachTeamAssignment
+  teachCombatTitle: Tutorial/TeachCombat
+  teachRunesTitle: Tutorial/TeachRunes
+  summonGateTitle: Tutorial/SummonGate
+  escapedTitle: Tutorial/Escaped
+  summonFirstQuestId: Tutorial_SummonFirstMonster
+  teamAssignQuestId: Tutorial_AssignToTeam
+  defeatEnemyQuestId: Tutorial_DefeatEnemy
+  summonGateQuestId: Tutorial_SummonGate
+  fairyQueenTransform: {fileID: 0}
+  fairyQueenMonsterData: {fileID: 11400000, guid: 3e82b48f4dffeaa41b2bb457b3125f29, type: 2}
+  gameEventConversationDelay: 0.8

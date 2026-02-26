@@ -3,7 +3,6 @@ using UnityEngine.SceneManagement;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Soulcast.Tutorial;
 
 namespace Soulcast.SaveSystem
 {
@@ -162,25 +161,6 @@ namespace Soulcast.SaveSystem
             }
             
             return currentSaveData;
-        }
-        
-        public TutorialProgressData GetTutorialProgress()
-        {
-            if (currentSaveData == null || currentSaveData.tutorialProgress == null)
-            {
-                return new TutorialProgressData();
-            }
-            
-            return currentSaveData.tutorialProgress;
-        }
-        
-        public void SaveTutorialProgress(TutorialProgressData progressData)
-        {
-            if (currentSaveData != null)
-            {
-                currentSaveData.tutorialProgress = progressData;
-                SaveGame();
-            }
         }
 
         private void SaveCurrentScene()

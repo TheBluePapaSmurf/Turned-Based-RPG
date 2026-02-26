@@ -521,6 +521,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 8606755148461151098, guid: bf3896d80b06b09488a4c98cd6d5d851, type: 3}
       insertIndex: -1
       addedObject: {fileID: 5718077473969604682}
+    - targetCorrespondingSourceObject: {fileID: 8606755148461151098, guid: bf3896d80b06b09488a4c98cd6d5d851, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 9099512676784671705}
   m_SourcePrefab: {fileID: 100100000, guid: bf3896d80b06b09488a4c98cd6d5d851, type: 3}
 --- !u!4 &5335665484569050117 stripped
 Transform:
@@ -532,6 +535,17 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 6669225893284823467, guid: bf3896d80b06b09488a4c98cd6d5d851, type: 3}
   m_PrefabInstance: {fileID: 23483339010617861}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &7920591721004917109 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 7906339404161733488, guid: bf3896d80b06b09488a4c98cd6d5d851, type: 3}
+  m_PrefabInstance: {fileID: 23483339010617861}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8584489587401073023}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 48b02f344ee1bb44a9f78c527b8c2425, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Soulcast.Player.PlayerMovementController
 --- !u!1 &8584489587401073023 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 8606755148461151098, guid: bf3896d80b06b09488a4c98cd6d5d851, type: 3}
@@ -675,6 +689,19 @@ MonoBehaviour:
   respawnDelay: 0.5
   showDebugLogs: 1
   respawnPoint: {fileID: 0}
+--- !u!114 &9099512676784671705
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8584489587401073023}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a149448e01ada114f9fe03209c3e1075, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Soulcast.Dialogue.SoulcastDialogueEventHandler
+  playerMovementController: {fileID: 7920591721004917109}
 --- !u!95 &8927069174996653404 stripped
 Animator:
   m_CorrespondingSourceObject: {fileID: 8912693915797022553, guid: bf3896d80b06b09488a4c98cd6d5d851, type: 3}

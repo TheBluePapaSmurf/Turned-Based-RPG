@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 950ca1aeb5e5a6242b34fba2e44a2bcf, type: 3}
+  m_Name: Chest Monster (Earth)
+  m_EditorClassIdentifier: Assembly-CSharp::Soulcast.Combat.Data.MonsterData
+  monsterId: MONSTER_4EE3676087E64A7CB830F23C21D4DBC6
+  monsterName: Chest Monster (Earth)
+  element: {fileID: 11400000, guid: db75065245658414baab174af99edd57, type: 2}
+  role: 1
+  description: 
+  baseStars: 2
+  baseStats:
+    healthPoints: 897
+    attack: 113
+    defense: 98
+    speed: 83
+    criticalRate: 10
+    criticalDamage: 50
+    accuracy: 15
+    resistance: 30
+  levelScalingFactor: 1.05
+  starScalingFactor: 1.15
+  maxEnergy: 10
+  energyRegenPerTurn: 2
+  passiveSkill: {fileID: 0}
+  basicSkill: {fileID: 11400000, guid: 5a98073686172224b918cea7c2759514, type: 2}
+  normalSkill: {fileID: 0}
+  specialSkill: {fileID: 0}
+  portrait: {fileID: 21300000, guid: 3ef5182f25734994bbae1dbbc2d63a6c, type: 3}
+  modelPrefab: {fileID: 4396286346453520079, guid: 72163ade16abf6e4180af6b45b7a0e9d, type: 3}
+  animatorController: {fileID: 9100000, guid: a6b70ae6e44fbc04391ae20a035e18b9, type: 2}

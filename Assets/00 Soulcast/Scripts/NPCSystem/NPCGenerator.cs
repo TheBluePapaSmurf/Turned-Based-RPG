@@ -1,6 +1,5 @@
 using UnityEngine;
 using Soulcast.CharacterCustomization;
-using Soulcast.DialogueSystem;
 
 namespace Soulcast.NPCSystem
 {
@@ -16,8 +15,8 @@ namespace Soulcast.NPCSystem
         [SerializeField] private CharacterCustomizationData customizationData;
 
         [Header("Dialogue")]
-        [Tooltip("Dialogue to assign to the NPC")]
-        [SerializeField] private Dialogue npcDialogue;
+        [Tooltip("Title of the Pixel Crushers conversation to start when interacting with this NPC. Must match a conversation title in the SoulcastDialogueDatabase.")]
+        [SerializeField] private string npcConversationTitle = "";
 
         [Tooltip("Interaction distance for dialogue trigger")]
         [SerializeField] private float interactionDistance = 3f;
@@ -64,7 +63,8 @@ namespace Soulcast.NPCSystem
 
         public GameObject CharacterModelPrefab => characterModelPrefab;
         public CharacterCustomizationData CustomizationData => customizationData;
-        public Dialogue NPCDialogue => npcDialogue;
+        /// <summary>Conversation title as defined in the SoulcastDialogueDatabase.</summary>
+        public string NPCConversationTitle => npcConversationTitle;
         public float InteractionDistance => interactionDistance;
         public ColliderType ColliderTypeValue => colliderType;
         public Vector3 CapsuleCenter => capsuleCenter;
