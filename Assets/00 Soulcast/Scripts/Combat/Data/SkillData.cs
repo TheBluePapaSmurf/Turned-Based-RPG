@@ -67,7 +67,8 @@ namespace Soulcast.Combat.Data
         WhenHPHigh,
         WhenHPLow,
         WhenFullHP,
-        WhenCriticalHP
+        WhenCriticalHP,
+        WhenHPHigherThanEnemy
     }
 
     [Flags]
@@ -188,7 +189,6 @@ namespace Soulcast.Combat.Data
     public class SkillData : ScriptableObject
     {
         [Header("Identity")]
-        [ReadOnly]
         [SerializeField] private string skillId;
         [Tooltip("Basis naam (wordt overschreven door elemental variants indien aanwezig)")]
         [SerializeField] private string skillName;
@@ -419,6 +419,7 @@ namespace Soulcast.Combat.Data
                     PassiveTriggerType.OnAllyDeath => "On Ally Death",
                     PassiveTriggerType.WhenFullHP => "When HP = 100%",
                     PassiveTriggerType.WhenCriticalHP => "When HP < 25%",
+                    PassiveTriggerType.WhenHPHigherThanEnemy => "When HP% > Enemy HP%",
                     _ => "Unknown"
                 };
             }

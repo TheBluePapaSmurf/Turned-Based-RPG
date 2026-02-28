@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: WerewolfG_Basic
   m_EditorClassIdentifier: Assembly-CSharp::Soulcast.Combat.Data.SkillData
   skillId: SKILL_577E66B4A55A4F3C9FBC191DD8439256
-  skillName: Rock Smash
+  skillName: Merciless Claws
   skillType: 1
-  description: A heavy punch that deals defense-based damage and triggers Provoke.
+  description: 'Attacks the enemy with claws and  provoke the enemy for 1 turn. '
   ownerMonsterId: MONSTER_70F0CC528DEF46EB96364E2651C0BF69
   upgradeRequirement:
     baseSoulFragmentCost: 40
@@ -38,8 +38,8 @@ MonoBehaviour:
   effects:
   - effectType: 0
     statusEffect: 0
-    scalingMultiplier: 4
-    scalingStat: 1
+    scalingMultiplier: 1
+    scalingStat: 0
     baseChance: 100
     turnDuration: 0
     canStack: 0
@@ -48,7 +48,7 @@ MonoBehaviour:
     statusEffect: 11
     scalingMultiplier: 0
     scalingStat: 1
-    baseChance: 50
+    baseChance: 100
     turnDuration: 1
     canStack: 0
     maxStacks: 1
@@ -64,7 +64,7 @@ MonoBehaviour:
   customBlendDuration: 0.5
   useCameraShake: 0
   shakeAmplitude: 1
-  icon: {fileID: 21300000, guid: bb61c66bf40b3f7489a26ad8a0d6f36e, type: 3}
+  icon: {fileID: 21300000, guid: 932fa50bf9936994ba09ab7249a9a64f, type: 3}
   vfxConfiguration: {fileID: 11400000, guid: ba3767197bfb32a4ea070c397e1e3013, type: 2}
   passiveTrigger: 0
   hpThresholdPercent: 50

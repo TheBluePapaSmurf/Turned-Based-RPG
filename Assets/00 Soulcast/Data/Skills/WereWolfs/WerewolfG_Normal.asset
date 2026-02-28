@@ -13,10 +13,11 @@ MonoBehaviour:
   m_Name: WerewolfG_Normal
   m_EditorClassIdentifier: Assembly-CSharp::Soulcast.Combat.Data.SkillData
   skillId: SKILL_577E66B4A55A4F3C9FBC191DD8439256
-  skillName: Earthquake Blast
+  skillName: Surprise Attack
   skillType: 2
-  description: Blasts at the ground and shakes the battlefield, lowering enemy attack
-    bars.
+  description: 'Dashes towards an enemy, inflicting damage 2 times. Each attack has
+    a 30% chance to stun the target for 1 turn. The damage is proportionate to my
+    MAX HP. '
   ownerMonsterId: MONSTER_70F0CC528DEF46EB96364E2651C0BF69
   upgradeRequirement:
     baseSoulFragmentCost: 40
@@ -32,23 +33,15 @@ MonoBehaviour:
   allowedCombatStyles: 63
   targetType: 3
   numberOfTargets: 1
-  rangeType: 0
-  numberOfHits: 1
+  rangeType: 1
+  numberOfHits: 2
   energyCost: 3
   energyRegenPerTurn: 0
   effects:
   - effectType: 0
     statusEffect: 0
-    scalingMultiplier: 2.5
-    scalingStat: 1
-    baseChance: 100
-    turnDuration: 0
-    canStack: 0
-    maxStacks: 0
-  - effectType: 3
-    statusEffect: 6
-    scalingMultiplier: 0.2
-    scalingStat: 0
+    scalingMultiplier: 0.16
+    scalingStat: 2
     baseChance: 100
     turnDuration: 0
     canStack: 0
@@ -61,11 +54,11 @@ MonoBehaviour:
     turnDuration: 1
     canStack: 0
     maxStacks: 0
-  requiresQTE: 0
-  qteType: 0
-  qteDifficulty: 1
+  requiresQTE: 1
+  qteType: 1
+  qteDifficulty: 3
   qteTimeLimit: 2
-  qteMetaId: 
+  qteMetaId: FurySlash_QTE
   useCinematic: 0
   cinematicId: 
   targetBoneName: 
@@ -73,7 +66,7 @@ MonoBehaviour:
   customBlendDuration: 0.5
   useCameraShake: 0
   shakeAmplitude: 1
-  icon: {fileID: 21300000, guid: cf36d0ce63e340049a762297f66504a2, type: 3}
-  vfxConfiguration: {fileID: 11400000, guid: e2539ea41e561a2449c3428ab7885e28, type: 2}
+  icon: {fileID: 21300000, guid: d470c26152b12ac4bad6e3aea9117653, type: 3}
+  vfxConfiguration: {fileID: 11400000, guid: fd1648eb84e7757488f1f5622b39004b, type: 2}
   passiveTrigger: 0
   hpThresholdPercent: 50

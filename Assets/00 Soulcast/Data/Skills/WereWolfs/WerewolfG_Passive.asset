@@ -13,10 +13,10 @@ MonoBehaviour:
   m_Name: WerewolfG_Passive
   m_EditorClassIdentifier: Assembly-CSharp::Soulcast.Combat.Data.SkillData
   skillId: SKILL_577E66B4A55A4F3C9FBC191DD8439256
-  skillName: Stone Skin
+  skillName: Disdain
   skillType: 0
-  description: Hardened skin provides permanent resistance to defense break and reduces
-    critical damage.
+  description: 'If your HP status is higher than the enemy''s, your attacks will
+    deal additional damage that is proportional to your MAX HP. '
   ownerMonsterId: MONSTER_70F0CC528DEF46EB96364E2651C0BF69
   upgradeRequirement:
     baseSoulFragmentCost: 40
@@ -37,18 +37,10 @@ MonoBehaviour:
   energyCost: 0
   energyRegenPerTurn: 0
   effects:
-  - effectType: 2
-    statusEffect: 23
-    scalingMultiplier: 0
-    scalingStat: 0
-    baseChance: 100
-    turnDuration: 0
-    canStack: 0
-    maxStacks: 0
-  - effectType: 2
-    statusEffect: 21
-    scalingMultiplier: 0.15
-    scalingStat: 1
+  - effectType: 0
+    statusEffect: 0
+    scalingMultiplier: 0.1
+    scalingStat: 2
     baseChance: 100
     turnDuration: 0
     canStack: 0
@@ -67,5 +59,5 @@ MonoBehaviour:
   shakeAmplitude: 1
   icon: {fileID: 21300000, guid: b0c2f6aaabbc4c84980f09c7dfb6a83a, type: 3}
   vfxConfiguration: {fileID: 0}
-  passiveTrigger: 0
+  passiveTrigger: 12
   hpThresholdPercent: 50

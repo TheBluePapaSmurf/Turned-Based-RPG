@@ -13,13 +13,15 @@ MonoBehaviour:
   m_Name: WerewolfB_Special
   m_EditorClassIdentifier: Assembly-CSharp::Soulcast.Combat.Data.SkillData
   skillId: SKILL_9E7B96C7F7E94566ABE60BDC36E5DDEE
-  skillName: Maelstrom Crash
+  skillName: Shred
   skillType: 3
-  description: A massive maelstrom that hits all enemies. Deals high HP-based AoE
-    damage and can free-zone enemies.
+  description: 'Attacks an enemy 3 times. Each attack has a 35% chance to decrease
+    the enemy''s Defense for 3 turns. The damage of this attack increases according
+    to your MAX HP. '
   ownerMonsterId: MONSTER_A1DAAAE4767248FD98F52F86C3ABC640
   upgradeRequirement:
     baseSoulFragmentCost: 40
+    baseSoulCoinCost: 50000
     costScaling: 1.5
     maxLevel: 5
   levelBonus:
@@ -29,50 +31,42 @@ MonoBehaviour:
     effectChanceIncrease: 0
   elementalVariants: {fileID: 0}
   allowedCombatStyles: 63
-  targetType: 3
+  targetType: 0
   numberOfTargets: 1
-  rangeType: 0
-  numberOfHits: 2
+  rangeType: 1
+  numberOfHits: 3
   energyCost: 6
   energyRegenPerTurn: 0
   effects:
   - effectType: 0
     statusEffect: 0
-    scalingMultiplier: 0.05
+    scalingMultiplier: 0.7
+    scalingStat: 0
+    baseChance: 100
+    turnDuration: 0
+    canStack: 0
+    maxStacks: 0
+  - effectType: 0
+    statusEffect: 0
+    scalingMultiplier: 0.1
     scalingStat: 2
     baseChance: 100
     turnDuration: 0
     canStack: 0
     maxStacks: 0
   - effectType: 3
-    statusEffect: 8
-    scalingMultiplier: 0
-    scalingStat: 2
-    baseChance: 50
-    turnDuration: 1
-    canStack: 0
-    maxStacks: 0
-  - effectType: 3
     statusEffect: 7
-    scalingMultiplier: 0.25
-    scalingStat: 2
-    baseChance: 75
-    turnDuration: 2
+    scalingMultiplier: 0.3
+    scalingStat: 1
+    baseChance: 35
+    turnDuration: 3
     canStack: 0
     maxStacks: 0
-  - effectType: 2
-    statusEffect: 29
-    scalingMultiplier: 0.15
-    scalingStat: 2
-    baseChance: 100
-    turnDuration: 2
-    canStack: 0
-    maxStacks: 0
-  requiresQTE: 0
-  qteType: 0
-  qteDifficulty: 1
-  qteTimeLimit: 2
-  qteMetaId: 
+  requiresQTE: 1
+  qteType: 1
+  qteDifficulty: 3
+  qteTimeLimit: 3
+  qteMetaId: FurySlash_QTE
   useCinematic: 0
   cinematicId: 
   targetBoneName: 
@@ -80,7 +74,7 @@ MonoBehaviour:
   customBlendDuration: 0.5
   useCameraShake: 0
   shakeAmplitude: 1
-  icon: {fileID: 21300000, guid: 0a24c8f66875be249a9cc06f07114e6a, type: 3}
-  vfxConfiguration: {fileID: 11400000, guid: c9a3616b2dcab7b489ced020ffe0f1ec, type: 2}
-  passiveTrigger: 0
+  icon: {fileID: 21300000, guid: 5ee965faa596417408ed59c3ff666a41, type: 3}
+  vfxConfiguration: {fileID: 11400000, guid: fd1648eb84e7757488f1f5622b39004b, type: 2}
+  passiveTrigger: 8
   hpThresholdPercent: 50

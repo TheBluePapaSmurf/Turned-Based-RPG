@@ -95,9 +95,7 @@ namespace Soulcast.Combat.Editor
             EditorGUILayout.LabelField("Skill Configuration", EditorStyles.boldLabel);
             EditorGUILayout.Space(5);
 
-            GUI.enabled = false;
-            EditorGUILayout.PropertyField(skillIdProp);
-            GUI.enabled = true;
+            DrawEditableSkillId();
 
             EditorGUILayout.PropertyField(skillNameProp);
             EditorGUILayout.PropertyField(skillTypeProp);
@@ -544,6 +542,45 @@ namespace Soulcast.Combat.Editor
             }
 
             serializedObject.ApplyModifiedProperties();
+        }
+
+        /// <summary>
+        /// Draws an editable Skill ID field with a generate button.
+        /// Auto-generates a new ID when the field is cleared.
+        /// </summary>
+        private void DrawEditableSkillId()
+        {
+            EditorGUILayout.BeginHorizontal();
+
+            EditorGUI.BeginChangeCheck();
+            EditorGUILayout.PropertyField(skillIdProp, new GUIContent("Skill Id"));
+            bool idChanged = EditorGUI.EndChangeCheck();
+
+            if (idChanged)
+            {
+                serializedObject.ApplyModifiedProperties();
+
+                if (string.IsNullOrWhiteSpace(skillIdProp.stringValue))
+                {
+                    skillIdProp.stringValue = $"SKILL_{System.Guid.NewGuid().ToString().ToUpper().Replace("-", "")}";
+                    serializedObject.ApplyModifiedProperties();
+                    EditorUtility.SetDirty(target);
+                }
+            }
+
+            bool generateClicked = GUILayout.Button(
+                new GUIContent("↺", "Genereer een nieuw Skill ID"),
+                GUILayout.Width(24),
+                GUILayout.Height(EditorGUIUtility.singleLineHeight));
+
+            if (generateClicked)
+            {
+                skillIdProp.stringValue = $"SKILL_{System.Guid.NewGuid().ToString().ToUpper().Replace("-", "")}";
+                serializedObject.ApplyModifiedProperties();
+                EditorUtility.SetDirty(target);
+            }
+
+            EditorGUILayout.EndHorizontal();
         }
 
         private string GetQTEDescription(QTEType qteType)

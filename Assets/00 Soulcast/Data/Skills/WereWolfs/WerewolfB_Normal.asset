@@ -20,6 +20,7 @@ MonoBehaviour:
   ownerMonsterId: MONSTER_A1DAAAE4767248FD98F52F86C3ABC640
   upgradeRequirement:
     baseSoulFragmentCost: 40
+    baseSoulCoinCost: 50000
     costScaling: 1.5
     maxLevel: 5
   levelBonus:
@@ -45,8 +46,8 @@ MonoBehaviour:
     canStack: 0
     maxStacks: 0
   - effectType: 2
-    statusEffect: 30
-    scalingMultiplier: 1.5
+    statusEffect: 31
+    scalingMultiplier: 0.15
     scalingStat: 3
     baseChance: 100
     turnDuration: 2
@@ -64,7 +65,7 @@ MonoBehaviour:
   customBlendDuration: 0.5
   useCameraShake: 0
   shakeAmplitude: 1
-  icon: {fileID: 21300000, guid: f86bf6110780fd244bbedf4cfef740cc, type: 3}
+  icon: {fileID: 21300000, guid: 62fb4a0714ddd794492cc4d659f4f4de, type: 3}
   vfxConfiguration: {fileID: 11400000, guid: c9b1b0177a2aa454cb645d13913e6128, type: 2}
   passiveTrigger: 0
   hpThresholdPercent: 50

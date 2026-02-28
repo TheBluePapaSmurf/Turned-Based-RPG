@@ -13,13 +13,13 @@ MonoBehaviour:
   m_Name: WerewolfB_Basic
   m_EditorClassIdentifier: Assembly-CSharp::Soulcast.Combat.Data.SkillData
   skillId: SKILL_9E7B96C7F7E94566ABE60BDC36E5DDEE
-  skillName: Crushing Tide
+  skillName: Crushing Claws
   skillType: 1
-  description: A devastating punch that deals damage based on max HP and slows the
-    enemy.
+  description: 'Attacks the enemy with claws and Bleeds the target for 1 turn. '
   ownerMonsterId: MONSTER_A1DAAAE4767248FD98F52F86C3ABC640
   upgradeRequirement:
     baseSoulFragmentCost: 40
+    baseSoulCoinCost: 50000
     costScaling: 1.5
     maxLevel: 5
   levelBonus:
@@ -38,17 +38,17 @@ MonoBehaviour:
   effects:
   - effectType: 0
     statusEffect: 0
-    scalingMultiplier: 0.08
-    scalingStat: 2
+    scalingMultiplier: 1
+    scalingStat: 0
     baseChance: 100
     turnDuration: 0
     canStack: 0
     maxStacks: 0
   - effectType: 3
-    statusEffect: 14
-    scalingMultiplier: 0.08
-    scalingStat: 2
-    baseChance: 60
+    statusEffect: 1
+    scalingMultiplier: 0.1
+    scalingStat: 0
+    baseChance: 100
     turnDuration: 2
     canStack: 0
     maxStacks: 0
@@ -64,7 +64,7 @@ MonoBehaviour:
   customBlendDuration: 0.5
   useCameraShake: 0
   shakeAmplitude: 1
-  icon: {fileID: 21300000, guid: 604ffb7c1413d3445bc034799d504018, type: 3}
+  icon: {fileID: 21300000, guid: c3c278f435205e44f8f1c1522eeb286c, type: 3}
   vfxConfiguration: {fileID: 11400000, guid: e317fcd33c16c544e9e6b3c87434593d, type: 2}
   passiveTrigger: 0
   hpThresholdPercent: 50

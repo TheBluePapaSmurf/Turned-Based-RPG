@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 950ca1aeb5e5a6242b34fba2e44a2bcf, type: 3}
+  m_Name: Werewolf (Light)
+  m_EditorClassIdentifier: Assembly-CSharp::Soulcast.Combat.Data.MonsterData
+  monsterId: MONSTER_E3BE153E55DD4CD686E6593DF4E10510
+  monsterName: Werewolf (Light)
+  element: {fileID: 11400000, guid: fdf0613f42da5d748a4811e8242fd66d, type: 2}
+  role: 7
+  description: 
+  baseStars: 3
+  baseStats:
+    healthPoints: 1151
+    attack: 148
+    defense: 95
+    speed: 89
+    criticalRate: 5
+    criticalDamage: 50
+    accuracy: 15
+    resistance: 35
+  levelScalingFactor: 1.05
+  starScalingFactor: 1.15
+  maxEnergy: 10
+  energyRegenPerTurn: 2
+  passiveSkill: {fileID: 0}
+  basicSkill: {fileID: 11400000, guid: 912db34fe7c060c4486fab5b78e141b2, type: 2}
+  normalSkill: {fileID: 11400000, guid: eacb25d99d71b4040819047cf987a891, type: 2}
+  specialSkill: {fileID: 11400000, guid: d8dc138607126024083562e986ce1428, type: 2}
+  portrait: {fileID: 21300000, guid: 83b06be86f5004c49b36053464144da0, type: 3}
+  modelPrefab: {fileID: 845313634655900841, guid: c840731ca0e5c85419949b07707a530e, type: 3}
+  animatorController: {fileID: 9100000, guid: 11444a4e14b76c348b32c4f11fb32910, type: 2}

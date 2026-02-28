@@ -15,11 +15,12 @@ MonoBehaviour:
   skillId: SKILL_9E7B96C7F7E94566ABE60BDC36E5DDEE
   skillName: Fury Slash
   skillType: 2
-  description: Three lightning-fast strikes that shred a single enemy. Rage increases
-    crit chance.
+  description: 'Attacks an enemy, 2 times. Each attack has a 30% chance to stun the
+    target for 1 turn. The damage is proportionate to his MAX HP. '
   ownerMonsterId: MONSTER_34684436D12E42CB8B591AD9E86507D7
   upgradeRequirement:
     baseSoulFragmentCost: 40
+    baseSoulCoinCost: 50000
     costScaling: 1.5
     maxLevel: 5
   levelBonus:
@@ -32,29 +33,29 @@ MonoBehaviour:
   targetType: 0
   numberOfTargets: 1
   rangeType: 1
-  numberOfHits: 3
+  numberOfHits: 2
   energyCost: 3
   energyRegenPerTurn: 0
   effects:
   - effectType: 0
     statusEffect: 0
-    scalingMultiplier: 1.8
-    scalingStat: 0
+    scalingMultiplier: 0.16
+    scalingStat: 2
     baseChance: 100
     turnDuration: 0
     canStack: 0
     maxStacks: 0
-  - effectType: 2
-    statusEffect: 19
-    scalingMultiplier: 0.15
+  - effectType: 3
+    statusEffect: 15
+    scalingMultiplier: 0
     scalingStat: 0
-    baseChance: 100
-    turnDuration: 0
+    baseChance: 30
+    turnDuration: 1
     canStack: 0
-    maxStacks: 2
+    maxStacks: 1
   requiresQTE: 1
   qteType: 1
-  qteDifficulty: 3
+  qteDifficulty: 2
   qteTimeLimit: 3
   qteMetaId: FurySlash_QTE
   useCinematic: 0
@@ -64,7 +65,7 @@ MonoBehaviour:
   customBlendDuration: 0.5
   useCameraShake: 0
   shakeAmplitude: 1
-  icon: {fileID: 21300000, guid: 9c81360b08ee0b044b81442ec767a59d, type: 3}
+  icon: {fileID: 21300000, guid: bf9d4ebd53dd3cd438b63487933af5ae, type: 3}
   vfxConfiguration: {fileID: 11400000, guid: fd1648eb84e7757488f1f5622b39004b, type: 2}
   passiveTrigger: 0
   hpThresholdPercent: 50
