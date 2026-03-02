@@ -195,7 +195,7 @@ namespace Soulcast.Combat.Editor
 
             EditorGUILayout.Space(10);
             EditorGUILayout.LabelField("Effects", EditorStyles.boldLabel);
-            EditorGUILayout.PropertyField(effectsProp);
+            DrawEffectsSection();
 
             if (!isPassive)
             {
@@ -542,6 +542,100 @@ namespace Soulcast.Combat.Editor
             }
 
             serializedObject.ApplyModifiedProperties();
+        }
+
+        /// <summary>
+        /// Tekent de effects lijst met contextgevoelige veldweergave per EffectType.
+        /// Verbergt irrelevante velden voor types als Lifesteal en Cleanse.
+        /// </summary>
+        private void DrawEffectsSection()
+        {
+            EditorGUILayout.BeginVertical(EditorStyles.helpBox);
+
+            EditorGUILayout.BeginHorizontal();
+            EditorGUILayout.LabelField($"Effects ({effectsProp.arraySize})", EditorStyles.boldLabel);
+
+            if (GUILayout.Button("+", GUILayout.Width(24)))
+            {
+                effectsProp.arraySize++;
+            }
+
+            EditorGUILayout.EndHorizontal();
+            EditorGUILayout.Space(3);
+
+            for (int i = 0; i < effectsProp.arraySize; i++)
+            {
+                SerializedProperty effectProp = effectsProp.GetArrayElementAtIndex(i);
+                SerializedProperty effectTypeProp = effectProp.FindPropertyRelative("effectType");
+                EffectType effectType = (EffectType)effectTypeProp.enumValueIndex;
+
+                EditorGUILayout.BeginVertical(EditorStyles.helpBox);
+
+                EditorGUILayout.BeginHorizontal();
+                EditorGUILayout.LabelField($"Effect {i + 1} — {effectType}", EditorStyles.miniBoldLabel);
+                if (GUILayout.Button("✕", GUILayout.Width(22)))
+                {
+                    effectsProp.DeleteArrayElementAtIndex(i);
+                    EditorGUILayout.EndHorizontal();
+                    EditorGUILayout.EndVertical();
+                    EditorGUILayout.EndVertical();
+                    return;
+                }
+                EditorGUILayout.EndHorizontal();
+
+                EditorGUILayout.PropertyField(effectTypeProp, new GUIContent("Effect Type"));
+
+                bool isLifesteal = effectType == EffectType.Lifesteal;
+                bool isCleanse = effectType == EffectType.Cleanse;
+                bool needsStatusEffect = effectType == EffectType.Buff
+                    || effectType == EffectType.Debuff
+                    || effectType == EffectType.StatusEffect;
+
+                if (needsStatusEffect)
+                {
+                    EditorGUILayout.PropertyField(effectProp.FindPropertyRelative("statusEffect"), new GUIContent("Status Effect"));
+                }
+
+                if (!isCleanse)
+                {
+                    SerializedProperty scalingMultiplier = effectProp.FindPropertyRelative("scalingMultiplier");
+                    string multiplierLabel = isLifesteal
+                        ? "Lifesteal % (0.5 = 50% van schade)"
+                        : "Scaling Multiplier";
+                    EditorGUILayout.PropertyField(scalingMultiplier, new GUIContent(multiplierLabel));
+
+                    if (isLifesteal)
+                    {
+                        EditorGUILayout.HelpBox(
+                            $"Healt de caster voor {scalingMultiplier.floatValue * 100f:F0}% van de daadwerkelijk toegebrachte schade per hit.",
+                            MessageType.Info);
+                    }
+                }
+
+                if (!isLifesteal && !isCleanse)
+                {
+                    EditorGUILayout.PropertyField(effectProp.FindPropertyRelative("scalingStat"), new GUIContent("Scaling Stat"));
+                }
+
+                EditorGUILayout.PropertyField(effectProp.FindPropertyRelative("baseChance"), new GUIContent("Base Chance (%)"));
+
+                if (!isLifesteal && !isCleanse)
+                {
+                    EditorGUILayout.PropertyField(effectProp.FindPropertyRelative("turnDuration"), new GUIContent("Turn Duration"));
+                    EditorGUILayout.PropertyField(effectProp.FindPropertyRelative("canStack"), new GUIContent("Can Stack"));
+
+                    SerializedProperty canStackProp = effectProp.FindPropertyRelative("canStack");
+                    if (canStackProp.boolValue)
+                    {
+                        EditorGUILayout.PropertyField(effectProp.FindPropertyRelative("maxStacks"), new GUIContent("Max Stacks"));
+                    }
+                }
+
+                EditorGUILayout.EndVertical();
+                EditorGUILayout.Space(3);
+            }
+
+            EditorGUILayout.EndVertical();
         }
 
         /// <summary>

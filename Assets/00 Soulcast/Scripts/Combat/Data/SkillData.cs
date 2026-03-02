@@ -29,7 +29,8 @@ namespace Soulcast.Combat.Data
         AllAllies,
         Everyone,
         LowestHPAlly,
-        HighestHPAlly
+        HighestHPAlly,
+        Random
     }
 
     public enum EffectType
@@ -39,7 +40,8 @@ namespace Soulcast.Combat.Data
         Buff,
         Debuff,
         StatusEffect,
-        Cleanse
+        Cleanse,
+        Lifesteal
     }
 
     public enum StatScalingType

@@ -415,6 +415,7 @@ namespace Soulcast.Combat.Core
             return targetType switch
             {
                 TargetType.Enemy => GetEnemyTargets(caster),
+                TargetType.Random => GetEnemyTargets(caster),
                 TargetType.AllEnemies => GetEnemyTargets(caster),
                 TargetType.Self => new List<CombatantController> { caster },
                 TargetType.Team => GetAllyTargets(caster),

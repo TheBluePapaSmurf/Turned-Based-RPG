@@ -1,6 +1,7 @@
 using System;
 using UnityEngine;
 using Soulcast.Combat.Core;
+using Soulcast.Combat.Animation;
 
 namespace Soulcast.Combat.VFX
 {
@@ -31,7 +32,8 @@ namespace Soulcast.Combat.VFX
             AudioClip impactSound,
             float audioVolume,
             GameObject impactVfxPrefab,
-            Action<CombatantController> onHitCallback)
+            Action<CombatantController> onHitCallback,
+            Quaternion visualRotationOffset = default)
         {
             this.target = targetTransform;
             this.targetCombatant = targetCombatant;
@@ -45,18 +47,22 @@ namespace Soulcast.Combat.VFX
             this.onHitCallback = onHitCallback;
             this.spawnTime = Time.time;
 
-            // Store the initial local rotation (includes rotationOffset from VFXConfiguration)
-            initialLocalRotation = transform.localRotation;
+            // Sla alleen de VFX-visuele rotatie-offset op — NIET de spawn-wereld-rotatie.
+            // De spawn-wereld-rotatie zit al verwerkt in de Instantiate-aanroep en mag hier
+            // NIET opnieuw worden toegepast: dat zou de richting verdubbelen en het projectile
+            // de verkeerde kant op sturen.
+            initialLocalRotation = (visualRotationOffset == default)
+                ? Quaternion.identity
+                : visualRotationOffset;
 
             if (target != null)
             {
                 Vector3 targetPosition = target.position;
                 targetPosition.y = transform.position.y;
-                
+
                 Vector3 direction = (targetPosition - transform.position).normalized;
                 if (direction != Vector3.zero)
                 {
-                    // Apply LookRotation, then add the initial rotation offset
                     Quaternion lookRotation = Quaternion.LookRotation(direction);
                     transform.rotation = lookRotation * initialLocalRotation;
                 }
@@ -70,6 +76,7 @@ namespace Soulcast.Combat.VFX
 
             if (Time.time - spawnTime > lifetime)
             {
+                Debug.LogWarning($"[VFXProjectile] Lifetime expired ({lifetime}s) without hit. Target: {targetCombatant?.Name}");
                 DestroyProjectile();
                 return;
             }
@@ -111,12 +118,10 @@ namespace Soulcast.Combat.VFX
         {
             Vector3 targetPosition = target.position;
             targetPosition.y = transform.position.y;
-            
+
             float distanceToTarget = Vector3.Distance(transform.position, targetPosition);
-            
-            if (distanceToTarget < 0.5f)
+            if (distanceToTarget < 1.0f)
             {
-                Debug.Log($"[VFXProjectile] Hit detected! Distance: {distanceToTarget}");
                 OnHit();
             }
         }
@@ -126,14 +131,17 @@ namespace Soulcast.Combat.VFX
             if (hasHit)
                 return;
 
-            Debug.Log($"[VFXProjectile] OnTriggerEnter: {other.gameObject.name}");
+            // CombatantController is een plain C# class — gebruik CombatAnimationController om de referentie op te halen.
+            CombatAnimationController animController = other.GetComponentInParent<CombatAnimationController>();
+            if (animController == null)
+                return;
 
-            CombatantController combatant = other.GetComponentInParent<CombatantController>();
-            if (combatant != null && combatant == targetCombatant)
-            {
-                Debug.Log($"[VFXProjectile] Trigger hit on target combatant!");
-                OnHit();
-            }
+            CombatantController combatant = animController.Combatant;
+            if (combatant == null || combatant != targetCombatant)
+                return;
+
+            Debug.Log($"[VFXProjectile] Trigger hit on {combatant.Name}");
+            OnHit();
         }
 
         private void OnHit()
@@ -143,12 +151,9 @@ namespace Soulcast.Combat.VFX
 
             hasHit = true;
 
-            Debug.Log($"[VFXProjectile] OnHit called! Spawning impact VFX: {impactVfxPrefab != null}");
-
             if (impactVfxPrefab != null)
             {
                 GameObject impactVfx = Instantiate(impactVfxPrefab, transform.position, Quaternion.identity);
-                Debug.Log($"[VFXProjectile] Impact VFX spawned: {impactVfx.name} at {transform.position}");
                 Destroy(impactVfx, 5f);
             }
 
@@ -160,7 +165,6 @@ namespace Soulcast.Combat.VFX
             Debug.Log($"[VFXProjectile] Invoking damage callback");
             onHitCallback?.Invoke(targetCombatant);
 
-            Debug.Log($"[VFXProjectile] Destroying projectile");
             DestroyProjectile();
         }
 

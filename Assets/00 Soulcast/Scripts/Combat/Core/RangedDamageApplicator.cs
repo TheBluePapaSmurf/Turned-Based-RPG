@@ -1,6 +1,7 @@
 using UnityEngine;
 using Soulcast.Combat.Data;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace Soulcast.Combat.Core
 {
@@ -47,7 +48,6 @@ namespace Soulcast.Combat.Core
             }
 
             string contextKey = BuildContextKey(caster, skill);
-
             int totalHits = Mathf.Max(1, skill.NumberOfHits);
 
             pendingRangedSkills[contextKey] = new RangedSkillContext
@@ -59,7 +59,7 @@ namespace Soulcast.Combat.Core
                 hitsRemaining = totalHits
             };
 
-            Debug.Log($"[RangedDamageApplicator] Registered ranged skill '{skill.SkillName}' with {totalHits} hits for {caster.Name}");
+            Debug.Log($"[RangedDamageApplicator] Registered '{skill.SkillName}' with {totalHits} hits for {caster.Name}");
         }
 
         private void HandleRangedImpact(CombatantController attacker, CombatantController target, SkillData skill)
@@ -89,20 +89,47 @@ namespace Soulcast.Combat.Core
         }
 
         /// <summary>
-        /// Applies all damage effects from the skill to the target for a single hit.
+        /// Applies all damage effects from the skill to the target for a single hit,
+        /// then applies any lifesteal effects based on the total damage dealt.
         /// </summary>
         private void ApplyRangedDamage(RangedSkillContext context, CombatantController target)
         {
+            int totalDamageDealt = 0;
             foreach (var effect in context.skill.Effects)
             {
                 if (effect.effectType == EffectType.Damage)
                 {
-                    ApplyDamageEffect(context.caster, target, effect, context.skill, context.result);
+                    totalDamageDealt += ApplyDamageEffect(context.caster, target, effect, context.skill, context.result);
                 }
+            }
+
+            if (totalDamageDealt > 0)
+            {
+                ApplyLifestealEffects(context.caster, context.skill, totalDamageDealt);
             }
         }
 
-        private void ApplyDamageEffect(
+        /// <summary>
+        /// Healt de caster voor een percentage van de daadwerkelijk toegebrachte schade,
+        /// op basis van alle Lifesteal effects in de skill.
+        /// </summary>
+        private void ApplyLifestealEffects(CombatantController caster, SkillData skill, int damageDealt)
+        {
+            foreach (var effect in skill.Effects)
+            {
+                if (effect.effectType != EffectType.Lifesteal)
+                    continue;
+
+                int healAmount = Mathf.RoundToInt(damageDealt * effect.scalingMultiplier);
+                if (healAmount <= 0)
+                    continue;
+
+                caster.Heal(healAmount);
+                Debug.Log($"[RangedDamageApplicator] Lifesteal: {caster.Name} healed {healAmount} HP ({effect.scalingMultiplier * 100f:F0}% of {damageDealt})");
+            }
+        }
+
+        private int ApplyDamageEffect(
             CombatantController caster,
             CombatantController target,
             SkillEffect effect,
@@ -131,6 +158,7 @@ namespace Soulcast.Combat.Core
             result.AddDamage(damage);
 
             CombatEvents.RaiseDamageDealt(caster, target, skill, damage, isCritical);
+            return damage;
         }
 
         private float CalculateBaseDamage(CombatantController caster, SkillEffect effect)

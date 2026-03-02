@@ -66,6 +66,12 @@ namespace Soulcast.Combat.UI
             if (targetIndicatorUIPrefab != null)
             {
                 targetIndicatorUI = Instantiate(targetIndicatorUIPrefab, targetCanvas.transform);
+
+                Button confirmButton = targetIndicatorUI.GetComponentInChildren<Button>(includeInactive: true);
+                if (confirmButton != null)
+                {
+                    confirmButton.onClick.AddListener(ConfirmSelection);
+                }
             }
             else
             {
@@ -306,9 +312,18 @@ namespace Soulcast.Combat.UI
             
             DeactivateTargetSelectionCamera();
 
-            var targetsToSend = new List<CombatantController> { CurrentTarget };
-            
-            Debug.Log($"Target bevestigd: {CurrentTarget.Name}");
+            List<CombatantController> targetsToSend;
+
+            if (currentSkill != null && currentSkill.TargetType == TargetType.Random)
+            {
+                targetsToSend = BuildRandomTargetList(CurrentTarget, currentSkill.NumberOfHits);
+            }
+            else
+            {
+                targetsToSend = new List<CombatantController> { CurrentTarget };
+            }
+
+            Debug.Log($"Target bevestigd: {CurrentTarget.Name} ({targetsToSend.Count} hits gepland)");
             
             OnTargetsConfirmed?.Invoke(targetsToSend);
             
@@ -316,6 +331,27 @@ namespace Soulcast.Combat.UI
             currentTargetIndex = 0;
             currentSkill = null;
             currentCaster = null;
+        }
+
+        /// <summary>
+        /// Bouwt de hit-lijst voor een Random skill: de eerste hit gaat altijd naar het gekozen target,
+        /// de resterende hits worden willekeurig verdeeld over alle beschikbare vijanden (herhaling toegestaan).
+        /// </summary>
+        private List<CombatantController> BuildRandomTargetList(CombatantController guaranteedFirstTarget, int totalHits)
+        {
+            var result = new List<CombatantController> { guaranteedFirstTarget };
+
+            int remainingHits = Mathf.Max(0, totalHits - 1);
+            if (remainingHits == 0 || validTargets.Count == 0)
+                return result;
+
+            for (int i = 0; i < remainingHits; i++)
+            {
+                int randomIndex = UnityEngine.Random.Range(0, validTargets.Count);
+                result.Add(validTargets[randomIndex]);
+            }
+
+            return result;
         }
 
         public void CancelSelection()

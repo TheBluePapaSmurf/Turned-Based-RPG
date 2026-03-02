@@ -8493,7 +8493,7 @@ MonoBehaviour:
       m_PreInfinity: 3
       m_PostInfinity: 3
       m_RotationOrder: 4
-    ImpulseDuration: 0.4
+    ImpulseDuration: 0.2
     ImpulseType: 0
     DissipationRate: 0.5
     RawSignal: {fileID: 0}
@@ -8524,7 +8524,7 @@ MonoBehaviour:
     DissipationMode: 1
     DissipationDistance: 100
     PropagationSpeed: 100
-  DefaultVelocity: {x: 2, y: 1, z: 0}
+  DefaultVelocity: {x: 1, y: 0.5, z: 0}
 --- !u!1001 &1338169909
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -11131,9 +11131,10 @@ MonoBehaviour:
   playerActionController: {fileID: 1697441695}
   skillPanel: {fileID: 1753274354}
   testPlayerMonsters:
-  - {fileID: 11400000, guid: 3e82b48f4dffeaa41b2bb457b3125f29, type: 2}
+  - {fileID: 11400000, guid: 0c5f22f2975891b42aaa0dab8014ef14, type: 2}
   testEnemyMonsters:
-  - {fileID: 11400000, guid: 80b35080c27da954ebd80e4ac961e825, type: 2}
+  - {fileID: 11400000, guid: 809024a12b0e10b40b720a4dcb0a2cc5, type: 2}
+  - {fileID: 11400000, guid: 809024a12b0e10b40b720a4dcb0a2cc5, type: 2}
   startCombatOnAwake: 1
 --- !u!114 &1697441695
 MonoBehaviour:
@@ -13160,67 +13161,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1882821133}
   m_CullTransparentMesh: 1
---- !u!1001 &1885381402
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 0}
-    m_Modifications:
-    - target: {fileID: 1379553335737237369, guid: f25d75357e37b1a49b533b046e0493d6, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: -1.656244
-      objectReference: {fileID: 0}
-    - target: {fileID: 1379553335737237369, guid: f25d75357e37b1a49b533b046e0493d6, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 0.921
-      objectReference: {fileID: 0}
-    - target: {fileID: 1379553335737237369, guid: f25d75357e37b1a49b533b046e0493d6, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: -4.884808
-      objectReference: {fileID: 0}
-    - target: {fileID: 1379553335737237369, guid: f25d75357e37b1a49b533b046e0493d6, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 1379553335737237369, guid: f25d75357e37b1a49b533b046e0493d6, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 1379553335737237369, guid: f25d75357e37b1a49b533b046e0493d6, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 1379553335737237369, guid: f25d75357e37b1a49b533b046e0493d6, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 1379553335737237369, guid: f25d75357e37b1a49b533b046e0493d6, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 1379553335737237369, guid: f25d75357e37b1a49b533b046e0493d6, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 1379553335737237369, guid: f25d75357e37b1a49b533b046e0493d6, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 8436336899256403242, guid: f25d75357e37b1a49b533b046e0493d6, type: 3}
-      propertyPath: m_Name
-      value: Projectile_Void
-      objectReference: {fileID: 0}
-    - target: {fileID: 8436336899256403242, guid: f25d75357e37b1a49b533b046e0493d6, type: 3}
-      propertyPath: m_IsActive
-      value: 0
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: f25d75357e37b1a49b533b046e0493d6, type: 3}
 --- !u!1 &1895251312
 GameObject:
   m_ObjectHideFlags: 0
@@ -15050,5 +14990,4 @@ SceneRoots:
   - {fileID: 1856175433}
   - {fileID: 968717761}
   - {fileID: 2103677424}
-  - {fileID: 1885381402}
   - {fileID: 1869190043}

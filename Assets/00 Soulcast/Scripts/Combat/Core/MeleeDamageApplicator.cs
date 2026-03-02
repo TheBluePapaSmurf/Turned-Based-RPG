@@ -100,27 +100,59 @@ namespace Soulcast.Combat.Core
 
         private void ApplyMeleeDamage(MeleeSkillContext context, CombatantController target)
         {
+            int totalDamageDealt = 0;
             foreach (var effect in context.skill.Effects)
             {
                 if (effect.effectType == EffectType.Damage)
                 {
-                    ApplyDamageEffect(context.caster, target, effect, context.skill, context.result);
+                    totalDamageDealt += ApplyDamageEffect(context.caster, target, effect, context.skill, context.result);
                 }
+            }
+
+            if (totalDamageDealt > 0)
+            {
+                ApplyLifestealEffects(context.caster, context.skill, totalDamageDealt);
             }
         }
 
         private void ApplyMeleeDamageWithQTE(MeleeSkillContext context, CombatantController target)
         {
+            int totalDamageDealt = 0;
             foreach (var effect in context.skill.Effects)
             {
                 if (effect.effectType == EffectType.Damage)
                 {
-                    ApplyDamageEffectWithQTE(context.caster, target, effect, context.skill, context.qteOutcome, context.result);
+                    totalDamageDealt += ApplyDamageEffectWithQTE(context.caster, target, effect, context.skill, context.qteOutcome, context.result);
                 }
+            }
+
+            if (totalDamageDealt > 0)
+            {
+                ApplyLifestealEffects(context.caster, context.skill, totalDamageDealt);
             }
         }
 
-        private void ApplyDamageEffect(
+        /// <summary>
+        /// Healt de caster voor een percentage van de daadwerkelijk toegebrachte schade,
+        /// op basis van alle Lifesteal effects in de skill.
+        /// </summary>
+        private void ApplyLifestealEffects(CombatantController caster, SkillData skill, int damageDealt)
+        {
+            foreach (var effect in skill.Effects)
+            {
+                if (effect.effectType != EffectType.Lifesteal)
+                    continue;
+
+                int healAmount = Mathf.RoundToInt(damageDealt * effect.scalingMultiplier);
+                if (healAmount <= 0)
+                    continue;
+
+                caster.Heal(healAmount);
+                Debug.Log($"[MeleeDamageApplicator] Lifesteal: {caster.Name} healed {healAmount} HP ({effect.scalingMultiplier * 100f:F0}% of {damageDealt})");
+            }
+        }
+
+        private int ApplyDamageEffect(
             CombatantController caster,
             CombatantController target,
             SkillEffect effect,
@@ -151,9 +183,10 @@ namespace Soulcast.Combat.Core
             result.AddDamage(totalDamage);
             
             CombatEvents.RaiseDamageDealt(caster, target, skill, totalDamage, isCritical);
+            return totalDamage;
         }
 
-        private void ApplyDamageEffectWithQTE(
+        private int ApplyDamageEffectWithQTE(
             CombatantController caster,
             CombatantController target,
             SkillEffect effect,
@@ -187,6 +220,7 @@ namespace Soulcast.Combat.Core
             result.AddDamage(totalDamage);
             
             CombatEvents.RaiseDamageDealt(caster, target, skill, totalDamage, isCritical);
+            return totalDamage;
         }
 
         private float CalculateBaseDamage(CombatantController caster, SkillEffect effect)

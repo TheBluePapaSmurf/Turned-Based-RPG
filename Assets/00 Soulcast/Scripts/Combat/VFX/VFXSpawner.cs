@@ -54,6 +54,10 @@ namespace Soulcast.Combat.VFX
                     SetupProjectile(vfxInstance, config);
                     break;
 
+                case VFXType.Drain:
+                    SetupDrainProjectile(vfxInstance, config);
+                    break;
+
                 case VFXType.Beam:
                     SetupBeam(vfxInstance, config, spawnPoint);
                     break;
@@ -95,6 +99,16 @@ namespace Soulcast.Combat.VFX
                 projectile = vfxInstance.AddComponent<VFXProjectile>();
             }
 
+            // Voeg een Kinematic Rigidbody toe zodat OnTriggerEnter werkt zonder physics simulatie.
+            // Vereist voor trigger collider detectie met monster colliders.
+            Rigidbody rb = vfxInstance.GetComponent<Rigidbody>();
+            if (rb == null)
+            {
+                rb = vfxInstance.AddComponent<Rigidbody>();
+            }
+            rb.isKinematic = true;
+            rb.useGravity = false;
+
             Action<CombatantController> hitCallback = null;
             if (config.applyDamageOnHit)
             {
@@ -121,7 +135,86 @@ namespace Soulcast.Combat.VFX
                 config.impactSound,
                 config.audioVolume,
                 config.impactVfxPrefab,
-                hitCallback
+                hitCallback,
+                Quaternion.Euler(config.rotationOffset)
+            );
+        }
+
+        private void SetupDrainProjectile(GameObject vfxInstance, VFXConfiguration config)
+        {
+            if (currentTarget == null || !currentTarget.IsAlive)
+            {
+                Debug.LogWarning("[VFXSpawner] No valid target for drain projectile");
+                Destroy(vfxInstance);
+                return;
+            }
+
+            Transform targetTransform = currentTarget.VisualRepresentation != null
+                ? currentTarget.VisualRepresentation.transform
+                : null;
+
+            if (targetTransform == null)
+            {
+                Debug.LogWarning("[VFXSpawner] Drain target has no visual representation");
+                Destroy(vfxInstance);
+                return;
+            }
+
+            Transform casterTransform = caster?.VisualRepresentation != null
+                ? caster.VisualRepresentation.transform
+                : null;
+
+            if (casterTransform == null)
+            {
+                Debug.LogWarning("[VFXSpawner] Drain caster has no visual representation — falling back to Projectile behaviour");
+                SetupProjectile(vfxInstance, config);
+                return;
+            }
+
+            VFXDrainProjectile drainProjectile = vfxInstance.GetComponent<VFXDrainProjectile>();
+            if (drainProjectile == null)
+            {
+                drainProjectile = vfxInstance.AddComponent<VFXDrainProjectile>();
+            }
+
+            Rigidbody rb = vfxInstance.GetComponent<Rigidbody>();
+            if (rb == null)
+            {
+                rb = vfxInstance.AddComponent<Rigidbody>();
+            }
+            rb.isKinematic = true;
+            rb.useGravity = false;
+
+            Action<CombatantController> hitCallback = null;
+            if (config.applyDamageOnHit)
+            {
+                hitCallback = (target) =>
+                {
+                    if (config.damageDelay > 0f)
+                    {
+                        StartCoroutine(DelayedDamageApplication(target, config.damageDelay));
+                    }
+                    else
+                    {
+                        onDamageCallback?.Invoke(target);
+                    }
+                };
+            }
+
+            drainProjectile.Initialize(
+                targetTransform,
+                currentTarget,
+                casterTransform,
+                config.projectileSpeed,
+                config.useHoming,
+                config.homingStrength,
+                config.projectileLifetime,
+                config.impactSound,
+                config.drainReturnSound,
+                config.audioVolume,
+                config.impactVfxPrefab,
+                hitCallback,
+                Quaternion.Euler(config.rotationOffset)
             );
         }
 
@@ -310,6 +403,59 @@ namespace Soulcast.Combat.VFX
             }
         }
 
+        /// <summary>
+        /// Spawnt een VFX vanuit een expliciet opgegeven spawn point Transform.
+        /// Wordt aangeroepen via het SKILL_SPAWN_VFX_FROM animatie event voor projectiles
+        /// die elk vanuit een ander spawn point moeten worden afgevuurd.
+        /// </summary>
+        public void SpawnVFXFromPoint(VFXConfiguration config, Transform overrideSpawnPoint)
+        {
+            if (config == null || config.vfxPrefab == null)
+            {
+                Debug.LogWarning("[VFXSpawner] SpawnVFXFromPoint: config of prefab is null");
+                return;
+            }
+
+            if (overrideSpawnPoint == null)
+            {
+                Debug.LogWarning("[VFXSpawner] SpawnVFXFromPoint: overrideSpawnPoint is null, val terug op SpawnVFX()");
+                SpawnVFX(config);
+                return;
+            }
+
+            Vector3 spawnPosition = overrideSpawnPoint.position + overrideSpawnPoint.TransformDirection(config.spawnOffset);
+            Quaternion spawnRotation = overrideSpawnPoint.rotation * Quaternion.Euler(config.rotationOffset);
+
+            GameObject vfxInstance = Instantiate(config.vfxPrefab, spawnPosition, spawnRotation);
+            vfxInstance.transform.localScale *= config.scaleMultiplier;
+
+            if (config.spawnSound != null)
+            {
+                AudioSource.PlayClipAtPoint(config.spawnSound, spawnPosition, config.audioVolume);
+            }
+
+            switch (config.vfxType)
+            {
+                case VFXType.Projectile:
+                    SetupProjectile(vfxInstance, config);
+                    break;
+
+                case VFXType.Drain:
+                    SetupDrainProjectile(vfxInstance, config);
+                    break;
+
+                case VFXType.Hit:
+                case VFXType.Blast:
+                    SetupStandardVFX(vfxInstance, config);
+                    break;
+
+                default:
+                    Debug.LogWarning($"[VFXSpawner] SpawnVFXFromPoint: VFXType '{config.vfxType}' wordt niet ondersteund met een custom spawn point. Gebruik SpawnVFX().");
+                    Destroy(vfxInstance);
+                    break;
+            }
+        }
+
         private Transform GetSpawnPoint(VFXConfiguration config)
         {
             if (caster == null || caster.VisualRepresentation == null)
@@ -320,6 +466,7 @@ namespace Soulcast.Combat.VFX
             switch (config.vfxType)
             {
                 case VFXType.Projectile:
+                case VFXType.Drain:
                 case VFXType.Beam:
                     spawnPoint = FindBoneTransform("Hand_R") ?? FindBoneTransform("Hand_L");
                     break;

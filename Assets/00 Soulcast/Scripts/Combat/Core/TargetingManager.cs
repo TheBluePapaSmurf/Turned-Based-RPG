@@ -40,6 +40,7 @@ namespace Soulcast.Combat.Core
             {
                 TargetType.Self => new List<CombatantController> { caster },
                 TargetType.Enemy => enemies,
+                TargetType.Random => enemies,
                 TargetType.Team => allies,
                 TargetType.AllEnemies => enemies,
                 TargetType.AllAllies => allies,
@@ -170,6 +171,7 @@ namespace Soulcast.Combat.Core
             {
                 TargetType.Self => target == caster,
                 TargetType.Enemy => !isAlly,
+                TargetType.Random => !isAlly,
                 TargetType.Team => isAlly,
                 TargetType.AllEnemies => !isAlly,
                 TargetType.AllAllies => isAlly,

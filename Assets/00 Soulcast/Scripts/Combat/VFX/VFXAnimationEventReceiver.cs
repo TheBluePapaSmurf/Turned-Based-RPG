@@ -170,6 +170,36 @@ namespace Soulcast.Combat.VFX
             return currentTarget;
         }
 
+        /// <summary>
+        /// Parameter-loze animatie event die de VFX van de actieve skill spawnt.
+        /// Gebruik dit voor projectile- of magic VFX-aanvallen zonder handmatig een VFX ID te hoeven opgeven.
+        /// Voor mixed animaties (melee + projectile in 1 clip): combineer SKILL_HIT op het melee-moment
+        /// met SKILL_SPAWN_VFX op het lanceermoment van het projectile.
+        /// </summary>
+        public void SKILL_SPAWN_VFX()
+        {
+            if (currentSkill == null)
+            {
+                Debug.LogWarning("[VFXAnimationEventReceiver] SKILL_SPAWN_VFX called but currentSkill is null!");
+                return;
+            }
+
+            ElementType casterElement = currentCaster != null && currentCaster.Monster != null
+                ? currentCaster.Monster.Element
+                : ElementType.Neutral;
+
+            VFXConfigurationData vfxConfigData = currentSkill.GetVFXConfiguration(casterElement);
+            if (vfxConfigData == null || vfxConfigData.Configuration == null)
+            {
+                Debug.LogWarning($"[VFXAnimationEventReceiver] SKILL_SPAWN_VFX: geen VFX configuration gevonden voor skill '{currentSkill.SkillName}'");
+                return;
+            }
+
+            string resolvedVfxId = vfxConfigData.Configuration.vfxId;
+            Debug.Log($"[VFXAnimationEventReceiver] 🎆 SKILL_SPAWN_VFX triggert VFX '{resolvedVfxId}' voor skill '{currentSkill.SkillName}'");
+            SpawnVFXById(resolvedVfxId);
+        }
+
         public void SpawnVFXById(string vfxId)
         {
             if (string.IsNullOrEmpty(vfxId))
@@ -231,6 +261,77 @@ namespace Soulcast.Combat.VFX
             }
         }
         
+        /// <summary>
+        /// Animatie event dat één projectile spawnt vanuit een specifiek named spawn point op de caster.
+        /// Geef de naam van het spawn point mee als string parameter (bv. VFXSpawn0, VFXSpawn1).
+        /// Voeg per projectile een apart event in de animation clip toe op het gewenste keyframe.
+        /// De skill's VFX configuratie bepaalt welk projectile prefab wordt gespawnd.
+        /// </summary>
+        public void SKILL_SPAWN_VFX_FROM(string spawnPointName)
+        {
+            if (currentSkill == null)
+            {
+                Debug.LogWarning("[VFXAnimationEventReceiver] SKILL_SPAWN_VFX_FROM: currentSkill is null");
+                return;
+            }
+
+            if (string.IsNullOrEmpty(spawnPointName))
+            {
+                Debug.LogWarning("[VFXAnimationEventReceiver] SKILL_SPAWN_VFX_FROM: spawnPointName is leeg");
+                return;
+            }
+
+            if (vfxSpawner == null)
+            {
+                Debug.LogError("[VFXAnimationEventReceiver] SKILL_SPAWN_VFX_FROM: VFXSpawner is null, roep Initialize() aan");
+                return;
+            }
+
+            Transform spawnPoint = FindSpawnPoint(spawnPointName);
+            if (spawnPoint == null)
+            {
+                Debug.LogWarning($"[VFXAnimationEventReceiver] SKILL_SPAWN_VFX_FROM: spawn point '{spawnPointName}' niet gevonden op {gameObject.name}");
+                return;
+            }
+
+            ElementType casterElement = currentCaster != null && currentCaster.Monster != null
+                ? currentCaster.Monster.Element
+                : ElementType.Neutral;
+
+            VFXConfigurationData vfxConfigData = currentSkill.GetVFXConfiguration(casterElement);
+            if (vfxConfigData == null || vfxConfigData.Configuration == null)
+            {
+                Debug.LogWarning($"[VFXAnimationEventReceiver] SKILL_SPAWN_VFX_FROM: geen VFX configuration voor skill '{currentSkill.SkillName}'");
+                return;
+            }
+
+            // Selecteer het volgende target uit de lijst (cycleert bij meerdere targets)
+            GetNextMeleeTarget();
+
+            Debug.Log($"[VFXAnimationEventReceiver] 🎆 SKILL_SPAWN_VFX_FROM '{spawnPointName}' → '{vfxConfigData.Configuration.vfxId}' richting {currentTarget?.Name}");
+            vfxSpawner.SpawnVFXFromPoint(vfxConfigData.Configuration, spawnPoint);
+        }
+
+        /// <summary>
+        /// Zoekt een spawn point Transform op naam in de hierarchy van dit GameObject.
+        /// Checkt eerst directe children, daarna recursief in de hele hierarchy.
+        /// </summary>
+        private Transform FindSpawnPoint(string spawnPointName)
+        {
+            Transform directChild = transform.Find(spawnPointName);
+            if (directChild != null)
+                return directChild;
+
+            Transform[] allDescendants = GetComponentsInChildren<Transform>(includeInactive: true);
+            foreach (Transform descendant in allDescendants)
+            {
+                if (descendant.name == spawnPointName)
+                    return descendant;
+            }
+
+            return null;
+        }
+
         private bool ShouldSpawnOnAllTargets()
         {
             if (currentSkill == null || currentTargets == null || currentTargets.Count <= 1)
@@ -294,24 +395,19 @@ namespace Soulcast.Combat.VFX
         private void OnVFXDamageTriggered(CombatantController target)
         {
             if (target == null || !target.IsAlive)
-            {
-                Debug.LogWarning($"[VFXAnimationEventReceiver] OnVFXDamageTriggered called but target is null or dead!");
                 return;
-            }
 
-            if (currentSkill == null)
-            {
-                Debug.LogWarning($"[VFXAnimationEventReceiver] OnVFXDamageTriggered called but currentSkill is null!");
+            if (currentSkill == null || currentCaster == null)
                 return;
-            }
 
-            if (currentCaster == null)
+            if (currentSkill.RangeType == SkillRangeType.Ranged)
             {
-                Debug.LogWarning($"[VFXAnimationEventReceiver] OnVFXDamageTriggered called but currentCaster is null!");
-                return;
+                CombatEvents.RaiseRangedImpact(currentCaster, target, currentSkill);
             }
-            
-            CombatEvents.RaiseMeleeImpact(currentCaster, target, currentSkill);
+            else
+            {
+                CombatEvents.RaiseMeleeImpact(currentCaster, target, currentSkill);
+            }
         }
 
 #if UNITY_EDITOR

@@ -8,6 +8,7 @@ namespace Soulcast.Combat.VFX
         Blast,
         Beam,
         Projectile,
+        Drain,
         Buff
     }
 

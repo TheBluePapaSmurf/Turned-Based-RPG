@@ -60,6 +60,8 @@ namespace Soulcast.Combat.VFX
         public AudioClip spawnSound;
         [Tooltip("Sound effect bij impact/hit")]
         public AudioClip impactSound;
+        [Tooltip("Sound effect wanneer het drain projectile terugkeert naar de caster (alleen Drain type)")]
+        public AudioClip drainReturnSound;
         [Range(0f, 1f)]
         public float audioVolume = 1f;
 

@@ -31,7 +31,7 @@ MonoBehaviour:
     effectChanceIncrease: 0
   elementalVariants: {fileID: 0}
   allowedCombatStyles: 63
-  targetType: 0
+  targetType: 8
   numberOfTargets: 1
   rangeType: 0
   numberOfHits: 4
@@ -54,8 +54,8 @@ MonoBehaviour:
     turnDuration: 2
     canStack: 0
     maxStacks: 0
-  requiresQTE: 1
-  qteType: 1
+  requiresQTE: 0
+  qteType: 0
   qteDifficulty: 4
   qteTimeLimit: 2.5
   qteMetaId: QTE_MagicShot
@@ -67,6 +67,6 @@ MonoBehaviour:
   useCameraShake: 0
   shakeAmplitude: 1
   icon: {fileID: 21300000, guid: 4e90e7c4c8390214786f0295af481123, type: 3}
-  vfxConfiguration: {fileID: 0}
+  vfxConfiguration: {fileID: 11400000, guid: 905df704cf136f241bf8907550e2c698, type: 2}
   passiveTrigger: 0
   hpThresholdPercent: 50
