@@ -752,6 +752,7 @@ GameObject:
   - component: {fileID: 114103576292907454}
   - component: {fileID: 114841488732420758}
   - component: {fileID: 114999987906452822}
+  - component: {fileID: 3217736660473037719}
   m_Layer: 5
   m_Name: Continue Button
   m_TagString: Untagged
@@ -909,6 +910,18 @@ MonoBehaviour:
   hideContinueButtonOnContinue: 0
   continueSubtitlePanel: 1
   continueAlertPanel: 1
+--- !u!114 &3217736660473037719
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1108620261899424}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a14a0d17a0251254ebae154625a764c1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Soulcast.UI.DialogueContinueButtonAutoSelect
 --- !u!1 &1190765560929246
 GameObject:
   m_ObjectHideFlags: 0
@@ -1779,7 +1792,7 @@ MonoBehaviour:
   delayTypewriterUntilOpen: 0
   continueButton: {fileID: 114103576292907454}
   blockInputDuration: 0
-  visibility: 0
+  visibility: 1
   focusAnimationTrigger: 
   unfocusAnimationTrigger: 
   onlyShowNPCPortraits: 0

@@ -20,6 +20,7 @@ MonoBehaviour:
   ownerMonsterId: MONSTER_2599BB8D5134437A866EB2F758B65CCB
   upgradeRequirement:
     baseSoulFragmentCost: 40
+    baseSoulCoinCost: 50000
     costScaling: 1.5
     maxLevel: 5
   levelBonus:
@@ -31,7 +32,7 @@ MonoBehaviour:
   allowedCombatStyles: 63
   targetType: 0
   numberOfTargets: 1
-  rangeType: 0
+  rangeType: 1
   numberOfHits: 1
   energyCost: 0
   energyRegenPerTurn: 0
@@ -65,6 +66,6 @@ MonoBehaviour:
   useCameraShake: 0
   shakeAmplitude: 1
   icon: {fileID: 21300000, guid: 9271f7bb257b3d44da7f9198df574448, type: 3}
-  vfxConfiguration: {fileID: 11400000, guid: 35726310311792148a4ebf0f345e6866, type: 2}
+  vfxConfiguration: {fileID: 0}
   passiveTrigger: 0
   hpThresholdPercent: 50

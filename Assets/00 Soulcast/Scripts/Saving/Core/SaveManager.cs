@@ -136,16 +136,12 @@ namespace Soulcast.SaveSystem
             isNewGame = true;
             
             OnNewGameStarted?.Invoke();
-            
-            StartCoroutine(SaveAfterNewGameSetup());
         }
 
-        private System.Collections.IEnumerator SaveAfterNewGameSetup()
-        {
-            yield return new WaitForEndOfFrame();
-            
-            SaveGame();
-        }
+        // SaveAfterNewGameSetup coroutine removed: it triggered SaveGame() one frame after
+        // StartNewGame(), which could overwrite character data written by CharacterCustomizationUI
+        // before the OpenWorld scene had fully loaded. Character creation saves explicitly via
+        // CharacterSaveHandler.SaveCharacter() and SaveManager.SaveGame() instead.
 
         public void ClearNewGameFlag()
         {

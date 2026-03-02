@@ -1188,9 +1188,9 @@ GameObject:
   - component: {fileID: 8078052983379486600}
   - component: {fileID: 6032166544957538254}
   - component: {fileID: 2833056408362228246}
-  - component: {fileID: 7066258801700531484}
   - component: {fileID: 955307560370590071}
-  - component: {fileID: 764940693915942803}
+  - component: {fileID: 7066258801700531484}
+  - component: {fileID: 8493935863368345731}
   m_Layer: 6
   m_Name: OrcBase
   m_TagString: Untagged
@@ -1253,24 +1253,11 @@ MonoBehaviour:
   animator: {fileID: 6032166544957538254}
   navMeshAgent: {fileID: 0}
   effectController: {fileID: 955307560370590071}
-  vfxEventReceiver: {fileID: 764940693915942803}
+  vfxEventReceiver: {fileID: 8493935863368345731}
   movementSpeed: 5
   attackDistance: 1.5
   rotationSpeed: 15
   rotateToTargetForRangedAttacks: 1
---- !u!114 &7066258801700531484
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4566481241569072478}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 42beda187557ef74587a03b79d97c715, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Soulcast.Combat.QTE.AnimationEventReceiver
-  logEvents: 1
 --- !u!114 &955307560370590071
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1289,7 +1276,20 @@ MonoBehaviour:
   autoFindHandBone: 0
   scaleBlastEffectsToTarget: 1
   blastBaseLength: 2
---- !u!114 &764940693915942803
+--- !u!114 &7066258801700531484
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4566481241569072478}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 42beda187557ef74587a03b79d97c715, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Soulcast.Combat.QTE.AnimationEventReceiver
+  logEvents: 1
+--- !u!114 &8493935863368345731
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -1301,33 +1301,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b9237f74aa5d6e346993eeebccbab8b1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Soulcast.Combat.VFX.VFXAnimationEventReceiver
-  vfxConfigurations:
-  - vfxId: Earthshatter_Cast
-    vfxType: 0
-    triggerTiming: 0
-    vfxPrefab: {fileID: 7907260701345176331, guid: e959b337f1fcf5b4d91ddcfc34a23dd9, type: 3}
-    impactVfxPrefab: {fileID: 0}
-    spawnOffset: {x: 0, y: 0, z: 0}
-    rotationOffset: {x: 0, y: 0, z: 0}
-    scaleMultiplier: 1
-    targetBoneName: 
-    projectileSpeed: 10
-    useHoming: 1
-    homingStrength: 5
-    projectileLifetime: 5
-    maxBeamLength: 50
-    beamUpdateRate: 30
-    beamCollisionMask:
-      serializedVersion: 2
-      m_Bits: 4294967295
-    buffDuration: 5
-    buffRadius: 1
-    spawnSound: {fileID: 8300000, guid: 52b908c950e429646984b2ceb9d8d443, type: 3}
-    impactSound: {fileID: 8300000, guid: ff598d59831009544a0fe38da670518b, type: 3}
-    audioVolume: 1
-    applyDamageOnHit: 1
-    damageDelay: 0
-    autoDestroyAfter: 0
+  vfxConfigurations: []
   currentSkill: {fileID: 0}
 --- !u!1 &4600378238436349737
 GameObject:

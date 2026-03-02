@@ -1,0 +1,72 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 01bd3be97db100a4ab9fb21d14984f34, type: 3}
+  m_Name: Sorcerer's Blade (D) Special
+  m_EditorClassIdentifier: Assembly-CSharp::Soulcast.Combat.Data.SkillData
+  skillId: SKILL_5457E492BFC84FF88EACD09AB5EC0F56
+  skillName: Gravity Shot
+  skillType: 3
+  description: 'Attacks a target with a massive magic bullet, dealing damage according
+    to the target''s MAX HP. This attack also heals all allies for 30% of the damage
+    dealt. (Reusable in 4 turns) '
+  ownerMonsterId: MONSTER_351612B285FA49D39AA340339CC023F5
+  upgradeRequirement:
+    baseSoulFragmentCost: 40
+    baseSoulCoinCost: 50000
+    costScaling: 1.5
+    maxLevel: 5
+  levelBonus:
+    scalingMultiplierIncrease: 0.1
+    energyCostReduction: 0
+    turnDurationIncrease: 0
+    effectChanceIncrease: 0
+  elementalVariants: {fileID: 0}
+  allowedCombatStyles: 63
+  targetType: 3
+  numberOfTargets: 1
+  rangeType: 0
+  numberOfHits: 1
+  energyCost: 8
+  energyRegenPerTurn: 0
+  effects:
+  - effectType: 0
+    statusEffect: 0
+    scalingMultiplier: 1.9
+    scalingStat: 0
+    baseChance: 100
+    turnDuration: 0
+    canStack: 0
+    maxStacks: 0
+  - effectType: 1
+    statusEffect: 0
+    scalingMultiplier: 0.3
+    scalingStat: 0
+    baseChance: 100
+    turnDuration: 0
+    canStack: 0
+    maxStacks: 0
+  requiresQTE: 0
+  qteType: 0
+  qteDifficulty: 1
+  qteTimeLimit: 2
+  qteMetaId: 
+  useCinematic: 0
+  cinematicId: 
+  targetBoneName: 
+  useCustomBlendDuration: 0
+  customBlendDuration: 0.5
+  useCameraShake: 0
+  shakeAmplitude: 1
+  icon: {fileID: 21300000, guid: 13fcab8f06c4f20448b97e63d904f7da, type: 3}
+  vfxConfiguration: {fileID: 0}
+  passiveTrigger: 0
+  hpThresholdPercent: 50

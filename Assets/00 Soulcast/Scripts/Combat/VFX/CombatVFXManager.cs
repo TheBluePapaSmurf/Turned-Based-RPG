@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using Soulcast.Audio;
 using Soulcast.Combat.Core;
 using Soulcast.Combat.Data;
 
@@ -189,6 +190,35 @@ namespace Soulcast.Combat.VFX
             System.Action<CombatantController> onDamageCallback)
         {
             Debug.LogWarning($"[CombatVFXManager] Legacy SpawnBasicSkillEffect called for {skill.SkillName}. Use VFX system with VFXConfigurationData instead.");
+        }
+
+        /// <summary>
+        /// Plays the impact sound from a skill's VFX configuration via the AudioManager's SFX source.
+        /// Respects the global audio enabled flag and the VFX configuration's own volume setting.
+        /// </summary>
+        public void PlayImpactSound(SkillData skill, ElementType casterElement = ElementType.Neutral)
+        {
+            if (!enableAudio || skill == null)
+                return;
+
+            if (AudioManager.Instance == null)
+            {
+                Debug.LogWarning("[CombatVFXManager] AudioManager not found — cannot play impact sound.");
+                return;
+            }
+
+            VFXConfigurationData configData = skill.GetVFXConfiguration(casterElement);
+            if (configData == null || configData.Configuration == null)
+                return;
+
+            AudioClip impactSound = configData.Configuration.impactSound;
+            if (impactSound == null)
+                return;
+
+            float volumeScale = configData.Configuration.audioVolume * globalVFXVolume;
+            AudioManager.Instance.PlaySFX(impactSound, volumeScale);
+
+            Debug.Log($"[CombatVFXManager] 🔊 Impact sound '{impactSound.name}' afgespeeld voor skill '{skill.SkillName}'");
         }
 
         public bool IsVFXEnabled => enableVFX;

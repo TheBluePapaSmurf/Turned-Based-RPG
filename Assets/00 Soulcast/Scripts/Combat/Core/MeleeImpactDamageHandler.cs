@@ -38,22 +38,22 @@ namespace Soulcast.Combat.Core
             {
                 if (effect.effectType == EffectType.Damage)
                 {
-                    int damage = CalculateDamage(attacker, target, effect);
+                    int damage = CalculateDamage(attacker, target, effect, out bool isCritical);
                     int passiveBonus = CalculatePassiveDamageBonus(attacker, target);
                     int totalDamage = damage + passiveBonus;
 
                     target.TakeDamage(totalDamage);
                     
-                    CombatEvents.RaiseDamageDealt(attacker, target, skill, totalDamage);
+                    CombatEvents.RaiseDamageDealt(attacker, target, skill, totalDamage, isCritical);
                 }
             }
         }
 
-        private int CalculateDamage(CombatantController attacker, CombatantController target, SkillEffect effect)
+        private int CalculateDamage(CombatantController attacker, CombatantController target, SkillEffect effect, out bool isCritical)
         {
             float baseDamage = CalculateBaseDamage(attacker, effect);
             
-            bool isCritical = RollCriticalHit(attacker);
+            isCritical = RollCriticalHit(attacker);
             if (isCritical)
             {
                 baseDamage *= 1f + (attacker.Monster.Stats.FinalStats.criticalDamage / 100f);

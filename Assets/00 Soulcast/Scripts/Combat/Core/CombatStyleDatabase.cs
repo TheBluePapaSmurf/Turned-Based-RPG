@@ -28,28 +28,27 @@ namespace Soulcast.Combat
             {
                 return;
             }
-            
-            var styleInfos = new CombatStyleData.StyleInfo[styles.Length];
-            
+
+            // Filter out null entries before passing to CombatStyleData to prevent
+            // NullReferenceExceptions during iteration in GetAnimatorForStyle.
+            var validInfos = new System.Collections.Generic.List<CombatStyleData.StyleInfo>();
+
             for (int i = 0; i < styles.Length; i++)
             {
-                if (styles[i] == null)
+                if (styles[i] == null) continue;
+
+                validInfos.Add(new CombatStyleData.StyleInfo
                 {
-                    continue;
-                }
-                
-                styleInfos[i] = new CombatStyleData.StyleInfo
-                {
-                    style = styles[i].style,
-                    displayName = styles[i].displayName,
-                    description = styles[i].description,
+                    style             = styles[i].style,
+                    displayName       = styles[i].displayName,
+                    description       = styles[i].description,
                     animatorController = styles[i].animatorController,
-                    isRanged = styles[i].isRanged,
+                    isRanged          = styles[i].isRanged,
                     moveSpeedModifier = styles[i].moveSpeedModifier
-                };
+                });
             }
-            
-            CombatStyleData.Initialize(styleInfos);
+
+            CombatStyleData.Initialize(validInfos.ToArray());
         }
 
         public CombatStyleEntry GetStyleEntry(CombatStyle style)

@@ -28,7 +28,7 @@ namespace Soulcast.Combat.VFX
             CombatEvents.OnDamageDealt -= HandleDamageDealt;
         }
 
-        private void HandleDamageDealt(CombatantController attacker, CombatantController target, SkillData skill, int damage)
+        private void HandleDamageDealt(CombatantController attacker, CombatantController target, SkillData skill, int damage, bool isCritical)
         {
             if (target == null || target.VisualRepresentation == null)
                 return;

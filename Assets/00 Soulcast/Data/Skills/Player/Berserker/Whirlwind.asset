@@ -16,9 +16,10 @@ MonoBehaviour:
   skillName: Whirlwind
   skillType: 3
   description: Use an spinning attack that attacks all enemies two times
-  ownerMonsterId: PLAYER_3691546594DB447ABF007F90C5E404E5
+  ownerMonsterId: PLAYER_E4C30220DB374C6487FD82830BCF1648
   upgradeRequirement:
     baseSoulFragmentCost: 40
+    baseSoulCoinCost: 50000
     costScaling: 1.5
     maxLevel: 5
   levelBonus:
@@ -31,13 +32,13 @@ MonoBehaviour:
   targetType: 3
   numberOfTargets: 1
   rangeType: 1
-  numberOfHits: 2
+  numberOfHits: 3
   energyCost: 6
   energyRegenPerTurn: 0
   effects:
   - effectType: 0
     statusEffect: 0
-    scalingMultiplier: 0.9
+    scalingMultiplier: 0.8
     scalingStat: 0
     baseChance: 100
     turnDuration: 0

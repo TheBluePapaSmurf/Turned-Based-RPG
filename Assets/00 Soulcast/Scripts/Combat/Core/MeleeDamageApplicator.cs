@@ -144,11 +144,13 @@ namespace Soulcast.Combat.Core
             float finalDamage = baseDamage * (1f - damageReduction);
 
             int damage = UnityEngine.Mathf.Max(1, UnityEngine.Mathf.RoundToInt(finalDamage));
+            int passiveBonus = CalculatePassiveDamageBonus(caster, target);
+            int totalDamage = damage + passiveBonus;
             
-            target.TakeDamage(damage);
-            result.AddDamage(damage);
+            target.TakeDamage(totalDamage);
+            result.AddDamage(totalDamage);
             
-            CombatEvents.RaiseDamageDealt(caster, target, skill, damage);
+            CombatEvents.RaiseDamageDealt(caster, target, skill, totalDamage, isCritical);
         }
 
         private void ApplyDamageEffectWithQTE(
@@ -178,11 +180,13 @@ namespace Soulcast.Combat.Core
             float finalDamage = baseDamage * (1f - damageReduction);
 
             int damage = UnityEngine.Mathf.Max(1, UnityEngine.Mathf.RoundToInt(finalDamage));
+            int passiveBonus = CalculatePassiveDamageBonus(caster, target);
+            int totalDamage = damage + passiveBonus;
             
-            target.TakeDamage(damage);
-            result.AddDamage(damage);
+            target.TakeDamage(totalDamage);
+            result.AddDamage(totalDamage);
             
-            CombatEvents.RaiseDamageDealt(caster, target, skill, damage);
+            CombatEvents.RaiseDamageDealt(caster, target, skill, totalDamage, isCritical);
         }
 
         private float CalculateBaseDamage(CombatantController caster, SkillEffect effect)
@@ -244,6 +248,38 @@ namespace Soulcast.Combat.Core
                 (ElementType.Dark, ElementType.Light) => true,
                 _ => false
             };
+        }
+
+        /// <summary>
+        /// Calculates bonus true damage from the WhenHPHigherThanEnemy passive trigger,
+        /// scaled off the attacker's max HP. Returns 0 if conditions are not met.
+        /// </summary>
+        private int CalculatePassiveDamageBonus(CombatantController attacker, CombatantController target)
+        {
+            SkillData passiveSkill = attacker.Monster.MonsterData.PassiveSkill;
+            if (passiveSkill == null)
+                return 0;
+
+            if (passiveSkill.PassiveTrigger != PassiveTriggerType.WhenHPHigherThanEnemy)
+                return 0;
+
+            float attackerHpPercent = attacker.Monster.Stats.HPPercent;
+            float targetHpPercent = target.Monster.Stats.HPPercent;
+
+            if (attackerHpPercent <= targetHpPercent)
+                return 0;
+
+            float bonusDamage = 0f;
+            foreach (SkillEffect passiveEffect in passiveSkill.Effects)
+            {
+                if (passiveEffect.effectType != EffectType.Damage)
+                    continue;
+
+                float maxHp = attacker.Monster.Stats.MaxHealth;
+                bonusDamage += maxHp * passiveEffect.scalingMultiplier;
+            }
+
+            return UnityEngine.Mathf.RoundToInt(bonusDamage);
         }
 
         private MeleeSkillContext FindContextForImpact(CombatantController attacker, SkillData skill)

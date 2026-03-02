@@ -11,6 +11,7 @@ namespace Soulcast.Combat.QTE
     public static class SkillExecutorWithQTE
     {
         private static MeleeDamageApplicator meleeDamageApplicator;
+        private static RangedDamageApplicator rangedDamageApplicator;
 
         private static MeleeDamageApplicator GetMeleeDamageApplicator()
         {
@@ -21,6 +22,18 @@ namespace Soulcast.Combat.QTE
             return meleeDamageApplicator;
         }
 
+        /// <summary>
+        /// Finds the RangedDamageApplicator in the scene for deferred hit registration.
+        /// </summary>
+        private static RangedDamageApplicator GetRangedDamageApplicator()
+        {
+            if (rangedDamageApplicator == null)
+            {
+                rangedDamageApplicator = UnityEngine.Object.FindFirstObjectByType<RangedDamageApplicator>();
+            }
+            return rangedDamageApplicator;
+        }
+
         public static IEnumerator ExecuteSkillWithQTE(
             CombatantController caster,
             SkillData skill,
@@ -29,22 +42,76 @@ namespace Soulcast.Combat.QTE
         {
             Debug.Log($"[SkillExecutorWithQTE] ENTERED - Skill: {skill.SkillName}, RequiresQTE: {skill.RequiresQTE}, Caster Team: {caster.Team}");
 
+            var result = new SkillExecutionResult(skill, caster, targets);
+
+            // Validate and consume energy before the animation starts
+            if (!ValidateSkillExecution(caster, skill, targets, result))
+            {
+                onComplete?.Invoke(result);
+                yield break;
+            }
+
+            if (!caster.ConsumeEnergy(skill.EnergyCost))
+            {
+                result.SetFailed("Onvoldoende energie");
+                onComplete?.Invoke(result);
+                yield break;
+            }
+
+            // Tell the VFX receiver which targets to use for SKILL_HIT events
             SetupVFXTargets(caster, targets);
 
-            QTEOutcome qteOutcome = null;
-            bool animationCompleted = false;
+            // Apply non-damage effects (heals, buffs, debuffs, cleanse) immediately
+            QTEOutcome defaultOutcome = new QTEOutcome(QTEResult.Success, 1f, 1f, 1f, 1f, 0, 1f);
+            ApplyNonDamageEffectsForAllTargets(caster, skill, targets, defaultOutcome, result);
 
-            bool shouldExecuteQTE = skill.RequiresQTE 
-                && caster.Team == CombatTeam.Player 
-                && QTEManager.Instance != null 
+            bool shouldExecuteQTE = skill.RequiresQTE
+                && caster.Team == CombatTeam.Player
+                && QTEManager.Instance != null
                 && caster.AnimationController != null;
 
-            if (shouldExecuteQTE)
+            QTEOutcome qteOutcome;
+
+            if (!shouldExecuteQTE)
             {
-                Debug.Log($"[SkillExecutorWithQTE] Starting animation with QTE for skill: {skill.SkillName}");
-                
+                // Register damage with the applicator BEFORE animation so SKILL_HIT can apply it
+                bool applicatorRegistered = RegisterDamageApplicators(caster, skill, targets, result, defaultOutcome);
+
+                if (!applicatorRegistered)
+                {
+                    Debug.Log($"[SkillExecutorWithQTE] No QTE required - playing animation normally");
+                }
+
                 CombatEvents.RaiseAttackAnimationStart(caster, skill);
-                
+
+                if (caster.AnimationController != null)
+                {
+                    Debug.Log($"[SkillExecutorWithQTE] Calling ExecuteAttackAnimationCoroutine...");
+                    yield return caster.AnimationController.ExecuteAttackAnimationCoroutine(skill);
+                    Debug.Log($"[SkillExecutorWithQTE] ExecuteAttackAnimationCoroutine complete!");
+                }
+                else
+                {
+                    Debug.LogWarning($"[SkillExecutorWithQTE] AnimationController is null!");
+                }
+
+                qteOutcome = defaultOutcome;
+
+                // Fallback: no applicator found, apply damage directly after animation
+                if (!applicatorRegistered)
+                {
+                    Debug.LogWarning($"[SkillExecutorWithQTE] No damage applicator registered — applying damage directly as fallback");
+                    ApplyDamageForAllTargets(caster, skill, targets, qteOutcome, result);
+                }
+            }
+            else
+            {
+                // QTE path: run animation first, then calculate the outcome multiplier
+                Debug.Log($"[SkillExecutorWithQTE] Starting animation with QTE for skill: {skill.SkillName}");
+
+                CombatEvents.RaiseAttackAnimationStart(caster, skill);
+
+                bool animationCompleted = false;
                 Action onAnimComplete = () =>
                 {
                     animationCompleted = true;
@@ -58,87 +125,104 @@ namespace Soulcast.Combat.QTE
                 yield return new WaitUntil(() => animationCompleted);
                 Debug.Log($"[SkillExecutorWithQTE] Animation completed!");
 
-                QTESession session = QTEManager.Instance.CurrentSession;
-                if (session != null && session.CurrentScore >= 0)
-                {
-                    float performanceScore = session.CurrentScore;
-                    QTEResult qteResult = performanceScore >= 0.5f ? QTEResult.Success : QTEResult.Fail;
-                    
-                    QTEConfigData[] configs = Resources.FindObjectsOfTypeAll<QTEConfigData>();
-                    if (configs.Length > 0)
-                    {
-                        qteOutcome = configs[0].CalculateOutcome(qteResult, performanceScore, skill.EnergyCost);
-                        Debug.Log($"[SkillExecutorWithQTE] QTE outcome calculated - Score: {performanceScore:F2}, Multiplier: {qteOutcome.DamageMultiplier:F2}");
-                    }
-                    else
-                    {
-                        Debug.LogWarning($"[SkillExecutorWithQTE] No QTEConfigData found!");
-                        qteOutcome = new QTEOutcome(QTEResult.Success, 1f, 1f, 1f, 1f, 0, 1f);
-                    }
-                }
-                else
-                {
-                    Debug.LogWarning($"[SkillExecutorWithQTE] QTE session was null or invalid, using default outcome");
-                    qteOutcome = new QTEOutcome(QTEResult.Success, 1f, 1f, 1f, 1f, 0, 1f);
-                }
+                qteOutcome = CalculateQTEOutcome(skill);
 
-                if (qteOutcome != null && qteOutcome.EnergyRefund > 0)
+                if (qteOutcome.EnergyRefund > 0)
                 {
                     caster.AddEnergy(qteOutcome.EnergyRefund);
                 }
-            }
-            else
-            {
-                if (skill.RequiresQTE && caster.Team != CombatTeam.Player)
-                {
-                    Debug.Log($"[SkillExecutorWithQTE] QTE skill detected on Enemy team - executing without QTE");
-                }
-                else
-                {
-                    Debug.Log($"[SkillExecutorWithQTE] No QTE required - playing animation normally");
-                }
-                
-                CombatEvents.RaiseAttackAnimationStart(caster, skill);
-                
-                if (caster.AnimationController != null)
-                {
-                    Debug.Log($"[SkillExecutorWithQTE] Calling ExecuteAttackAnimationCoroutine...");
-                    yield return caster.AnimationController.ExecuteAttackAnimationCoroutine(skill);
-                    Debug.Log($"[SkillExecutorWithQTE] ExecuteAttackAnimationCoroutine complete!");
-                }
-                else
-                {
-                    Debug.LogWarning($"[SkillExecutorWithQTE] AnimationController is null!");
-                }
-                
-                qteOutcome = new QTEOutcome(QTEResult.Success, 1f, 1f, 1f, 1f, 0, 1f);
+
+                // Apply damage directly after animation so the QTE multiplier is applied correctly
+                ApplyDamageForAllTargets(caster, skill, targets, qteOutcome, result);
             }
 
-            Debug.Log($"[SkillExecutorWithQTE] Executing skill with outcome...");
-            var result = ExecuteSkillWithOutcome(caster, skill, targets, qteOutcome);
+            CombatEvents.RaiseSkillExecuted(caster, result);
             onComplete?.Invoke(result);
             Debug.Log($"[SkillExecutorWithQTE] DONE");
         }
 
-        private static SkillExecutionResult ExecuteSkillWithOutcome(
+        /// <summary>
+        /// Registers the skill's damage with the appropriate applicator before the animation runs.
+        /// Returns true if an applicator was found and the skill was registered.
+        /// Returns false if no applicator was found; the caller should apply damage directly.
+        /// </summary>
+        private static bool RegisterDamageApplicators(
             CombatantController caster,
             SkillData skill,
             List<CombatantController> targets,
+            SkillExecutionResult result,
             QTEOutcome qteOutcome)
         {
-            var result = new SkillExecutionResult(skill, caster, targets);
-
-            if (!ValidateSkillExecution(caster, skill, targets, result))
+            bool hasDamageEffect = false;
+            foreach (var effect in skill.Effects)
             {
-                return result;
+                if (effect.effectType == EffectType.Damage)
+                {
+                    hasDamageEffect = true;
+                    break;
+                }
             }
 
-            if (!caster.ConsumeEnergy(skill.EnergyCost))
-            {
-                result.SetFailed("Onvoldoende energie");
-                return result;
-            }
+            if (!hasDamageEffect)
+                return true;
 
+            if (skill.RangeType == SkillRangeType.Melee)
+            {
+                MeleeDamageApplicator applicator = GetMeleeDamageApplicator();
+                if (applicator != null)
+                {
+                    applicator.RegisterMeleeSkill(caster, targets, skill, result);
+                    return true;
+                }
+                return false;
+            }
+            else
+            {
+                RangedDamageApplicator applicator = GetRangedDamageApplicator();
+                if (applicator != null)
+                {
+                    applicator.RegisterRangedSkill(caster, targets, skill, result);
+                    return true;
+                }
+                return false;
+            }
+        }
+
+        /// <summary>
+        /// Applies all non-damage effects (heals, buffs, debuffs, status, cleanse) to all targets.
+        /// </summary>
+        private static void ApplyNonDamageEffectsForAllTargets(
+            CombatantController caster,
+            SkillData skill,
+            List<CombatantController> targets,
+            QTEOutcome qteOutcome,
+            SkillExecutionResult result)
+        {
+            foreach (var target in targets)
+            {
+                if (target == null || !target.IsAlive)
+                    continue;
+
+                foreach (var effect in skill.Effects)
+                {
+                    if (effect.effectType == EffectType.Damage)
+                        continue;
+
+                    ApplyEffect(caster, target, effect, skill, qteOutcome, result);
+                }
+            }
+        }
+
+        /// <summary>
+        /// Applies damage effects directly to all targets. Used as fallback (no applicator) or for QTE skills.
+        /// </summary>
+        private static void ApplyDamageForAllTargets(
+            CombatantController caster,
+            SkillData skill,
+            List<CombatantController> targets,
+            QTEOutcome qteOutcome,
+            SkillExecutionResult result)
+        {
             foreach (var target in targets)
             {
                 if (target == null || !target.IsAlive)
@@ -147,13 +231,44 @@ namespace Soulcast.Combat.QTE
                 int hits = Mathf.Max(1, skill.NumberOfHits);
                 for (int i = 0; i < hits; i++)
                 {
-                    ApplySkillEffects(caster, target, skill, qteOutcome, result);
+                    foreach (var effect in skill.Effects)
+                    {
+                        if (effect.effectType == EffectType.Damage)
+                            ApplyDamage(caster, target, effect, skill, qteOutcome, result);
+                    }
                 }
             }
+        }
 
-            CombatEvents.RaiseSkillExecuted(caster, result);
-            
-            return result;
+        /// <summary>
+        /// Reads the current QTE session score and converts it to a QTEOutcome with damage/heal multipliers.
+        /// </summary>
+        private static QTEOutcome CalculateQTEOutcome(SkillData skill)
+        {
+            QTESession session = QTEManager.Instance.CurrentSession;
+            if (session != null && session.CurrentScore >= 0)
+            {
+                float performanceScore = session.CurrentScore;
+                QTEResult qteResult = performanceScore >= 0.5f ? QTEResult.Success : QTEResult.Fail;
+
+                QTEConfigData[] configs = Resources.FindObjectsOfTypeAll<QTEConfigData>();
+                if (configs.Length > 0)
+                {
+                    QTEOutcome outcome = configs[0].CalculateOutcome(qteResult, performanceScore, skill.EnergyCost);
+                    Debug.Log($"[SkillExecutorWithQTE] QTE outcome calculated - Score: {performanceScore:F2}, Multiplier: {outcome.DamageMultiplier:F2}");
+                    return outcome;
+                }
+                else
+                {
+                    Debug.LogWarning($"[SkillExecutorWithQTE] No QTEConfigData found!");
+                }
+            }
+            else
+            {
+                Debug.LogWarning($"[SkillExecutorWithQTE] QTE session was null or invalid, using default outcome");
+            }
+
+            return new QTEOutcome(QTEResult.Success, 1f, 1f, 1f, 1f, 0, 1f);
         }
 
         private static bool ValidateSkillExecution(
@@ -269,7 +384,7 @@ namespace Soulcast.Combat.QTE
             target.TakeDamage(damage);
             result.AddDamage(damage);
             
-            CombatEvents.RaiseDamageDealt(caster, target, skill, damage);
+            CombatEvents.RaiseDamageDealt(caster, target, skill, damage, isCritical);
         }
 
         private static void ApplyHealing(
@@ -319,12 +434,17 @@ namespace Soulcast.Combat.QTE
             {
                 float effectValue = CalculateBuffValue(caster, effect);
                 
-                buffTarget.Monster.ApplyStatusEffect(
+                bool applied = buffTarget.Monster.ApplyStatusEffect(
                     effect.statusEffect,
                     effect.turnDuration,
                     effectValue,
                     caster.Monster
                 );
+
+                if (applied)
+                {
+                    CombatEvents.RaiseEffectApplied(buffTarget, effect.statusEffect, EffectType.Buff);
+                }
             }
         }
 
@@ -346,12 +466,17 @@ namespace Soulcast.Combat.QTE
             
             if (RollAccuracyCheck(caster, debuffTarget, effect, chanceMultiplier))
             {
-                debuffTarget.Monster.ApplyStatusEffect(
+                bool applied = debuffTarget.Monster.ApplyStatusEffect(
                     effect.statusEffect,
                     effect.turnDuration,
                     effect.scalingMultiplier,
                     caster.Monster
                 );
+
+                if (applied)
+                {
+                    CombatEvents.RaiseEffectApplied(debuffTarget, effect.statusEffect, EffectType.Debuff);
+                }
             }
         }
 

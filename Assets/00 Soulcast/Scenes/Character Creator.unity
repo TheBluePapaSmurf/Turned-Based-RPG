@@ -587,7 +587,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Kies je Vechtstijl
+  m_text: Choose your Class
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -2049,7 +2049,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Jager
+  m_text: Ranger
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -2850,7 +2850,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &338689152
 RectTransform:
   m_ObjectHideFlags: 0
@@ -3605,7 +3605,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Berserker
+  m_text: Warrior
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -5475,7 +5475,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Tovenaar
+  m_text: Wizard
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -5680,11 +5680,9 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 516bb3a6be08eb84cb23f8211664ad91, type: 2}
   - {fileID: 11400000, guid: 0e6918560d5541d409fa1c985282e7dd, type: 2}
   - {fileID: 11400000, guid: db75065245658414baab174af99edd57, type: 2}
-  roleDropdown: {fileID: 478717612}
   elementButtonContainer: {fileID: 305827353}
   elementButtonPrefab: {fileID: 4164525910596324923, guid: 22829e08e4f9d9d4eb99a820b1d85cd8, type: 3}
   selectedElementText: {fileID: 1421972712}
-  selectedRoleText: {fileID: 0}
   decreaseStarsButton: {fileID: 1362530755}
   increaseStarsButton: {fileID: 1612971070}
   starsText: {fileID: 1079838213}
@@ -5692,9 +5690,6 @@ MonoBehaviour:
   minStars: 1
   maxStars: 3
   onElementSelected:
-    m_PersistentCalls:
-      m_Calls: []
-  onRoleSelected:
     m_PersistentCalls:
       m_Calls: []
   onStarsChanged:
@@ -5757,7 +5752,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Ridder
+  m_text: Knight
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -5974,7 +5969,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Assassijn
+  m_text: Assassin
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -8037,7 +8032,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Lansier
+  m_text: Lancier
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -11006,7 +11001,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 239.99998, y: -618.7871}
+  m_AnchoredPosition: {x: 239.99998, y: -486.3166}
   m_SizeDelta: {x: 452.15, y: 225.2378}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1670852496
@@ -11245,7 +11240,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 240.00002, y: -441.8194}
+  m_AnchoredPosition: {x: 240.00002, y: -309.34888}
   m_SizeDelta: {x: 477.09, y: 88.6976}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1692287646
@@ -13522,7 +13517,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 239.99998, y: -774.2855}
+  m_AnchoredPosition: {x: 239.99998, y: -641.815}
   m_SizeDelta: {x: 433.27, y: 45.759}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &2027750935

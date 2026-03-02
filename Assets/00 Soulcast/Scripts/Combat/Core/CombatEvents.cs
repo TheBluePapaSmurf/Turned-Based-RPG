@@ -1,6 +1,7 @@
 using System;
 using Soulcast.Combat.Monsters;
 using Soulcast.Combat.Data;
+using Soulcast.Combat;
 using UnityEngine;
 
 namespace Soulcast.Combat.Core
@@ -15,9 +16,11 @@ namespace Soulcast.Combat.Core
         public static event Action<CombatantController, SkillData> OnAttackAnimationStart;
         public static event Action<CombatantController, SkillExecutionResult> OnSkillExecuted;
         public static event Action<CombatantController, int> OnDamageTaken;
-        public static event Action<CombatantController, CombatantController, SkillData, int> OnDamageDealt;
+        public static event Action<CombatantController, CombatantController, SkillData, int, bool> OnDamageDealt;
         public static event Action<CombatantController, CombatantController, SkillData> OnMeleeImpact;
+        public static event Action<CombatantController, CombatantController, SkillData> OnRangedImpact;
         public static event Action<CombatantController, int> OnHealingReceived;
+        public static event Action<CombatantController, StatusEffectType, EffectType> OnEffectApplied;
         public static event Action<CombatantController> OnMonsterDefeated;
         public static event Action<CombatantController> OnMonsterRevived;
         public static event Action<CombatTeam> OnVictory;
@@ -31,9 +34,11 @@ namespace Soulcast.Combat.Core
         public static void RaiseAttackAnimationStart(CombatantController caster, SkillData skill) => OnAttackAnimationStart?.Invoke(caster, skill);
         public static void RaiseSkillExecuted(CombatantController caster, SkillExecutionResult result) => OnSkillExecuted?.Invoke(caster, result);
         public static void RaiseDamageTaken(CombatantController target, int damage) => OnDamageTaken?.Invoke(target, damage);
-        public static void RaiseDamageDealt(CombatantController attacker, CombatantController target, SkillData skill, int damage) => OnDamageDealt?.Invoke(attacker, target, skill, damage);
+        public static void RaiseDamageDealt(CombatantController attacker, CombatantController target, SkillData skill, int damage, bool isCritical = false) => OnDamageDealt?.Invoke(attacker, target, skill, damage, isCritical);
         public static void RaiseMeleeImpact(CombatantController attacker, CombatantController target, SkillData skill) => OnMeleeImpact?.Invoke(attacker, target, skill);
+        public static void RaiseRangedImpact(CombatantController attacker, CombatantController target, SkillData skill) => OnRangedImpact?.Invoke(attacker, target, skill);
         public static void RaiseHealingReceived(CombatantController target, int healing) => OnHealingReceived?.Invoke(target, healing);
+        public static void RaiseEffectApplied(CombatantController target, StatusEffectType effectType, EffectType category) => OnEffectApplied?.Invoke(target, effectType, category);
         public static void RaiseMonsterDefeated(CombatantController defeated) => OnMonsterDefeated?.Invoke(defeated);
         public static void RaiseMonsterRevived(CombatantController revived) => OnMonsterRevived?.Invoke(revived);
         
@@ -57,7 +62,9 @@ namespace Soulcast.Combat.Core
             OnDamageTaken = null;
             OnDamageDealt = null;
             OnMeleeImpact = null;
+            OnRangedImpact = null;
             OnHealingReceived = null;
+            OnEffectApplied = null;
             OnMonsterDefeated = null;
             OnMonsterRevived = null;
             OnVictory = null;

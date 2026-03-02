@@ -32,6 +32,8 @@ namespace Soulcast.Combat
 
             foreach (var info in styleInfos)
             {
+                if (info == null) continue;
+
                 if (info.style == style)
                 {
                     return info.animatorController;

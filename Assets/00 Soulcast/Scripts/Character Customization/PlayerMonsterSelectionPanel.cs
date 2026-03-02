@@ -14,11 +14,9 @@ namespace Soulcast.CharacterCustomization
         [SerializeField] private List<ElementData> availableElements;
 
         [Header("UI References")]
-        [SerializeField] private TMP_Dropdown roleDropdown;
         [SerializeField] private Transform elementButtonContainer;
         [SerializeField] private Button elementButtonPrefab;
         [SerializeField] private TextMeshProUGUI selectedElementText;
-        [SerializeField] private TextMeshProUGUI selectedRoleText;
         [SerializeField] private Button decreaseStarsButton;
         [SerializeField] private Button increaseStarsButton;
         [SerializeField] private TextMeshProUGUI starsText;
@@ -30,37 +28,17 @@ namespace Soulcast.CharacterCustomization
 
         [Header("Events")]
         public UnityEvent<ElementData> onElementSelected;
-        public UnityEvent<MonsterRole> onRoleSelected;
         public UnityEvent<int> onStarsChanged;
 
         private ElementData selectedElement;
-        private MonsterRole selectedRole = MonsterRole.Hybrid;
         private int currentStars = 2;
         private List<Button> elementButtons = new List<Button>();
 
         private void Start()
         {
-            SetupRoleDropdown();
             SetupElementButtons();
             SetupStarButtons();
             UpdateDisplay();
-        }
-
-        private void SetupRoleDropdown()
-        {
-            if (roleDropdown == null) return;
-
-            roleDropdown.ClearOptions();
-            List<string> roleNames = new List<string>();
-
-            foreach (MonsterRole role in System.Enum.GetValues(typeof(MonsterRole)))
-            {
-                roleNames.Add(GetDutchRoleName(role));
-            }
-
-            roleDropdown.AddOptions(roleNames);
-            roleDropdown.value = (int)selectedRole;
-            roleDropdown.onValueChanged.AddListener(OnRoleChanged);
         }
 
         private void SetupElementButtons()
@@ -114,13 +92,6 @@ namespace Soulcast.CharacterCustomization
             onElementSelected?.Invoke(element);
         }
 
-        private void OnRoleChanged(int index)
-        {
-            selectedRole = (MonsterRole)index;
-            UpdateDisplay();
-            onRoleSelected?.Invoke(selectedRole);
-        }
-
         private void ChangeStars(int delta)
         {
             int newStars = Mathf.Clamp(currentStars + delta, minStars, maxStars);
@@ -137,11 +108,6 @@ namespace Soulcast.CharacterCustomization
             if (selectedElementText != null)
             {
                 selectedElementText.text = selectedElement != null ? $"Element: {selectedElement.ElementName}" : "Element: Geen";
-            }
-
-            if (selectedRoleText != null)
-            {
-                selectedRoleText.text = $"Rol: {GetDutchRoleName(selectedRole)}";
             }
 
             if (starsText != null)
@@ -171,7 +137,7 @@ namespace Soulcast.CharacterCustomization
         {
             if (statsPreviewText == null) return;
 
-            BaseStats previewStats = MonsterStatGenerator.GenerateStatsForRole(selectedRole, currentStars);
+            BaseStats previewStats = MonsterStatGenerator.GenerateStatsForRole(MonsterRole.Hybrid, currentStars);
             
             statsPreviewText.text = $"<b>Statistieken Voorbeeld:</b>\n" +
                                    $"HP: {previewStats.healthPoints}\n" +
@@ -184,22 +150,9 @@ namespace Soulcast.CharacterCustomization
                                    $"RES: {previewStats.resistance}%";
         }
 
-        private string GetDutchRoleName(MonsterRole role)
-        {
-            return role switch
-            {
-                MonsterRole.Attacker => "Attacker",
-                MonsterRole.Defender => "Defender",
-                MonsterRole.Support => "Support",
-                MonsterRole.Hybrid => "Hybrid",
-                MonsterRole.HP => "Tank",
-                MonsterRole.Assassin => "Assasin",
-                _ => role.ToString()
-            };
-        }
-
+        /// <summary>Always returns Hybrid - the player's role is fixed at creation.</summary>
+        public MonsterRole GetSelectedRole() => MonsterRole.Hybrid;
         public ElementData GetSelectedElement() => selectedElement;
-        public MonsterRole GetSelectedRole() => selectedRole;
         public int GetSelectedStars() => currentStars;
 
         public bool HasValidSelection()
@@ -208,3 +161,4 @@ namespace Soulcast.CharacterCustomization
         }
     }
 }
+

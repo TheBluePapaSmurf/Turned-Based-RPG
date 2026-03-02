@@ -8,7 +8,6 @@ namespace Soulcast.Combat.Data
     public class MonsterData : ScriptableObject
     {
         [Header("Identity")]
-        [ReadOnly]
         [SerializeField] private string monsterId;
         [SerializeField] private string monsterName;
         [SerializeField] private ElementData element;

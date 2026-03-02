@@ -585,6 +585,12 @@ namespace Soulcast.Combat.Animation
             {
                 effectController.SetCurrentSkill(skill, currentTargetPosition);
             }
+
+            // Ensure SKILL_HIT animation events know which skill is active
+            if (vfxEventReceiver != null)
+            {
+                vfxEventReceiver.SetCurrentSkill(skill);
+            }
             
             int attackBoolHash = GetAnimationBoolHashForSkill(skill);
             animator.SetBool(attackBoolHash, true);

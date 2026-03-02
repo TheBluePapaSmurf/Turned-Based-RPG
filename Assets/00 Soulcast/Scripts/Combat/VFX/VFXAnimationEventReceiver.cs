@@ -95,7 +95,61 @@ namespace Soulcast.Combat.VFX
 
             Debug.Log($"[VFXAnimationEventReceiver] ⚔️ MELEE IMPACT on {target.Name} (Index: {meleeImpactIndex - 1})");
 
+            PlayImpactSoundAtTarget(target);
             CombatEvents.RaiseMeleeImpact(currentCaster, target, currentSkill);
+        }
+
+        /// <summary>
+        /// Unified animation event that triggers a single hit for the current skill.
+        /// Dispatches to melee or ranged impact based on the active skill's range type.
+        /// Also plays the impact sound from the skill's VFX configuration if available.
+        /// Use this event name in both melee and ranged attack animations.
+        /// </summary>
+        public void SKILL_HIT()
+        {
+            if (currentSkill == null)
+            {
+                Debug.LogWarning($"[VFXAnimationEventReceiver] SKILL_HIT called but currentSkill is null!");
+                return;
+            }
+
+            if (currentCaster == null)
+            {
+                Debug.LogWarning($"[VFXAnimationEventReceiver] SKILL_HIT called but currentCaster is null!");
+                return;
+            }
+
+            if (currentSkill.RangeType == SkillRangeType.Melee)
+            {
+                // OnMeleeImpact already handles sound playback
+                OnMeleeImpact();
+                return;
+            }
+
+            CombatantController target = GetNextMeleeTarget();
+            if (target == null)
+            {
+                Debug.LogWarning($"[VFXAnimationEventReceiver] SKILL_HIT called but no valid ranged target!");
+                return;
+            }
+
+            Debug.Log($"[VFXAnimationEventReceiver] 🏹 RANGED HIT on {target.Name} (Index: {meleeImpactIndex - 1})");
+
+            PlayImpactSoundAtTarget(target);
+            CombatEvents.RaiseRangedImpact(currentCaster, target, currentSkill);
+        }
+
+        /// <summary>
+        /// Plays the impact sound from the current skill's VFX configuration via the AudioManager's SFX source.
+        /// </summary>
+        private void PlayImpactSoundAtTarget(CombatantController target)
+        {
+            if (CombatVFXManager.Instance == null || currentSkill == null || target == null)
+                return;
+
+            ElementType casterElement = currentCaster?.Monster?.Element ?? ElementType.Neutral;
+
+            CombatVFXManager.Instance.PlayImpactSound(currentSkill, casterElement);
         }
 
         private CombatantController GetNextMeleeTarget()

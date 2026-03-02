@@ -142,12 +142,14 @@ namespace Soulcast.SaveSystem
                 return;
             }
 
-            if (!SaveManager.Instance.SaveExists())
+            if (SaveManager.Instance == null)
             {
-                Debug.Log("No saved character found. Using default appearance.");
+                Debug.LogWarning("[PlayerSpawner] SaveManager not found.");
                 return;
             }
 
+            // Use in-memory save data directly so new game data is available even before
+            // the first write to disk completes.
             SaveData saveData = SaveManager.Instance.GetCurrentSaveData();
 
             if (saveData.playerCharacter != null && !string.IsNullOrEmpty(saveData.playerCharacter.playerName))

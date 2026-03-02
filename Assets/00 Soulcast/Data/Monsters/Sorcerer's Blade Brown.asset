@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 950ca1aeb5e5a6242b34fba2e44a2bcf, type: 3}
+  m_Name: Sorcerer's Blade Brown
+  m_EditorClassIdentifier: Assembly-CSharp::Soulcast.Combat.Data.MonsterData
+  monsterId: MONSTER_C4CC2A43133C4D2D8078EA7CDB75DF26
+  monsterName: Sorcerer's Blade
+  element: {fileID: 11400000, guid: db75065245658414baab174af99edd57, type: 2}
+  role: 0
+  description: 
+  baseStars: 4
+  baseStats:
+    healthPoints: 776
+    attack: 277
+    defense: 79
+    speed: 151
+    criticalRate: 25
+    criticalDamage: 70
+    accuracy: 20
+    resistance: 15
+  levelScalingFactor: 1.05
+  starScalingFactor: 1.15
+  maxEnergy: 12
+  energyRegenPerTurn: 2
+  passiveSkill: {fileID: 11400000, guid: de8f40c2a0321da458a4b1e70c8acf1d, type: 2}
+  basicSkill: {fileID: 11400000, guid: 1988ce0744d484f4c9ba76ddeaab1fa7, type: 2}
+  normalSkill: {fileID: 11400000, guid: d45ad96184e53624aa493fd16268002a, type: 2}
+  specialSkill: {fileID: 11400000, guid: 5b3a08c4591af714295ca44738c2703b, type: 2}
+  portrait: {fileID: 21300000, guid: 2d35e65ddfbc73b48a402df56e76b9c2, type: 3}
+  modelPrefab: {fileID: 1534818798144411904, guid: 990db4dd3beeebe41a1191cff1ac66d9, type: 3}
+  animatorController: {fileID: 9100000, guid: 962dda9e387fee84ebd4b69f7b62b414, type: 2}

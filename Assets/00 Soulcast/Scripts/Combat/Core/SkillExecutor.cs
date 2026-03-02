@@ -7,6 +7,7 @@ namespace Soulcast.Combat.Core
     public static class SkillExecutor
     {
         private static MeleeDamageApplicator meleeDamageApplicator;
+        private static RangedDamageApplicator rangedDamageApplicator;
 
         private static MeleeDamageApplicator GetMeleeDamageApplicator()
         {
@@ -15,6 +16,18 @@ namespace Soulcast.Combat.Core
                 meleeDamageApplicator = Object.FindFirstObjectByType<MeleeDamageApplicator>();
             }
             return meleeDamageApplicator;
+        }
+
+        /// <summary>
+        /// Finds the RangedDamageApplicator in the scene for deferred hit application.
+        /// </summary>
+        private static RangedDamageApplicator GetRangedDamageApplicator()
+        {
+            if (rangedDamageApplicator == null)
+            {
+                rangedDamageApplicator = Object.FindFirstObjectByType<RangedDamageApplicator>();
+            }
+            return rangedDamageApplicator;
         }
 
         public static SkillExecutionResult ExecuteSkill(
@@ -68,15 +81,33 @@ namespace Soulcast.Combat.Core
             }
             else
             {
-                foreach (var target in targets)
+                RangedDamageApplicator rangedApplicator = GetRangedDamageApplicator();
+                if (rangedApplicator != null)
                 {
-                    if (target == null || !target.IsAlive)
-                        continue;
+                    rangedApplicator.RegisterRangedSkill(caster, targets, skill, result);
 
-                    int hits = Mathf.Max(1, skill.NumberOfHits);
-                    for (int i = 0; i < hits; i++)
+                    // Apply non-damage effects immediately (buffs, debuffs, status effects)
+                    foreach (var target in targets)
                     {
-                        ApplySkillEffects(caster, target, skill, result);
+                        if (target == null || !target.IsAlive)
+                            continue;
+
+                        ApplyNonDamageEffects(caster, target, skill, result);
+                    }
+                }
+                else
+                {
+                    Debug.LogWarning("[SkillExecutor] RangedDamageApplicator not found! Applying ranged damage immediately.");
+                    foreach (var target in targets)
+                    {
+                        if (target == null || !target.IsAlive)
+                            continue;
+
+                        int hits = Mathf.Max(1, skill.NumberOfHits);
+                        for (int i = 0; i < hits; i++)
+                        {
+                            ApplySkillEffects(caster, target, skill, result);
+                        }
                     }
                 }
             }
@@ -209,7 +240,7 @@ namespace Soulcast.Combat.Core
             target.TakeDamage(damage);
             result.AddDamage(damage);
             
-            CombatEvents.RaiseDamageDealt(caster, target, skill, damage);
+            CombatEvents.RaiseDamageDealt(caster, target, skill, damage, isCritical);
         }
 
         private static void ApplyHealing(
@@ -250,12 +281,17 @@ namespace Soulcast.Combat.Core
 
             float effectValue = CalculateBuffValue(caster, effect);
 
-            buffTarget.Monster.ApplyStatusEffect(
+            bool applied = buffTarget.Monster.ApplyStatusEffect(
                 effect.statusEffect,
                 effect.turnDuration,
                 effectValue,
                 caster.Monster
             );
+
+            if (applied)
+            {
+                CombatEvents.RaiseEffectApplied(buffTarget, effect.statusEffect, EffectType.Buff);
+            }
         }
 
         private static void ApplyDebuff(
@@ -273,12 +309,17 @@ namespace Soulcast.Combat.Core
 
             if (RollAccuracyCheck(caster, debuffTarget, effect))
             {
-                debuffTarget.Monster.ApplyStatusEffect(
+                bool applied = debuffTarget.Monster.ApplyStatusEffect(
                     effect.statusEffect,
                     effect.turnDuration,
                     effect.scalingMultiplier,
                     caster.Monster
                 );
+
+                if (applied)
+                {
+                    CombatEvents.RaiseEffectApplied(debuffTarget, effect.statusEffect, EffectType.Debuff);
+                }
             }
         }
 

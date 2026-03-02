@@ -80,6 +80,11 @@ namespace Soulcast.CharacterCustomization
                 panel.SetActive(true);
             }
 
+            if (titleText != null)
+            {
+                titleText.text = "Klasse Selectie";
+            }
+
             SelectStyle(CombatStyle.Knight);
         }
 

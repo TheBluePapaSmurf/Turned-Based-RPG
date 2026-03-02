@@ -16,6 +16,17 @@ MonoBehaviour:
   skillName: Magic Ball
   skillType: 1
   description: Fires an Arcane ball
+  ownerMonsterId: PLAYER_E4EEA238D1BB462A904B4E338D72F98C
+  upgradeRequirement:
+    baseSoulFragmentCost: 40
+    baseSoulCoinCost: 50000
+    costScaling: 1.5
+    maxLevel: 5
+  levelBonus:
+    scalingMultiplierIncrease: 0.1
+    energyCostReduction: 0
+    turnDurationIncrease: 0
+    effectChanceIncrease: 0
   elementalVariants: {fileID: 11400000, guid: 6391c946c2a6ba2498af5d2b2030293a, type: 2}
   allowedCombatStyles: 16
   targetType: 0

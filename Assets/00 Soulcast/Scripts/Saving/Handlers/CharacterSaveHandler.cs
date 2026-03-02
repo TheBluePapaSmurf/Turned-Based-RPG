@@ -107,11 +107,24 @@ namespace Soulcast.SaveSystem
 
         public void SaveState(SaveData saveData)
         {
+            // During a new game the character data is written explicitly by CharacterCustomizationUI.
+            // Skipping here prevents a stale CharacterCustomizer state from overwriting it.
+            if (SaveManager.Instance != null && SaveManager.Instance.IsNewGame)
+            {
+                Debug.Log("[CharacterSaveHandler] Skipping SaveState during new game setup.");
+                return;
+            }
+
             if (characterCustomizer != null)
             {
                 CharacterAppearanceData appearance = characterCustomizer.GetCurrentAppearance();
                 string playerName = GetSavedPlayerName();
+
+                // Preserve the existing combatStyle so it is not reset to default during auto-saves.
+                int existingCombatStyle = saveData.playerCharacter?.combatStyle ?? 0;
+
                 saveData.playerCharacter = new PlayerCharacterData(playerName, appearance);
+                saveData.playerCharacter.combatStyle = existingCombatStyle;
             }
         }
 
