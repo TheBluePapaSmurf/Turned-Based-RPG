@@ -1694,6 +1694,7 @@ GameObject:
   - component: {fileID: 6302940434318412904}
   - component: {fileID: 927059607248272982}
   - component: {fileID: 2060866006679140545}
+  - component: {fileID: 722973435216941454}
   m_Layer: 6
   m_Name: Skeleton (Water)
   m_TagString: Untagged
@@ -1805,6 +1806,29 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Soulcast.Combat.VFX.VFXAnimationEventReceiver
   vfxConfigurations: []
   currentSkill: {fileID: 0}
+--- !u!136 &722973435216941454
+CapsuleCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7362104608961047074}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 2
+  m_Radius: 0.4356249
+  m_Height: 1.8255167
+  m_Direction: 1
+  m_Center: {x: 0, y: 0.82172966, z: 0.1552577}
 --- !u!1 &7631349610495787844
 GameObject:
   m_ObjectHideFlags: 0

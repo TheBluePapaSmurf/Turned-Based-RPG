@@ -233,6 +233,7 @@ GameObject:
   - component: {fileID: 5796725348735921813}
   - component: {fileID: 6950280629700136811}
   - component: {fileID: 6263190614338257504}
+  - component: {fileID: -1174453656518925034}
   m_Layer: 6
   m_Name: Chest (Water)
   m_TagString: Untagged
@@ -344,6 +345,27 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Soulcast.Combat.VFX.VFXAnimationEventReceiver
   vfxConfigurations: []
   currentSkill: {fileID: 0}
+--- !u!65 &-1174453656518925034
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2778398954489103389}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1, y: 1, z: 1.4411722}
+  m_Center: {x: 0, y: 0, z: 0.7305123}
 --- !u!1 &3039633219071088419
 GameObject:
   m_ObjectHideFlags: 0

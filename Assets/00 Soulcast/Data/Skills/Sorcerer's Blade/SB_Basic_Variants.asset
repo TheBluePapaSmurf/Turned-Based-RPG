@@ -1,0 +1,111 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cf4436bf4a7a51e4cb14b57a7199caa9, type: 3}
+  m_Name: SB_Basic_Variants
+  m_EditorClassIdentifier: Assembly-CSharp::Soulcast.Combat.Data.ElementalSkillVariantData
+  variants:
+  - elementType: 6
+    skillName: Blade Surge
+    description: 'Attacks the enemy target 2 times and attacks all enemies with even
+      more powerful attack on the 3rd attack. Inflicts continuous damage for 1 turn
+      every hit with a 50% chance. '
+    icon: {fileID: 21300000, guid: f3b329072281fc443ab52dea4eba3d1b, type: 3}
+    vfxConfiguration: {fileID: 11400000, guid: 42d89fcbe57fd8f4b9789c69138a17eb, type: 2}
+    elementalEffects:
+    - effectType: 0
+      statusEffect: 0
+      scalingMultiplier: 1
+      scalingStat: 0
+      baseChance: 100
+      turnDuration: 0
+      canStack: 0
+      maxStacks: 0
+    - effectType: 3
+      statusEffect: 5
+      scalingMultiplier: 0.1
+      scalingStat: 0
+      baseChance: 50
+      turnDuration: 1
+      canStack: 1
+      maxStacks: 9
+  - elementType: 1
+    skillName: Blade Surge
+    description: Attacks the enemy target 2 times.
+    icon: {fileID: 21300000, guid: c07afe3a040ca674ba98fc8acdc3d386, type: 3}
+    vfxConfiguration: {fileID: 11400000, guid: 216919d93392a79439b31699640917fe, type: 2}
+    elementalEffects:
+    - effectType: 0
+      statusEffect: 0
+      scalingMultiplier: 1.1
+      scalingStat: 0
+      baseChance: 100
+      turnDuration: 0
+      canStack: 0
+      maxStacks: 0
+  - elementType: 2
+    skillName: Blade Surge
+    description: 'Attacks the enemy target 2 times. Decreases the enemy''s Attack
+      Bar by 25% every hit with a 50% chance. '
+    icon: {fileID: 21300000, guid: 1763590436d3fa9479b8428922c508bf, type: 3}
+    vfxConfiguration: {fileID: 11400000, guid: f7f98a471366db249a284ed094f779ef, type: 2}
+    elementalEffects:
+    - effectType: 0
+      statusEffect: 0
+      scalingMultiplier: 1
+      scalingStat: 0
+      baseChance: 100
+      turnDuration: 0
+      canStack: 0
+      maxStacks: 0
+    - effectType: 3
+      statusEffect: 6
+      scalingMultiplier: 0.25
+      scalingStat: 0
+      baseChance: 50
+      turnDuration: 2
+      canStack: 0
+      maxStacks: 0
+  - elementType: 3
+    skillName: Blade Surge
+    description: Attacks the enemy target 2 times.
+    icon: {fileID: 21300000, guid: ad0f2c85beea9594f805da03889a751b, type: 3}
+    vfxConfiguration: {fileID: 11400000, guid: 0b21349abb30de24f83f30b30b0cbe3c, type: 2}
+    elementalEffects:
+    - effectType: 0
+      statusEffect: 0
+      scalingMultiplier: 1.1
+      scalingStat: 0
+      baseChance: 100
+      turnDuration: 0
+      canStack: 0
+      maxStacks: 0
+  - elementType: 5
+    skillName: Blade Surge
+    description: Attacks the enemy target 2 times.
+    icon: {fileID: 21300000, guid: 04c273432493c1d4bb2ccdc935069be5, type: 3}
+    vfxConfiguration: {fileID: 11400000, guid: a30616486ed28da438411a11649657ca, type: 2}
+    elementalEffects:
+    - effectType: 0
+      statusEffect: 0
+      scalingMultiplier: 1.1
+      scalingStat: 0
+      baseChance: 100
+      turnDuration: 0
+      canStack: 0
+      maxStacks: 0
+  defaultVariant:
+    elementType: 0
+    skillName: 
+    description: 
+    icon: {fileID: 0}
+    vfxConfiguration: {fileID: 0}
+    elementalEffects: []

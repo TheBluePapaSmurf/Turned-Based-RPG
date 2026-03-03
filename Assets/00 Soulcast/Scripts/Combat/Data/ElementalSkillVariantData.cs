@@ -96,5 +96,31 @@ namespace Soulcast.Combat.Data
             }
             return defaultEffects;
         }
+
+        /// <summary>
+        /// Geeft de passive trigger voor het opgegeven element terug.
+        /// Valt terug op de default trigger als de variant geen passive override heeft.
+        /// </summary>
+        public PassiveTriggerType GetPassiveTrigger(ElementType elementType, PassiveTriggerType defaultTrigger)
+        {
+            var variant = GetVariantForElement(elementType);
+            if (variant != null && variant.overridePassiveSettings)
+                return variant.passiveTrigger;
+
+            return defaultTrigger;
+        }
+
+        /// <summary>
+        /// Geeft het target type voor het opgegeven element terug.
+        /// Valt terug op het default target type als de variant geen passive override heeft.
+        /// </summary>
+        public TargetType GetTargetType(ElementType elementType, TargetType defaultTargetType)
+        {
+            var variant = GetVariantForElement(elementType);
+            if (variant != null && variant.overridePassiveSettings)
+                return variant.targetType;
+
+            return defaultTargetType;
+        }
     }
 }

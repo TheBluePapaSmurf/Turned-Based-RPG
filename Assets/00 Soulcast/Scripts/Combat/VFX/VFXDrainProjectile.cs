@@ -183,6 +183,7 @@ namespace Soulcast.Combat.VFX
 
         /// <summary>
         /// Beweegt het projectile naar een doelTransform, met optionele homing.
+        /// Bewegingsrichting is altijd direct naar de destination — los van de visuele rotatie-offset.
         /// </summary>
         private void MoveTowards(Transform destination)
         {
@@ -203,7 +204,10 @@ namespace Soulcast.Combat.VFX
                 );
             }
 
-            transform.position += transform.forward * speed * Time.deltaTime;
+            // Beweeg altijd in de richting naar de destination, NIET transform.forward.
+            // transform.forward bevat de visuele rotatie-offset en zou het projectile
+            // schuin of zijwaarts laten bewegen, wat het orbiterende effect veroorzaakt.
+            transform.position += directionToDestination * speed * Time.deltaTime;
         }
 
         /// <summary>

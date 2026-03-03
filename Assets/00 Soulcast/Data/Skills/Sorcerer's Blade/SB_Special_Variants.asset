@@ -1,0 +1,161 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cf4436bf4a7a51e4cb14b57a7199caa9, type: 3}
+  m_Name: SB_Special_Variants
+  m_EditorClassIdentifier: Assembly-CSharp::Soulcast.Combat.Data.ElementalSkillVariantData
+  variants:
+  - elementType: 6
+    skillName: Magic Shot
+    description: Attacks a target with a massive magic bullet, dealing damage according
+      to the target's MAX HP. This attack also heals you for 30% of the damage dealt.
+    icon: {fileID: 21300000, guid: 13fcab8f06c4f20448b97e63d904f7da, type: 3}
+    vfxConfiguration: {fileID: 11400000, guid: 5a60d538701b7bd4d925d3337f79f277, type: 2}
+    elementalEffects:
+    - effectType: 0
+      statusEffect: 7
+      scalingMultiplier: 1.9
+      scalingStat: 0
+      baseChance: 100
+      turnDuration: 0
+      canStack: 0
+      maxStacks: 0
+    - effectType: 6
+      statusEffect: 7
+      scalingMultiplier: 0.3
+      scalingStat: 1
+      baseChance: 100
+      turnDuration: 0
+      canStack: 0
+      maxStacks: 0
+  - elementType: 1
+    skillName: Magic Shot
+    description: 'Attacks a target with a massive magic bullet, dealing damage according
+      to the target''s MAX HP. This attack also heals you for 30% of the damage dealt. '
+    icon: {fileID: 21300000, guid: bfda91b095f90ad44bbc83859fa3ac50, type: 3}
+    vfxConfiguration: {fileID: 11400000, guid: 1e1efbb1457e93648a1061e67ecd7f11, type: 2}
+    elementalEffects:
+    - effectType: 0
+      statusEffect: 7
+      scalingMultiplier: 1.9
+      scalingStat: 0
+      baseChance: 100
+      turnDuration: 0
+      canStack: 0
+      maxStacks: 0
+    - effectType: 6
+      statusEffect: 7
+      scalingMultiplier: 0.3
+      scalingStat: 1
+      baseChance: 100
+      turnDuration: 0
+      canStack: 0
+      maxStacks: 0
+  - elementType: 2
+    skillName: Retrieve Magic
+    description: Steals the magical power from all enemies, recovering HP according
+      to the damage dealt. Also absorbs 25% of the Attack Bar.
+    icon: {fileID: 21300000, guid: 208de0a80965d55469f0e54d59feddc3, type: 3}
+    vfxConfiguration: {fileID: 11400000, guid: e6ebb24259c4ae84891924400dec7ef0, type: 2}
+    elementalEffects:
+    - effectType: 0
+      statusEffect: 7
+      scalingMultiplier: 1.9
+      scalingStat: 0
+      baseChance: 100
+      turnDuration: 0
+      canStack: 0
+      maxStacks: 0
+    - effectType: 6
+      statusEffect: 7
+      scalingMultiplier: 0.3
+      scalingStat: 1
+      baseChance: 100
+      turnDuration: 0
+      canStack: 0
+      maxStacks: 0
+    - effectType: 2
+      statusEffect: 25
+      scalingMultiplier: 0.25
+      scalingStat: 0
+      baseChance: 100
+      turnDuration: 0
+      canStack: 0
+      maxStacks: 0
+  - elementType: 3
+    skillName: Retrieve Magic
+    description: Steals the magical power from all enemies, recovering HP according
+      to the damage dealt. Also absorbs 25% of the Attack Bar.
+    icon: {fileID: 21300000, guid: 619e898e39be0ec4a8e399b805cac890, type: 3}
+    vfxConfiguration: {fileID: 11400000, guid: 6c469104790d9784fb5940ce0c4ca5c4, type: 2}
+    elementalEffects:
+    - effectType: 0
+      statusEffect: 7
+      scalingMultiplier: 1.9
+      scalingStat: 0
+      baseChance: 100
+      turnDuration: 0
+      canStack: 0
+      maxStacks: 0
+    - effectType: 6
+      statusEffect: 7
+      scalingMultiplier: 0.3
+      scalingStat: 1
+      baseChance: 100
+      turnDuration: 0
+      canStack: 0
+      maxStacks: 0
+    - effectType: 2
+      statusEffect: 25
+      scalingMultiplier: 0.25
+      scalingStat: 0
+      baseChance: 100
+      turnDuration: 0
+      canStack: 0
+      maxStacks: 0
+  - elementType: 5
+    skillName: Retrieve Magic
+    description: Steals the magical power from all enemies, recovering HP according
+      to the damage dealt. Also absorbs 25% of the Attack Bar.
+    icon: {fileID: 21300000, guid: 2091e288d40833f45b7d55f2aa9b4428, type: 3}
+    vfxConfiguration: {fileID: 11400000, guid: 24cbaa172fb69914cba72872dc540edd, type: 2}
+    elementalEffects:
+    - effectType: 0
+      statusEffect: 7
+      scalingMultiplier: 1.9
+      scalingStat: 0
+      baseChance: 100
+      turnDuration: 0
+      canStack: 0
+      maxStacks: 0
+    - effectType: 6
+      statusEffect: 7
+      scalingMultiplier: 0.3
+      scalingStat: 1
+      baseChance: 100
+      turnDuration: 0
+      canStack: 0
+      maxStacks: 0
+    - effectType: 2
+      statusEffect: 25
+      scalingMultiplier: 0.25
+      scalingStat: 0
+      baseChance: 100
+      turnDuration: 0
+      canStack: 0
+      maxStacks: 0
+  defaultVariant:
+    elementType: 0
+    skillName: 
+    description: 
+    icon: {fileID: 0}
+    vfxConfiguration: {fileID: 0}
+    elementalEffects: []

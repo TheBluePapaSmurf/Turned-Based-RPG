@@ -302,6 +302,7 @@ GameObject:
   - component: {fileID: 806251999582412746}
   - component: {fileID: 2243915018158813772}
   - component: {fileID: 8336747650862215906}
+  - component: {fileID: 3397360889804776039}
   m_Layer: 6
   m_Name: Mushroom (Earth)
   m_TagString: Untagged
@@ -413,6 +414,29 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Soulcast.Combat.VFX.VFXAnimationEventReceiver
   vfxConfigurations: []
   currentSkill: {fileID: 0}
+--- !u!136 &3397360889804776039
+CapsuleCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5717702948513526081}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 2
+  m_Radius: 0.5707928
+  m_Height: 1.1415856
+  m_Direction: 2
+  m_Center: {x: 0, y: 0, z: 0.43845892}
 --- !u!1 &6147584785379466817
 GameObject:
   m_ObjectHideFlags: 0

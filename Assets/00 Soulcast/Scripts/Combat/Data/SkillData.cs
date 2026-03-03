@@ -70,7 +70,8 @@ namespace Soulcast.Combat.Data
         WhenHPLow,
         WhenFullHP,
         WhenCriticalHP,
-        WhenHPHigherThanEnemy
+        WhenHPHigherThanEnemy,
+        WhenHPLowerThanEnemy
     }
 
     [Flags]
@@ -345,6 +346,30 @@ namespace Soulcast.Combat.Data
             return effects;
         }
 
+        /// <summary>
+        /// Geeft de passive trigger terug voor het opgegeven element.
+        /// Gebruikt de elemental variant override als die ingesteld is.
+        /// </summary>
+        public PassiveTriggerType GetPassiveTrigger(ElementType elementType = ElementType.Neutral)
+        {
+            if (elementalVariants != null)
+                return elementalVariants.GetPassiveTrigger(elementType, passiveTrigger);
+
+            return passiveTrigger;
+        }
+
+        /// <summary>
+        /// Geeft het target type terug voor het opgegeven element.
+        /// Gebruikt de elemental variant override als die ingesteld is.
+        /// </summary>
+        public TargetType GetTargetType(ElementType elementType = ElementType.Neutral)
+        {
+            if (elementalVariants != null)
+                return elementalVariants.GetTargetType(elementType, targetType);
+
+            return targetType;
+        }
+
         public float GetScalingMultiplierAtLevel(float baseScaling, int skillLevel)
         {
             if (skillLevel <= 1)
@@ -422,6 +447,7 @@ namespace Soulcast.Combat.Data
                     PassiveTriggerType.WhenFullHP => "When HP = 100%",
                     PassiveTriggerType.WhenCriticalHP => "When HP < 25%",
                     PassiveTriggerType.WhenHPHigherThanEnemy => "When HP% > Enemy HP%",
+                    PassiveTriggerType.WhenHPLowerThanEnemy => "When HP% < Enemy HP%",
                     _ => "Unknown"
                 };
             }

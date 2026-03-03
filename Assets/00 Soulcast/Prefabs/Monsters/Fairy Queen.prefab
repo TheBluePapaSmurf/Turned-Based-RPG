@@ -3161,6 +3161,7 @@ GameObject:
   - component: {fileID: -5984278156749803947}
   - component: {fileID: 6047413250777384755}
   - component: {fileID: 8934595980206751770}
+  - component: {fileID: 8675884078476942113}
   m_Layer: 6
   m_Name: Fairy Queen
   m_TagString: Untagged
@@ -3268,6 +3269,29 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Soulcast.Combat.VFX.VFXAnimationEventReceiver
   vfxConfigurations: []
   currentSkill: {fileID: 0}
+--- !u!136 &8675884078476942113
+CapsuleCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5093301849020271738}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 2
+  m_Radius: 0.21671352
+  m_Height: 1.5457988
+  m_Direction: 1
+  m_Center: {x: 0, y: 0.90487695, z: 0.02051878}
 --- !u!1 &5105403982396099068
 GameObject:
   m_ObjectHideFlags: 0

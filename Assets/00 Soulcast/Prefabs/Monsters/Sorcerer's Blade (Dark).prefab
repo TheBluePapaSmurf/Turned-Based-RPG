@@ -173,7 +173,7 @@ GameObject:
   - component: {fileID: 8518233851406630622}
   - component: {fileID: 4666231213004757193}
   - component: {fileID: 6615322910483492898}
-  - component: {fileID: 4430319281807810653}
+  - component: {fileID: 7608993390697675533}
   m_Layer: 0
   m_Name: Sorcerer's Blade (Dark)
   m_TagString: Untagged
@@ -292,8 +292,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Soulcast.Combat.VFX.VFXAnimationEventReceiver
   vfxConfigurations: []
   currentSkill: {fileID: 0}
---- !u!65 &4430319281807810653
-BoxCollider:
+--- !u!136 &7608993390697675533
+CapsuleCollider:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -310,9 +310,11 @@ BoxCollider:
   m_IsTrigger: 1
   m_ProvidesContacts: 0
   m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 1, y: 1.7453557, z: 1}
-  m_Center: {x: 0, y: 0.8527302, z: 0}
+  serializedVersion: 2
+  m_Radius: 0.2
+  m_Height: 1.66
+  m_Direction: 1
+  m_Center: {x: 0, y: 0.87, z: 0}
 --- !u!1 &1855088460326246959
 GameObject:
   m_ObjectHideFlags: 0

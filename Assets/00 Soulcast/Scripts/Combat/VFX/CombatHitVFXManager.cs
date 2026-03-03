@@ -1,4 +1,5 @@
 using UnityEngine;
+using Soulcast.Audio;
 using Soulcast.Combat.Core;
 using Soulcast.Combat.Data;
 
@@ -7,6 +8,21 @@ namespace Soulcast.Combat.VFX
     public class CombatHitVFXManager : MonoBehaviour
     {
         private static CombatHitVFXManager instance;
+
+        [Header("Default Impact Sounds")]
+        [Tooltip("Standaard geluid dat afgespeeld wordt bij elke hit als de VFXConfiguration geen eigen geluid heeft.")]
+        [SerializeField] private AudioClip defaultImpactSound;
+
+        [Tooltip("Geluid dat altijd afgespeeld wordt wanneer een aanval een critical hit is. Overschrijft het standaard impact geluid.")]
+        [SerializeField] private AudioClip defaultCriticalImpactSound;
+
+        [Range(0f, 1f)]
+        [Tooltip("Volume schaal voor de standaard impact geluiden.")]
+        [SerializeField] private float defaultSoundVolumeScale = 1f;
+
+        [Header("Default Impact VFX")]
+        [Tooltip("VFX prefab dat gespawnt wordt op het target wanneer de VFXConfiguration geen impactVfxPrefab heeft ingesteld.")]
+        [SerializeField] private GameObject defaultImpactVfxPrefab;
 
         private void Awake()
         {
@@ -33,14 +49,71 @@ namespace Soulcast.Combat.VFX
             if (target == null || target.VisualRepresentation == null)
                 return;
 
-            if (skill == null || skill.VFXConfiguration == null)
+            PlayImpactSound(isCritical, skill);
+
+            VFXConfiguration vfxConfig = skill?.VFXConfiguration?.Configuration;
+
+            SpawnImpactVFX(target, vfxConfig);
+
+            if (vfxConfig != null && vfxConfig.vfxType == VFXType.Hit && vfxConfig.vfxPrefab != null)
+            {
+                SpawnHitVFX(target, vfxConfig);
+            }
+        }
+
+        /// <summary>
+        /// Spawnt het impact VFX op het target. Gebruikt impactVfxPrefab uit de VFXConfiguration
+        /// als dat ingesteld is, anders valt het terug op defaultImpactVfxPrefab.
+        /// </summary>
+        private void SpawnImpactVFX(CombatantController target, VFXConfiguration vfxConfig)
+        {
+            GameObject impactPrefab = vfxConfig?.impactVfxPrefab != null
+                ? vfxConfig.impactVfxPrefab
+                : defaultImpactVfxPrefab;
+
+            if (impactPrefab == null)
                 return;
 
-            VFXConfiguration vfxConfig = skill.VFXConfiguration.Configuration;
-            if (vfxConfig.vfxType != VFXType.Hit || vfxConfig.vfxPrefab == null)
+            Vector3 spawnPosition = target.VisualRepresentation.transform.position;
+            spawnPosition += vfxConfig != null ? vfxConfig.spawnOffset : Vector3.up;
+
+            GameObject impactInstance = Instantiate(impactPrefab, spawnPosition, Quaternion.identity);
+            if (impactInstance == null)
                 return;
 
-            SpawnHitVFX(target, vfxConfig);
+            ParticleSystem[] particleSystems = impactInstance.GetComponentsInChildren<ParticleSystem>();
+            foreach (ParticleSystem ps in particleSystems)
+                ps.Play();
+
+            float duration = GetMaxParticleDuration(particleSystems);
+            Destroy(impactInstance, duration);
+        }
+
+        /// <summary>
+        /// Speelt het juiste impact geluid af op basis van de volgende prioriteit:
+        /// 1. Critical hit  → defaultCriticalImpactSound (altijd, als ingesteld)
+        /// 2. Geen critical → VFXConfiguration spawnSound (als ingesteld)
+        /// 3. Geen VFX sound → defaultImpactSound (als ingesteld)
+        /// </summary>
+        private void PlayImpactSound(bool isCritical, SkillData skill)
+        {
+            if (isCritical && defaultCriticalImpactSound != null)
+            {
+                AudioManager.Instance?.PlaySFX(defaultCriticalImpactSound, defaultSoundVolumeScale);
+                return;
+            }
+
+            AudioClip vfxSpawnSound = skill?.VFXConfiguration?.Configuration?.spawnSound;
+            if (vfxSpawnSound != null)
+            {
+                // Geluid wordt in SpawnHitVFX afgespeeld via AudioSource.PlayClipAtPoint — geen dubbele play nodig
+                return;
+            }
+
+            if (defaultImpactSound != null)
+            {
+                AudioManager.Instance?.PlaySFX(defaultImpactSound, defaultSoundVolumeScale);
+            }
         }
 
         private void SpawnHitVFX(CombatantController target, VFXConfiguration config)

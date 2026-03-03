@@ -534,6 +534,21 @@ namespace Soulcast.Combat.Editor
                     {
                         EditorGUILayout.PropertyField(hpThresholdPercentProp);
                     }
+
+                    if (triggerType == PassiveTriggerType.WhenHPHigherThanEnemy)
+                    {
+                        EditorGUILayout.HelpBox(
+                            "Passive is actief wanneer de HP% van dit monster HOGER is dan de HP% van het target.\n\n" +
+                            "Voeg een Damage effect toe in de Effects lijst — de bonus schade schaalt op basis van de gekozen Scaling Stat × Scaling Multiplier.",
+                            MessageType.Info);
+                    }
+                    else if (triggerType == PassiveTriggerType.WhenHPLowerThanEnemy)
+                    {
+                        EditorGUILayout.HelpBox(
+                            "Passive is actief wanneer de HP% van dit monster LAGER is dan de HP% van het target.\n\n" +
+                            "Voeg een Damage effect toe in de Effects lijst — de bonus schade schaalt op basis van de gekozen Scaling Stat × Scaling Multiplier.",
+                            MessageType.Info);
+                    }
                     
                     EditorGUI.indentLevel--;
                 }

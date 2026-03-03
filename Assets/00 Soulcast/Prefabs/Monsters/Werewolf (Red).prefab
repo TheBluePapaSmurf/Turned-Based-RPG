@@ -3087,6 +3087,7 @@ GameObject:
   - component: {fileID: 8860756464871423389}
   - component: {fileID: 7634664655863476371}
   - component: {fileID: -7625959026268853428}
+  - component: {fileID: 1101647906817229597}
   m_Layer: 6
   m_Name: Werewolf (Red)
   m_TagString: Untagged
@@ -3198,6 +3199,29 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Soulcast.Combat.VFX.VFXAnimationEventReceiver
   vfxConfigurations: []
   currentSkill: {fileID: 0}
+--- !u!136 &1101647906817229597
+CapsuleCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7393741891847456493}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 2
+  m_Radius: 0.7360232
+  m_Height: 2.7079473
+  m_Direction: 1
+  m_Center: {x: 0, y: 1.3431847, z: 0.11586583}
 --- !u!1 &7444576470782043313
 GameObject:
   m_ObjectHideFlags: 0

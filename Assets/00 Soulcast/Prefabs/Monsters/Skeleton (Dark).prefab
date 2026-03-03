@@ -1112,6 +1112,7 @@ GameObject:
   - component: {fileID: 8628382647354509216}
   - component: {fileID: 4364491561740451319}
   - component: {fileID: 927799427379198546}
+  - component: {fileID: 4801944043237762735}
   m_Layer: 6
   m_Name: Skeleton (Dark)
   m_TagString: Untagged
@@ -1223,6 +1224,29 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Soulcast.Combat.VFX.VFXAnimationEventReceiver
   vfxConfigurations: []
   currentSkill: {fileID: 0}
+--- !u!136 &4801944043237762735
+CapsuleCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4619985198980022253}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 2
+  m_Radius: 0.4356249
+  m_Height: 1.8255167
+  m_Direction: 1
+  m_Center: {x: 0, y: 0.82172966, z: 0.1552577}
 --- !u!1 &4647749613237486268
 GameObject:
   m_ObjectHideFlags: 0

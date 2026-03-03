@@ -1,0 +1,138 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cf4436bf4a7a51e4cb14b57a7199caa9, type: 3}
+  m_Name: SB_Normal_Variants
+  m_EditorClassIdentifier: Assembly-CSharp::Soulcast.Combat.Data.ElementalSkillVariantData
+  variants:
+  - elementType: 6
+    skillName: Magic Shot
+    description: 'Shoots 4 magic bullets that seek enemies with low HP ratio. The
+      bullets have a 70% chance to decrease the target''s Defense for 2 turns each.
+      (Reusable in 3 turns) '
+    icon: {fileID: 21300000, guid: 4e90e7c4c8390214786f0295af481123, type: 3}
+    vfxConfiguration: {fileID: 11400000, guid: 905df704cf136f241bf8907550e2c698, type: 2}
+    elementalEffects:
+    - effectType: 0
+      statusEffect: 7
+      scalingMultiplier: 0.6
+      scalingStat: 0
+      baseChance: 100
+      turnDuration: 0
+      canStack: 0
+      maxStacks: 0
+    - effectType: 3
+      statusEffect: 7
+      scalingMultiplier: 0.3
+      scalingStat: 1
+      baseChance: 70
+      turnDuration: 0
+      canStack: 0
+      maxStacks: 0
+  - elementType: 1
+    skillName: Magic Shot
+    description: Attacks the target with 4 magic bullets and Silences the target
+      for 2 turns with a 75% chance each.
+    icon: {fileID: 21300000, guid: f028acb81e3bd5e4882994b64014e709, type: 3}
+    vfxConfiguration: {fileID: 11400000, guid: b0845a316809d314c95efda8d8796eeb, type: 2}
+    elementalEffects:
+    - effectType: 0
+      statusEffect: 0
+      scalingMultiplier: 0.6
+      scalingStat: 0
+      baseChance: 100
+      turnDuration: 0
+      canStack: 0
+      maxStacks: 0
+    - effectType: 3
+      statusEffect: 12
+      scalingMultiplier: 0
+      scalingStat: 0
+      baseChance: 75
+      turnDuration: 2
+      canStack: 0
+      maxStacks: 0
+  - elementType: 2
+    skillName: Magic Shot
+    description: Shoots 4 magic bullets that seek enemies with low HP ratio. The
+      bullets have a 70% chance to decrease the target's Defense for 2 turns each.
+    icon: {fileID: 21300000, guid: 6c951ef6dcb5b974b820aa8de7a60f6e, type: 3}
+    vfxConfiguration: {fileID: 11400000, guid: 54cfb0d9da9e7ec45b2abac0dc7e062c, type: 2}
+    elementalEffects:
+    - effectType: 0
+      statusEffect: 0
+      scalingMultiplier: 0.6
+      scalingStat: 0
+      baseChance: 100
+      turnDuration: 0
+      canStack: 0
+      maxStacks: 0
+    - effectType: 3
+      statusEffect: 7
+      scalingMultiplier: 0.3
+      scalingStat: 1
+      baseChance: 70
+      turnDuration: 2
+      canStack: 0
+      maxStacks: 0
+  - elementType: 3
+    skillName: Magic Shot
+    description: 'Attacks the enemy target 4 times. Decreases the enemy''s attack
+      speed for 2 turns every hit with a 50% chance. '
+    icon: {fileID: 21300000, guid: 7300dc894553a524eade568a2b7460d9, type: 3}
+    vfxConfiguration: {fileID: 11400000, guid: 7758b6fe49290bc42b84c1ecf796db7d, type: 2}
+    elementalEffects:
+    - effectType: 0
+      statusEffect: 0
+      scalingMultiplier: 0.6
+      scalingStat: 0
+      baseChance: 100
+      turnDuration: 0
+      canStack: 0
+      maxStacks: 0
+    - effectType: 3
+      statusEffect: 14
+      scalingMultiplier: 0.3
+      scalingStat: 3
+      baseChance: 50
+      turnDuration: 2
+      canStack: 0
+      maxStacks: 0
+  - elementType: 5
+    skillName: Magic Shot
+    description: Attacks the target with 4 magic bullets and Silences the target
+      for 2 turns with a 75% chance each.
+    icon: {fileID: 21300000, guid: 4c20e3aebcac0a14983331116ca08c93, type: 3}
+    vfxConfiguration: {fileID: 11400000, guid: 345b056e1e34b4c4a856e0a6f5935cf0, type: 2}
+    elementalEffects:
+    - effectType: 0
+      statusEffect: 0
+      scalingMultiplier: 0.6
+      scalingStat: 0
+      baseChance: 100
+      turnDuration: 0
+      canStack: 0
+      maxStacks: 0
+    - effectType: 3
+      statusEffect: 12
+      scalingMultiplier: 0
+      scalingStat: 0
+      baseChance: 75
+      turnDuration: 2
+      canStack: 0
+      maxStacks: 0
+  defaultVariant:
+    elementType: 0
+    skillName: 
+    description: 
+    icon: {fileID: 0}
+    vfxConfiguration: {fileID: 0}
+    elementalEffects: []

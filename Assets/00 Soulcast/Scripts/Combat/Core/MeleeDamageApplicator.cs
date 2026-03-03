@@ -175,6 +175,9 @@ namespace Soulcast.Combat.Core
             float damageReduction = defense / (defense + 1000f);
             float finalDamage = baseDamage * (1f - damageReduction);
 
+            float passiveMultiplier = CalculatePassiveDamageMultiplier(caster, target);
+            finalDamage *= passiveMultiplier;
+
             int damage = UnityEngine.Mathf.Max(1, UnityEngine.Mathf.RoundToInt(finalDamage));
             int passiveBonus = CalculatePassiveDamageBonus(caster, target);
             int totalDamage = damage + passiveBonus;
@@ -211,6 +214,9 @@ namespace Soulcast.Combat.Core
             float defense = target.Monster.Stats.FinalStats.defense;
             float damageReduction = defense / (defense + 1000f);
             float finalDamage = baseDamage * (1f - damageReduction);
+
+            float passiveMultiplier = CalculatePassiveDamageMultiplier(caster, target);
+            finalDamage *= passiveMultiplier;
 
             int damage = UnityEngine.Mathf.Max(1, UnityEngine.Mathf.RoundToInt(finalDamage));
             int passiveBonus = CalculatePassiveDamageBonus(caster, target);
@@ -285,8 +291,47 @@ namespace Soulcast.Combat.Core
         }
 
         /// <summary>
-        /// Calculates bonus true damage from the WhenHPHigherThanEnemy passive trigger,
-        /// scaled off the attacker's max HP. Returns 0 if conditions are not met.
+        /// Geeft een multiplicatieve damage multiplier terug op basis van Buff (AttackBuff) passive effects.
+        /// Wanneer de passive trigger actief is en een Buff/AttackBuff effect aanwezig is,
+        /// wordt de scalingMultiplier als directe damage multiplier toegepast (bijv. 2.0 = x2 damage).
+        /// </summary>
+        private float CalculatePassiveDamageMultiplier(CombatantController attacker, CombatantController target)
+        {
+            SkillData passiveSkill = attacker.Monster.MonsterData.PassiveSkill;
+            if (passiveSkill == null)
+                return 1f;
+
+            ElementType attackerElement = attacker.Monster.Element;
+            float attackerHpPercent = attacker.Monster.Stats.HPPercent;
+            float targetHpPercent = target.Monster.Stats.HPPercent;
+
+            bool conditionMet = passiveSkill.GetPassiveTrigger(attackerElement) switch
+            {
+                PassiveTriggerType.WhenHPHigherThanEnemy => attackerHpPercent > targetHpPercent,
+                PassiveTriggerType.WhenHPLowerThanEnemy => attackerHpPercent < targetHpPercent,
+                _ => false
+            };
+
+            if (!conditionMet)
+                return 1f;
+
+            float multiplier = 1f;
+            foreach (SkillEffect passiveEffect in passiveSkill.GetEffects(attackerElement))
+            {
+                if (passiveEffect.effectType == EffectType.Buff && passiveEffect.statusEffect == StatusEffectType.AttackBuff)
+                {
+                    multiplier *= passiveEffect.scalingMultiplier;
+                }
+            }
+
+            if (multiplier != 1f)
+                Debug.Log($"[MeleeDamageApplicator] Passive multiplier active on {attacker.Name}: x{multiplier}");
+
+            return multiplier;
+        }
+
+        /// <summary>
+        /// Geeft flat bonus schade terug op basis van Damage passive effects.
         /// </summary>
         private int CalculatePassiveDamageBonus(CombatantController attacker, CombatantController target)
         {
@@ -294,23 +339,40 @@ namespace Soulcast.Combat.Core
             if (passiveSkill == null)
                 return 0;
 
-            if (passiveSkill.PassiveTrigger != PassiveTriggerType.WhenHPHigherThanEnemy)
-                return 0;
-
+            ElementType attackerElement = attacker.Monster.Element;
             float attackerHpPercent = attacker.Monster.Stats.HPPercent;
             float targetHpPercent = target.Monster.Stats.HPPercent;
 
-            if (attackerHpPercent <= targetHpPercent)
+            bool conditionMet = passiveSkill.GetPassiveTrigger(attackerElement) switch
+            {
+                PassiveTriggerType.WhenHPHigherThanEnemy => attackerHpPercent > targetHpPercent,
+                PassiveTriggerType.WhenHPLowerThanEnemy => attackerHpPercent < targetHpPercent,
+                _ => false
+            };
+
+            if (!conditionMet)
                 return 0;
 
             float bonusDamage = 0f;
-            foreach (SkillEffect passiveEffect in passiveSkill.Effects)
+            foreach (SkillEffect passiveEffect in passiveSkill.GetEffects(attackerElement))
             {
                 if (passiveEffect.effectType != EffectType.Damage)
                     continue;
 
-                float maxHp = attacker.Monster.Stats.MaxHealth;
-                bonusDamage += maxHp * passiveEffect.scalingMultiplier;
+                float statValue = passiveEffect.scalingStat switch
+                {
+                    StatScalingType.Attack => attacker.Monster.Stats.FinalStats.attack,
+                    StatScalingType.Defense => attacker.Monster.Stats.FinalStats.defense,
+                    StatScalingType.Health => attacker.Monster.Stats.MaxHealth,
+                    StatScalingType.Speed => attacker.Monster.Stats.FinalStats.speed,
+                    StatScalingType.CriticalRate => attacker.Monster.Stats.FinalStats.criticalRate,
+                    StatScalingType.CriticalDamage => attacker.Monster.Stats.FinalStats.criticalDamage,
+                    StatScalingType.Accuracy => attacker.Monster.Stats.FinalStats.accuracy,
+                    StatScalingType.Resistance => attacker.Monster.Stats.FinalStats.resistance,
+                    _ => attacker.Monster.Stats.FinalStats.attack
+                };
+
+                bonusDamage += statValue * passiveEffect.scalingMultiplier;
             }
 
             return UnityEngine.Mathf.RoundToInt(bonusDamage);

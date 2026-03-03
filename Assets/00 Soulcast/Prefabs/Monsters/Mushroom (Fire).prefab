@@ -174,6 +174,7 @@ GameObject:
   - component: {fileID: 4305715230299524665}
   - component: {fileID: 3515675978972901717}
   - component: {fileID: 3186511268524756837}
+  - component: {fileID: 6537510191856091406}
   m_Layer: 6
   m_Name: Mushroom (Fire)
   m_TagString: Untagged
@@ -285,6 +286,29 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Soulcast.Combat.VFX.VFXAnimationEventReceiver
   vfxConfigurations: []
   currentSkill: {fileID: 0}
+--- !u!136 &6537510191856091406
+CapsuleCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3434616314379911822}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 2
+  m_Radius: 0.5707928
+  m_Height: 1.1415856
+  m_Direction: 2
+  m_Center: {x: 0, y: 0, z: 0.43845892}
 --- !u!1 &3891328161240254023
 GameObject:
   m_ObjectHideFlags: 0

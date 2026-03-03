@@ -31,7 +31,18 @@ namespace Soulcast.Combat.Data
         [Header("Effects Override (Optioneel)")]
         [Tooltip("Overschrijf skill effects voor dit element (leeg = gebruik basis effects)")]
         public List<SkillEffect> elementalEffects = new List<SkillEffect>();
-        
+
+        [Header("Passive Override (Optioneel)")]
+        [Tooltip("Activeer om voor dit element een andere passive trigger en/of target type in te stellen")]
+        public bool overridePassiveSettings = false;
+
+        [Tooltip("Passive trigger specifiek voor dit element")]
+        public PassiveTriggerType passiveTrigger = PassiveTriggerType.AlwaysActive;
+
+        [Tooltip("Target type specifiek voor dit element")]
+        public TargetType targetType = TargetType.Self;
+
         public bool HasCustomEffects => elementalEffects != null && elementalEffects.Count > 0;
     }
 }
+

@@ -527,12 +527,14 @@ namespace Soulcast.Combat.Core
             {
                 if (!combatant.IsAlive) continue;
 
+                ElementType combatantElement = combatant.Monster.Element;
                 var allSkills = combatant.Monster.MonsterData.GetAllSkills();
+
                 foreach (var skill in allSkills)
                 {
                     if (skill == null || skill.SkillType != SkillType.Passive) continue;
-                    
-                    if (skill.PassiveTrigger == triggerType)
+
+                    if (skill.GetPassiveTrigger(combatantElement) == triggerType)
                     {
                     }
                 }

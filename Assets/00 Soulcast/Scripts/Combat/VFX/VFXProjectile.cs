@@ -101,7 +101,6 @@ namespace Soulcast.Combat.VFX
             if (useHoming && directionToTarget != Vector3.zero)
             {
                 Quaternion targetRotation = Quaternion.LookRotation(directionToTarget);
-                // Apply the initial rotation offset to the homing rotation
                 Quaternion targetWithOffset = targetRotation * initialLocalRotation;
                 
                 transform.rotation = Quaternion.Slerp(
@@ -111,7 +110,10 @@ namespace Soulcast.Combat.VFX
                 );
             }
 
-            transform.position += transform.forward * speed * Time.deltaTime;
+            // Beweeg altijd in de richting naar het target, NIET transform.forward.
+            // transform.forward bevat de visuele rotatie-offset en zou het projectile
+            // schuin of zijwaarts laten bewegen, wat het orbiterende effect veroorzaakt.
+            transform.position += directionToTarget * speed * Time.deltaTime;
         }
 
         private void CheckCollision()
@@ -165,10 +167,10 @@ namespace Soulcast.Combat.VFX
             Debug.Log($"[VFXProjectile] Invoking damage callback");
             onHitCallback?.Invoke(targetCombatant);
 
-            DestroyProjectile();
+            DestroyProjectile(immediate: true);
         }
 
-        private void DestroyProjectile()
+        private void DestroyProjectile(bool immediate = false)
         {
             ParticleSystem[] particles = GetComponentsInChildren<ParticleSystem>();
             foreach (var ps in particles)
@@ -176,7 +178,14 @@ namespace Soulcast.Combat.VFX
                 ps.Stop(true, ParticleSystemStopBehavior.StopEmitting);
             }
 
-            Destroy(gameObject, 2f);
+            if (immediate)
+            {
+                Destroy(gameObject);
+            }
+            else
+            {
+                Destroy(gameObject, 2f);
+            }
         }
     }
 }
