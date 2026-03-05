@@ -2,6 +2,7 @@ using System;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.InputSystem;
+using DamageNumbersPro;
 using Soulcast.Player;
 
 namespace Soulcast.Puzzles
@@ -13,20 +14,49 @@ namespace Soulcast.Puzzles
         public bool isCurve;
     }
 
+    [Serializable]
+    public struct TrackJunction
+    {
+        [Tooltip("The rotating track piece that gates this junction.")]
+        public RotatingTrackSegment segment;
+
+        [Tooltip("The angle (degrees) the segment must be at for THIS cart to pass. Compared against the segment's CurrentAngle within a small tolerance.")]
+        public float requiredAngle;
+
+        [Tooltip("Tolerance in degrees for the required angle comparison.")]
+        public float angleTolerance;
+
+        [Tooltip("Index of the waypoint where the cart is blocked when approaching forward (e.g. 1 for WP_CornerStart).")]
+        public int forwardBlockWaypointIndex;
+
+        [Tooltip("Index of the waypoint where the cart is blocked when approaching backward (e.g. 3 for WP_CornerEnd).")]
+        public int backwardBlockWaypointIndex;
+    }
+
     /// <summary>
     /// Controls an ore cart that follows a waypoint-defined track path.
-    /// Supports both straight (Linear) and curved (Spline) segments.
+    /// Supports multiple switchable tracks and both straight (Linear) and curved (Spline) segments.
     /// </summary>
     [RequireComponent(typeof(Rigidbody))]
     public class OreCartController : MonoBehaviour
     {
-        [Header("Path Configuration")]
-        [Tooltip("Ordered waypoints. Mark waypoints as 'Is Curve' to create a smooth bend through that point.")]
-        [SerializeField] private WaypointSettings[] trackWaypoints;
+        [Header("Track Configuration")]
+        [Tooltip("Available track configurations. Index 0 is the default track. Use TrackSwitchLever to switch between them at runtime.")]
+        [SerializeField] private TrackConfiguration[] availableTracks;
+
+        [Header("Smoothing")]
+        [Tooltip("Enable Catmull-Rom spline smoothing for the path.")]
+        [SerializeField] private bool usePathSmoothing = true;
+
+        [Tooltip("Number of segments to generate between each waypoint pair.")]
+        [SerializeField] private int pathSubdivisions = 10;
 
         [Header("Push Interaction")]
         [Tooltip("Cart speed in units per second while being pushed.")]
         [SerializeField] private float pushSpeed = 3f;
+
+        [Header("Junction Logic")]
+        [SerializeField] private TrackJunction[] junctions;
 
         [Tooltip("Distance from cart center within which the player can interact.")]
         [SerializeField] private float pushDetectionRange = 2.5f;
@@ -37,13 +67,6 @@ namespace Soulcast.Puzzles
         [Header("Rotation")]
         [Tooltip("How fast the cart rotates at corners (degrees per second).")]
         [SerializeField] private float rotationSpeed = 360f;
-
-        [Header("Smoothing")]
-        [Tooltip("Enable Catmull-Rom spline smoothing for the path.")]
-        [SerializeField] private bool usePathSmoothing = true;
-
-        [Tooltip("Number of segments to generate between each waypoint pair.")]
-        [SerializeField] private int pathSubdivisions = 10;
 
         [Header("Goal Settings")]
         [Tooltip("Transform marking the goal position on the track.")]
@@ -60,10 +83,14 @@ namespace Soulcast.Puzzles
         [SerializeField] private UnityEvent onPushEnded;
         [SerializeField] private UnityEvent onGoalReached;
         [SerializeField] private UnityEvent onGoalLeft;
+        [SerializeField] private UnityEvent<int> onTrackSwitched;
 
-        [Header("UI")]
-        [Tooltip("The interaction prompt UI panel (OreCartInteractionPrompt component).")]
-        [SerializeField] private OreCartInteractionPrompt promptUI;
+        [Header("Interact Prompt (DamageNumbersPro)")]
+        [Tooltip("DamageNumbersPro InteractText prefab for the 3D world-space prompt above the cart.")]
+        [SerializeField] private DamageNumber interactTextPrefab;
+
+        [Tooltip("Height offset above the cart where the prompt spawns.")]
+        [SerializeField] private float promptHeightOffset = 1.5f;
 
         [Header("Player Locking")]
         [Tooltip("Distance behind the cart where the player is locked while pushing.")]
@@ -81,16 +108,21 @@ namespace Soulcast.Puzzles
         /// <summary>Fired when the cart leaves the goal zone.</summary>
         public event Action GoalLeft;
 
+        /// <summary>Fired when the active track is switched. Passes the new track index.</summary>
+        public event Action<int> TrackSwitched;
+
         public bool IsAtGoal => isAtGoal;
         public bool IsBeingPushed => isBeingPushed;
         public bool IsPlayerInRange => isPlayerInRange;
         public float CurrentPathProgress => currentPathProgress;
         public float TotalPathLength => totalPathLength;
+        public int ActiveTrackIndex => activeTrackIndex;
+        public int TrackCount => availableTracks != null ? availableTracks.Length : 0;
 
         private Rigidbody cartRigidbody;
         private PlayerInputActions inputActions;
 
-        private float[] segmentLengths;
+        private int activeTrackIndex;
         private float totalPathLength;
         private float currentPathProgress;
         private float goalPathProgress;
@@ -109,8 +141,13 @@ namespace Soulcast.Puzzles
         private Animator playerAnimator;
         private Transform playerTransform;
 
+        private DamageNumber activePromptInstance;
+
         private static readonly int AnimatorSpeedHash = Animator.StringToHash("Speed");
         private static readonly int AnimatorIsPushingHash = Animator.StringToHash("IsPushing");
+
+        /// <summary>Returns the waypoints of the currently active track.</summary>
+        private WaypointSettings[] ActiveWaypoints => availableTracks[activeTrackIndex].waypoints;
 
         private void Awake()
         {
@@ -119,6 +156,8 @@ namespace Soulcast.Puzzles
             cartRigidbody.useGravity = false;
 
             inputActions = new PlayerInputActions();
+
+            activeTrackIndex = 0;
             ComputePathData();
         }
 
@@ -132,60 +171,122 @@ namespace Soulcast.Puzzles
         {
             inputActions.Player.Interact.performed -= HandleInteractPerformed;
             inputActions.Player.Disable();
+            DestroyPrompt();
 
             if (isBeingPushed)
                 EndPush();
         }
 
+        // ────────────────────────────────────────────────────────────────
+        // Track Switching
+        // ────────────────────────────────────────────────────────────────
+
         /// <summary>
-        /// Generates path points. Segments are linear (Lerp) by default, but smooth (Spline) 
-        /// through any waypoint marked as 'isCurve'.
+        /// Switches to a specific track by index. Recomputes the path and projects
+        /// the cart's current world position onto the new track.
+        /// </summary>
+        public void SwitchToTrack(int trackIndex)
+        {
+            if (availableTracks == null || availableTracks.Length == 0)
+            {
+                Debug.LogError($"[OreCartController] No tracks configured on '{gameObject.name}'.", this);
+                return;
+            }
+
+            if (trackIndex < 0 || trackIndex >= availableTracks.Length)
+            {
+                Debug.LogError($"[OreCartController] Track index {trackIndex} is out of range (0..{availableTracks.Length - 1}).", this);
+                return;
+            }
+
+            if (trackIndex == activeTrackIndex)
+                return;
+
+            activeTrackIndex = trackIndex;
+
+            // Recompute path for the new track and project cart position
+            Vector3 currentWorldPosition = transform.position;
+            ComputePathData();
+            currentPathProgress = ProjectPositionOntoPath(currentWorldPosition);
+            currentSegmentIndex = GetSegmentIndexAtProgress(currentPathProgress);
+
+            string trackName = availableTracks[activeTrackIndex].trackName;
+            Debug.Log($"[OreCartController] Switched to track '{trackName}' (index {activeTrackIndex}).");
+
+            onTrackSwitched?.Invoke(activeTrackIndex);
+            TrackSwitched?.Invoke(activeTrackIndex);
+        }
+
+        /// <summary>
+        /// Toggles to the next track in the list (wraps around).
+        /// Returns the new active track index.
+        /// </summary>
+        public int ToggleTrack()
+        {
+            int nextIndex = (activeTrackIndex + 1) % availableTracks.Length;
+            SwitchToTrack(nextIndex);
+            return activeTrackIndex;
+        }
+
+        // ────────────────────────────────────────────────────────────────
+        // Path Computation
+        // ────────────────────────────────────────────────────────────────
+
+        /// <summary>
+        /// Generates baked path points for the currently active track.
+        /// Segments are linear (Lerp) by default, but smooth (Spline) through any waypoint marked as 'isCurve'.
         /// </summary>
         private void ComputePathData()
         {
-            if (trackWaypoints == null || trackWaypoints.Length < 2)
+            if (availableTracks == null || availableTracks.Length == 0)
             {
-                Debug.LogError($"[OreCartController] Needs at least 2 waypoints on '{gameObject.name}'.", this);
+                Debug.LogError($"[OreCartController] No tracks configured on '{gameObject.name}'.", this);
                 enabled = false;
                 return;
             }
 
-            int wpCount = trackWaypoints.Length;
+            WaypointSettings[] waypoints = ActiveWaypoints;
+
+            if (waypoints == null || waypoints.Length < 2)
+            {
+                Debug.LogError($"[OreCartController] Track '{availableTracks[activeTrackIndex].trackName}' needs at least 2 waypoints.", this);
+                enabled = false;
+                return;
+            }
+
+            int wpCount = waypoints.Length;
             int subdivisions = Mathf.Max(1, pathSubdivisions);
-            
-            // Temporary list to hold baked points
+
             var pointsList = new System.Collections.Generic.List<Vector3>();
 
             for (int i = 0; i < wpCount - 1; i++)
             {
-                WaypointSettings current = trackWaypoints[i];
-                WaypointSettings next = trackWaypoints[i + 1];
+                WaypointSettings current = waypoints[i];
+                WaypointSettings next = waypoints[i + 1];
 
-                // If either this point or the next is a curve center, we subdivide for smoothness
+                // Subdivide curved segments for smooth spline interpolation
                 if (current.isCurve || next.isCurve)
                 {
                     for (int s = 0; s < subdivisions; s++)
                     {
                         float t = (float)s / subdivisions;
-                        pointsList.Add(GetCatmullRomPosition(i, t));
+                        pointsList.Add(GetCatmullRomPosition(waypoints, i, t));
                     }
                 }
                 else
                 {
-                    // Perfectly straight segment
                     pointsList.Add(current.transform.position);
                 }
             }
-            
+
             // Add final point
-            pointsList.Add(trackWaypoints[^1].transform.position);
-            
+            pointsList.Add(waypoints[^1].transform.position);
+
             bakedPathPoints = pointsList.ToArray();
             int totalBakedSegments = bakedPathPoints.Length - 1;
             bakedSegmentLengths = new float[totalBakedSegments];
             totalPathLength = 0f;
 
-            // Compute total length and segment lengths
             for (int i = 0; i < totalBakedSegments; i++)
             {
                 bakedSegmentLengths[i] = Vector3.Distance(bakedPathPoints[i], bakedPathPoints[i + 1]);
@@ -199,12 +300,13 @@ namespace Soulcast.Puzzles
                 goalPathProgress = ProjectPositionOntoPath(goalMarker.position);
         }
 
-        private Vector3 GetCatmullRomPosition(int i, float t)
+        /// <summary>Computes a Catmull-Rom spline position for a given waypoint array and segment.</summary>
+        private Vector3 GetCatmullRomPosition(WaypointSettings[] waypoints, int i, float t)
         {
-            Vector3 p0 = trackWaypoints[Mathf.Max(0, i - 1)].transform.position;
-            Vector3 p1 = trackWaypoints[i].transform.position;
-            Vector3 p2 = trackWaypoints[Mathf.Min(trackWaypoints.Length - 1, i + 1)].transform.position;
-            Vector3 p3 = trackWaypoints[Mathf.Min(trackWaypoints.Length - 1, i + 2)].transform.position;
+            Vector3 p0 = waypoints[Mathf.Max(0, i - 1)].transform.position;
+            Vector3 p1 = waypoints[i].transform.position;
+            Vector3 p2 = waypoints[Mathf.Min(waypoints.Length - 1, i + 1)].transform.position;
+            Vector3 p3 = waypoints[Mathf.Min(waypoints.Length - 1, i + 2)].transform.position;
 
             return 0.5f * (
                 (2f * p1) +
@@ -336,7 +438,7 @@ namespace Soulcast.Puzzles
             if (playerNearby && !isPlayerInRange)
             {
                 CachePlayerReferences(nearbyColliders[0]);
-                promptUI?.Show(PromptPush);
+                ShowPrompt(PromptPush);
             }
 
             // Player just left range: hide prompt and release push
@@ -345,7 +447,7 @@ namespace Soulcast.Puzzles
                 if (isBeingPushed)
                     EndPush();
 
-                promptUI?.Hide();
+                DestroyPrompt();
             }
 
             isPlayerInRange = playerNearby;
@@ -387,7 +489,7 @@ namespace Soulcast.Puzzles
             if (playerAnimator != null)
                 playerAnimator.SetBool(AnimatorIsPushingHash, true);
 
-            promptUI?.Show(PromptRelease);
+            ShowPrompt(PromptRelease);
             onPushStarted?.Invoke();
         }
 
@@ -405,7 +507,7 @@ namespace Soulcast.Puzzles
 
             // Show push prompt again if player is still nearby
             if (isPlayerInRange)
-                promptUI?.Show(PromptPush);
+                ShowPrompt(PromptPush);
 
             onPushEnded?.Invoke();
         }
@@ -462,17 +564,43 @@ namespace Soulcast.Puzzles
         {
             Vector3 worldMoveInput = new Vector3(cachedMoveInput.x, 0f, cachedMoveInput.y);
             Vector3 segmentDirection = GetSegmentDirection(currentSegmentIndex);
-
             float pushMagnitude = Vector3.Dot(worldMoveInput, segmentDirection);
 
-            currentPathProgress = Mathf.Clamp(
-                currentPathProgress + pushMagnitude * pushSpeed * Time.fixedDeltaTime,
-                0f,
-                totalPathLength
-            );
+            float delta = pushMagnitude * pushSpeed * Time.fixedDeltaTime;
+            float nextProgress = currentPathProgress + delta;
 
+            // Controleer of we door een niet-passeerbare junction proberen te rijden
+            foreach (var junction in junctions)
+            {
+                if (junction.segment == null) continue;
+
+                // De junction is passeerbaar als de track stilstaat én op de vereiste hoek staat
+                float tolerance = junction.angleTolerance > 0f ? junction.angleTolerance : 1f;
+                bool isPassable = !junction.segment.IsMoving
+                    && Mathf.Abs(Mathf.DeltaAngle(junction.segment.CurrentAngle, junction.requiredAngle)) <= tolerance;
+
+                if (isPassable) continue;
+
+                WaypointSettings[] waypoints = ActiveWaypoints;
+                int forwardIndex = Mathf.Clamp(junction.forwardBlockWaypointIndex, 0, waypoints.Length - 1);
+                int backwardIndex = Mathf.Clamp(junction.backwardBlockWaypointIndex, 0, waypoints.Length - 1);
+
+                float forwardBlock = ProjectPositionOntoPath(waypoints[forwardIndex].transform.position);
+                float backwardBlock = ProjectPositionOntoPath(waypoints[backwardIndex].transform.position);
+
+                // Vooruit rijden: blokkeer aan het begin van de geblokkeerde zone
+                if (delta > 0 && currentPathProgress <= forwardBlock && nextProgress > forwardBlock)
+                    nextProgress = forwardBlock;
+
+                // Achteruit rijden: blokkeer aan het einde van de geblokkeerde zone
+                if (delta < 0 && currentPathProgress >= backwardBlock && nextProgress < backwardBlock)
+                    nextProgress = backwardBlock;
+            }
+
+            currentPathProgress = Mathf.Clamp(nextProgress, 0f, totalPathLength);
             currentSegmentIndex = GetSegmentIndexAtProgress(currentPathProgress);
         }
+
 
         /// <summary>
         /// Moves the cart to its path position and smoothly rotates it to face the current segment direction.
@@ -547,28 +675,82 @@ namespace Soulcast.Puzzles
             }
         }
 
+        // ────────────────────────────────────────────────────────────────
+        // Prompt (DamageNumbersPro InteractText)
+        // ────────────────────────────────────────────────────────────────
+
+        /// <summary>Shows a 3D interact prompt above the cart. Destroys any existing prompt first.</summary>
+        private void ShowPrompt(string text)
+        {
+            DestroyPrompt();
+
+            if (interactTextPrefab == null) return;
+
+            Vector3 spawnPosition = transform.position + Vector3.up * promptHeightOffset;
+            activePromptInstance = interactTextPrefab.Spawn(spawnPosition, text, transform);
+        }
+
+        /// <summary>Destroys the active interact prompt.</summary>
+        private void DestroyPrompt()
+        {
+            if (activePromptInstance != null)
+            {
+                activePromptInstance.DestroyDNP();
+                activePromptInstance = null;
+            }
+        }
+
 #if UNITY_EDITOR
         private void OnDrawGizmosSelected()
         {
-            if (trackWaypoints == null || trackWaypoints.Length < 2)
+            if (availableTracks == null || availableTracks.Length == 0)
                 return;
 
-            // Draw waypoint markers with labels
-            for (int i = 0; i < trackWaypoints.Length; i++)
+            Color[] trackColors = { Color.cyan, Color.magenta, Color.yellow, Color.green };
+
+            for (int t = 0; t < availableTracks.Length; t++)
             {
-                Transform wp = trackWaypoints[i].transform;
-                if (wp == null) continue;
+                TrackConfiguration track = availableTracks[t];
+                if (track.waypoints == null || track.waypoints.Length < 2)
+                    continue;
 
-                Gizmos.color = trackWaypoints[i].isCurve ? Color.yellow : Color.white;
-                if (i == 0) Gizmos.color = Color.green;
-                if (i == trackWaypoints.Length - 1) Gizmos.color = Color.red;
+                Color trackColor = trackColors[t % trackColors.Length];
+                bool isActiveTrack = t == activeTrackIndex;
 
-                Gizmos.DrawWireSphere(wp.position, 0.25f);
-                string label = trackWaypoints[i].isCurve ? $"CURVE {i}" : $"WP {i}";
-                UnityEditor.Handles.Label(wp.position + Vector3.up * 0.5f, label);
+                // Draw waypoint markers
+                for (int i = 0; i < track.waypoints.Length; i++)
+                {
+                    Transform wp = track.waypoints[i].transform;
+                    if (wp == null) continue;
+
+                    Gizmos.color = track.waypoints[i].isCurve ? Color.yellow : trackColor;
+                    if (i == 0) Gizmos.color = Color.green;
+                    if (i == track.waypoints.Length - 1) Gizmos.color = Color.red;
+
+                    float sphereSize = isActiveTrack ? 0.25f : 0.15f;
+                    Gizmos.DrawWireSphere(wp.position, sphereSize);
+
+                    string label = track.waypoints[i].isCurve
+                        ? $"[{track.trackName}] CURVE {i}"
+                        : $"[{track.trackName}] WP {i}";
+                    UnityEditor.Handles.Label(wp.position + Vector3.up * 0.5f, label);
+                }
+
+                // Draw lines between waypoints
+                Gizmos.color = isActiveTrack ? trackColor : new Color(trackColor.r, trackColor.g, trackColor.b, 0.3f);
+                for (int i = 0; i < track.waypoints.Length - 1; i++)
+                {
+                    if (track.waypoints[i].transform != null && track.waypoints[i + 1].transform != null)
+                    {
+                        Gizmos.DrawLine(
+                            track.waypoints[i].transform.position,
+                            track.waypoints[i + 1].transform.position
+                        );
+                    }
+                }
             }
 
-            // Draw baked path
+            // Draw baked path for active track
             if (bakedPathPoints != null && bakedPathPoints.Length > 1)
             {
                 Gizmos.color = new Color(1, 0.5f, 0, 0.5f);
