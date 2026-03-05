@@ -166,8 +166,7 @@ GameObject:
   - component: {fileID: 405236}
   - component: {fileID: 3305236}
   - component: {fileID: 2305236}
-  - component: {fileID: 6505234}
-  - component: {fileID: 6505236}
+  - component: {fileID: 489519302297977676}
   m_Layer: 8
   m_Name: Beam_Wall_01
   m_TagString: Untagged
@@ -247,8 +246,8 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!65 &6505234
-BoxCollider:
+--- !u!64 &489519302297977676
+MeshCollider:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -265,27 +264,7 @@ BoxCollider:
   m_IsTrigger: 0
   m_ProvidesContacts: 0
   m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 3.267155, y: 0.43, z: 0.5219368}
-  m_Center: {x: -1.3835927, y: 4.7, z: 0.00056014967}
---- !u!65 &6505236
-BoxCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 105236}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 0.52, y: 5.0140233, z: 0.5219368}
-  m_Center: {x: 0.01, y: 2.5070117, z: 0.00056014967}
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: 4302196, guid: 1354e74e86b587a499503d162fc62432, type: 3}

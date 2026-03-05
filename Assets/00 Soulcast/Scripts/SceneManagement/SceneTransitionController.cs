@@ -1,7 +1,10 @@
 using UnityEngine;
 using UnityEngine.UI;
+using System;
 using System.Collections;
 using UnityEngine.SceneManagement;
+using Soulcast.Audio;
+using Soulcast.Player;
 
 namespace Soulcast.SceneManagement
 {
@@ -21,8 +24,20 @@ namespace Soulcast.SceneManagement
         [SerializeField] private AudioSource audioSource;
         [SerializeField] private AudioClip defaultTransitionSound;
 
+        [Header("Audio Routing")]
+        [Tooltip("When enabled, transition sounds are played through the AudioManager singleton instead of the local AudioSource.")]
+        [SerializeField] private bool useAudioManager = true;
+
         private bool isTransitioning = false;
         private SpawnPointLabel pendingSpawnLabel;
+
+        /// <summary>Fired when any transition starts (both same-scene and cross-scene).</summary>
+        public static event Action OnTransitionStarted;
+
+        /// <summary>Fired when any transition completes (both same-scene and cross-scene).</summary>
+        public static event Action OnTransitionCompleted;
+
+        public bool IsTransitioning => isTransitioning;
 
         private void Awake()
         {
@@ -51,35 +66,61 @@ namespace Soulcast.SceneManagement
             }
         }
 
+        // ────────────────────────────────────────────────────────────────
+        // Cross-Scene Transition
+        // ────────────────────────────────────────────────────────────────
+
+        /// <summary>Fades out, loads a new scene, repositions the player at the target spawn point, and fades back in.</summary>
         public void TransitionToScene(SceneReference sceneReference, SpawnPointLabel spawnLabel, AudioClip customSound = null)
         {
             if (sceneReference == null || !sceneReference.IsValid)
             {
-                Debug.LogError("Cannot transition - SceneReference is null or invalid!");
+                Debug.LogError("[SceneTransitionController] Cannot transition - SceneReference is null or invalid!");
                 return;
             }
 
             if (isTransitioning)
             {
-                Debug.LogWarning("Scene transition already in progress.");
+                Debug.LogWarning("[SceneTransitionController] Scene transition already in progress.");
                 return;
             }
 
-            StartCoroutine(TransitionCoroutine(sceneReference.SceneName, spawnLabel, customSound));
+            StartCoroutine(CrossSceneTransitionCoroutine(sceneReference.SceneName, spawnLabel, customSound));
         }
 
-        private IEnumerator TransitionCoroutine(string targetSceneName, SpawnPointLabel spawnLabel, AudioClip soundEffect)
+        /// <summary>Overload that accepts a custom fade duration for the transition.</summary>
+        public void TransitionToScene(SceneReference sceneReference, SpawnPointLabel spawnLabel, AudioClip customSound, float customFadeDuration)
+        {
+            if (sceneReference == null || !sceneReference.IsValid)
+            {
+                Debug.LogError("[SceneTransitionController] Cannot transition - SceneReference is null or invalid!");
+                return;
+            }
+
+            if (isTransitioning)
+            {
+                Debug.LogWarning("[SceneTransitionController] Scene transition already in progress.");
+                return;
+            }
+
+            StartCoroutine(CrossSceneTransitionCoroutine(sceneReference.SceneName, spawnLabel, customSound, customFadeDuration));
+        }
+
+        private IEnumerator CrossSceneTransitionCoroutine(
+            string targetSceneName,
+            SpawnPointLabel spawnLabel,
+            AudioClip soundEffect,
+            float overrideFadeDuration = -1f)
         {
             isTransitioning = true;
             pendingSpawnLabel = spawnLabel;
+            OnTransitionStarted?.Invoke();
 
-            AudioClip soundToPlay = soundEffect != null ? soundEffect : defaultTransitionSound;
-            if (soundToPlay != null && audioSource != null)
-            {
-                audioSource.PlayOneShot(soundToPlay);
-            }
+            float fadeDuration = overrideFadeDuration > 0f ? overrideFadeDuration : fadeDurationInSeconds;
 
-            yield return StartCoroutine(FadeOut());
+            PlayTransitionSound(soundEffect);
+
+            yield return StartCoroutine(Fade(0f, 1f, fadeDuration));
 
             yield return new WaitForSeconds(sceneLoadDelayInSeconds);
 
@@ -90,10 +131,84 @@ namespace Soulcast.SceneManagement
                 yield return null;
             }
 
-            yield return StartCoroutine(FadeIn());
+            yield return StartCoroutine(Fade(1f, 0f, fadeDuration));
 
             isTransitioning = false;
+            OnTransitionCompleted?.Invoke();
         }
+
+        // ────────────────────────────────────────────────────────────────
+        // Same-Scene (Local) Teleport
+        // ────────────────────────────────────────────────────────────────
+
+        /// <summary>
+        /// Fades out, moves the player to the target spawn point within the current scene, and fades back in.
+        /// Properly handles CharacterController by disabling it during the position change.
+        /// </summary>
+        public void LocalTeleport(SpawnPointLabel targetSpawnLabel, AudioClip customSound = null, float customFadeDuration = -1f)
+        {
+            if (isTransitioning)
+            {
+                Debug.LogWarning("[SceneTransitionController] Transition already in progress.");
+                return;
+            }
+
+            StartCoroutine(LocalTeleportCoroutine(targetSpawnLabel, customSound, customFadeDuration));
+        }
+
+        private IEnumerator LocalTeleportCoroutine(SpawnPointLabel targetSpawnLabel, AudioClip soundEffect, float overrideFadeDuration)
+        {
+            isTransitioning = true;
+            OnTransitionStarted?.Invoke();
+
+            float fadeDuration = overrideFadeDuration > 0f ? overrideFadeDuration : fadeDurationInSeconds;
+
+            PlayTransitionSound(soundEffect);
+
+            // Freeze player input during teleport
+            GameObject player = FindPlayerGameObject();
+            PlayerMovementController movementController = player != null
+                ? player.GetComponent<PlayerMovementController>()
+                : null;
+
+            movementController?.FreezeMovementInput();
+
+            // Fade to black
+            yield return StartCoroutine(Fade(0f, 1f, fadeDuration));
+
+            // Find spawn point and warp player
+            SpawnPoint targetSpawnPoint = FindSpawnPointByLabel(targetSpawnLabel);
+
+            if (targetSpawnPoint == null)
+            {
+                Debug.LogError($"[SceneTransitionController] SpawnPoint '{targetSpawnLabel}' not found in scene '{SceneManager.GetActiveScene().name}'!");
+            }
+            else if (player != null)
+            {
+                WarpPlayerToPosition(player, targetSpawnPoint.Position, targetSpawnPoint.Rotation);
+                Debug.Log($"[SceneTransitionController] Player teleported to spawn point '{targetSpawnLabel}' at {targetSpawnPoint.Position}");
+            }
+            else
+            {
+                Debug.LogError("[SceneTransitionController] No player found in scene for local teleport!");
+            }
+
+            // Small delay at full black for visual clarity
+            yield return new WaitForSeconds(sceneLoadDelayInSeconds);
+
+            // Fade back in
+            yield return StartCoroutine(Fade(1f, 0f, fadeDuration));
+
+            // Unfreeze player input
+            movementController?.UnfreezeMovementInput();
+
+            isTransitioning = false;
+            OnTransitionCompleted?.Invoke();
+        }
+
+        // ────────────────────────────────────────────────────────────────
+        // Player Positioning Helpers
+        // ────────────────────────────────────────────────────────────────
 
         private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
         {
@@ -106,7 +221,7 @@ namespace Soulcast.SceneManagement
 
             if (targetSpawnPoint == null)
             {
-                Debug.LogWarning($"Spawn point with label '{spawnLabel}' not found in scene '{SceneManager.GetActiveScene().name}'!");
+                Debug.LogWarning($"[SceneTransitionController] Spawn point '{spawnLabel}' not found in scene '{SceneManager.GetActiveScene().name}'!");
                 return;
             }
 
@@ -114,7 +229,7 @@ namespace Soulcast.SceneManagement
 
             if (playerSpawner == null)
             {
-                Debug.LogWarning("PlayerSpawner not found in the scene!");
+                Debug.LogWarning("[SceneTransitionController] PlayerSpawner not found in the scene!");
                 return;
             }
 
@@ -123,12 +238,54 @@ namespace Soulcast.SceneManagement
             GameObject existingPlayer = playerSpawner.GetSpawnedPlayer();
             if (existingPlayer != null)
             {
-                existingPlayer.transform.position = targetSpawnPoint.Position;
-                existingPlayer.transform.rotation = targetSpawnPoint.Rotation;
-                Debug.Log($"Player repositioned to spawn point '{spawnLabel}' at {targetSpawnPoint.Position}");
+                WarpPlayerToPosition(existingPlayer, targetSpawnPoint.Position, targetSpawnPoint.Rotation);
+                Debug.Log($"[SceneTransitionController] Player repositioned to spawn point '{spawnLabel}' at {targetSpawnPoint.Position}");
             }
         }
 
+        /// <summary>
+        /// Safely warps the player to a position. Disables CharacterController before
+        /// setting the transform and re-enables it afterward to prevent physics conflicts.
+        /// </summary>
+        private void WarpPlayerToPosition(GameObject player, Vector3 position, Quaternion rotation)
+        {
+            CharacterController characterController = player.GetComponent<CharacterController>();
+
+            if (characterController != null)
+            {
+                characterController.enabled = false;
+            }
+
+            player.transform.position = position;
+            player.transform.rotation = rotation;
+
+            if (characterController != null)
+            {
+                characterController.enabled = true;
+            }
+        }
+
+        /// <summary>Finds the player GameObject in the scene via PlayerSpawner or by tag.</summary>
+        private GameObject FindPlayerGameObject()
+        {
+            SaveSystem.PlayerSpawner playerSpawner = FindFirstObjectByType<SaveSystem.PlayerSpawner>();
+
+            if (playerSpawner != null)
+            {
+                GameObject spawnedPlayer = playerSpawner.GetSpawnedPlayer();
+                if (spawnedPlayer != null)
+                    return spawnedPlayer;
+            }
+
+            // Fallback: find by tag
+            return GameObject.FindGameObjectWithTag("Player");
+        }
+
+        // ────────────────────────────────────────────────────────────────
+        // SpawnPoint Lookup
+        // ────────────────────────────────────────────────────────────────
+
+        /// <summary>Finds a SpawnPoint in the scene by its label.</summary>
         private SpawnPoint FindSpawnPointByLabel(SpawnPointLabel label)
         {
             SpawnPoint[] allSpawnPoints = FindObjectsByType<SpawnPoint>(FindObjectsSortMode.None);
@@ -144,32 +301,49 @@ namespace Soulcast.SceneManagement
             return null;
         }
 
-        private IEnumerator FadeOut()
-        {
-            float elapsedTime = 0f;
+        // ────────────────────────────────────────────────────────────────
+        // Audio
+        // ────────────────────────────────────────────────────────────────
 
-            while (elapsedTime < fadeDurationInSeconds)
+        /// <summary>Plays the transition sound through AudioManager or the local AudioSource.</summary>
+        private void PlayTransitionSound(AudioClip customClip)
+        {
+            AudioClip soundToPlay = customClip != null ? customClip : defaultTransitionSound;
+            if (soundToPlay == null) return;
+
+            // Prefer AudioManager when enabled
+            if (useAudioManager && AudioManager.Instance != null)
             {
-                elapsedTime += Time.deltaTime;
-                fadeCanvasGroup.alpha = Mathf.Lerp(0f, 1f, elapsedTime / fadeDurationInSeconds);
-                yield return null;
+                AudioManager.Instance.PlaySFX(soundToPlay);
+                return;
             }
 
-            fadeCanvasGroup.alpha = 1f;
+            // Fallback to local AudioSource
+            if (audioSource != null)
+            {
+                audioSource.PlayOneShot(soundToPlay);
+            }
         }
 
-        private IEnumerator FadeIn()
+        // ────────────────────────────────────────────────────────────────
+        // Fade Animation
+        // ────────────────────────────────────────────────────────────────
+
+        /// <summary>Lerps the fade CanvasGroup alpha from start to end over the given duration.</summary>
+        private IEnumerator Fade(float fromAlpha, float toAlpha, float duration)
         {
+            if (fadeCanvasGroup == null) yield break;
+
             float elapsedTime = 0f;
 
-            while (elapsedTime < fadeDurationInSeconds)
+            while (elapsedTime < duration)
             {
-                elapsedTime += Time.deltaTime;
-                fadeCanvasGroup.alpha = Mathf.Lerp(1f, 0f, elapsedTime / fadeDurationInSeconds);
+                elapsedTime += Time.unscaledDeltaTime;
+                fadeCanvasGroup.alpha = Mathf.Lerp(fromAlpha, toAlpha, elapsedTime / duration);
                 yield return null;
             }
 
-            fadeCanvasGroup.alpha = 0f;
+            fadeCanvasGroup.alpha = toAlpha;
         }
     }
 }
