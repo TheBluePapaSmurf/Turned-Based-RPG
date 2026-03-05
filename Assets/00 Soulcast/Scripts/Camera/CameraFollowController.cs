@@ -7,6 +7,9 @@ namespace Soulcast.Camera
         [Header("Target Settings")]
         [SerializeField] private Transform playerTarget;
 
+        /// <summary>Returns the current player target transform.</summary>
+        public Transform PlayerTarget => playerTarget;
+
         [Header("Top-Down Camera Settings")]
         [SerializeField] private float cameraHeight = 10f;
         [SerializeField] private float cameraDistance = 8f;
