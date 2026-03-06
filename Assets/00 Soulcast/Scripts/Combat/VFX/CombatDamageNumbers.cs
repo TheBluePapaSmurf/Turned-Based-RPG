@@ -34,21 +34,21 @@ namespace Soulcast.Combat.VFX
         [SerializeField] private bool overrideLifetime = false;
 
         [Tooltip("Hoe lang het damage number zichtbaar blijft in seconden")]
-        [SerializeField] [Range(0.1f, 5f)] private float lifetime = 1.0f;
+        [SerializeField][Range(0.1f, 5f)] private float lifetime = 1.0f;
 
         [Header("Fade Override")]
         [Tooltip("Overschrijf de fade-in/out duraties uit het DNP prefab")]
         [SerializeField] private bool overrideFade = false;
 
         [Tooltip("Fade-in duur in seconden")]
-        [SerializeField] [Range(0f, 1f)] private float fadeInDuration = 0.1f;
+        [SerializeField][Range(0f, 1f)] private float fadeInDuration = 0.1f;
 
         [Tooltip("Fade-out duur in seconden")]
-        [SerializeField] [Range(0f, 1f)] private float fadeOutDuration = 0.2f;
+        [SerializeField][Range(0f, 1f)] private float fadeOutDuration = 0.2f;
 
         [Header("Damage Styling")]
         [Tooltip("Schaalfactor voor critical hit damage numbers (alleen gebruikt als criticalNumberPrefab leeg is)")]
-        [SerializeField] [Range(1f, 3f)] private float criticalScaleMultiplier = 1.5f;
+        [SerializeField][Range(1f, 3f)] private float criticalScaleMultiplier = 1.5f;
 
         [Tooltip("Kleur voor critical hit damage numbers (alleen gebruikt als criticalNumberPrefab leeg is)")]
         [SerializeField] private Color criticalColor = new Color(1f, 0.3f, 0.1f, 1f);
@@ -61,7 +61,7 @@ namespace Soulcast.Combat.VFX
         [SerializeField] private Color healColor = new Color(0.3f, 1f, 0.4f, 1f);
 
         [Tooltip("Schaalfactor voor healing numbers")]
-        [SerializeField] [Range(0.5f, 2f)] private float healScaleMultiplier = 1.0f;
+        [SerializeField][Range(0.5f, 2f)] private float healScaleMultiplier = 1.0f;
 
         private void OnEnable()
         {
@@ -173,28 +173,21 @@ namespace Soulcast.Combat.VFX
         }
 
         /// <summary>
-        /// Spawns a healing number popup using the dedicated heal prefab or the damage prefab with heal styling.
+        /// Spawns a heal number popup using the dedicated heal prefab only.
+        /// Als healNumberPrefab niet is ingesteld, wordt er niets getoond.
         /// </summary>
         private DamageNumber SpawnHealPopup(int healing, Vector3 position)
         {
-            DamageNumber sourcePrefab = healNumberPrefab != null ? healNumberPrefab : damageNumberPrefab;
-
-            if (sourcePrefab == null)
+            if (healNumberPrefab == null)
             {
-                Debug.LogWarning("[CombatDamageNumbers] Geen heal number prefab ingesteld!");
+                Debug.LogWarning("[CombatDamageNumbers] Geen heal number prefab ingesteld, healing number wordt niet getoond.");
                 return null;
             }
 
-            DamageNumber popup = sourcePrefab.Spawn(position, healing);
+            DamageNumber popup = healNumberPrefab.Spawn(position, healing);
 
             if (popup == null)
                 return null;
-
-            if (healNumberPrefab == null)
-            {
-                popup.SetColor(healColor);
-                popup.SetScale(healScaleMultiplier);
-            }
 
             popup.enableCombination = false;
 

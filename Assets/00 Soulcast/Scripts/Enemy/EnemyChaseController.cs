@@ -248,7 +248,14 @@ namespace Soulcast.Enemy
             
             Debug.Log($"<color=red>[COMBAT START]</color> Enemy ({enemyMonsters.Count} monsters) vs Player ({playerTeam.Count} monsters)");
             
-            CombatTransitionManager.Instance.InitiateCombat(playerTeam, enemyMonsters, enemyTeamManager.Rewards, enemyId);
+            CombatTransitionManager.Instance.InitiateCombat(
+                playerTeam,
+                enemyMonsters,
+                enemyTeamManager.Rewards,
+                enemyId,
+                enemyTeamManager.IsBossBattle,
+                enemyTeamManager.BossMonsterIndex
+            );
         }
 
         private void StartChasing(Transform target)

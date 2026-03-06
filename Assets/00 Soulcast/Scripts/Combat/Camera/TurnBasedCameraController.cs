@@ -10,6 +10,7 @@ namespace Soulcast.Combat.Camera
         [Header("Camera References")]
         [SerializeField] private CinemachineCamera overviewCamera;
         [SerializeField] private CinemachineCamera playerFocusCamera;
+        [SerializeField] private CinemachineCamera bossOverviewCamera;
 
         [Header("Camera Settings")]
         [SerializeField] private int overviewPriority = 10;
@@ -22,6 +23,7 @@ namespace Soulcast.Combat.Camera
 
         private CombatManager combatManager;
         private CombatantController currentFocusedCombatant;
+        private bool isBossBattle = false;
 
         private void Awake()
         {
@@ -47,6 +49,7 @@ namespace Soulcast.Combat.Camera
             CombatEvents.OnCombatStart += HandleCombatStart;
             CombatEvents.OnCombatEnd += HandleCombatEnd;
             CombatEvents.OnAttackAnimationStart += HandleAttackAnimationStart;
+            CombatEvents.OnBossBattleStart += HandleBossBattleStart;
         }
 
         private void OnDisable()
@@ -55,14 +58,32 @@ namespace Soulcast.Combat.Camera
             CombatEvents.OnCombatStart -= HandleCombatStart;
             CombatEvents.OnCombatEnd -= HandleCombatEnd;
             CombatEvents.OnAttackAnimationStart -= HandleAttackAnimationStart;
+            CombatEvents.OnBossBattleStart -= HandleBossBattleStart;
         }
 
         private void SetupCameras()
         {
             overviewCamera.Priority.Value = overviewPriority;
             playerFocusCamera.Priority.Value = 0;
-
             playerFocusCamera.gameObject.SetActive(false);
+            
+            if (bossOverviewCamera != null)
+            {
+                bossOverviewCamera.Priority.Value = 0;
+                bossOverviewCamera.gameObject.SetActive(false);
+            }
+        }
+        
+        /// <summary>Wordt aangeroepen wanneer een boss battle start of niet</summary>
+        private void HandleBossBattleStart(bool bossBattle, int bossIndex)
+        {
+            isBossBattle = bossBattle;
+            
+            if (isBossBattle)
+            {
+                Debug.Log("[TurnBasedCameraController] Boss battle gedetecteerd - schakel over naar boss overview camera");
+                ActivateBossOverviewCamera();
+            }
         }
 
         private void HandleCombatStart()
@@ -74,7 +95,16 @@ namespace Soulcast.Combat.Camera
         private void HandleCombatEnd(CombatTeam winner)
         {
             Debug.Log("[TurnBasedCameraController] Combat ended - keeping overview camera");
-            ActivateOverviewCamera();
+            
+            if (isBossBattle)
+            {
+                ActivateBossOverviewCamera();
+            }
+            else
+            {
+                ActivateOverviewCamera();
+            }
+            
             currentFocusedCombatant = null;
         }
 
@@ -94,7 +124,14 @@ namespace Soulcast.Combat.Camera
             }
             else
             {
-                ActivateOverviewCamera();
+                if (isBossBattle)
+                {
+                    ActivateBossOverviewCamera();
+                }
+                else
+                {
+                    ActivateOverviewCamera();
+                }
             }
         }
 
@@ -141,9 +178,39 @@ namespace Soulcast.Combat.Camera
             overviewCamera.Priority.Value = focusPriority;
             
             playerFocusCamera.gameObject.SetActive(false);
+            
+            if (bossOverviewCamera != null)
+            {
+                bossOverviewCamera.Priority.Value = 0;
+                bossOverviewCamera.gameObject.SetActive(false);
+            }
+            
             currentFocusedCombatant = null;
 
             Debug.Log("[TurnBasedCameraController] Switched to overview camera");
+        }
+        
+        /// <summary>Activeer de boss overview camera voor een breder perspectief op de boss</summary>
+        private void ActivateBossOverviewCamera()
+        {
+            if (bossOverviewCamera == null)
+            {
+                Debug.LogWarning("[TurnBasedCameraController] Boss overview camera niet ingesteld, valt terug op standaard overview");
+                ActivateOverviewCamera();
+                return;
+            }
+            
+            playerFocusCamera.Priority.Value = 0;
+            playerFocusCamera.gameObject.SetActive(false);
+            
+            overviewCamera.Priority.Value = 0;
+            
+            bossOverviewCamera.gameObject.SetActive(true);
+            bossOverviewCamera.Priority.Value = focusPriority;
+            
+            currentFocusedCombatant = null;
+            
+            Debug.Log("[TurnBasedCameraController] Switched to boss overview camera");
         }
 
         public void SetFocusOffset(Vector3 offset)

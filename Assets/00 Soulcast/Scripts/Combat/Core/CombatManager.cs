@@ -477,16 +477,45 @@ namespace Soulcast.Combat.Core
             return turnController?.GetTurnOrder(10) ?? new List<CombatantController>();
         }
 
+        private bool isBossBattle = false;
+        private int bossEnemyIndex = -1;
+
+        public bool IsBossBattle => isBossBattle;
+
+        /// <summary>Stel de boss battle configuratie in voordat combat start</summary>
+        public void SetBossBattleConfig(bool bossBattle, int bossIndex)
+        {
+            isBossBattle = bossBattle;
+            bossEnemyIndex = bossBattle ? bossIndex : -1;
+        }
+
         private bool CheckVictoryConditions()
         {
             bool playerDefeated = playerTeam.All(c => !c.IsAlive);
-            bool enemyDefeated = enemyTeam.All(c => !c.IsAlive);
 
-            if (enemyDefeated)
+            // Bij een boss battle: victory zodra de boss dood is, ongeacht de minions
+            if (isBossBattle && bossEnemyIndex >= 0 && bossEnemyIndex < enemyTeam.Count)
             {
-                currentState = CombatState.Victory;
-                CombatEvents.RaiseVictory(CombatTeam.Player);
-                return true;
+                CombatantController bossController = enemyTeam[bossEnemyIndex];
+
+                if (!bossController.IsAlive)
+                {
+                    currentState = CombatState.Victory;
+                    CombatEvents.RaiseVictory(CombatTeam.Player);
+                    Debug.Log($"[CombatManager] Boss '{bossController.Name}' verslagen - Victory!");
+                    return true;
+                }
+            }
+            else
+            {
+                bool enemyDefeated = enemyTeam.All(c => !c.IsAlive);
+
+                if (enemyDefeated)
+                {
+                    currentState = CombatState.Victory;
+                    CombatEvents.RaiseVictory(CombatTeam.Player);
+                    return true;
+                }
             }
 
             if (playerDefeated)

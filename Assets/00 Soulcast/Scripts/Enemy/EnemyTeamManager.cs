@@ -81,6 +81,17 @@ namespace Soulcast.Enemy
             public List<RuneReward> runeRewards = new List<RuneReward>();
         }
         
+        [Header("Boss Battle Configuratie")]
+        [Tooltip("Is dit een boss battle? Indien ja, wordt het eerste monster als boss behandeld en de rest als minions")]
+        [SerializeField] private bool isBossBattle = false;
+        
+        [Tooltip("Index van het monster in de lijst dat de boss is (standaard 0 = eerste monster)")]
+        [Range(0, 3)]
+        [SerializeField] private int bossMonsterIndex = 0;
+        
+        public bool IsBossBattle => isBossBattle;
+        public int BossMonsterIndex => bossMonsterIndex;
+        
         [Header("Team Configuratie")]
         [Tooltip("Maximale grootte van het team")]
         [SerializeField] private int maxTeamSize = 4;
@@ -149,9 +160,45 @@ namespace Soulcast.Enemy
             Debug.Log($"[EnemyTeamManager] {gameObject.name} - Team geïnitialiseerd met {teamInstances.Count} monsters");
         }
         
+        /// <summary>Retourneer het volledige team als kopie</summary>
         public List<MonsterInstance> GetTeam()
         {
             return new List<MonsterInstance>(teamInstances);
+        }
+        
+        /// <summary>Geeft de boss MonsterInstance terug als dit een boss battle is</summary>
+        public MonsterInstance GetBossMonster()
+        {
+            if (!isBossBattle || teamInstances.Count == 0)
+            {
+                return null;
+            }
+            
+            int clampedIndex = Mathf.Clamp(bossMonsterIndex, 0, teamInstances.Count - 1);
+            return teamInstances[clampedIndex];
+        }
+        
+        /// <summary>Geeft de minion MonsterInstances terug (alle behalve de boss)</summary>
+        public List<MonsterInstance> GetMinionMonsters()
+        {
+            List<MonsterInstance> minions = new List<MonsterInstance>();
+            
+            if (!isBossBattle)
+            {
+                return minions;
+            }
+            
+            int clampedBossIndex = Mathf.Clamp(bossMonsterIndex, 0, teamInstances.Count - 1);
+            
+            for (int i = 0; i < teamInstances.Count; i++)
+            {
+                if (i != clampedBossIndex)
+                {
+                    minions.Add(teamInstances[i]);
+                }
+            }
+            
+            return minions;
         }
         
         public MonsterInstance GetMonsterAtIndex(int index)

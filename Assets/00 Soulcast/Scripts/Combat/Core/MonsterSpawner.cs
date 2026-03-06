@@ -10,6 +10,7 @@ namespace Soulcast.Combat.Core
         [Header("Spawn Configuration")]
         [SerializeField] private Transform playerSpawnParent;
         [SerializeField] private Transform enemySpawnParent;
+        [SerializeField] private Transform bossBattleSpawnParent;
         [SerializeField] private GameObject defaultMonsterPrefab;
         [SerializeField] private GameObject floatingHealthBarPrefab;
         [SerializeField] private float spawnHeight = 0f;
@@ -23,9 +24,23 @@ namespace Soulcast.Combat.Core
             return SpawnTeam(playerMonsters, playerSpawnParent, CombatTeam.Player, spawnedPlayerMonsters, out controllers);
         }
 
+        /// <summary>Spawn het enemy team op de standaard enemy spawn punten</summary>
         public List<GameObject> SpawnEnemyTeam(List<MonsterInstance> enemyMonsters, out List<CombatantController> controllers)
         {
             return SpawnTeam(enemyMonsters, enemySpawnParent, CombatTeam.Enemy, spawnedEnemyMonsters, out controllers);
+        }
+        
+        /// <summary>Spawn het enemy team op de boss battle spawn punten; de boss (bossIndex) krijgt geen FloatingHealthBar</summary>
+        public List<GameObject> SpawnBossBattleTeam(List<MonsterInstance> enemyMonsters, int bossIndex, out List<CombatantController> controllers)
+        {
+            Transform spawnParent = bossBattleSpawnParent != null ? bossBattleSpawnParent : enemySpawnParent;
+            
+            if (bossBattleSpawnParent == null)
+            {
+                Debug.LogWarning("[MonsterSpawner] BossBattleSpawnParent niet ingesteld, valt terug op EnemySpawnParent");
+            }
+            
+            return SpawnTeam(enemyMonsters, spawnParent, CombatTeam.Enemy, spawnedEnemyMonsters, bossIndex, out controllers);
         }
 
         private List<GameObject> SpawnTeam(
@@ -33,6 +48,17 @@ namespace Soulcast.Combat.Core
             Transform spawnParent,
             CombatTeam team,
             List<GameObject> spawnList,
+            out List<CombatantController> controllers)
+        {
+            return SpawnTeam(monsters, spawnParent, team, spawnList, skipHealthBarIndex: -1, out controllers);
+        }
+
+        private List<GameObject> SpawnTeam(
+            List<MonsterInstance> monsters,
+            Transform spawnParent,
+            CombatTeam team,
+            List<GameObject> spawnList,
+            int skipHealthBarIndex,
             out List<CombatantController> controllers)
         {
             controllers = new List<CombatantController>();
@@ -60,11 +86,19 @@ namespace Soulcast.Combat.Core
                     CombatantController controller = new CombatantController(monsters[i], team, monsterObj, i);
                     controllers.Add(controller);
 
-                    CreateFloatingHealthBar(monsterObj.transform, controller);
+                    bool isBossWithDedicatedHealthBar = skipHealthBarIndex >= 0 && i == skipHealthBarIndex;
+                    if (!isBossWithDedicatedHealthBar)
+                    {
+                        CreateFloatingHealthBar(monsterObj.transform, controller);
+                    }
+                    else
+                    {
+                        Debug.Log($"[MonsterSpawner] Boss '{monsters[i].MonsterName}' krijgt geen FloatingHealthBar (gebruikt BossPanel)");
+                    }
                 }
             }
 
-            Debug.Log($"✓ Spawned {visualObjects.Count} {team} monsters");
+            Debug.Log($"Spawned {visualObjects.Count} {team} monsters");
             return visualObjects;
         }
 
@@ -170,21 +204,34 @@ namespace Soulcast.Combat.Core
 
         public void UpdateHealthBarControllers(List<CombatantController> playerControllers, List<CombatantController> enemyControllers)
         {
-            List<CombatantController> allControllers = new List<CombatantController>();
-            allControllers.AddRange(playerControllers);
-            allControllers.AddRange(enemyControllers);
+            UpdateHealthBarControllers(playerControllers, enemyControllers, skipEnemyIndex: -1);
+        }
 
-            if (activeHealthBars.Count != allControllers.Count)
+        /// <summary>Koppelt active health bars aan de juiste controllers; slaat de boss (skipEnemyIndex) over</summary>
+        public void UpdateHealthBarControllers(List<CombatantController> playerControllers, List<CombatantController> enemyControllers, int skipEnemyIndex)
+        {
+            List<CombatantController> controllersWithHealthBars = new List<CombatantController>();
+            controllersWithHealthBars.AddRange(playerControllers);
+
+            for (int i = 0; i < enemyControllers.Count; i++)
             {
-                Debug.LogWarning($"UpdateHealthBarControllers: Aantal health bars ({activeHealthBars.Count}) komt niet overeen met controllers ({allControllers.Count})");
+                if (i != skipEnemyIndex)
+                {
+                    controllersWithHealthBars.Add(enemyControllers[i]);
+                }
             }
 
-            for (int i = 0; i < Mathf.Min(activeHealthBars.Count, allControllers.Count); i++)
+            if (activeHealthBars.Count != controllersWithHealthBars.Count)
             {
-                if (activeHealthBars[i] != null && allControllers[i] != null)
+                Debug.LogWarning($"[MonsterSpawner] UpdateHealthBarControllers: {activeHealthBars.Count} health bars vs {controllersWithHealthBars.Count} controllers");
+            }
+
+            for (int i = 0; i < Mathf.Min(activeHealthBars.Count, controllersWithHealthBars.Count); i++)
+            {
+                if (activeHealthBars[i] != null && controllersWithHealthBars[i] != null)
                 {
-                    activeHealthBars[i].Initialize(allControllers[i], allControllers[i].VisualRepresentation.transform);
-                    allControllers[i].SetHealthBar(activeHealthBars[i]);
+                    activeHealthBars[i].Initialize(controllersWithHealthBars[i], controllersWithHealthBars[i].VisualRepresentation.transform);
+                    controllersWithHealthBars[i].SetHealthBar(activeHealthBars[i]);
                 }
             }
         }

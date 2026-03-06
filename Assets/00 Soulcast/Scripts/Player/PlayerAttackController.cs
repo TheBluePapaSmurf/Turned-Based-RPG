@@ -165,7 +165,14 @@ namespace Soulcast.Player
             
             Debug.Log($"<color=green>[COMBAT START]</color> Player ({playerTeam.Count} monsters) vs Enemy ({enemyMonsters.Count} monsters)");
             
-            CombatTransitionManager.Instance.InitiateCombat(playerTeam, enemyMonsters, enemyTeam.Rewards, enemyId);
+            CombatTransitionManager.Instance.InitiateCombat(
+                playerTeam,
+                enemyMonsters,
+                enemyTeam.Rewards,
+                enemyId,
+                enemyTeam.IsBossBattle,
+                enemyTeam.BossMonsterIndex
+            );
         }
     }
 }

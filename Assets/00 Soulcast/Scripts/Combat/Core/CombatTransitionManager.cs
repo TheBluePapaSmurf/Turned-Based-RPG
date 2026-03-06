@@ -35,6 +35,8 @@ namespace Soulcast.Combat.Core
         private string defeatedEnemyId;
         private bool hasPendingCombat = false;
         private bool playerWonLastCombat = false;
+        private bool pendingIsBossBattle = false;
+        private int pendingBossIndex = 0;
         
         public bool HasPendingCombat => hasPendingCombat;
         public bool HasReturnScene => !string.IsNullOrEmpty(returnSceneName);
@@ -42,6 +44,8 @@ namespace Soulcast.Combat.Core
         public Vector3 PlayerReturnPosition => playerReturnPosition;
         public Quaternion PlayerReturnRotation => playerReturnRotation;
         public bool PlayerWonLastCombat => playerWonLastCombat;
+        public bool PendingIsBossBattle => pendingIsBossBattle;
+        public int PendingBossIndex => pendingBossIndex;
         
         private void Awake()
         {
@@ -109,6 +113,12 @@ namespace Soulcast.Combat.Core
         
         public void InitiateCombat(List<MonsterInstance> playerTeam, List<MonsterInstance> enemyTeam, EnemyTeamManager.BattleRewards rewards, string enemyId)
         {
+            InitiateCombat(playerTeam, enemyTeam, rewards, enemyId, false, 0);
+        }
+        
+        /// <summary>Start een combat met optionele boss battle configuratie</summary>
+        public void InitiateCombat(List<MonsterInstance> playerTeam, List<MonsterInstance> enemyTeam, EnemyTeamManager.BattleRewards rewards, string enemyId, bool isBossBattle, int bossIndex)
+        {
             if (playerTeam == null || playerTeam.Count == 0)
             {
                 Debug.LogError("[CombatTransitionManager] Player team is leeg of null!");
@@ -125,6 +135,8 @@ namespace Soulcast.Combat.Core
             pendingEnemyTeam = new List<MonsterInstance>(enemyTeam);
             pendingRewards = rewards;
             defeatedEnemyId = enemyId;
+            pendingIsBossBattle = isBossBattle;
+            pendingBossIndex = bossIndex;
             returnSceneName = SceneManager.GetActiveScene().name;
             hasPendingCombat = true;
             
@@ -165,10 +177,20 @@ namespace Soulcast.Combat.Core
             }
         }
         
+        /// <summary>Haal pending combat data op inclusief boss battle info</summary>
         public void GetPendingCombatData(out List<MonsterInstance> playerTeam, out List<MonsterInstance> enemyTeam)
         {
             playerTeam = pendingPlayerTeam;
             enemyTeam = pendingEnemyTeam;
+        }
+        
+        /// <summary>Haal pending combat data op inclusief boss battle info</summary>
+        public void GetPendingCombatData(out List<MonsterInstance> playerTeam, out List<MonsterInstance> enemyTeam, out bool isBossBattle, out int bossIndex)
+        {
+            playerTeam = pendingPlayerTeam;
+            enemyTeam = pendingEnemyTeam;
+            isBossBattle = pendingIsBossBattle;
+            bossIndex = pendingBossIndex;
         }
         
         public void HealPendingTeams()
@@ -222,6 +244,8 @@ namespace Soulcast.Combat.Core
             pendingPlayerTeam = null;
             pendingEnemyTeam = null;
             pendingRewards = null;
+            pendingIsBossBattle = false;
+            pendingBossIndex = 0;
             
             if (playerWonLastCombat && !string.IsNullOrEmpty(defeatedEnemyId))
             {

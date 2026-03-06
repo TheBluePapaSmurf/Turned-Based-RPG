@@ -189,7 +189,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!114 &144781429
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -367,6 +367,7 @@ MonoBehaviour:
   sceneLoadDelayInSeconds: 0.5
   audioSource: {fileID: 1249335486}
   defaultTransitionSound: {fileID: 0}
+  useAudioManager: 1
 --- !u!225 &510434579
 CanvasGroup:
   m_ObjectHideFlags: 0
@@ -440,7 +441,7 @@ Canvas:
   m_AdditionalShaderChannelsFlag: 0
   m_UpdateRectTransformForStandalone: 0
   m_SortingLayerID: 0
-  m_SortingOrder: 999
+  m_SortingOrder: -1
   m_TargetDisplay: 0
 --- !u!224 &510434583
 RectTransform:

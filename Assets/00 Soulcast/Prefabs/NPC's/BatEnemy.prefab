@@ -360,12 +360,12 @@ GameObject:
   m_Component:
   - component: {fileID: 2865212507473820693}
   - component: {fileID: 2855495433807035755}
+  - component: {fileID: 1191566407457406699}
   - component: {fileID: 8111859029141364189}
   - component: {fileID: 6704404998458359868}
   - component: {fileID: 8353010659018791845}
   - component: {fileID: 2628482333482708306}
   - component: {fileID: 2607895126557650204}
-  - component: {fileID: 1191566407457406699}
   - component: {fileID: 3927965726408205253}
   m_Layer: 6
   m_Name: BatEnemy
@@ -413,6 +413,19 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &1191566407457406699
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1854887142334229467}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38e0f8cada4369542b81af4ce939a534, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Soulcast.Core.UniqueIdentifier
+  uniqueId: 7a756f37-2a40-408f-928f-4e4e4a90660e
 --- !u!114 &8111859029141364189
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -425,6 +438,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 523c1a0f533898a49949144d93eb57fd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Soulcast.Enemy.EnemyTeamManager
+  isBossBattle: 0
+  bossMonsterIndex: 0
   maxTeamSize: 6
   monsterSetups:
   - monsterData: {fileID: 11400000, guid: 46b020f19cdcbd34f9a8c28b37b20fba, type: 2}
@@ -530,19 +545,6 @@ NavMeshAgent:
   m_BaseOffset: 0
   m_WalkableMask: 4294967295
   m_ObstacleAvoidanceType: 2
---- !u!114 &1191566407457406699
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1854887142334229467}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 38e0f8cada4369542b81af4ce939a534, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Soulcast.Core.UniqueIdentifier
-  uniqueId: 1f7262a6-896f-4919-ae2c-ba4c26ad5ecf
 --- !u!114 &3927965726408205253
 MonoBehaviour:
   m_ObjectHideFlags: 0

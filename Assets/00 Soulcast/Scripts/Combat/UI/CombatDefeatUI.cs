@@ -175,8 +175,15 @@ namespace Soulcast.Combat.UI
                         
                         Debug.Log($"[CombatDefeatUI] Reconstructing combat: {playerTeam.Count} vs {enemyTeam.Count}");
                         
-                        // Reinitialize combat through CombatTransitionManager
-                        CombatTransitionManager.Instance.InitiateCombat(playerTeam, enemyTeam, enemyTeamManager.Rewards);
+                        // Reinitiate combat, behoudt boss battle configuratie
+                        CombatTransitionManager.Instance.InitiateCombat(
+                            playerTeam,
+                            enemyTeam,
+                            enemyTeamManager.Rewards,
+                            null,
+                            enemyTeamManager.IsBossBattle,
+                            enemyTeamManager.BossMonsterIndex
+                        );
                     }
                     else
                     {

@@ -25,6 +25,7 @@ namespace Soulcast.Combat.Core
         public static event Action<CombatantController> OnMonsterRevived;
         public static event Action<CombatTeam> OnVictory;
         public static event Action<CombatTeam> OnDefeat;
+        public static event Action<bool, int> OnBossBattleStart;
 
         public static void RaiseCombatStart() => OnCombatStart?.Invoke();
         public static void RaiseCombatEnd(CombatTeam winner) => OnCombatEnd?.Invoke(winner);
@@ -49,6 +50,9 @@ namespace Soulcast.Combat.Core
         }
         
         public static void RaiseDefeat(CombatTeam loser) => OnDefeat?.Invoke(loser);
+        
+        /// <summary>Signaleer dat een boss battle is gestart, inclusief de index van de boss in het enemy team</summary>
+        public static void RaiseBossBattleStart(bool isBossBattle, int bossIndex = 0) => OnBossBattleStart?.Invoke(isBossBattle, bossIndex);
 
         public static void ClearAllEvents()
         {
@@ -69,6 +73,7 @@ namespace Soulcast.Combat.Core
             OnMonsterRevived = null;
             OnVictory = null;
             OnDefeat = null;
+            OnBossBattleStart = null;
         }
     }
 }
