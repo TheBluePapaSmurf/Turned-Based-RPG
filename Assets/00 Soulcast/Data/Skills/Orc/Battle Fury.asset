@@ -15,8 +15,8 @@ MonoBehaviour:
   skillId: SKILL_E944279754594B36BD91263DE363BE47
   skillName: Battle Fury
   skillType: 0
-  description: Gains 15% attack power for 2 turns each time this Orc makes an attack.
-    Stackable up to 3 times.
+  description: Gains 5% attack power for 2 turns each time this Orc makes an attack.
+    Stackable up to 3 times. But makes it slower each turn.
   ownerMonsterId: MONSTER_9B8FB9A14C2248DAAD7ABC4F76918F23
   upgradeRequirement:
     baseSoulFragmentCost: 40
@@ -38,11 +38,19 @@ MonoBehaviour:
   energyRegenPerTurn: 0
   effects:
   - effectType: 2
-    statusEffect: 14
-    scalingMultiplier: 0.15
+    statusEffect: 25
+    scalingMultiplier: 0.05
     scalingStat: 0
     baseChance: 100
-    turnDuration: 2
+    turnDuration: 0
+    canStack: 1
+    maxStacks: 3
+  - effectType: 3
+    statusEffect: 14
+    scalingMultiplier: 0.05
+    scalingStat: 0
+    baseChance: 100
+    turnDuration: 0
     canStack: 1
     maxStacks: 3
   requiresQTE: 0

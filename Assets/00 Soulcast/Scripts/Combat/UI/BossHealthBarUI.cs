@@ -26,7 +26,7 @@ namespace Soulcast.Combat.UI
         [SerializeField] private TextMeshProUGUI bossHealthText;
 
         [Header("Boss Skills (Rechts)")]
-        [Tooltip("Container waar boss skill icons worden geplaatst")]
+        [Tooltip("Container met de SkillButton children voor de boss skills")]
         [SerializeField] private Transform bossSkillContainer;
 
         [Header("Minion Skills (Links)")]
@@ -34,8 +34,12 @@ namespace Soulcast.Combat.UI
         [SerializeField] private Transform minionSkillContainer;
 
         [Header("Prefab")]
-        [Tooltip("Prefab voor een skill icon in de boss/minion skill containers")]
+        [Tooltip("Prefab voor een skill icon in de minion skill container")]
         [SerializeField] private GameObject bossSkillIconPrefab;
+
+        [Header("Status Effects")]
+        [Tooltip("De StatusEffectIconManager op het EffectsPanel — toont actieve buffs/debuffs van de boss")]
+        [SerializeField] private StatusEffectIconManager bossEffectsIconManager;
 
         [Header("Health Bar Kleuren")]
         [SerializeField] private Color healthHighColor = new Color(0.9f, 0.85f, 0.1f);
@@ -49,7 +53,6 @@ namespace Soulcast.Combat.UI
 
         private CombatantController bossController;
         private List<CombatantController> minionControllers = new List<CombatantController>();
-        private List<GameObject> spawnedBossSkillIcons = new List<GameObject>();
         private List<GameObject> spawnedMinionSkillIcons = new List<GameObject>();
         private float targetHealthFill = 1f;
         private bool isInitialized = false;
@@ -58,12 +61,16 @@ namespace Soulcast.Combat.UI
         {
             CombatEvents.OnBossBattleStart += HandleBossBattleStart;
             CombatEvents.OnCombatEnd += HandleCombatEnd;
+            CombatEvents.OnEffectApplied += HandleEffectApplied;
+            CombatEvents.OnTurnStart += HandleTurnStart;
         }
 
         private void OnDisable()
         {
             CombatEvents.OnBossBattleStart -= HandleBossBattleStart;
             CombatEvents.OnCombatEnd -= HandleCombatEnd;
+            CombatEvents.OnEffectApplied -= HandleEffectApplied;
+            CombatEvents.OnTurnStart -= HandleTurnStart;
         }
 
         private void Awake()
@@ -75,6 +82,11 @@ namespace Soulcast.Combat.UI
             }
             
             bossPanelRoot.SetActive(false);
+        }
+
+        private void Start()
+        {
+            bossSkillContainer.gameObject.SetActive(true);
         }
 
         private void Update()
@@ -157,31 +169,40 @@ namespace Soulcast.Combat.UI
             Show();
         }
 
-        /// <summary>Maak skill icons aan voor de boss (rechts)</summary>
+        /// <summary>Initialiseer de bestaande SkillButton children in BossSkillContainer met de boss skills (display-only, niet klikbaar)</summary>
         private void SetupBossSkillIcons()
         {
-            ClearSkillIcons(spawnedBossSkillIcons);
-
-            if (bossSkillContainer == null || bossSkillIconPrefab == null || bossController == null)
+            if (bossSkillContainer == null || bossController == null)
             {
                 return;
             }
 
+            SkillButton[] skillButtons = bossSkillContainer.GetComponentsInChildren<SkillButton>(includeInactive: true);
             List<SkillData> bossSkills = GetMonsterActiveSkills(bossController);
 
-            foreach (SkillData skill in bossSkills)
+            for (int i = 0; i < skillButtons.Length; i++)
             {
-                GameObject iconObject = Instantiate(bossSkillIconPrefab, bossSkillContainer);
-                spawnedBossSkillIcons.Add(iconObject);
-
-                Image iconImage = iconObject.GetComponentInChildren<Image>();
-                if (iconImage != null && skill.Icon != null)
+                if (i < bossSkills.Count && bossSkills[i] != null)
                 {
-                    iconImage.sprite = skill.Icon;
+                    skillButtons[i].gameObject.SetActive(true);
+                    skillButtons[i].Initialize(bossSkills[i], bossController);
+                    skillButtons[i].SetAsPassive(false);
+
+                    // Boss skills zijn display-only: klikken mag niet
+                    Button buttonComponent = skillButtons[i].GetComponent<Button>();
+                    if (buttonComponent != null)
+                    {
+                        buttonComponent.interactable = false;
+                        buttonComponent.onClick.RemoveAllListeners();
+                    }
+                }
+                else
+                {
+                    skillButtons[i].gameObject.SetActive(false);
                 }
             }
 
-            Debug.Log($"[BossHealthBarUI] {spawnedBossSkillIcons.Count} boss skill icons aangemaakt");
+            Debug.Log($"[BossHealthBarUI] {Mathf.Min(skillButtons.Length, bossSkills.Count)} boss skill buttons ingesteld");
         }
 
         /// <summary>Maak skill icons aan voor de minions (links)</summary>
@@ -296,6 +317,39 @@ namespace Soulcast.Combat.UI
             // Boss panel blijft zichtbaar tot terugkeer naar overworld
         }
 
+        /// <summary>Refresh de boss effect icons zodra een effect wordt toegepast op de boss</summary>
+        private void HandleEffectApplied(CombatantController target, StatusEffectType effectType, EffectType category)
+        {
+            if (!isInitialized || bossController == null || target != bossController)
+            {
+                return;
+            }
+
+            RefreshBossEffectIcons();
+        }
+
+        /// <summary>Refresh de boss effect icons aan het begin van elke beurt (voor verlopen effecten)</summary>
+        private void HandleTurnStart(CombatantController combatant)
+        {
+            if (!isInitialized || bossController == null)
+            {
+                return;
+            }
+
+            RefreshBossEffectIcons();
+        }
+
+        /// <summary>Synchroniseer de StatusEffectIconManager met de huidige actieve effecten van de boss</summary>
+        private void RefreshBossEffectIcons()
+        {
+            if (bossEffectsIconManager == null || bossController?.Monster == null)
+            {
+                return;
+            }
+
+            bossEffectsIconManager.UpdateIcons(bossController.Monster.ActiveStatusEffects);
+        }
+
         /// <summary>Verwijder bestaande skill icons</summary>
         private void ClearSkillIcons(List<GameObject> iconList)
         {
@@ -325,8 +379,12 @@ namespace Soulcast.Combat.UI
             isInitialized = false;
             bossController = null;
             minionControllers.Clear();
-            ClearSkillIcons(spawnedBossSkillIcons);
             ClearSkillIcons(spawnedMinionSkillIcons);
+
+            if (bossEffectsIconManager != null)
+            {
+                bossEffectsIconManager.ClearAllIcons();
+            }
         }
     }
 }

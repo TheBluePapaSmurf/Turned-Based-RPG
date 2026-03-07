@@ -326,6 +326,24 @@ namespace Soulcast.SceneManagement
         }
 
         // ────────────────────────────────────────────────────────────────
+        // Standalone Fade (zonder scene load)
+        // ────────────────────────────────────────────────────────────────
+
+        /// <summary>Fade het scherm naar zwart zonder een scene te laden. Geeft een Coroutine terug zodat de aanroeper kan awaiten.</summary>
+        public Coroutine FadeOut(float overrideDuration = -1f)
+        {
+            float duration = overrideDuration > 0f ? overrideDuration : fadeDurationInSeconds;
+            return StartCoroutine(Fade(0f, 1f, duration));
+        }
+
+        /// <summary>Fade het scherm terug naar beeld. Geeft een Coroutine terug zodat de aanroeper kan awaiten.</summary>
+        public Coroutine FadeIn(float overrideDuration = -1f)
+        {
+            float duration = overrideDuration > 0f ? overrideDuration : fadeDurationInSeconds;
+            return StartCoroutine(Fade(1f, 0f, duration));
+        }
+
+        // ────────────────────────────────────────────────────────────────
         // Fade Animation
         // ────────────────────────────────────────────────────────────────
 

@@ -15,11 +15,12 @@ MonoBehaviour:
   skillId: SKILL_DBD6F1D230544A4C996C482925A80E86
   skillName: Earthshatter Strike
   skillType: 2
-  description: Strikes the ground with tremendous force, dealing 2.2x ATK damage.
+  description: Strikes the ground with tremendous force, dealing 1.25x ATK damage.
     75% chance to apply Defense Break for 2 turns.
   ownerMonsterId: MONSTER_9B8FB9A14C2248DAAD7ABC4F76918F23
   upgradeRequirement:
     baseSoulFragmentCost: 40
+    baseSoulCoinCost: 50000
     costScaling: 1.5
     maxLevel: 5
   levelBonus:
@@ -38,7 +39,7 @@ MonoBehaviour:
   effects:
   - effectType: 0
     statusEffect: 0
-    scalingMultiplier: 1
+    scalingMultiplier: 1.25
     scalingStat: 0
     baseChance: 100
     turnDuration: 0
@@ -46,7 +47,7 @@ MonoBehaviour:
     maxStacks: 1
   - effectType: 3
     statusEffect: 11
-    scalingMultiplier: 0.75
+    scalingMultiplier: 0
     scalingStat: 0
     baseChance: 75
     turnDuration: 0
