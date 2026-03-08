@@ -72,7 +72,7 @@ Camera:
   field of view: 60.000004
   orthographic: 0
   orthographic size: 5
-  m_Depth: -1
+  m_Depth: 1
   m_CullingMask:
     serializedVersion: 2
     m_Bits: 4294967295
@@ -172,10 +172,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Soulcast.Camera.CameraWallFader
   playerTarget: {fileID: 0}
-  playerTargetOffset: {x: 0, y: 2, z: 0}
-  castRadius: 0.5
+  playerTargetOffset: {x: 0, y: 1, z: 0}
+  castRadius: 0.3
   occlusionLayers:
     serializedVersion: 2
     m_Bits: 1
-  fadedAlpha: 0.1
+  fadedAlpha: 0.25
   fadeSpeed: 8
