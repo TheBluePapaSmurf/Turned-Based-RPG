@@ -18,7 +18,8 @@ namespace Soulcast.SaveSystem
         private List<string> excludedSceneNames = new List<string>
         {
             "Main Menu",
-            "CombatTestScene"
+            "CombatTestScene",
+            "Init"
         };
 
         private static SaveManager instance;
@@ -72,8 +73,9 @@ namespace Soulcast.SaveSystem
             }
             else
             {
+                // Geen save op disk — houd data puur in geheugen totdat de speler op New Game drukt
                 currentSaveData = new SaveData();
-                Debug.Log("No existing save found. Initialized new save data.");
+                Debug.Log("[SaveManager] No existing save found. Initialized empty save data in memory.");
             }
         }
 
@@ -134,7 +136,13 @@ namespace Soulcast.SaveSystem
             DeleteSave();
             currentSaveData = new SaveData();
             isNewGame = true;
-            
+
+            // Schrijf de initiële save direct naar disk zodat SaveExists() voor andere
+            // systemen meteen true teruggeeft (bijv. Continue-knop, OnApplicationQuit)
+            currentSaveData.UpdateTimestamp();
+            ES3.Save(SaveDataKey, currentSaveData, SaveFileName);
+            Debug.Log("[SaveManager] New game started — save file created on disk.");
+
             OnNewGameStarted?.Invoke();
         }
 

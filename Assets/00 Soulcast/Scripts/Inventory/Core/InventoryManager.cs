@@ -83,22 +83,23 @@ namespace Soulcast.Inventory
             instance = this;
             DontDestroyOnLoad(gameObject);
 
+            // Initialize dictionary and data early to avoid NullReferenceException
+            monsterInstances = new Dictionary<string, MonsterInstance>();
+            runeInstances = new Dictionary<string, RuneData>();
+            inventoryData = new InventoryData();
+
             RegisterSaveSystem();
             InitializeInventory();
         }
 
         private void InitializeInventory()
         {
-            monsterInstances = new Dictionary<string, MonsterInstance>();
-            runeInstances = new Dictionary<string, RuneData>();
-            
             if (SaveManager.Instance.SaveExists())
             {
                 LoadState(SaveManager.Instance.GetCurrentSaveData());
             }
             else
             {
-                inventoryData = new InventoryData();
                 OnInventoryLoaded?.Invoke();
             }
         }

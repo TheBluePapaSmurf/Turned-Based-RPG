@@ -171,18 +171,11 @@ namespace Soulcast.Combat.UI
                     
                     if (enemyTeamManager != null && playerTeam != null && playerTeam.Count > 0)
                     {
-                        var enemyTeam = enemyTeamManager.GetTeam();
+                        Debug.Log($"[CombatDefeatUI] Reconstructing combat: {playerTeam.Count} vs {enemyTeamManager.GetTeamSize()}");
                         
-                        Debug.Log($"[CombatDefeatUI] Reconstructing combat: {playerTeam.Count} vs {enemyTeam.Count}");
-                        
-                        // Reinitiate combat, behoudt boss battle configuratie
                         CombatTransitionManager.Instance.InitiateCombat(
                             playerTeam,
-                            enemyTeam,
-                            enemyTeamManager.Rewards,
-                            null,
-                            enemyTeamManager.IsBossBattle,
-                            enemyTeamManager.BossMonsterIndex
+                            enemyTeamManager
                         );
                     }
                     else

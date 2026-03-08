@@ -29,7 +29,7 @@ namespace Soulcast.SceneManagement
         [SerializeField] private bool useAudioManager = true;
 
         private bool isTransitioning = false;
-        private SpawnPointLabel pendingSpawnLabel;
+        private SpawnPointLabel? pendingSpawnLabel;
 
         /// <summary>Fired when any transition starts (both same-scene and cross-scene).</summary>
         public static event Action OnTransitionStarted;
@@ -70,6 +70,24 @@ namespace Soulcast.SceneManagement
         // Cross-Scene Transition
         // ────────────────────────────────────────────────────────────────
 
+        /// <summary>Fades out en laadt een nieuwe scene zonder speler te herpositioneren — geschikt voor het hoofdmenu.</summary>
+        public void TransitionToScene(SceneReference sceneReference, AudioClip customSound = null)
+        {
+            if (sceneReference == null || !sceneReference.IsValid)
+            {
+                Debug.LogError("[SceneTransitionController] Cannot transition - SceneReference is null or invalid!");
+                return;
+            }
+
+            if (isTransitioning)
+            {
+                Debug.LogWarning("[SceneTransitionController] Scene transition already in progress.");
+                return;
+            }
+
+            StartCoroutine(CrossSceneTransitionCoroutine(sceneReference.SceneName, null, customSound));
+        }
+
         /// <summary>Fades out, loads a new scene, repositions the player at the target spawn point, and fades back in.</summary>
         public void TransitionToScene(SceneReference sceneReference, SpawnPointLabel spawnLabel, AudioClip customSound = null)
         {
@@ -108,7 +126,7 @@ namespace Soulcast.SceneManagement
 
         private IEnumerator CrossSceneTransitionCoroutine(
             string targetSceneName,
-            SpawnPointLabel spawnLabel,
+            SpawnPointLabel? spawnLabel,
             AudioClip soundEffect,
             float overrideFadeDuration = -1f)
         {
@@ -212,7 +230,8 @@ namespace Soulcast.SceneManagement
 
         private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
         {
-            RepositionPlayerAtSpawnPoint(pendingSpawnLabel);
+            if (pendingSpawnLabel.HasValue)
+                RepositionPlayerAtSpawnPoint(pendingSpawnLabel.Value);
         }
 
         private void RepositionPlayerAtSpawnPoint(SpawnPointLabel spawnLabel)

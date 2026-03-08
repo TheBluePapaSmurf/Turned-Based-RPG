@@ -895,6 +895,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 523c1a0f533898a49949144d93eb57fd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Soulcast.Enemy.EnemyTeamManager
+  combatScene:
+    sceneAsset: {fileID: 102900000, guid: 50cb8a8db64c2d34aa2502bea144cd79, type: 3}
+    scenePath: Assets/00 Soulcast/Scenes/CombatScenes/TutorialAltarCombat.unity
   isBossBattle: 1
   bossMonsterIndex: 0
   maxTeamSize: 4
@@ -1638,6 +1641,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Soulcast.Enemy.BossCombatDialogueTrigger
   bossTeamManager: {fileID: 3257595118427535299}
   introTimeline: {fileID: 0}
+  playerBinder: {fileID: 0}
   fadeOutDuration: 0.5
   fadeInDuration: 0.5
   blackHoldDuration: 0.3

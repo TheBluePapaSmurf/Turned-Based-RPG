@@ -21,6 +21,9 @@ namespace Soulcast.Inventory.UI
             
             [Tooltip("Button to select this summon type")]
             public Button typeButton;
+
+            [Tooltip("Text field inside the summon type button that shows the owned stone count")]
+            public TextMeshProUGUI stoneCountText;
             
             [Tooltip("Override banner (optional - uses SoulStone.BannerImage if null)")]
             public Sprite bannerImageOverride;
@@ -93,7 +96,6 @@ namespace Soulcast.Inventory.UI
         [SerializeField] private float resultFadeInDuration = 0.5f;
 
         private int currentSelectedType = 0;
-        private const int SOUL_STONE_COST_PER_SUMMON = 1;
 
         private void OnEnable()
         {
@@ -101,6 +103,7 @@ namespace Soulcast.Inventory.UI
             SubscribeToEvents();
             SelectSummonType(0);
             UpdateCurrencyDisplay();
+            UpdateAllStoneCountTexts();
         }
 
         private void OnDisable()
@@ -242,12 +245,15 @@ namespace Soulcast.Inventory.UI
         private void UpdateSummonInfo(int typeIndex)
         {
             var currentType = summonTypes[typeIndex];
-            
+
+            int singleCost = currentType.soulStone != null ? currentType.soulStone.SummonCost : 0;
+            int tenCost    = singleCost * 10;
+
             if (summonOnceCostText != null)
-                summonOnceCostText.text = $"{SOUL_STONE_COST_PER_SUMMON}";
+                summonOnceCostText.text = singleCost.ToString("N0");
 
             if (summonTenCostText != null)
-                summonTenCostText.text = $"{SOUL_STONE_COST_PER_SUMMON * 10}";
+                summonTenCostText.text = tenCost.ToString("N0");
         }
 
         private void UpdateSummonButtonStates()
@@ -255,16 +261,35 @@ namespace Soulcast.Inventory.UI
             if (currentSelectedType < 0 || currentSelectedType >= summonTypes.Length)
                 return;
 
-            var currentType = summonTypes[currentSelectedType];
-            int available = InventoryManager.Instance != null && currentType.soulStone != null
-                ? InventoryManager.Instance.GetSoulStone(currentType.soulStone)
-                : 0;
+            SoulStoneData soulStone = summonTypes[currentSelectedType].soulStone;
+
+            // Beide condities (soul stones én soul coins) moeten volledig voldaan zijn
+            bool canSummonOnce = SummonSystem.Instance != null && SummonSystem.Instance.CanSummonMultiple(soulStone, 1);
+            bool canSummonTen  = SummonSystem.Instance != null && SummonSystem.Instance.CanSummonMultiple(soulStone, 10);
 
             if (summonOnceButton != null)
-                summonOnceButton.interactable = available >= SOUL_STONE_COST_PER_SUMMON;
+                summonOnceButton.interactable = canSummonOnce;
 
             if (summonTenButton != null)
-                summonTenButton.interactable = available >= SOUL_STONE_COST_PER_SUMMON * 10;
+                summonTenButton.interactable = canSummonTen;
+
+            UpdateAllStoneCountTexts();
+        }
+
+        /// <summary>Updates the stone count label inside every summon type button.</summary>
+        private void UpdateAllStoneCountTexts()
+        {
+            foreach (SummonTypeData summonType in summonTypes)
+            {
+                if (summonType.stoneCountText == null || summonType.soulStone == null)
+                    continue;
+
+                int count = InventoryManager.Instance != null
+                    ? InventoryManager.Instance.GetSoulStone(summonType.soulStone)
+                    : 0;
+
+                summonType.stoneCountText.text = $"Vessels: {count}";
+            }
         }
 
         private void PerformSummon(int amount)
@@ -441,7 +466,7 @@ namespace Soulcast.Inventory.UI
             // Search for inactive GameObjects
             Debug.Log("[SummonUI] Searching for MultiSummonResultUI (including inactive GameObjects)...");
             
-            MultiSummonResultUI resultUI = FindObjectOfType<MultiSummonResultUI>(true);
+            MultiSummonResultUI resultUI = FindFirstObjectByType<MultiSummonResultUI>(FindObjectsInactive.Include);
             
             if (resultUI != null)
             {
@@ -490,6 +515,7 @@ namespace Soulcast.Inventory.UI
         {
             UpdateSummonButtonStates();
             UpdateSummonInfo(currentSelectedType);
+            UpdateAllStoneCountTexts();
         }
 
         private SummonAnimationController FindSummonAnimationController()
@@ -505,7 +531,7 @@ namespace Soulcast.Inventory.UI
             Debug.Log("[SummonUI] Searching for SummonAnimationController (including inactive GameObjects)...");
             
             // FindObjectOfType with includeInactive = true
-            SummonAnimationController controller = FindObjectOfType<SummonAnimationController>(true);
+            SummonAnimationController controller = FindFirstObjectByType<SummonAnimationController>(FindObjectsInactive.Include);
             
             if (controller != null)
             {

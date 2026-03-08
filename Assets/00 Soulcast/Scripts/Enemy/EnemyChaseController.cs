@@ -212,7 +212,7 @@ namespace Soulcast.Enemy
             StartCombatWithPlayer();
         }
         
-        private void StartCombatWithPlayer()
+        public void StartCombatWithPlayer()
         {
             EnemyTeamManager enemyTeamManager = GetComponent<EnemyTeamManager>();
             
@@ -236,25 +236,17 @@ namespace Soulcast.Enemy
                 return;
             }
             
-            List<MonsterInstance> enemyMonsters = enemyTeamManager.GetTeam();
-            
-            if (enemyMonsters == null || enemyMonsters.Count == 0)
+            if (enemyTeamManager.GetTeamSize() == 0)
             {
                 Debug.LogError("[EnemyChaseController] Enemy heeft geen team!");
                 return;
             }
             
-            string enemyId = GetComponent<Soulcast.Core.UniqueIdentifier>()?.UniqueId;
-            
-            Debug.Log($"<color=red>[COMBAT START]</color> Enemy ({enemyMonsters.Count} monsters) vs Player ({playerTeam.Count} monsters)");
+            Debug.Log($"<color=red>[COMBAT START]</color> Enemy ({enemyTeamManager.GetTeamSize()} monsters) vs Player ({playerTeam.Count} monsters)");
             
             CombatTransitionManager.Instance.InitiateCombat(
                 playerTeam,
-                enemyMonsters,
-                enemyTeamManager.Rewards,
-                enemyId,
-                enemyTeamManager.IsBossBattle,
-                enemyTeamManager.BossMonsterIndex
+                enemyTeamManager
             );
         }
 

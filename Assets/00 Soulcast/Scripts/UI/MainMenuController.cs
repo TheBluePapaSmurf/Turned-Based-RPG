@@ -3,6 +3,7 @@ using UnityEngine.UI;
 using UnityEngine.SceneManagement;
 using Soulcast.SaveSystem;
 using Soulcast.Audio;
+using Soulcast.UI.Options;
 
 namespace Soulcast.UI
 {
@@ -11,7 +12,11 @@ namespace Soulcast.UI
         [Header("UI References")]
         [SerializeField] private Button continueButton;
         [SerializeField] private Button newGameButton;
+        [SerializeField] private Button optionsButton;
         [SerializeField] private Button quitButton;
+
+        [Header("Options Menu")]
+        [SerializeField] private OptionsMenuController optionsMenuController;
 
         [Header("Audio")]
         [SerializeField] private AudioClip mainMenuMusic;
@@ -39,6 +44,11 @@ namespace Soulcast.UI
             if (newGameButton != null)
             {
                 newGameButton.onClick.AddListener(OnNewGameClicked);
+            }
+
+            if (optionsButton != null)
+            {
+                optionsButton.onClick.AddListener(OnOptionsClicked);
             }
 
             if (quitButton != null)
@@ -106,6 +116,20 @@ namespace Soulcast.UI
             }
         }
 
+        private void OnOptionsClicked()
+        {
+            Debug.Log("[MainMenuController] Options clicked");
+
+            if (optionsMenuController != null)
+            {
+                optionsMenuController.OpenOptionsMenu();
+            }
+            else
+            {
+                Debug.LogWarning("[MainMenuController] OptionsMenuController is not assigned!");
+            }
+        }
+
         private void OnQuitClicked()
         {
             Debug.Log("[MainMenuController] Quit clicked - Exiting application");
@@ -136,6 +160,9 @@ namespace Soulcast.UI
 
             if (newGameButton != null)
                 newGameButton.onClick.RemoveListener(OnNewGameClicked);
+
+            if (optionsButton != null)
+                optionsButton.onClick.RemoveListener(OnOptionsClicked);
 
             if (quitButton != null)
                 quitButton.onClick.RemoveListener(OnQuitClicked);

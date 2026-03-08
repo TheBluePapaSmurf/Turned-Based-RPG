@@ -24,13 +24,15 @@ namespace Soulcast.Combat.UI
 
         [Header("Camera Settings")]
         [SerializeField] private CinemachineCamera targetSelectionCamera;
-        [SerializeField] private List<Transform> enemyCameraPositions = new List<Transform>();
+        [SerializeField] private List<Transform> enemyCameraPositions  = new List<Transform>();
         [SerializeField] private List<Transform> playerCameraPositions = new List<Transform>();
+        [SerializeField] private List<Transform> bossCameraPositions   = new List<Transform>();
         [SerializeField] private float cameraTransitionDuration = 0.0f;
 
         private CombatManager combatManager;
         private UnityEngine.Camera mainCamera;
         private bool isSelectingTarget;
+        private bool isBossBattle = false;
         private SkillData currentSkill;
         private CombatantController currentCaster;
         private List<CombatantController> validTargets = new List<CombatantController>();
@@ -108,6 +110,9 @@ namespace Soulcast.Combat.UI
         public void Initialize(CombatManager manager)
         {
             combatManager = manager;
+            isBossBattle  = manager != null && manager.IsBossBattle;
+
+            Debug.Log($"[TargetSelector] Initialized — boss battle: {isBossBattle}");
         }
 
         public void StartTargetSelection(CombatantController caster, SkillData skill)
@@ -455,9 +460,25 @@ namespace Soulcast.Combat.UI
         private Transform GetCameraPositionForSpawnIndex(int spawnIndex)
         {
             bool usePlayerCameras = ShouldUsePlayerCameras();
-            List<Transform> cameraPositions = usePlayerCameras ? playerCameraPositions : enemyCameraPositions;
-            string targetType = usePlayerCameras ? "player" : "enemy";
-            
+            List<Transform> cameraPositions;
+            string targetType;
+
+            if (usePlayerCameras)
+            {
+                cameraPositions = playerCameraPositions;
+                targetType      = "player";
+            }
+            else if (isBossBattle && bossCameraPositions.Count > 0)
+            {
+                cameraPositions = bossCameraPositions;
+                targetType      = "boss";
+            }
+            else
+            {
+                cameraPositions = enemyCameraPositions;
+                targetType      = "enemy";
+            }
+
             if (cameraPositions == null || cameraPositions.Count == 0)
             {
                 Debug.LogWarning($"Geen {targetType} camera posities geconfigureerd!");
@@ -477,7 +498,7 @@ namespace Soulcast.Combat.UI
                 return null;
             }
 
-            Debug.Log($"✓ {targetType} camera positie voor spawn index {spawnIndex}: {camPos.name}");
+            Debug.Log($"[TargetSelector] {targetType} camera positie voor spawn index {spawnIndex}: {camPos.name}");
             return camPos;
         }
         

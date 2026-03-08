@@ -175,11 +175,7 @@ namespace Soulcast.Enemy
 
             CombatTransitionManager.Instance.InitiateCombat(
                 playerTeam,
-                enemyTeam,
-                bossTeamManager.Rewards,
-                enemyId,
-                bossTeamManager.IsBossBattle,
-                bossTeamManager.BossMonsterIndex
+                bossTeamManager
             );
         }
     }

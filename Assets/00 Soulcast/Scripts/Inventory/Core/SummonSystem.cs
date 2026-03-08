@@ -157,7 +157,22 @@ namespace Soulcast.Inventory
             if (isFragmentReward)
             {
                 FragmentDropRate fragmentConfig = soulStone.GetFragmentDropRateForStars(targetStars);
-                int fragmentAmount = UnityEngine.Random.Range(fragmentConfig.minFragments, fragmentConfig.maxFragments + 1);
+                
+                // Veiligheid: Gebruik fallbacks als de config ontbreekt in de Soul Stone asset
+                int minFrag = 5;
+                int maxFrag = 10;
+
+                if (fragmentConfig != null)
+                {
+                    minFrag = fragmentConfig.minFragments;
+                    maxFrag = fragmentConfig.maxFragments;
+                }
+                else
+                {
+                    Debug.LogWarning($"[SummonSystem] Geen FragmentDropRate geconfigureerd voor {targetStars} sterren op {soulStone.StoneName}. Fallback naar 5-10 fragments.");
+                }
+
+                int fragmentAmount = UnityEngine.Random.Range(minFrag, maxFrag + 1);
                 
                 InventoryManager.Instance.AddSoulFragments(selectedMonster.MonsterId, fragmentAmount);
                 
@@ -278,15 +293,29 @@ namespace Soulcast.Inventory
 
         public bool CanSummon(SoulStoneData soulStone)
         {
-            if (soulStone == null || InventoryManager.Instance == null)
+            return CanSummonMultiple(soulStone, 1);
+        }
+
+        /// <summary>
+        /// Controleert of de speler genoeg soul stones én soul coins heeft om
+        /// exact <paramref name="amount"/> summons uit te voeren.
+        /// Beide condities moeten volledig voldaan zijn — geen gedeeltelijke summons.
+        /// </summary>
+        public bool CanSummonMultiple(SoulStoneData soulStone, int amount)
+        {
+            if (soulStone == null || InventoryManager.Instance == null || amount <= 0)
                 return false;
 
-            int soulCoinCost = soulStone.SummonCost;
-            bool hasStone = InventoryManager.Instance.HasSoulStone(soulStone, 1);
-            bool hasCoins = InventoryManager.Instance.HasCurrency(CurrencyType.SoulCoins, soulCoinCost);
+            int totalStoneCost = SOUL_STONE_COST_PER_SUMMON * amount;
+            int totalCoinCost  = soulStone.SummonCost * amount;
 
-            return hasStone && hasCoins;
+            bool hasStones = InventoryManager.Instance.HasSoulStone(soulStone, totalStoneCost);
+            bool hasCoins  = InventoryManager.Instance.HasCurrency(CurrencyType.SoulCoins, totalCoinCost);
+
+            return hasStones && hasCoins;
         }
+
+        private const int SOUL_STONE_COST_PER_SUMMON = 1;
 
         public int GetSummonCost(SoulStoneData soulStone)
         {

@@ -6,6 +6,7 @@ using Soulcast.Combat.Data;
 using Soulcast.Combat.Managers;
 using Soulcast.Inventory;
 using Soulcast.SaveSystem;
+using Soulcast.SceneManagement;
 
 namespace Soulcast.Enemy
 {
@@ -81,6 +82,16 @@ namespace Soulcast.Enemy
             public List<RuneReward> runeRewards = new List<RuneReward>();
         }
         
+        [Header("Combat Scene")]
+        [Tooltip("Sleep hier de combat scene naartoe die geladen moet worden bij het starten van het gevecht")]
+        [SerializeField] public SceneReference combatScene = new SceneReference();
+
+        /// <summary>Naam van de combat scene die geladen wordt (leeg = geen scene geconfigureerd)</summary>
+        public string CombatSceneName => combatScene.SceneName;
+
+        /// <summary>Geeft true als een geldige combat scene is ingesteld</summary>
+        public bool HasCombatScene => combatScene.IsValid;
+
         [Header("Boss Battle Configuratie")]
         [Tooltip("Is dit een boss battle? Indien ja, wordt het eerste monster als boss behandeld en de rest als minions")]
         [SerializeField] private bool isBossBattle = false;

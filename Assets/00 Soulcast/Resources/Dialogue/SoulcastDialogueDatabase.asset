@@ -39,9 +39,9 @@ MonoBehaviour:
   - id: 2
     fields:
     - title: Name
-      value: Aveline
+      value: Fairy Queen
       type: 0
-      typeString: 
+      typeString: CustomFieldType_Text
     - title: Pictures
       value: '[]'
       type: 3
@@ -55,9 +55,16 @@ MonoBehaviour:
       value: False
       type: 2
       typeString: CustomFieldType_Boolean
-    portrait: {fileID: 0}
+    - title: Display Name
+      value: 
+      type: 0
+      typeString: CustomFieldType_Text
+    portrait: {fileID: 2800000, guid: 802c7a93c076a7e48a8e5d6ce33d2d0a, type: 3}
     spritePortrait: {fileID: 0}
-    alternatePortraits: []
+    alternatePortraits:
+    - {fileID: 2800000, guid: cb4b4df05ff4bde47beec185f5f87b66, type: 3}
+    - {fileID: 2800000, guid: c2369a5ef4907c546975cf4290dac0be, type: 3}
+    - {fileID: 2800000, guid: 25576868f95359f4aba90d309334137a, type: 3}
     spritePortraits: []
   - id: 3
     fields:
@@ -122,7 +129,7 @@ MonoBehaviour:
       value: False
       type: 2
       typeString: CustomFieldType_Boolean
-    portrait: {fileID: 0}
+    portrait: {fileID: 2800000, guid: 01a6a7d7b21bbd94b9d1a728a5e87e61, type: 3}
     spritePortrait: {fileID: 0}
     alternatePortraits: []
     spritePortraits: []
@@ -2913,11 +2920,11 @@ MonoBehaviour:
       - title: Title
         value: 
         type: 0
-        typeString: 
+        typeString: CustomFieldType_Text
       - title: Description
         value: 
         type: 0
-        typeString: 
+        typeString: CustomFieldType_Text
       - title: Actor
         value: 2
         type: 5
@@ -2929,15 +2936,15 @@ MonoBehaviour:
       - title: Menu Text
         value: 
         type: 0
-        typeString: 
+        typeString: CustomFieldType_Text
       - title: Dialogue Text
         value: " Not yet. Call the past\u2014let their steps shake this gate."
         type: 0
-        typeString: 
+        typeString: CustomFieldType_Text
       - title: Sequence
-        value: 
+        value: SetPortrait(Fairy Queen, 3)
         type: 0
-        typeString: 
+        typeString: CustomFieldType_Text
       conversationID: 10
       isRoot: 0
       isGroup: 0
@@ -3131,7 +3138,7 @@ MonoBehaviour:
     - id: 6
       fields:
       - title: Title
-        value: ' Breathe, summon, and claim the boss fight that awaits beyond.'
+        value: 
         type: 0
         typeString: 
       - title: Description
@@ -3151,11 +3158,15 @@ MonoBehaviour:
         type: 0
         typeString: 
       - title: Dialogue Text
-        value: 
+        value: ' Breathe, summon, and claim the boss fight that awaits beyond.'
         type: 0
         typeString: 
       - title: Sequence
         value: 
+        type: 0
+        typeString: 
+      - title: EventGuid
+        value: 00544985-77d9-4e03-b712-c9e46e1bea3c
         type: 0
         typeString: 
       conversationID: 10
@@ -3174,12 +3185,12 @@ MonoBehaviour:
       canvasRect:
         serializedVersion: 2
         x: 77
-        y: 513
+        y: 538
         width: 160
         height: 30
     entryGroups: []
-    canvasScrollPosition: {x: 1, y: 35}
-    canvasZoom: 1
+    canvasScrollPosition: {x: 0, y: 175}
+    canvasZoom: 0.8800001
   syncInfo:
     syncActors: 0
     syncItems: 0

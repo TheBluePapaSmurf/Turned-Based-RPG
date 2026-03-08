@@ -24,6 +24,7 @@ namespace Soulcast.Combat.Core
         }
         
         [Header("Scene Configuration")]
+        [Tooltip("Fallback combat scene die gebruikt wordt als de EnemyTeamManager geen scene heeft ingesteld")]
         [SerializeField] private string combatSceneName = "CombatTestScene";
         
         private List<MonsterInstance> pendingPlayerTeam;
@@ -115,9 +116,32 @@ namespace Soulcast.Combat.Core
         {
             InitiateCombat(playerTeam, enemyTeam, rewards, enemyId, false, 0);
         }
+
+        /// <summary>Start combat waarbij de combat scene uit de EnemyTeamManager gehaald wordt</summary>
+        public void InitiateCombat(List<MonsterInstance> playerTeam, EnemyTeamManager enemyManager)
+        {
+            string resolvedScene = ResolveSceneName(enemyManager);
+            string enemyId = enemyManager.GetComponent<Soulcast.Core.UniqueIdentifier>()?.UniqueId;
+
+            InitiateCombat(
+                playerTeam,
+                enemyManager.GetTeam(),
+                enemyManager.Rewards,
+                enemyId,
+                enemyManager.IsBossBattle,
+                enemyManager.BossMonsterIndex,
+                resolvedScene
+            );
+        }
         
         /// <summary>Start een combat met optionele boss battle configuratie</summary>
         public void InitiateCombat(List<MonsterInstance> playerTeam, List<MonsterInstance> enemyTeam, EnemyTeamManager.BattleRewards rewards, string enemyId, bool isBossBattle, int bossIndex)
+        {
+            InitiateCombat(playerTeam, enemyTeam, rewards, enemyId, isBossBattle, bossIndex, combatSceneName);
+        }
+
+        /// <summary>Interne implementatie — gebruikt de meegegeven scene naam</summary>
+        private void InitiateCombat(List<MonsterInstance> playerTeam, List<MonsterInstance> enemyTeam, EnemyTeamManager.BattleRewards rewards, string enemyId, bool isBossBattle, int bossIndex, string targetSceneName)
         {
             if (playerTeam == null || playerTeam.Count == 0)
             {
@@ -162,19 +186,31 @@ namespace Soulcast.Combat.Core
             {
                 Debug.Log($"[CombatTransitionManager] Enemy ID: {enemyId}");
             }
-            Debug.Log($"[CombatTransitionManager] Laden van combat scene: {combatSceneName}");
+            Debug.Log($"[CombatTransitionManager] Laden van combat scene: {targetSceneName}");
             
             if (CombatTransitionEffect.Instance != null)
             {
                 CombatTransitionEffect.Instance.PlayTransitionEffect(() =>
                 {
-                    SceneManager.LoadScene(combatSceneName);
+                    SceneManager.LoadScene(targetSceneName);
                 });
             }
             else
             {
-                SceneManager.LoadScene(combatSceneName);
+                SceneManager.LoadScene(targetSceneName);
             }
+        }
+
+        /// <summary>Geeft de combat scene naam terug uit de EnemyTeamManager, of valt terug op de Inspector-waarde</summary>
+        private string ResolveSceneName(EnemyTeamManager enemyManager)
+        {
+            if (enemyManager != null && enemyManager.HasCombatScene)
+            {
+                return enemyManager.CombatSceneName;
+            }
+
+            Debug.LogWarning($"[CombatTransitionManager] EnemyTeamManager heeft geen combat scene ingesteld, fallback naar: {combatSceneName}");
+            return combatSceneName;
         }
         
         /// <summary>Haal pending combat data op inclusief boss battle info</summary>

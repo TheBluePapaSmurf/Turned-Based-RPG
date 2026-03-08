@@ -3,7 +3,10 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.UI;
 using DG.Tweening;
+using Soulcast.SaveSystem;
+using Soulcast.SceneManagement;
 
 namespace Soulcast.UI.InGameMenu
 {
@@ -34,6 +37,12 @@ namespace Soulcast.UI.InGameMenu
         [Tooltip("Key to toggle menu open/close")]
         [SerializeField] private Key toggleMenuKey = Key.Escape;
 
+        [Header("Return to Main Menu")]
+        [Tooltip("Button die de speler terugbrengt naar het hoofdmenu")]
+        [SerializeField] private Button returnToMainMenuButton;
+        [Tooltip("De Main Menu scene waarnaar genavigeerd wordt")]
+        [SerializeField] private SceneReference mainMenuScene = new SceneReference();
+
         [Header("Animation Settings")]
         [SerializeField] private float fadeInDuration = 0.2f;
         [SerializeField] private float fadeOutDuration = 0.15f;
@@ -56,6 +65,7 @@ namespace Soulcast.UI.InGameMenu
                 menuCanvasGroup = menuRootObject.GetComponent<CanvasGroup>();
 
             InitializeMenu();
+            RegisterReturnToMainMenuButton();
         }
 
         private void Update()
@@ -144,6 +154,59 @@ namespace Soulcast.UI.InGameMenu
         {
             if (Instance == this)
                 Instance = null;
+
+            if (returnToMainMenuButton != null)
+                returnToMainMenuButton.onClick.RemoveListener(ReturnToMainMenu);
+        }
+
+        /// <summary>Koppelt de Return to Main Menu button listener.</summary>
+        private void RegisterReturnToMainMenuButton()
+        {
+            if (returnToMainMenuButton != null)
+                returnToMainMenuButton.onClick.AddListener(ReturnToMainMenu);
+        }
+
+        /// <summary>
+        /// Slaat het spel op en keert terug naar het hoofdmenu via een black fade-out.
+        /// Wordt aangeroepen door de Return to Main Menu button.
+        /// </summary>
+        public void ReturnToMainMenu()
+        {
+            if (!mainMenuScene.IsValid)
+            {
+                Debug.LogError("[InGameMenuManager] Main Menu scene is niet ingesteld in de Inspector!");
+                return;
+            }
+
+            if (SceneTransitionController.Instance == null)
+            {
+                Debug.LogError("[InGameMenuManager] SceneTransitionController niet gevonden!");
+                return;
+            }
+
+            if (SceneTransitionController.Instance.IsTransitioning)
+            {
+                Debug.LogWarning("[InGameMenuManager] Transitie al bezig, Return to Main Menu genegeerd.");
+                return;
+            }
+
+            // Zet button uit om dubbel klikken te voorkomen
+            if (returnToMainMenuButton != null)
+                returnToMainMenuButton.interactable = false;
+
+            // 1. Sla op
+            if (SaveManager.Instance != null)
+            {
+                SaveManager.Instance.SaveGame();
+                Debug.Log("[InGameMenuManager] Spel opgeslagen voor terugkeer naar hoofdmenu.");
+            }
+            else
+            {
+                Debug.LogWarning("[InGameMenuManager] SaveManager niet gevonden — opslaan overgeslagen.");
+            }
+
+            // 2. Fade out + laad Main Menu
+            SceneTransitionController.Instance.TransitionToScene(mainMenuScene);
         }
 
         private void InitializeMenu()
@@ -219,8 +282,6 @@ namespace Soulcast.UI.InGameMenu
                     menuCanvasGroup.interactable = true;
                 });
 
-            Time.timeScale = 0f;
-            
             OnMenuOpened?.Invoke();
         }
 
@@ -244,8 +305,6 @@ namespace Soulcast.UI.InGameMenu
                     menuRootObject.SetActive(false);
                 });
 
-            Time.timeScale = 1f;
-            
             OnMenuClosed?.Invoke();
         }
 
