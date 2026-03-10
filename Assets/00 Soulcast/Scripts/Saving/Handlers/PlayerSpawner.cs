@@ -142,26 +142,22 @@ namespace Soulcast.SaveSystem
                 return;
             }
 
-            if (SaveManager.Instance == null)
+            var playerModule = PlayerCharacterSaveModule.Instance;
+            if (playerModule == null)
             {
-                Debug.LogWarning("[PlayerSpawner] SaveManager not found.");
+                Debug.LogWarning("[PlayerSpawner] PlayerCharacterSaveModule not found.");
                 return;
             }
 
-            // Use in-memory save data directly so new game data is available even before
-            // the first write to disk completes.
-            SaveData saveData = SaveManager.Instance.GetCurrentSaveData();
-
-            if (saveData.playerCharacter != null && !string.IsNullOrEmpty(saveData.playerCharacter.playerName))
+            if (playerModule.HasSavedCharacter())
             {
-                CharacterAppearanceData appearance = saveData.playerCharacter.ToCharacterAppearanceData();
+                CharacterAppearanceData appearance = playerModule.GetSavedAppearance();
                 spawnedCustomizer.ApplyAppearance(appearance);
-
-                Debug.Log($"Loaded character appearance for: {saveData.playerCharacter.playerName}");
+                Debug.Log($"Loaded character appearance for: {playerModule.GetSavedPlayerName()}");
             }
             else
             {
-                Debug.Log("No character data found in save file. Using default appearance.");
+                Debug.Log("No character data found. Using default appearance.");
             }
         }
 

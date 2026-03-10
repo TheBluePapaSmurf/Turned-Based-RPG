@@ -275,6 +275,9 @@ GameObject:
   m_Component:
   - component: {fileID: 473804713}
   - component: {fileID: 473804714}
+  - component: {fileID: 473804718}
+  - component: {fileID: 473804717}
+  - component: {fileID: 473804716}
   - component: {fileID: 473804715}
   m_Layer: 0
   m_Name: SaveManager
@@ -325,11 +328,47 @@ MonoBehaviour:
   m_GameObject: {fileID: 473804712}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 7c26e0a2f26497745bd8ba76c775c202, type: 3}
+  m_Script: {fileID: 11500000, guid: a9b46e5990adc404ca6d4372da0b27b7, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Soulcast.SaveSystem.CharacterSaveHandler
+  m_EditorClassIdentifier: Assembly-CSharp::Soulcast.SaveSystem.PlayerCharacterSaveModule
   characterCustomizer: {fileID: 0}
   loadOnStart: 1
+--- !u!114 &473804716
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 473804712}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 985f4b8ae77797c4cb7bb62a47875235, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Soulcast.SaveSystem.GeneralInventorySaveModule
+--- !u!114 &473804717
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 473804712}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8a7cc4052fd92d044bb162fb80687c20, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Soulcast.SaveSystem.RuneInventorySaveModule
+--- !u!114 &473804718
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 473804712}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f2193f78d5bec8c49a361c396150f17c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Soulcast.SaveSystem.MonsterSaveModule
 --- !u!1 &510434577
 GameObject:
   m_ObjectHideFlags: 0

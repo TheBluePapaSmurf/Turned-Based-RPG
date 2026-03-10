@@ -9,7 +9,7 @@ using Soulcast.SaveSystem;
 
 namespace Soulcast.Inventory
 {
-    public class InventoryManager : MonoBehaviour, ISaveable
+    public class InventoryManager : MonoBehaviour
     {
         private static InventoryManager instance;
         public static InventoryManager Instance
@@ -72,6 +72,11 @@ namespace Soulcast.Inventory
         public RuneDatabase RuneDatabase => runeDatabase;
         public IReadOnlyList<SoulStoneData> AvailableSoulStones => availableSoulStones;
 
+        /// <summary>
+        /// Provides raw access to inventory data for save modules.
+        /// </summary>
+        public InventoryData RawData => inventoryData;
+
         private void Awake()
         {
             if (instance != null && instance != this)
@@ -83,87 +88,61 @@ namespace Soulcast.Inventory
             instance = this;
             DontDestroyOnLoad(gameObject);
 
-            // Initialize dictionary and data early to avoid NullReferenceException
             monsterInstances = new Dictionary<string, MonsterInstance>();
             runeInstances = new Dictionary<string, RuneData>();
             inventoryData = new InventoryData();
 
-            RegisterSaveSystem();
-            InitializeInventory();
+            RegisterWithSaveSystem();
         }
 
-        private void InitializeInventory()
+        /// <summary>
+        /// Subscribes to save system events for post-load rebuilding and new game resets.
+        /// </summary>
+        private void RegisterWithSaveSystem()
         {
-            if (SaveManager.Instance.SaveExists())
-            {
-                LoadState(SaveManager.Instance.GetCurrentSaveData());
-            }
-            else
-            {
-                OnInventoryLoaded?.Invoke();
-            }
-        }
-
-        private void RegisterSaveSystem()
-        {
-            SaveManager.OnBeforeSave += () => SaveState(SaveManager.Instance.GetCurrentSaveData());
-            SaveManager.OnAfterLoad += () => LoadState(SaveManager.Instance.GetCurrentSaveData());
+            SaveManager.OnAfterLoad += RebuildAfterModuleLoad;
             SaveManager.OnNewGameStarted += ResetInventory;
         }
 
-        public void SaveState(SaveData saveData)
-        {
-            if (inventoryData != null)
-            {
-                SyncMonsterInstancesToInventoryData();
-                saveData.inventoryData = inventoryData;
-            }
-        }
-
-        private void SyncMonsterInstancesToInventoryData()
+        /// <summary>
+        /// Syncs runtime monster instances to serializable data for the save modules to capture.
+        /// </summary>
+        public void PrepareMonsterDataForSave()
         {
             inventoryData.monsters.Clear();
 
             foreach (var kvp in monsterInstances)
             {
-                MonsterInstance instance = kvp.Value;
+                MonsterInstance monsterInstance = kvp.Value;
 
-                var serializedMonster = new SerializableMonsterInstance(instance);
-                serializedMonster.uniqueInstanceId = instance.InstanceId;
-                
-                Debug.Log($"[InventoryManager] SyncMonsterInstancesToInventoryData - {instance.MonsterName}: Level {instance.CurrentLevel}, XP {instance.CurrentExperience}, InstanceId {instance.InstanceId}");
-                
+                var serializedMonster = new SerializableMonsterInstance(monsterInstance);
+                serializedMonster.uniqueInstanceId = monsterInstance.InstanceId;
+
                 inventoryData.monsters.Add(serializedMonster);
             }
+
+            Debug.Log($"[InventoryManager] PrepareMonsterDataForSave - Synced {inventoryData.monsters.Count} monsters.");
         }
 
-        public void LoadState(SaveData saveData)
+        /// <summary>
+        /// Called after all save modules have loaded their data into RawData.
+        /// Rebuilds runtime instances from the restored data.
+        /// </summary>
+        private void RebuildAfterModuleLoad()
         {
-            if (saveData != null && saveData.inventoryData != null)
+            if (inventoryData.soulFragments == null)
             {
-                inventoryData = saveData.inventoryData;
-                
-                if (inventoryData.soulFragments == null)
-                {
-                    inventoryData.soulFragments = new Dictionary<string, int>();
-                }
-                
-                if (inventoryData.skillLevels == null)
-                {
-                    inventoryData.skillLevels = new Dictionary<string, int>();
-                }
-                
-                RebuildRuntimeInstances();
+                inventoryData.soulFragments = new Dictionary<string, int>();
             }
-            else
+
+            if (inventoryData.skillLevels == null)
             {
-                if (inventoryData == null)
-                {
-                    inventoryData = new InventoryData();
-                }
+                inventoryData.skillLevels = new Dictionary<string, int>();
             }
-            
+
+            RebuildRuntimeInstances();
             OnInventoryLoaded?.Invoke();
+            Debug.Log("[InventoryManager] Rebuilt runtime instances after module load.");
         }
 
         private void ResetInventory()
@@ -205,38 +184,26 @@ namespace Soulcast.Inventory
                 
                 if (serializedMonster.isPlayerCharacter)
                 {
-                    SaveData saveData = SaveManager.Instance?.GetCurrentSaveData();
-                    if (saveData?.playerMonsterData != null)
+                    var playerModule = SaveSystem.PlayerCharacterSaveModule.Instance;
+                    if (playerModule?.PlayerMonsterData != null)
                     {
-                        Debug.Log($"[InventoryManager] Deserializing player monster with:");
-                        Debug.Log($"[InventoryManager]   - elementDatabase: {(elementDatabase != null ? "OK" : "NULL")}");
-                        Debug.Log($"[InventoryManager]   - skillDatabase: {(skillDatabase != null ? "OK" : "NULL")}");
-                        Debug.Log($"[InventoryManager]   - passiveSkillId: {saveData.playerMonsterData.passiveSkillId}");
-                        Debug.Log($"[InventoryManager]   - basicSkillId: {saveData.playerMonsterData.basicSkillId}");
-                        Debug.Log($"[InventoryManager]   - normalSkillId: {saveData.playerMonsterData.normalSkillId}");
-                        Debug.Log($"[InventoryManager]   - specialSkillId: {saveData.playerMonsterData.specialSkillId}");
-                        
+                        Debug.Log($"[InventoryManager] Deserializing player monster via PlayerCharacterSaveModule");
+
                         monsterData = PlayerMonsterFactory.DeserializePlayerMonster(
-                            saveData.playerMonsterData,
+                            playerModule.PlayerMonsterData,
                             elementDatabase,
                             skillDatabase
                         );
                         
                         if (monsterData != null)
                         {
-                            Debug.Log($"[InventoryManager] After deserialization:");
-                            Debug.Log($"[InventoryManager]   - PassiveSkill: {(monsterData.PassiveSkill != null ? monsterData.PassiveSkill.SkillName : "NULL")}");
-                            Debug.Log($"[InventoryManager]   - BasicSkill: {(monsterData.BasicSkill != null ? monsterData.BasicSkill.SkillName : "NULL")}");
-                            Debug.Log($"[InventoryManager]   - NormalSkill: {(monsterData.NormalSkill != null ? monsterData.NormalSkill.SkillName : "NULL")}");
-                            Debug.Log($"[InventoryManager]   - SpecialSkill: {(monsterData.SpecialSkill != null ? monsterData.SpecialSkill.SkillName : "NULL")}");
-                            
                             Sprite loadedPortrait = CharacterCustomization.PlayerPortraitManager.LoadPortrait();
                             if (loadedPortrait != null)
                             {
                                 PlayerMonsterFactory.AssignPlayerVisuals(monsterData, loadedPortrait, null, null);
                                 Debug.Log($"[InventoryManager] Loaded player portrait from persistent storage");
                             }
-                            
+
                             Debug.Log($"[InventoryManager] Deserialized player monster: {monsterData.MonsterName}");
                         }
                         else
@@ -247,7 +214,7 @@ namespace Soulcast.Inventory
                     }
                     else
                     {
-                        Debug.LogError($"[InventoryManager] Player monster data not found in SaveData! ID: {serializedMonster.monsterDataId}");
+                        Debug.LogError($"[InventoryManager] Player monster data not found in PlayerCharacterSaveModule! ID: {serializedMonster.monsterDataId}");
                         continue;
                     }
                 }
@@ -923,11 +890,9 @@ namespace Soulcast.Inventory
         {
             if (instance == this)
             {
-                SaveManager.OnBeforeSave -= () => SaveState(SaveManager.Instance.GetCurrentSaveData());
-                SaveManager.OnAfterLoad -= () => LoadState(SaveManager.Instance.GetCurrentSaveData());
+                SaveManager.OnAfterLoad -= RebuildAfterModuleLoad;
                 SaveManager.OnNewGameStarted -= ResetInventory;
-                
-                // Clear instance reference for Editor cleanup
+
                 instance = null;
             }
         }

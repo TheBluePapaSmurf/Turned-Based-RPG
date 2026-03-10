@@ -146,14 +146,14 @@ namespace Soulcast.Inventory.UI
 
         private void ApplyPlayerCustomization(GameObject playerModel)
         {
-            if (SaveManager.Instance == null)
+            var playerModule = PlayerCharacterSaveModule.Instance;
+            if (playerModule == null)
             {
-                Debug.LogWarning("[Monster3DPreview] SaveManager not found, cannot apply player customization");
+                Debug.LogWarning("[Monster3DPreview] PlayerCharacterSaveModule not found, cannot apply player customization");
                 return;
             }
 
-            SaveData saveData = SaveManager.Instance.GetCurrentSaveData();
-            if (saveData == null || saveData.playerCharacter == null)
+            if (playerModule.CharacterData == null)
             {
                 Debug.LogWarning("[Monster3DPreview] No player character data found");
                 return;
@@ -162,7 +162,7 @@ namespace Soulcast.Inventory.UI
             CharacterCustomizer customizer = playerModel.GetComponent<CharacterCustomizer>();
             if (customizer != null)
             {
-                CharacterAppearanceData appearance = saveData.playerCharacter.ToCharacterAppearanceData();
+                CharacterAppearanceData appearance = playerModule.CharacterData.ToCharacterAppearanceData();
                 customizer.ApplyAppearance(appearance);
                 Debug.Log("[Monster3DPreview] Applied player customization to preview model");
             }

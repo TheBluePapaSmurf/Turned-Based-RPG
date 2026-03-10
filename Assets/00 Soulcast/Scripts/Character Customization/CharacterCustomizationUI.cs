@@ -365,11 +365,11 @@ namespace Soulcast.CharacterCustomization
 
         private void FinalizeCharacterCreation(string playerName, CharacterAppearanceData appearance, CombatStyle combatStyle, Sprite portrait)
         {
-            CharacterSaveHandler saveHandler = FindFirstObjectByType<CharacterSaveHandler>();
+            var playerCharacterModule = PlayerCharacterSaveModule.Instance;
 
-            if (saveHandler != null)
+            if (playerCharacterModule != null)
             {
-                saveHandler.SaveCharacter(playerName, appearance, combatStyle);
+                playerCharacterModule.SaveCharacter(playerName, appearance, combatStyle);
                 Debug.Log($"Character '{playerName}' saved successfully!");
             }
 
@@ -451,15 +451,16 @@ namespace Soulcast.CharacterCustomization
 
             SerializablePlayerMonsterData serializedMonster = PlayerMonsterFactory.SerializePlayerMonster(playerMonsterData);
             
-            if (SaveManager.Instance != null && serializedMonster != null)
+            var playerCharacterModule = PlayerCharacterSaveModule.Instance;
+            if (playerCharacterModule != null && serializedMonster != null)
             {
-                SaveManager.Instance.GetCurrentSaveData().playerMonsterData = serializedMonster;
+                playerCharacterModule.SetPlayerMonsterData(serializedMonster);
                 SaveManager.Instance.SaveGame();
                 Debug.Log($"[CharacterCustomizationUI] Player monster data serialized and saved for {playerName}");
             }
             else
             {
-                Debug.LogError("[CharacterCustomizationUI] SaveManager not found or serialization failed!");
+                Debug.LogError("[CharacterCustomizationUI] PlayerCharacterSaveModule not found or serialization failed!");
             }
 
             MonsterInstance playerInstance = new MonsterInstance(

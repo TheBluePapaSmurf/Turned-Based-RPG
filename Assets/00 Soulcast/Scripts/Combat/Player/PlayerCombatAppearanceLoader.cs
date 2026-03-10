@@ -22,23 +22,23 @@ namespace Soulcast.Combat.Player
                 return;
             }
 
-            if (SaveManager.Instance == null)
+            var playerModule = PlayerCharacterSaveModule.Instance;
+            if (playerModule == null)
             {
-                Debug.LogWarning("[PlayerCombatAppearanceLoader] SaveManager not found!");
+                Debug.LogWarning("[PlayerCombatAppearanceLoader] PlayerCharacterSaveModule not found!");
                 return;
             }
 
-            SaveData saveData = SaveManager.Instance.GetCurrentSaveData();
-            if (saveData?.playerCharacter == null)
+            if (playerModule.CharacterData == null)
             {
-                Debug.LogWarning("[PlayerCombatAppearanceLoader] No player character data found in save!");
+                Debug.LogWarning("[PlayerCombatAppearanceLoader] No player character data found!");
                 return;
             }
 
-            CharacterAppearanceData appearanceData = saveData.playerCharacter.ToCharacterAppearanceData();
+            CharacterAppearanceData appearanceData = playerModule.CharacterData.ToCharacterAppearanceData();
             characterCustomizer.ApplyAppearance(appearanceData);
 
-            CombatStyle combatStyle = (CombatStyle)saveData.playerCharacter.combatStyle;
+            CombatStyle combatStyle = (CombatStyle)playerModule.CharacterData.combatStyle;
             LoadCombatStyleAnimator(combatStyle);
 
             Debug.Log($"[PlayerCombatAppearanceLoader] Loaded player appearance: Gender={appearanceData.gender}, Body={appearanceData.bodyIndex}, Head={appearanceData.headIndex}, Hair={appearanceData.hairIndex}, CombatStyle={combatStyle}");

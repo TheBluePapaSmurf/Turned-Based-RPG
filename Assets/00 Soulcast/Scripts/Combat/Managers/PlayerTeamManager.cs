@@ -7,7 +7,7 @@ using Soulcast.SaveSystem;
 
 namespace Soulcast.Combat.Managers
 {
-    public class PlayerTeamManager : MonoBehaviour, ISaveable
+    public class PlayerTeamManager : MonoBehaviour
     {
         private static PlayerTeamManager instance;
         public static PlayerTeamManager Instance => instance;
@@ -33,7 +33,7 @@ namespace Soulcast.Combat.Managers
             DontDestroyOnLoad(gameObject);
             Debug.Log("[PlayerTeamManager] Instance created and registered as DontDestroyOnLoad");
             
-            RegisterSaveSystem();
+            RegisterWithSaveSystem();
             Soulcast.Inventory.InventoryManager.OnInventoryLoaded += RefreshTeamFromInventory;
         }
         
@@ -43,12 +43,32 @@ namespace Soulcast.Combat.Managers
             RefreshTeamFromInventory();
         }
         
-        private void RegisterSaveSystem()
+        /// <summary>
+        /// Subscribes to save system events for post-load rebuilding and new game resets.
+        /// </summary>
+        private void RegisterWithSaveSystem()
         {
-            SaveManager.OnBeforeSave += () => SaveState(SaveManager.Instance.GetCurrentSaveData());
-            SaveManager.OnAfterLoad += () => LoadState(SaveManager.Instance.GetCurrentSaveData());
             SaveManager.OnNewGameStarted += ResetTeam;
             Soulcast.Inventory.InventoryManager.OnPlayerMonsterCreated += OnPlayerMonsterCreated;
+        }
+
+        /// <summary>
+        /// Returns the active team monster IDs for the save module to capture.
+        /// </summary>
+        public List<string> GetActiveTeamIds()
+        {
+            return new List<string>(activeTeamMonsterIds);
+        }
+
+        /// <summary>
+        /// Restores team monster IDs from a save module during load.
+        /// </summary>
+        public void RestoreTeamIds(List<string> teamIds)
+        {
+            activeTeamMonsterIds = teamIds != null
+                ? new List<string>(teamIds)
+                : new List<string>();
+            Debug.Log($"[PlayerTeamManager] RestoreTeamIds - Restored {activeTeamMonsterIds.Count} monster IDs: {string.Join(", ", activeTeamMonsterIds)}");
         }
         
         public void SetActiveTeam(List<MonsterInstance> team)
@@ -149,38 +169,19 @@ namespace Soulcast.Combat.Managers
             
             Debug.Log("[PlayerTeamManager] Active team cleared");
         }
-        
-        public void SaveState(SaveData saveData)
-        {
-            if (saveData.playerTeamData == null)
-            {
-                saveData.playerTeamData = new PlayerTeamData();
-            }
-            
-            saveData.playerTeamData.activeTeamMonsterIds = new List<string>(activeTeamMonsterIds);
-            Debug.Log($"[PlayerTeamManager] SaveState called - Saving {activeTeamMonsterIds.Count} monster IDs: {string.Join(", ", activeTeamMonsterIds)}");
-        }
-        
-        public void LoadState(SaveData saveData)
-        {
-            if (saveData.playerTeamData != null && saveData.playerTeamData.activeTeamMonsterIds != null)
-            {
-                activeTeamMonsterIds = new List<string>(saveData.playerTeamData.activeTeamMonsterIds);
-                Debug.Log($"[PlayerTeamManager] LoadState called - Loaded {activeTeamMonsterIds.Count} monster IDs: {string.Join(", ", activeTeamMonsterIds)}");
-            }
-            else
-            {
-                activeTeamMonsterIds.Clear();
-                Debug.Log("[PlayerTeamManager] LoadState called - No team data to load, cleared team");
-            }
-        }
 
+        /// <summary>
+        /// Resets the team for a new game.
+        /// </summary>
         private void ResetTeam()
         {
             activeTeamMonsterIds.Clear();
             Debug.Log("[PlayerTeamManager] Team reset for new game");
         }
-        
+
+        /// <summary>
+        /// Refreshes the team from inventory, cleaning up invalid members and ensuring a minimum team.
+        /// </summary>
         private void RefreshTeamFromInventory()
         {
             if (Soulcast.Inventory.InventoryManager.Instance == null)
@@ -190,25 +191,19 @@ namespace Soulcast.Combat.Managers
             }
             
             var allMonsters = Soulcast.Inventory.InventoryManager.Instance.GetAllMonsters();
-            Debug.Log($"[PlayerTeamManager] RefreshTeamFromInventory - Current team IDs count: {activeTeamMonsterIds.Count}, IDs: {string.Join(", ", activeTeamMonsterIds)}");
-            Debug.Log($"[PlayerTeamManager] Available monsters in inventory: {allMonsters.Count}");
-            
-            foreach (var monster in allMonsters)
-            {
-                Debug.Log($"[PlayerTeamManager] - Monster: {monster.MonsterName}, InstanceId: {monster.InstanceId}");
-            }
+            Debug.Log($"[PlayerTeamManager] RefreshTeamFromInventory - Current team IDs count: {activeTeamMonsterIds.Count}, Available monsters: {allMonsters.Count}");
             
             CleanupInvalidTeamMembers();
             EnsureMinimumTeam();
             OnTeamChanged?.Invoke(GetActiveTeamInternal());
         }
-        
+
+        /// <summary>
+        /// Removes team members whose IDs are no longer in the inventory.
+        /// </summary>
         private void CleanupInvalidTeamMembers()
         {
-            if (Soulcast.Inventory.InventoryManager.Instance == null)
-            {
-                return;
-            }
+            if (Soulcast.Inventory.InventoryManager.Instance == null) return;
             
             var allMonsters = Soulcast.Inventory.InventoryManager.Instance.GetAllMonsters();
             var validMonsterIds = new HashSet<string>(allMonsters.Select(m => m.InstanceId));
@@ -220,7 +215,10 @@ namespace Soulcast.Combat.Managers
                 Debug.Log($"[PlayerTeamManager] Removed {removedCount} invalid team member(s)");
             }
         }
-        
+
+        /// <summary>
+        /// Automatically adds a newly created player monster to the team.
+        /// </summary>
         private void OnPlayerMonsterCreated(MonsterInstance playerMonster)
         {
             if (playerMonster == null)
@@ -233,12 +231,7 @@ namespace Soulcast.Combat.Managers
             {
                 activeTeamMonsterIds.Insert(0, playerMonster.InstanceId);
                 Debug.Log($"[PlayerTeamManager] Player monster '{playerMonster.MonsterName}' (ID: {playerMonster.InstanceId}) automatically added to active team");
-                
                 OnTeamChanged?.Invoke(GetActiveTeamInternal());
-            }
-            else
-            {
-                Debug.Log($"[PlayerTeamManager] Player monster '{playerMonster.MonsterName}' already in team");
             }
         }
         
@@ -249,8 +242,6 @@ namespace Soulcast.Combat.Managers
                 instance = null;
             }
             
-            SaveManager.OnBeforeSave -= () => SaveState(SaveManager.Instance.GetCurrentSaveData());
-            SaveManager.OnAfterLoad -= () => LoadState(SaveManager.Instance.GetCurrentSaveData());
             SaveManager.OnNewGameStarted -= ResetTeam;
             Soulcast.Inventory.InventoryManager.OnInventoryLoaded -= RefreshTeamFromInventory;
             Soulcast.Inventory.InventoryManager.OnPlayerMonsterCreated -= OnPlayerMonsterCreated;
