@@ -12,6 +12,23 @@ namespace Soulcast.Enemy
 {
     public class EnemyTeamManager : MonoBehaviour
     {
+        [Header("World State")]
+        [Tooltip("Unieke ID voor deze vijand in het world state systeem. Wordt automatisch gegenereerd als leeg.")]
+        [SerializeField] private string uniqueEnemyId;
+
+        [Tooltip("Als true, respawnt deze vijand NIET wanneer de speler de scene opnieuw betreedt (bijv. bosses).")]
+        [SerializeField] private bool isPermanentDefeat = false;
+
+        /// <summary>
+        /// Returns the unique identifier for this enemy in the world state system.
+        /// </summary>
+        public string UniqueEnemyId => uniqueEnemyId;
+
+        /// <summary>
+        /// Returns true if this enemy should never respawn after being defeated.
+        /// </summary>
+        public bool IsPermanentDefeat => isPermanentDefeat;
+
         [System.Serializable]
         public class EnemyMonsterSetup
         {
@@ -132,7 +149,59 @@ namespace Soulcast.Enemy
         
         private void Awake()
         {
+            EnsureUniqueId();
             InitializeTeam();
+        }
+
+        /// <summary>
+        /// Checks if this enemy was already defeated and deactivates it if so.
+        /// </summary>
+        private void Start()
+        {
+            if (WorldStateSaveModule.Instance != null && WorldStateSaveModule.Instance.IsEnemyDefeated(uniqueEnemyId))
+            {
+                Debug.Log($"[EnemyTeamManager] {gameObject.name} (ID: {uniqueEnemyId}) is already defeated. Deactivating.");
+                gameObject.SetActive(false);
+            }
+        }
+
+        /// <summary>
+        /// Generates a unique ID if one hasn't been set in the Inspector.
+        /// Uses the scene name and GameObject name combined with position for uniqueness.
+        /// </summary>
+        private void EnsureUniqueId()
+        {
+            if (string.IsNullOrEmpty(uniqueEnemyId))
+            {
+                string sceneName = gameObject.scene.name;
+                Vector3 position = transform.position;
+                uniqueEnemyId = $"{sceneName}_{gameObject.name}_{position.x:F1}_{position.y:F1}_{position.z:F1}";
+                Debug.Log($"[EnemyTeamManager] Auto-generated uniqueEnemyId: {uniqueEnemyId}");
+            }
+        }
+
+        /// <summary>
+        /// Registers this enemy as defeated in the WorldStateSaveModule.
+        /// Call this after a successful combat encounter against this enemy.
+        /// </summary>
+        public void RegisterDefeat()
+        {
+            if (WorldStateSaveModule.Instance == null)
+            {
+                Debug.LogWarning("[EnemyTeamManager] WorldStateSaveModule not found, cannot register defeat.");
+                return;
+            }
+
+            if (isPermanentDefeat)
+            {
+                WorldStateSaveModule.Instance.MarkEnemyPermanentlyDefeated(uniqueEnemyId);
+            }
+            else
+            {
+                WorldStateSaveModule.Instance.MarkEnemyDefeated(uniqueEnemyId);
+            }
+
+            Debug.Log($"[EnemyTeamManager] {gameObject.name} (ID: {uniqueEnemyId}) registered as defeated. Permanent: {isPermanentDefeat}");
         }
         
         public void InitializeTeam()
@@ -365,6 +434,8 @@ namespace Soulcast.Enemy
                 rewardSummary += $" - {runesSkipped} runes overgeslagen (inventory vol)";
             }
             Debug.Log(rewardSummary);
+
+            RegisterDefeat();
             
             if (SaveManager.Instance != null)
             {
@@ -509,6 +580,12 @@ namespace Soulcast.Enemy
             {
                 setup.level = Mathf.Clamp(setup.level, 1, 100);
                 setup.stars = Mathf.Clamp(setup.stars, 1, 6);
+            }
+
+            if (string.IsNullOrEmpty(uniqueEnemyId) && gameObject.scene.IsValid())
+            {
+                Vector3 position = transform.position;
+                uniqueEnemyId = $"{gameObject.scene.name}_{gameObject.name}_{position.x:F1}_{position.y:F1}_{position.z:F1}";
             }
         }
     }

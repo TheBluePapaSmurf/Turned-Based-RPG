@@ -39,7 +39,7 @@ MonoBehaviour:
   - id: 2
     fields:
     - title: Name
-      value: Aveline
+      value: Fairy Queen
       type: 0
       typeString: CustomFieldType_Text
     - title: Pictures
@@ -56,12 +56,15 @@ MonoBehaviour:
       type: 2
       typeString: CustomFieldType_Boolean
     - title: Display Name
-      value: Fairy Queen
+      value: 
       type: 0
       typeString: CustomFieldType_Text
-    portrait: {fileID: 2800000, guid: 88bd343fc61a29649978d92a9c899b6d, type: 3}
+    portrait: {fileID: 2800000, guid: 802c7a93c076a7e48a8e5d6ce33d2d0a, type: 3}
     spritePortrait: {fileID: 0}
-    alternatePortraits: []
+    alternatePortraits:
+    - {fileID: 2800000, guid: cb4b4df05ff4bde47beec185f5f87b66, type: 3}
+    - {fileID: 2800000, guid: c2369a5ef4907c546975cf4290dac0be, type: 3}
+    - {fileID: 2800000, guid: 25576868f95359f4aba90d309334137a, type: 3}
     spritePortraits: []
   - id: 3
     fields:
@@ -2939,7 +2942,7 @@ MonoBehaviour:
         type: 0
         typeString: CustomFieldType_Text
       - title: Sequence
-        value: 
+        value: SetPortrait(Fairy Queen, 3)
         type: 0
         typeString: CustomFieldType_Text
       conversationID: 10
@@ -3135,7 +3138,7 @@ MonoBehaviour:
     - id: 6
       fields:
       - title: Title
-        value: ' Breathe, summon, and claim the boss fight that awaits beyond.'
+        value: 
         type: 0
         typeString: 
       - title: Description
@@ -3155,7 +3158,7 @@ MonoBehaviour:
         type: 0
         typeString: 
       - title: Dialogue Text
-        value: 
+        value: ' Breathe, summon, and claim the boss fight that awaits beyond.'
         type: 0
         typeString: 
       - title: Sequence
@@ -3163,7 +3166,7 @@ MonoBehaviour:
         type: 0
         typeString: 
       - title: EventGuid
-        value: 56021280-c4c2-42bf-8f5a-0a2eaa10c0de
+        value: 00544985-77d9-4e03-b712-c9e46e1bea3c
         type: 0
         typeString: 
       conversationID: 10
@@ -3182,11 +3185,11 @@ MonoBehaviour:
       canvasRect:
         serializedVersion: 2
         x: 77
-        y: 513
+        y: 538
         width: 160
         height: 30
     entryGroups: []
-    canvasScrollPosition: {x: 0, y: 100}
+    canvasScrollPosition: {x: 0, y: 175}
     canvasZoom: 0.8800001
   syncInfo:
     syncActors: 0

@@ -1,0 +1,57 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 933bf87eed123c343abadf1484eb41be, type: 3}
+  m_Name: First time opening Monster Inventory
+  m_EditorClassIdentifier: Assembly-CSharp::Soulcast.Tutorial.GuidedTutorialData
+  tutorialId: guided_first_monster_inventory
+  steps:
+  - title: Your Collection
+    description: Here you can see all the monsters you've summoned so far. You can
+      view their stats, read their abilities, and track their progress.
+  - title: Base Stats
+    description: 'Each monster has its own stats. HP determines how many hit points
+      your monster has until it dies. Higher HP keeps monsters alive longer.
+
+
+      DEF
+      determines how much damage your monster can absorb. Higher DEF means weaker
+      attacks.
+
+
+      ATK determines your attack power; the higher the ATK, the
+      stronger your attacks.
+
+
+      SPD determines your monster''s speed. A high
+      SPD means there''s a good chance your monster will be the first to attack.'
+  - title: ACC & RES
+    description: 'Additionally, there are advanced stats like Accurcy and Resistance.
+      Accuracy increases the chance of effects sticking. For example, if you have
+      a 25% chance of poisoning an opponent and your Accuracy is 15%, this becomes
+      a 40% chance.
+
+
+      Resistance, on the other hand, reduces the chance of
+      effects. So, if a skill has a 50% chance of poisoning your monster and your
+      Resistance is 20%, the final chance will be 20% instead of 50%.'
+  - title: Criticals
+    description: 'Finally, there''s CRIT RATE and CRIT DAM.
+
+
+      CRIT RATE determines
+      the chance that your monster''s attack will be a critical hit, resulting in
+      double or more damage.
+
+
+      CRIT DAM determines the damage dealt if your
+      attack is a critical hit. So, if your CRIT DAM is 150%, the damage is multiplied
+      by 2.5.'

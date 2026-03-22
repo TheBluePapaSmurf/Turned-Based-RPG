@@ -7,6 +7,7 @@ using Soulcast.SaveSystem;
 
 namespace Soulcast.Combat.Managers
 {
+    [DefaultExecutionOrder(-150)]
     public class PlayerTeamManager : MonoBehaviour
     {
         private static PlayerTeamManager instance;

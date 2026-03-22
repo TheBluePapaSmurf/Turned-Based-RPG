@@ -12378,6 +12378,79 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 400000, guid: 0b9842b5f3ef6a9478ee940b2ed9ca64, type: 3}
   m_PrefabInstance: {fileID: 1400603533}
   m_PrefabAsset: {fileID: 0}
+--- !u!1001 &1668515953
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 969975455948272068, guid: a89ae0783e415a645bf7108cb854e724, type: 3}
+      propertyPath: m_Name
+      value: TutorialManager
+      objectReference: {fileID: 0}
+    - target: {fileID: 3221858858237867378, guid: a89ae0783e415a645bf7108cb854e724, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3221858858237867378, guid: a89ae0783e415a645bf7108cb854e724, type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3221858858237867378, guid: a89ae0783e415a645bf7108cb854e724, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 400
+      objectReference: {fileID: 0}
+    - target: {fileID: 3221858858237867378, guid: a89ae0783e415a645bf7108cb854e724, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: -384.6087
+      objectReference: {fileID: 0}
+    - target: {fileID: 3512941743681870697, guid: a89ae0783e415a645bf7108cb854e724, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3512941743681870697, guid: a89ae0783e415a645bf7108cb854e724, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3512941743681870697, guid: a89ae0783e415a645bf7108cb854e724, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3512941743681870697, guid: a89ae0783e415a645bf7108cb854e724, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3512941743681870697, guid: a89ae0783e415a645bf7108cb854e724, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3512941743681870697, guid: a89ae0783e415a645bf7108cb854e724, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3512941743681870697, guid: a89ae0783e415a645bf7108cb854e724, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3512941743681870697, guid: a89ae0783e415a645bf7108cb854e724, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3512941743681870697, guid: a89ae0783e415a645bf7108cb854e724, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3512941743681870697, guid: a89ae0783e415a645bf7108cb854e724, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: a89ae0783e415a645bf7108cb854e724, type: 3}
 --- !u!1 &1670793816
 GameObject:
   m_ObjectHideFlags: 0
@@ -12654,6 +12727,7 @@ GameObject:
   - component: {fileID: 1697441705}
   - component: {fileID: 1697441706}
   - component: {fileID: 1697441707}
+  - component: {fileID: 1697441708}
   m_Layer: 0
   m_Name: Combat Systems
   m_TagString: Untagged
@@ -12749,6 +12823,7 @@ MonoBehaviour:
   - {fileID: 1709634745}
   - {fileID: 1142209373}
   - {fileID: 1649038085}
+  bossCameraPositions: []
   cameraTransitionDuration: 0.15
 --- !u!114 &1697441697
 MonoBehaviour:
@@ -12946,6 +13021,20 @@ MonoBehaviour:
   targetCamera: {fileID: 1943145984}
   criticalShakeForce: 1.5
   criticalShakeVelocityOverride: {x: 0, y: 0, z: 0}
+--- !u!114 &1697441708
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1697441692}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7e33a23c83f82b741a250d7dcd041d26, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Soulcast.Tutorial.GuidedTutorialCombatTrigger
+  combatSceneName: CombatTestScene
+  delayAfterSceneLoad: 1
 --- !u!1001 &1700040581
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -16850,3 +16939,4 @@ SceneRoots:
   - {fileID: 66241991}
   - {fileID: 1856175433}
   - {fileID: 968717761}
+  - {fileID: 1668515953}

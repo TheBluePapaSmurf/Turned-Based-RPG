@@ -57,7 +57,7 @@ namespace Soulcast.SaveSystem
         public void ResetToDefault()
         {
             var inventory = InventoryManager.Instance;
-            if (inventory != null)
+            if (inventory != null && inventory.RawData != null)
             {
                 var rawData = inventory.RawData;
                 rawData.currencies = new Dictionary<CurrencyType, int>
@@ -84,9 +84,9 @@ namespace Soulcast.SaveSystem
         private void CaptureInventoryData(GeneralInventorySaveData data)
         {
             var inventory = InventoryManager.Instance;
-            if (inventory == null)
+            if (inventory == null || inventory.RawData == null)
             {
-                Debug.LogWarning("[GeneralInventorySaveModule] InventoryManager not available.");
+                Debug.LogWarning("[GeneralInventorySaveModule] InventoryManager or RawData not initialized, skipping capture.");
                 return;
             }
 
@@ -127,9 +127,9 @@ namespace Soulcast.SaveSystem
         private void RestoreInventoryData(GeneralInventorySaveData data)
         {
             var inventory = InventoryManager.Instance;
-            if (inventory == null)
+            if (inventory == null || inventory.RawData == null)
             {
-                Debug.LogWarning("[GeneralInventorySaveModule] InventoryManager not available.");
+                Debug.LogWarning("[GeneralInventorySaveModule] InventoryManager or RawData not initialized, skipping restore.");
                 return;
             }
 

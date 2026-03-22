@@ -4,12 +4,13 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace Soulcast.SaveSystem
+namespace Soulcast.SaveSystem 
 {
     /// <summary>
     /// Central orchestrator for the modular save system.
     /// Discovers and manages all ISaveModule components, coordinating save/load across all modules.
     /// </summary>
+    [DefaultExecutionOrder(100)]
     public class SaveManager : MonoBehaviour
     {
         private const string SaveFileName = "GameSave.es3";

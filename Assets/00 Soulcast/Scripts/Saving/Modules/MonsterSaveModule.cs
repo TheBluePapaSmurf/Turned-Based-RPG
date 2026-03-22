@@ -18,9 +18,9 @@ namespace Soulcast.SaveSystem
         public void SaveToFile(string fileName)
         {
             var inventory = InventoryManager.Instance;
-            if (inventory == null)
+            if (inventory == null || inventory.RawData == null)
             {
-                Debug.LogWarning("[MonsterSaveModule] InventoryManager not available, skipping save.");
+                Debug.LogWarning("[MonsterSaveModule] InventoryManager or RawData not initialized, skipping save.");
                 return;
             }
 
@@ -60,9 +60,9 @@ namespace Soulcast.SaveSystem
 
             var data = ES3.Load<MonsterCollectionSaveData>(SaveKey, fileName);
             var inventory = InventoryManager.Instance;
-            if (inventory == null || data == null)
+            if (inventory == null || inventory.RawData == null || data == null)
             {
-                Debug.LogWarning("[MonsterSaveModule] InventoryManager not available or data is null.");
+                Debug.LogWarning("[MonsterSaveModule] InventoryManager or RawData not initialized, skipping load.");
                 return;
             }
 
@@ -81,7 +81,7 @@ namespace Soulcast.SaveSystem
         public void ResetToDefault()
         {
             var inventory = InventoryManager.Instance;
-            if (inventory == null) return;
+            if (inventory == null || inventory.RawData == null) return;
 
             var rawData = inventory.RawData;
             rawData.monsters.Clear();

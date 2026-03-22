@@ -9,6 +9,7 @@ using Soulcast.SaveSystem;
 
 namespace Soulcast.Inventory
 {
+    [DefaultExecutionOrder(-200)]
     public class InventoryManager : MonoBehaviour
     {
         private static InventoryManager instance;
