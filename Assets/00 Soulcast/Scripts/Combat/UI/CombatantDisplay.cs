@@ -116,15 +116,11 @@ namespace Soulcast.Combat.UI
 
         private void UpdateEnergyBar()
         {
-            int currentEnergy = combatant.CurrentEnergy;
-            int maxEnergy = combatant.MaxEnergy;
-
-            targetEnergyFill = maxEnergy > 0 ? (float)currentEnergy / maxEnergy : 0f;
-
+            // Energy system removed — cooldowns are tracked per skill.
             if (energyText != null)
-            {
-                energyText.text = $"{currentEnergy}/{maxEnergy}";
-            }
+                energyText.text = "";
+
+            targetEnergyFill = 0f;
         }
 
         private void SmoothUpdateBars()

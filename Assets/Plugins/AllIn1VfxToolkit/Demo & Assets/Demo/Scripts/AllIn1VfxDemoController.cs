@@ -1,10 +1,9 @@
-﻿using System.Collections;
+using System.Collections;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 #if ENABLE_INPUT_SYSTEM
-using UnityEngine.UIElements.InputSystem;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.UI;
 #endif

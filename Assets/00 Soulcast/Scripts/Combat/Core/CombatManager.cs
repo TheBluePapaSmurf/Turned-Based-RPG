@@ -6,6 +6,8 @@ using Soulcast.Combat.Monsters;
 using Soulcast.Combat.QTE;
 using UnityEngine;
 
+using Soulcast.Combat.Systems;
+
 namespace Soulcast.Combat.Core
 {
     public class CombatManager : MonoBehaviour
@@ -197,7 +199,32 @@ namespace Soulcast.Combat.Core
             }
             yield return StartCoroutine(ProcessTurnEnd(currentCombatant));
 
-            if (!turnController.AdvanceTurn())
+            // Focus Burst: Grant extra action if Threshold 3 is met
+            if (currentCombatant.Team == CombatTeam.Player && MomentumManager.Instance != null && MomentumManager.Instance.HasFocusBurst)
+            {
+                Debug.Log($"[CombatManager] Focus Burst Triggered! {currentCombatant.Name} gets an extra action.");
+                
+                // Keep the same currentCombatant and reset state to SelectingAction
+                currentState = CombatState.SelectingAction;
+                
+                if (isAutoPlay)
+                {
+                    yield return StartCoroutine(ExecuteAIAction(currentCombatant));
+                }
+                else
+                {
+                    // Update turn UI to reflect that it's still this combatant's turn
+                    CombatEvents.RaiseActionSelectionReady(currentCombatant);
+                    yield return new WaitUntil(() => currentState == CombatState.TurnEnd);
+                }
+                
+                yield return StartCoroutine(ProcessTurnEnd(currentCombatant));
+
+                // Reset the bar ONLY after the extra turn is finished
+                MomentumManager.Instance.ConsumeFocusBurst();
+            }
+
+            if (currentCombatant.IsAlive && !turnController.AdvanceTurn())
             {
                 Debug.Log("ExecuteTurn: Einde van turn queue bereikt na normale turn, start nieuwe ronde");
                 turnController.StartNewRound(allCombatants);
@@ -541,13 +568,7 @@ namespace Soulcast.Combat.Core
 
         private void RegenerateEnergyForAllCombatants()
         {
-            foreach (var combatant in allCombatants)
-            {
-                if (combatant.IsAlive)
-                {
-                    combatant.RegenerateEnergy();
-                }
-            }
+            // Energy system removed — no-op kept for call-site compatibility.
         }
 
         private void TriggerPassiveSkills(PassiveTriggerType triggerType, CombatantController triggeringCombatant = null)

@@ -160,12 +160,12 @@ namespace Soulcast.Combat.Systems
                 description += $"Damage/Healing: +{bonusPercent:F0}%\n";
             }
 
-            if (skill.LevelBonus.energyCostReduction > 0)
+            if (skill.LevelBonus.cooldownReduction > 0)
             {
-                int baseCost = skill.EnergyCost;
-                int currentCost = skill.GetEnergyCostAtLevel(skillLevel);
-                int reduction = baseCost - currentCost;
-                description += $"Energy Cost: {currentCost} (-{reduction})\n";
+                int baseCooldown = skill.CooldownTurns;
+                int currentCooldown = skill.GetCooldownAtLevel(skillLevel);
+                int reduction = baseCooldown - currentCooldown;
+                description += $"Cooldown: {currentCooldown} turn(s) (-{reduction})\n";
             }
 
             if (skill.LevelBonus.turnDurationIncrease > 0)

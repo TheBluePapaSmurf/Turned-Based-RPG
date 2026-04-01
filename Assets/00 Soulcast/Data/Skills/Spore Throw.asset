@@ -17,7 +17,7 @@ MonoBehaviour:
   skillType: 1
   description: 'Throws poison spores to attack the enemy and inflicts extra damage
     for 1 turn. '
-  ownerMonsterId: MONSTER_36A50F2BCAB1485984C8F391BE983C4B
+  ownerMonsterId: MONSTER_3325230C307C4FDFADA1C96B6EF0108A
   upgradeRequirement:
     baseSoulFragmentCost: 40
     baseSoulCoinCost: 50000
@@ -25,7 +25,7 @@ MonoBehaviour:
     maxLevel: 5
   levelBonus:
     scalingMultiplierIncrease: 0.1
-    energyCostReduction: 0
+    cooldownReduction: 0
     turnDurationIncrease: 0
     effectChanceIncrease: 0
   elementalVariants: {fileID: 0}
@@ -34,8 +34,7 @@ MonoBehaviour:
   numberOfTargets: 1
   rangeType: 0
   numberOfHits: 1
-  energyCost: 0
-  energyRegenPerTurn: 0
+  cooldownTurns: 0
   effects:
   - effectType: 0
     statusEffect: 0
@@ -67,5 +66,6 @@ MonoBehaviour:
   shakeAmplitude: 1
   icon: {fileID: 21300000, guid: 7da5856cf405d334d84cd4b049077a04, type: 3}
   vfxConfiguration: {fileID: 0}
+  isParryable: 1
   passiveTrigger: 0
   hpThresholdPercent: 50

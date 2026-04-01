@@ -5,6 +5,8 @@ using Soulcast.Combat.Data;
 using Soulcast.Combat.Effects;
 using Soulcast.Combat.VFX;
 using UnityEngine;
+using Soulcast.Combat.Parry;
+
 using UnityEngine.AI;
 
 namespace Soulcast.Combat.Animation
@@ -43,8 +45,12 @@ namespace Soulcast.Combat.Animation
         private static readonly int StunHash = Animator.StringToHash("Stun");
         private static readonly int FreezeHash = Animator.StringToHash("Freeze");
         private static readonly int IsMovingHash = Animator.StringToHash("IsMoving");
+        private static readonly int HitHash = Animator.StringToHash("Hit");
+        private static readonly int ParriedHash = Animator.StringToHash("Parried");
 
         private const float PositionTolerance = 0.3f;
+
+        private bool isParryPerfect;
 
         public bool IsAnimating => isAnimating;
         public bool IsDead => isDead;
@@ -103,6 +109,47 @@ namespace Soulcast.Combat.Animation
             {
                 navMeshAgent.speed = movementSpeed;
                 navMeshAgent.enabled = false;
+            }
+        }
+
+        private void OnEnable()
+        {
+            CombatEvents.OnDamageTaken += HandleDamageTaken;
+            CombatEvents.OnParryResolved += HandleParryResolved;
+        }
+
+        private void OnDisable()
+        {
+            CombatEvents.OnDamageTaken -= HandleDamageTaken;
+            CombatEvents.OnParryResolved -= HandleParryResolved;
+        }
+
+        private void HandleDamageTaken(CombatantController target, int damage)
+        {
+            if (target == combatant && animator != null && !isDead)
+            {
+                // If the damage was 0 because of a perfect parry, don't trigger Hit
+                if (isParryPerfect)
+                {
+                    isParryPerfect = false; // Reset for next hit
+                    return;
+                }
+                
+                animator.SetTrigger(HitHash);
+            }
+        }
+
+        private void HandleParryResolved(CombatantController target, SkillData skill, ParryResult result)
+        {
+            // Only play parry animation if THIS combatant parried successfully (Perfect)
+            if (target == combatant && result == ParryResult.Perfect && animator != null && !isDead)
+            {
+                isParryPerfect = true;
+                animator.SetTrigger(ParriedHash);
+            }
+            else if (target == combatant)
+            {
+                isParryPerfect = false;
             }
         }
 

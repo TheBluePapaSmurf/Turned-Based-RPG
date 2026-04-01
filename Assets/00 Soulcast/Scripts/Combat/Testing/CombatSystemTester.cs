@@ -147,7 +147,6 @@ namespace Soulcast.Combat.Testing
         {
             Debug.Log($"--- {combatant.Name} ({combatant.Team}) begint beurt ---");
             Debug.Log($"HP: {combatant.Monster.Stats.CurrentHealth}/{combatant.Monster.Stats.FinalStats.healthPoints}");
-            Debug.Log($"Energie: {combatant.CurrentEnergy}/{combatant.Monster.MonsterData.MaxEnergy}");
         }
 
         private void HandleTurnEnd(CombatantController combatant)
@@ -219,7 +218,6 @@ namespace Soulcast.Combat.Testing
                 var current = combatManager.CurrentCombatant;
                 GUILayout.Label($"Huidige Beurt: {current.Name} ({current.Team})");
                 GUILayout.Label($"HP: {current.Monster.Stats.CurrentHealth}/{current.Monster.Stats.FinalStats.healthPoints}");
-                GUILayout.Label($"Energie: {current.CurrentEnergy}/{current.Monster.MonsterData.MaxEnergy}");
             }
 
             GUILayout.Space(10);
@@ -238,7 +236,7 @@ namespace Soulcast.Combat.Testing
             foreach (var combatant in team)
             {
                 string status = combatant.IsAlive ? "✓" : "✗";
-                string info = $"{status} {combatant.Name} - HP: {combatant.Monster.Stats.CurrentHealth}/{combatant.Monster.Stats.FinalStats.healthPoints} | Energy: {combatant.CurrentEnergy}";
+                string info = $"{status} {combatant.Name} - HP: {combatant.Monster.Stats.CurrentHealth}/{combatant.Monster.Stats.FinalStats.healthPoints}";
                 GUILayout.Label(info);
             }
         }

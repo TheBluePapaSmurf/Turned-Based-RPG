@@ -17,7 +17,7 @@ namespace Soulcast.Combat.QTE
         {
             if (meleeDamageApplicator == null)
             {
-                meleeDamageApplicator = UnityEngine.Object.FindFirstObjectByType<MeleeDamageApplicator>();
+                meleeDamageApplicator = UnityEngine.Object.FindAnyObjectByType<MeleeDamageApplicator>();
             }
             return meleeDamageApplicator;
         }
@@ -29,7 +29,7 @@ namespace Soulcast.Combat.QTE
         {
             if (rangedDamageApplicator == null)
             {
-                rangedDamageApplicator = UnityEngine.Object.FindFirstObjectByType<RangedDamageApplicator>();
+                rangedDamageApplicator = UnityEngine.Object.FindAnyObjectByType<RangedDamageApplicator>();
             }
             return rangedDamageApplicator;
         }
@@ -44,26 +44,27 @@ namespace Soulcast.Combat.QTE
 
             var result = new SkillExecutionResult(skill, caster, targets);
 
-            // Validate and consume energy before the animation starts
+            // Validate before the animation starts
             if (!ValidateSkillExecution(caster, skill, targets, result))
             {
                 onComplete?.Invoke(result);
                 yield break;
             }
 
-            if (!caster.ConsumeEnergy(skill.EnergyCost))
-            {
-                result.SetFailed("Onvoldoende energie");
-                onComplete?.Invoke(result);
-                yield break;
-            }
+            // Trigger the cooldown immediately so the skill is unavailable on subsequent turns
+            caster.TriggerCooldown(skill);
 
             // Tell the VFX receiver which targets to use for SKILL_HIT events
             SetupVFXTargets(caster, targets);
 
             // Apply non-damage effects (heals, buffs, debuffs, cleanse) immediately
+            // Note: For enemies, we skip this here and apply it in the DamageApplicators at SKILL_HIT 
+            // to allow for parry blocking and correct visual timing.
             QTEOutcome defaultOutcome = new QTEOutcome(QTEResult.Success, 1f, 1f, 1f, 1f, 0, 1f);
-            ApplyNonDamageEffectsForAllTargets(caster, skill, targets, defaultOutcome, result);
+            if (caster.Team != CombatTeam.Enemy)
+            {
+                ApplyNonDamageEffectsForAllTargets(caster, skill, targets, defaultOutcome, result);
+            }
 
             bool shouldExecuteQTE = skill.RequiresQTE
                 && caster.Team == CombatTeam.Player
@@ -106,7 +107,8 @@ namespace Soulcast.Combat.QTE
             }
             else
             {
-                // QTE path: run animation first, then calculate the outcome multiplier
+                // QTE path: start animation, wait for QTE window to close, then register
+                // the damage applicator with the correct QTE multiplier before VFX projectiles spawn.
                 Debug.Log($"[SkillExecutorWithQTE] Starting animation with QTE for skill: {skill.SkillName}");
 
                 CombatEvents.RaiseAttackAnimationStart(caster, skill);
@@ -121,19 +123,28 @@ namespace Soulcast.Combat.QTE
                 caster.AnimationController.SetAnimationCompleteCallback(onAnimComplete);
                 caster.AnimationController.StartAttackAnimationWithCallback(skill);
 
+                // Wait until the QTE session is closed (QTE_END fired and score stored),
+                // but before the VFX projectiles are spawned by animation events.
+                Debug.Log($"[SkillExecutorWithQTE] Waiting for QTE window to close...");
+                yield return new WaitUntil(() => !QTEManager.Instance.IsQTEActive);
+                Debug.Log($"[SkillExecutorWithQTE] QTE window closed, calculating outcome...");
+
+                qteOutcome = CalculateQTEOutcome(skill);
+
+                // Register the applicator now — before projectiles hit — so each
+                // RangedImpact event applies damage individually with the QTE multiplier.
+                bool applicatorRegistered = RegisterDamageApplicators(caster, skill, targets, result, qteOutcome);
+
                 Debug.Log($"[SkillExecutorWithQTE] Waiting for animation to complete...");
                 yield return new WaitUntil(() => animationCompleted);
                 Debug.Log($"[SkillExecutorWithQTE] Animation completed!");
 
-                qteOutcome = CalculateQTEOutcome(skill);
-
-                if (qteOutcome.EnergyRefund > 0)
+                // Fallback: no applicator found, apply bulk damage directly.
+                if (!applicatorRegistered)
                 {
-                    caster.AddEnergy(qteOutcome.EnergyRefund);
+                    Debug.LogWarning($"[SkillExecutorWithQTE] No damage applicator registered — applying damage directly as fallback");
+                    ApplyDamageForAllTargets(caster, skill, targets, qteOutcome, result);
                 }
-
-                // Apply damage directly after animation so the QTE multiplier is applied correctly
-                ApplyDamageForAllTargets(caster, skill, targets, qteOutcome, result);
             }
 
             CombatEvents.RaiseSkillExecuted(caster, result);
@@ -181,7 +192,7 @@ namespace Soulcast.Combat.QTE
                 RangedDamageApplicator applicator = GetRangedDamageApplicator();
                 if (applicator != null)
                 {
-                    applicator.RegisterRangedSkill(caster, targets, skill, result);
+                    applicator.RegisterRangedSkill(caster, targets, skill, result, qteOutcome);
                     return true;
                 }
                 return false;
@@ -254,7 +265,7 @@ namespace Soulcast.Combat.QTE
                 QTEConfigData[] configs = Resources.FindObjectsOfTypeAll<QTEConfigData>();
                 if (configs.Length > 0)
                 {
-                    QTEOutcome outcome = configs[0].CalculateOutcome(qteResult, performanceScore, skill.EnergyCost);
+                    QTEOutcome outcome = configs[0].CalculateOutcome(qteResult, performanceScore, 0);
                     Debug.Log($"[SkillExecutorWithQTE] QTE outcome calculated - Score: {performanceScore:F2}, Multiplier: {outcome.DamageMultiplier:F2}");
                     return outcome;
                 }

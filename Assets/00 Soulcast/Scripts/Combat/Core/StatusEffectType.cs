@@ -36,7 +36,12 @@ namespace Soulcast.Combat
         Revive,
         Shield,
         SpeedBuff,
-        Vampire
+        Vampire,
+        
+        // Momentum status effects
+        Status_1,
+        Status_2,
+        Status_3
     }
 
     public enum BuffCategory
@@ -77,7 +82,10 @@ namespace Soulcast.Combat
                 StatusEffectType.Regeneration or
                 StatusEffectType.Endure or
                 StatusEffectType.Revive or
-                StatusEffectType.IncreaseAttackBar => true,
+                StatusEffectType.IncreaseAttackBar or
+                StatusEffectType.Status_1 or
+                StatusEffectType.Status_2 or
+                StatusEffectType.Status_3 => true,
                 _ => false
             };
         }

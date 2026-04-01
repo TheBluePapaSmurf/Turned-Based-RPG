@@ -1,7 +1,10 @@
 using UnityEngine;
 using Soulcast.Combat.Data;
 using Soulcast.Combat.Monsters;
+using Soulcast.Combat.Parry;
 using System.Collections.Generic;
+
+using Soulcast.Combat.Systems;
 
 namespace Soulcast.Combat.Core
 {
@@ -59,7 +62,7 @@ namespace Soulcast.Combat.Core
                 qteOutcome = qteOutcome
             };
 
-            Debug.Log($"[MeleeDamageApplicator] ✓ Registered melee skill {skill.SkillName} with {totalHits} hits");
+            Debug.Log($"[MeleeDamageApplicator] Registered melee skill {skill.SkillName} with {totalHits} hits");
         }
 
         private void HandleMeleeImpact(CombatantController attacker, CombatantController target, SkillData skill)
@@ -72,22 +75,21 @@ namespace Soulcast.Combat.Core
                 return;
             }
 
-            if (!target.IsAlive)
+            // If it's an AOE skill (hits all enemies/everyone), apply to all targets in context
+            if (skill.TargetType == TargetType.AllEnemies || skill.TargetType == TargetType.Everyone || skill.TargetType == TargetType.AllAllies)
             {
-                Debug.Log($"[MeleeDamageApplicator] Target {target.Name} is already dead, skipping damage");
-                context.hitsRemaining--;
-                return;
-            }
-
-            Debug.Log($"[MeleeDamageApplicator] ⚔️ Applying melee damage from {attacker.Name} to {target.Name}");
-
-            if (context.useQTE && context.qteOutcome != null)
-            {
-                ApplyMeleeDamageWithQTE(context, target);
+                Debug.Log($"[MeleeDamageApplicator] AOE Melee Impact for {skill.SkillName}. Applying to all {context.targets.Count} targets.");
+                foreach (var aoeTarget in context.targets)
+                {
+                    if (aoeTarget != null && aoeTarget.IsAlive)
+                    {
+                        ProcessImpact(context, aoeTarget);
+                    }
+                }
             }
             else
             {
-                ApplyMeleeDamage(context, target);
+                ProcessImpact(context, target);
             }
 
             context.hitsRemaining--;
@@ -98,14 +100,88 @@ namespace Soulcast.Combat.Core
             }
         }
 
-        private void ApplyMeleeDamage(MeleeSkillContext context, CombatantController target)
+        private void ProcessImpact(MeleeSkillContext context, CombatantController target)
+        {
+            if (!target.IsAlive)
+            {
+                Debug.Log($"[MeleeDamageApplicator] Target {target.Name} is already dead, skipping damage");
+                return;
+            }
+
+            // The parry window and slow motion are now triggered EXCLUSIVELY via animation events
+            // (StartParryWindow). Damage is stashed and applied once the parry resolves.
+            if (context.caster.Team == CombatTeam.Enemy && target.Team == CombatTeam.Player)
+            {
+                pendingParryContext = context;
+                pendingParryTarget = target;
+                CombatEvents.OnParryResolved += ApplyDamageAfterParry;
+                
+                Debug.Log($"[MeleeDamageApplicator] Impact reached for {context.skill.SkillName} on {target.Name}. Waiting for parry resolution...");
+            }
+            else
+            {
+                // Non-parryable path (player attacking enemies).
+                ApplyDamageForContext(context, target);
+                // Apply non-damage effects here too for consistency, parryMultiplier is 1.0 (Miss)
+                ApplyNonDamageEffects(context, target, 1f);
+            }
+        }
+
+        // ── Parry integration ─────────────────────────────────────────────────
+
+        private MeleeSkillContext pendingParryContext;
+        private CombatantController pendingParryTarget;
+
+        private void ApplyDamageAfterParry(CombatantController target, SkillData skill, ParryResult result)
+        {
+            CombatEvents.OnParryResolved -= ApplyDamageAfterParry;
+
+            if (pendingParryContext == null || pendingParryTarget == null) return;
+
+            float parryMultiplier = result.GetDamageMultiplier();
+            ApplyDamageForContext(pendingParryContext, pendingParryTarget, parryMultiplier);
+
+            pendingParryContext = null;
+            pendingParryTarget  = null;
+        }
+
+        private void ApplyDamageForContext(MeleeSkillContext context, CombatantController target, float parryMultiplier = 1f)
+        {
+            if (context.useQTE && context.qteOutcome != null)
+                ApplyMeleeDamageWithQTE(context, target, parryMultiplier);
+            else
+                ApplyMeleeDamage(context, target, parryMultiplier);
+
+            // Apply non-damage effects (debuffs are blocked if parry was successful)
+            ApplyNonDamageEffects(context, target, parryMultiplier);
+        }
+
+        private void ApplyNonDamageEffects(MeleeSkillContext context, CombatantController target, float parryMultiplier)
+        {
+            foreach (var effect in context.skill.Effects)
+            {
+                if (effect.effectType == EffectType.Damage) continue;
+
+                // Skip debuffs if parry was successful (parryMultiplier < 1.0 means Good or Perfect)
+                if (parryMultiplier < 1f && (effect.effectType == EffectType.Debuff || (effect.effectType == EffectType.StatusEffect && effect.statusEffect.IsDebuff())))
+                {
+                    Debug.Log($"[MeleeDamageApplicator] Blocked debuff {effect.statusEffect} due to successful parry!");
+                    continue;
+                }
+
+                // Apply the effect via SkillExecutor
+                SkillExecutor.ApplyEffect(context.caster, target, effect, context.skill, context.result);
+            }
+        }
+
+        private void ApplyMeleeDamage(MeleeSkillContext context, CombatantController target, float parryMultiplier = 1f)
         {
             int totalDamageDealt = 0;
             foreach (var effect in context.skill.Effects)
             {
                 if (effect.effectType == EffectType.Damage)
                 {
-                    totalDamageDealt += ApplyDamageEffect(context.caster, target, effect, context.skill, context.result);
+                    totalDamageDealt += ApplyDamageEffect(context.caster, target, effect, context.skill, context.result, parryMultiplier);
                 }
             }
 
@@ -115,14 +191,14 @@ namespace Soulcast.Combat.Core
             }
         }
 
-        private void ApplyMeleeDamageWithQTE(MeleeSkillContext context, CombatantController target)
+        private void ApplyMeleeDamageWithQTE(MeleeSkillContext context, CombatantController target, float parryMultiplier = 1f)
         {
             int totalDamageDealt = 0;
             foreach (var effect in context.skill.Effects)
             {
                 if (effect.effectType == EffectType.Damage)
                 {
-                    totalDamageDealt += ApplyDamageEffectWithQTE(context.caster, target, effect, context.skill, context.qteOutcome, context.result);
+                    totalDamageDealt += ApplyDamageEffectWithQTE(context.caster, target, effect, context.skill, context.qteOutcome, context.result, parryMultiplier);
                 }
             }
 
@@ -157,7 +233,8 @@ namespace Soulcast.Combat.Core
             CombatantController target,
             SkillEffect effect,
             SkillData skill,
-            SkillExecutionResult result)
+            SkillExecutionResult result,
+            float parryMultiplier = 1f)
         {
             float baseDamage = CalculateBaseDamage(caster, effect);
             
@@ -171,6 +248,20 @@ namespace Soulcast.Combat.Core
             float elementMultiplier = CalculateElementMultiplier(caster, target);
             baseDamage *= elementMultiplier;
 
+            // Momentum Bonus: Elemental Damage Bonus at Threshold 2
+            if (caster.Team == CombatTeam.Player && MomentumManager.Instance != null)
+            {
+                float bonusPercent = MomentumManager.Instance.GetElementalDamageBonusMultiplier();
+                if (bonusPercent > 0f)
+                {
+                    float bonusDamage = baseDamage * bonusPercent;
+                    baseDamage += bonusDamage;
+                    Debug.Log($"[MeleeDamageApplicator] Momentum Bonus Active: +{bonusPercent * 100f:F0}% Elemental Damage (+{bonusDamage:F1})");
+                }
+            }
+
+            baseDamage *= parryMultiplier;
+
             float defense = target.Monster.Stats.FinalStats.defense;
             float damageReduction = defense / (defense + 1000f);
             float finalDamage = baseDamage * (1f - damageReduction);
@@ -178,7 +269,7 @@ namespace Soulcast.Combat.Core
             float passiveMultiplier = CalculatePassiveDamageMultiplier(caster, target);
             finalDamage *= passiveMultiplier;
 
-            int damage = UnityEngine.Mathf.Max(1, UnityEngine.Mathf.RoundToInt(finalDamage));
+            int damage = UnityEngine.Mathf.Max(parryMultiplier > 0f ? 1 : 0, UnityEngine.Mathf.RoundToInt(finalDamage));
             int passiveBonus = CalculatePassiveDamageBonus(caster, target);
             int totalDamage = damage + passiveBonus;
             
@@ -195,7 +286,8 @@ namespace Soulcast.Combat.Core
             SkillEffect effect,
             SkillData skill,
             QTE.QTEOutcome qteOutcome,
-            SkillExecutionResult result)
+            SkillExecutionResult result,
+            float parryMultiplier = 1f)
         {
             float baseDamage = CalculateBaseDamage(caster, effect);
             
@@ -208,8 +300,8 @@ namespace Soulcast.Combat.Core
 
             float elementMultiplier = CalculateElementMultiplier(caster, target);
             baseDamage *= elementMultiplier;
-
             baseDamage *= qteOutcome.DamageMultiplier;
+            baseDamage *= parryMultiplier;
 
             float defense = target.Monster.Stats.FinalStats.defense;
             float damageReduction = defense / (defense + 1000f);
@@ -218,7 +310,7 @@ namespace Soulcast.Combat.Core
             float passiveMultiplier = CalculatePassiveDamageMultiplier(caster, target);
             finalDamage *= passiveMultiplier;
 
-            int damage = UnityEngine.Mathf.Max(1, UnityEngine.Mathf.RoundToInt(finalDamage));
+            int damage = UnityEngine.Mathf.Max(parryMultiplier > 0f ? 1 : 0, UnityEngine.Mathf.RoundToInt(finalDamage));
             int passiveBonus = CalculatePassiveDamageBonus(caster, target);
             int totalDamage = damage + passiveBonus;
             
@@ -227,6 +319,16 @@ namespace Soulcast.Combat.Core
             
             CombatEvents.RaiseDamageDealt(caster, target, skill, totalDamage, isCritical);
             return totalDamage;
+        }
+
+        private int ApplyDamageEffectWithTiming(
+            CombatantController caster,
+            CombatantController target,
+            SkillEffect effect,
+            SkillData skill,
+            SkillExecutionResult result)
+        {
+            return ApplyDamageEffect(caster, target, effect, skill, result, 1f);
         }
 
         private float CalculateBaseDamage(CombatantController caster, SkillEffect effect)

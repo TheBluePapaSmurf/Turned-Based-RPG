@@ -1,6 +1,7 @@
 using UnityEngine;
 using Soulcast.Combat.Core;
 using Soulcast.Combat.Data;
+using Soulcast.Combat.Parry;
 using System.Collections.Generic;
 
 namespace Soulcast.Combat.VFX
@@ -119,24 +120,67 @@ namespace Soulcast.Combat.VFX
                 return;
             }
 
+            if (ShouldSpawnOnAllTargets())
+            {
+                Debug.Log($"[VFXAnimationEventReceiver] 💥 SKILL_HIT (AOE) for {currentSkill.SkillName}");
+                foreach (CombatantController target in currentTargets)
+                {
+                    if (target != null && target.IsAlive)
+                    {
+                        PlayImpactSoundAtTarget(target);
+                        if (currentSkill.RangeType == SkillRangeType.Melee)
+                            CombatEvents.RaiseMeleeImpact(currentCaster, target, currentSkill);
+                        else
+                            CombatEvents.RaiseRangedImpact(currentCaster, target, currentSkill);
+                    }
+                }
+                return;
+            }
+
             if (currentSkill.RangeType == SkillRangeType.Melee)
             {
-                // OnMeleeImpact already handles sound playback
+                // OnMeleeImpact handles sound and event raising
                 OnMeleeImpact();
                 return;
             }
 
-            CombatantController target = GetNextMeleeTarget();
-            if (target == null)
+            CombatantController targetSingle = GetNextMeleeTarget();
+            if (targetSingle == null)
             {
                 Debug.LogWarning($"[VFXAnimationEventReceiver] SKILL_HIT called but no valid ranged target!");
                 return;
             }
 
-            Debug.Log($"[VFXAnimationEventReceiver] 🏹 RANGED HIT on {target.Name} (Index: {meleeImpactIndex - 1})");
+            Debug.Log($"[VFXAnimationEventReceiver] 🏹 RANGED HIT on {targetSingle.Name} (Index: {meleeImpactIndex - 1})");
 
-            PlayImpactSoundAtTarget(target);
-            CombatEvents.RaiseRangedImpact(currentCaster, target, currentSkill);
+            PlayImpactSoundAtTarget(targetSingle);
+            CombatEvents.RaiseRangedImpact(currentCaster, targetSingle, currentSkill);
+        }
+
+        /// <summary>
+        /// Animation event to start the parry window and slow motion.
+        /// This should be placed on enemy attack animations before the actual hit.
+        /// </summary>
+        public void StartParryWindow()
+        {
+            if (currentCaster == null || currentSkill == null) return;
+
+            // Only trigger parry if an enemy is attacking a player-side monster
+            // We'll use the first target as the representative for the window
+            CombatantController target = currentTarget;
+            if (target == null && currentTargets != null && currentTargets.Count > 0)
+                target = currentTargets[0];
+
+            if (target == null) return;
+
+            if (currentCaster.Team == CombatTeam.Enemy && target.Team == CombatTeam.Player)
+            {
+                if (ParryManager.Instance != null)
+                {
+                    Debug.Log($"[VFXAnimationEventReceiver] 🛡️ StartParryWindow event triggered for {currentSkill.SkillName}");
+                    ParryManager.Instance.OpenParryWindow(currentCaster, target, currentSkill);
+                }
+            }
         }
 
         /// <summary>

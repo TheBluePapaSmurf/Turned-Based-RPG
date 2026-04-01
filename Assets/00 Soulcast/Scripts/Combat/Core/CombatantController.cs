@@ -11,17 +11,17 @@ namespace Soulcast.Combat.Core
     {
         private MonsterInstance monsterInstance;
         private CombatTeam team;
-        private int currentEnergy;
         private bool hasActedThisTurn;
         private GameObject visualRepresentation;
         private CombatAnimationController animationController;
         private FloatingHealthBar healthBar;
         private int spawnPositionIndex;
 
+        // Tracks remaining cooldown turns per skill ID.
+        private readonly Dictionary<string, int> skillCooldowns = new Dictionary<string, int>();
+
         public MonsterInstance Monster => monsterInstance;
         public CombatTeam Team => team;
-        public int CurrentEnergy => currentEnergy;
-        public int MaxEnergy => monsterInstance.MonsterData.MaxEnergy;
         public bool HasActedThisTurn => hasActedThisTurn;
         public GameObject VisualRepresentation => visualRepresentation;
         public CombatAnimationController AnimationController => animationController;
@@ -51,8 +51,6 @@ namespace Soulcast.Combat.Core
             {
                 monsterInstance.StatusEffects.OnEffectsChanged += OnStatusEffectsChanged;
             }
-            
-            InitializeEnergy();
         }
 
         private void OnStatusEffectsChanged()
@@ -63,70 +61,57 @@ namespace Soulcast.Combat.Core
             }
         }
 
-        private void InitializeEnergy()
+        // ── Cooldown API ─────────────────────────────────────────────────────────
+
+        /// <summary>Returns the remaining cooldown turns for a skill, or 0 if not on cooldown.</summary>
+        public int GetCooldown(SkillData skill) =>
+            skillCooldowns.TryGetValue(skill.SkillId, out int remaining) ? remaining : 0;
+
+        /// <summary>Returns true when the skill is currently on cooldown.</summary>
+        public bool IsOnCooldown(SkillData skill) => GetCooldown(skill) > 0;
+
+        /// <summary>Places the skill on cooldown for the number of turns defined in SkillData.</summary>
+        public void TriggerCooldown(SkillData skill, int skillLevel = 1)
         {
-            if (monsterInstance == null || monsterInstance.MonsterData == null)
+            int turns = skill.GetCooldownAtLevel(skillLevel);
+            if (turns > 0)
             {
-                Debug.LogError("InitializeEnergy: MonsterInstance of MonsterData is null!");
-                currentEnergy = 0;
-                return;
+                skillCooldowns[skill.SkillId] = turns;
+                Debug.Log($"[CombatantController] {monsterInstance.MonsterName}: '{skill.SkillName}' on cooldown for {turns} turn(s).");
             }
-
-            int maxEnergy = monsterInstance.MonsterData.MaxEnergy;
-            currentEnergy = maxEnergy;
-            
-            Debug.Log($"InitializeEnergy: {monsterInstance.MonsterName} start met {currentEnergy}/{maxEnergy} energy");
         }
 
-        public void RegenerateEnergy()
+        /// <summary>Decrements all active cooldowns by 1 at the start of each turn.</summary>
+        public void TickCooldowns()
         {
-            int maxEnergy = monsterInstance.MonsterData.MaxEnergy;
-            int regenAmount = monsterInstance.MonsterData.EnergyRegenPerTurn;
-            int previousEnergy = currentEnergy;
-            
-            currentEnergy = Mathf.Min(currentEnergy + regenAmount, maxEnergy);
-            
-            Debug.Log($"RegenerateEnergy: {monsterInstance.MonsterName} regenereert {regenAmount} energy ({previousEnergy} → {currentEnergy})");
+            var keys = new List<string>(skillCooldowns.Keys);
+            foreach (string skillId in keys)
+            {
+                skillCooldowns[skillId]--;
+                if (skillCooldowns[skillId] <= 0)
+                {
+                    skillCooldowns.Remove(skillId);
+                    Debug.Log($"[CombatantController] {monsterInstance.MonsterName}: skill '{skillId}' is no longer on cooldown.");
+                }
+            }
         }
+
+        // ── Skill usability ───────────────────────────────────────────────────────
 
         public bool CanUseSkill(SkillData skill)
         {
             if (!IsAlive) return false;
             if (!monsterInstance.CanAct()) return false;
             if (skill.SkillType == SkillType.Passive) return false;
-            
-            return currentEnergy >= skill.EnergyCost;
-        }
+            if (IsOnCooldown(skill)) return false;
 
-        public bool ConsumeEnergy(int amount)
-        {
-            if (currentEnergy >= amount)
-            {
-                int previousEnergy = currentEnergy;
-                currentEnergy -= amount;
-                Debug.Log($"ConsumeEnergy: {monsterInstance.MonsterName} gebruikt {amount} energy ({previousEnergy} → {currentEnergy})");
-                return true;
-            }
-            
-            Debug.LogWarning($"ConsumeEnergy: {monsterInstance.MonsterName} heeft onvoldoende energy! Nodig: {amount}, Heeft: {currentEnergy}");
-            return false;
-        }
-
-        public void AddEnergy(int amount)
-        {
-            int maxEnergy = monsterInstance.MonsterData.MaxEnergy;
-            currentEnergy = Mathf.Min(currentEnergy + amount, maxEnergy);
-        }
-
-        public void ResetEnergy()
-        {
-            currentEnergy = monsterInstance.MonsterData.MaxEnergy;
-            Debug.Log($"ResetEnergy: {monsterInstance.MonsterName} energy reset naar {currentEnergy}");
+            return true;
         }
 
         public void StartTurn()
         {
             hasActedThisTurn = false;
+            TickCooldowns();
             monsterInstance.ProcessStatusEffects();
             
             if (animationController != null)
@@ -194,7 +179,7 @@ namespace Soulcast.Combat.Core
         public void ResetForNewCombat()
         {
             monsterInstance.ResetHealth();
-            ResetEnergy();
+            skillCooldowns.Clear();
             hasActedThisTurn = false;
             
             if (animationController != null)

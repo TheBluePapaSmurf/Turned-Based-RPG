@@ -26,7 +26,7 @@ namespace Kamgam.SettingsGenerator
                         {
                             var assetDatabaseType = assembly.GetType("UnityEditor.AssetDatabase", throwOnError: true);
                             _saveIfDirtyObjMethod = assetDatabaseType.GetMethod("SaveAssetIfDirty", new Type[] { typeof(UnityEngine.Object) });
-                            _saveIfDirtyGuidMethod = assetDatabaseType.GetMethod("SaveAssetIfDirty", new Type[] { typeof(GUID) });
+                            _saveIfDirtyGuidMethod = assetDatabaseType.GetMethod("SaveAssetIfDirty", new Type[] { typeof(UnityEngine.GUID) });
                             break;
                         }
                     }
@@ -82,7 +82,7 @@ namespace Kamgam.SettingsGenerator
 #endif
         }
 
-        public static void SaveAssetIfDirty(GUID guid)
+        public static void SaveAssetIfDirty(UnityEngine.GUID guid)
         {
 #if UNITY_2021_2_OR_NEWER
             // Available in all versions.

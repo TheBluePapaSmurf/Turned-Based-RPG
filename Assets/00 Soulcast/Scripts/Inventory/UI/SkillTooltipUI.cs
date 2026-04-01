@@ -16,7 +16,6 @@ namespace Soulcast.Inventory.UI
         [Header("Skill Details")]
         [SerializeField] private TextMeshProUGUI descriptionText;
         [SerializeField] private TextMeshProUGUI cooldownText;
-        [SerializeField] private TextMeshProUGUI energyCostText;
 
         [Header("Effects")]
         [SerializeField] private TextMeshProUGUI effectsText;
@@ -42,14 +41,10 @@ namespace Soulcast.Inventory.UI
                 descriptionText.text = skill.GetDescription(elementType);
 
             if (cooldownText != null)
-                cooldownText.text = "No Cooldown";
-
-            if (energyCostText != null)
             {
-                if (skill.EnergyCost > 0)
-                    energyCostText.text = $"{skill.EnergyCost}";
-                else
-                    energyCostText.text = "0";
+                cooldownText.text = skill.CooldownTurns > 0
+                    ? $"{skill.CooldownTurns} turn(s)"
+                    : "No Cooldown";
             }
 
             if (effectsText != null)

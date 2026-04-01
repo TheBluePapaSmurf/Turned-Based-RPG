@@ -44,13 +44,13 @@ namespace Soulcast.Combat.Utilities
             return leveledEffects;
         }
 
-        public static int GetLeveledEnergyCost(SkillData skill)
+        public static int GetLeveledCooldown(SkillData skill)
         {
             if (skill == null)
                 return 0;
 
             int skillLevel = GetCurrentSkillLevel(skill);
-            return skill.GetEnergyCostAtLevel(skillLevel);
+            return skill.GetCooldownAtLevel(skillLevel);
         }
 
         public static string GetSkillStatsDescription(SkillData skill, ElementType elementType = ElementType.Neutral)
@@ -63,10 +63,10 @@ namespace Soulcast.Combat.Utilities
             
             description += $"\n\nLevel: {skillLevel}/{skill.GetMaxLevel()}";
             
-            int energyCost = GetLeveledEnergyCost(skill);
-            if (energyCost > 0)
+            int cooldown = GetLeveledCooldown(skill);
+            if (cooldown > 0)
             {
-                description += $"\nEnergy Cost: {energyCost}";
+                description += $"\nCooldown: {cooldown} turn(s)";
             }
 
             List<SkillEffect> effects = GetLeveledEffects(skill, elementType);
@@ -114,11 +114,11 @@ namespace Soulcast.Combat.Utilities
                 preview += $"Damage/Healing: +{currentBonus:F0}% → +{nextBonus:F0}%\n";
             }
 
-            if (skill.LevelBonus.energyCostReduction > 0)
+            if (skill.LevelBonus.cooldownReduction > 0)
             {
-                int currentCost = skill.GetEnergyCostAtLevel(currentLevel);
-                int nextCost = skill.GetEnergyCostAtLevel(currentLevel + 1);
-                preview += $"Energy Cost: {currentCost} → {nextCost}\n";
+                int currentCooldown = skill.GetCooldownAtLevel(currentLevel);
+                int nextCooldown = skill.GetCooldownAtLevel(currentLevel + 1);
+                preview += $"Cooldown: {currentCooldown} → {nextCooldown} turn(s)\n";
             }
 
             if (skill.LevelBonus.turnDurationIncrease > 0)

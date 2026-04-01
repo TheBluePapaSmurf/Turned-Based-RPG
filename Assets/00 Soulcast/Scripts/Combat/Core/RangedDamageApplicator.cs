@@ -1,5 +1,8 @@
 using UnityEngine;
 using Soulcast.Combat.Data;
+using Soulcast.Combat.QTE;
+using Soulcast.Combat.Parry;
+using Soulcast.Combat.Systems;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -19,6 +22,7 @@ namespace Soulcast.Combat.Core
             public List<CombatantController> targets;
             public SkillData skill;
             public SkillExecutionResult result;
+            public QTEOutcome qteOutcome;
             public int hitsRemaining;
         }
 
@@ -39,7 +43,8 @@ namespace Soulcast.Combat.Core
             CombatantController caster,
             List<CombatantController> targets,
             SkillData skill,
-            SkillExecutionResult result)
+            SkillExecutionResult result,
+            QTEOutcome qteOutcome = null)
         {
             if (skill.RangeType != SkillRangeType.Ranged)
             {
@@ -56,10 +61,11 @@ namespace Soulcast.Combat.Core
                 targets = targets,
                 skill = skill,
                 result = result,
+                qteOutcome = qteOutcome,
                 hitsRemaining = totalHits
             };
 
-            Debug.Log($"[RangedDamageApplicator] Registered '{skill.SkillName}' with {totalHits} hits for {caster.Name}");
+            Debug.Log($"[RangedDamageApplicator] Registered '{skill.SkillName}' with {totalHits} hits for {caster.Name}, QTE multiplier: {qteOutcome?.DamageMultiplier:F2}");
         }
 
         private void HandleRangedImpact(CombatantController attacker, CombatantController target, SkillData skill)
@@ -72,40 +78,114 @@ namespace Soulcast.Combat.Core
                 return;
             }
 
-            if (!target.IsAlive)
+            // If it's an AOE skill (hits all enemies/everyone), apply to all targets in context
+            if (skill.TargetType == TargetType.AllEnemies || skill.TargetType == TargetType.Everyone || skill.TargetType == TargetType.AllAllies)
             {
-                Debug.Log($"[RangedDamageApplicator] Target {target.Name} is already dead, skipping hit");
-                context.hitsRemaining--;
-                CheckAndRemoveContext(context);
-                return;
+                Debug.Log($"[RangedDamageApplicator] AOE Ranged Impact for {skill.SkillName}. Applying to all {context.targets.Count} targets.");
+                foreach (var aoeTarget in context.targets)
+                {
+                    if (aoeTarget != null && aoeTarget.IsAlive)
+                    {
+                        ProcessImpact(context, aoeTarget);
+                    }
+                }
             }
-
-            Debug.Log($"[RangedDamageApplicator] Applying ranged hit from {attacker.Name} to {target.Name} ({context.hitsRemaining} hits remaining)");
-
-            ApplyRangedDamage(context, target);
+            else
+            {
+                ProcessImpact(context, target);
+            }
 
             context.hitsRemaining--;
             CheckAndRemoveContext(context);
+        }
+
+        private void ProcessImpact(RangedSkillContext context, CombatantController target)
+        {
+            if (!target.IsAlive)
+            {
+                Debug.Log($"[RangedDamageApplicator] Target {target.Name} is already dead, skipping hit");
+                return;
+            }
+
+            Debug.Log($"[RangedDamageApplicator] Applying ranged hit from {context.caster.Name} to {target.Name}");
+
+            // Enemy attacking player — open parry window, apply damage after window closes.
+            if (context.caster.Team == CombatTeam.Enemy && target.Team == CombatTeam.Player
+                && ParryManager.Instance != null)
+            {
+                pendingParryContext = context;
+                pendingParryTarget = target;
+                CombatEvents.OnParryResolved += ApplyDamageAfterParry;
+                ParryManager.Instance.OpenParryWindow(context.caster, target, context.skill);
+            }
+            else
+            {
+                ApplyRangedDamage(context, target);
+                // Apply non-damage effects here too for consistency, parryMultiplier is 1.0 (Miss)
+                ApplyNonDamageEffects(context, target, 1f);
+            }
+        }
+
+        // ── Parry integration ─────────────────────────────────────────────────
+
+        private RangedSkillContext pendingParryContext;
+        private CombatantController pendingParryTarget;
+
+        private void ApplyDamageAfterParry(CombatantController target, SkillData skill, ParryResult result)
+        {
+            CombatEvents.OnParryResolved -= ApplyDamageAfterParry;
+
+            if (pendingParryContext == null || pendingParryTarget == null) return;
+
+            float parryMultiplier = result.GetDamageMultiplier();
+            ApplyRangedDamage(pendingParryContext, pendingParryTarget, parryMultiplier);
+
+            pendingParryContext.hitsRemaining--;
+            CheckAndRemoveContext(pendingParryContext);
+
+            pendingParryContext = null;
+            pendingParryTarget  = null;
         }
 
         /// <summary>
         /// Applies all damage effects from the skill to the target for a single hit,
         /// then applies any lifesteal effects based on the total damage dealt.
         /// </summary>
-        private void ApplyRangedDamage(RangedSkillContext context, CombatantController target)
+        private void ApplyRangedDamage(RangedSkillContext context, CombatantController target, float parryMultiplier = 1f)
         {
             int totalDamageDealt = 0;
             foreach (var effect in context.skill.Effects)
             {
                 if (effect.effectType == EffectType.Damage)
                 {
-                    totalDamageDealt += ApplyDamageEffect(context.caster, target, effect, context.skill, context.result);
+                    totalDamageDealt += ApplyDamageEffect(context.caster, target, effect, context.skill, context.result, context.qteOutcome, parryMultiplier);
                 }
             }
+
+            // Apply non-damage effects (debuffs are blocked if parry was successful)
+            ApplyNonDamageEffects(context, target, parryMultiplier);
 
             if (totalDamageDealt > 0)
             {
                 ApplyLifestealEffects(context.caster, context.skill, totalDamageDealt);
+            }
+        }
+
+        private void ApplyNonDamageEffects(RangedSkillContext context, CombatantController target, float parryMultiplier)
+        {
+            foreach (var effect in context.skill.Effects)
+            {
+                if (effect.effectType == EffectType.Damage) continue;
+
+                // Skip debuffs if parry was successful (parryMultiplier < 1.0 means Good or Perfect)
+                if (parryMultiplier < 1f && (effect.effectType == EffectType.Debuff || (effect.effectType == EffectType.StatusEffect && effect.statusEffect.IsDebuff())))
+                {
+                    Debug.Log($"[RangedDamageApplicator] Blocked debuff {effect.statusEffect} due to successful parry!");
+                    continue;
+                }
+
+                // Apply the effect via SkillExecutor
+                SkillExecutor.ApplyEffect(context.caster, target, effect, context.skill, context.result);
             }
         }
 
@@ -134,7 +214,9 @@ namespace Soulcast.Combat.Core
             CombatantController target,
             SkillEffect effect,
             SkillData skill,
-            SkillExecutionResult result)
+            SkillExecutionResult result,
+            QTEOutcome qteOutcome,
+            float parryMultiplier = 1f)
         {
             float baseDamage = CalculateBaseDamage(caster, effect);
 
@@ -148,11 +230,27 @@ namespace Soulcast.Combat.Core
             float elementMultiplier = CalculateElementMultiplier(caster, target);
             baseDamage *= elementMultiplier;
 
+            // Momentum Bonus: Elemental Damage Bonus at Threshold 2
+            if (caster.Team == CombatTeam.Player && MomentumManager.Instance != null)
+            {
+                float bonusPercent = MomentumManager.Instance.GetElementalDamageBonusMultiplier();
+                if (bonusPercent > 0f)
+                {
+                    float bonusDamage = baseDamage * bonusPercent;
+                    baseDamage += bonusDamage;
+                    Debug.Log($"[RangedDamageApplicator] Momentum Bonus Active: +{bonusPercent * 100f:F0}% Elemental Damage (+{bonusDamage:F1})");
+                }
+            }
+
+            float qteMultiplier = qteOutcome?.DamageMultiplier ?? 1f;
+            baseDamage *= qteMultiplier;
+            baseDamage *= parryMultiplier;
+
             float defense = target.Monster.Stats.FinalStats.defense;
             float damageReduction = defense / (defense + 1000f);
             float finalDamage = baseDamage * (1f - damageReduction);
 
-            int damage = Mathf.Max(1, Mathf.RoundToInt(finalDamage));
+            int damage = Mathf.Max(parryMultiplier > 0f ? 1 : 0, Mathf.RoundToInt(finalDamage));
 
             target.TakeDamage(damage);
             result.AddDamage(damage);

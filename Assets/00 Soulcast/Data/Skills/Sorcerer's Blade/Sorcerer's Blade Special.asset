@@ -18,7 +18,7 @@ MonoBehaviour:
   description: 'Attacks a target with a massive magic bullet, dealing damage according
     to the target''s MAX HP. This attack also heals all allies for 30% of the damage
     dealt. (Reusable in 4 turns) '
-  ownerMonsterId: MONSTER_351612B285FA49D39AA340339CC023F5
+  ownerMonsterId: MONSTER_70ED650E06F043DE998ED31D3F58FF62
   upgradeRequirement:
     baseSoulFragmentCost: 40
     baseSoulCoinCost: 50000
@@ -26,7 +26,7 @@ MonoBehaviour:
     maxLevel: 5
   levelBonus:
     scalingMultiplierIncrease: 0.1
-    energyCostReduction: 0
+    cooldownReduction: 1
     turnDurationIncrease: 0
     effectChanceIncrease: 0
   elementalVariants: {fileID: 11400000, guid: bb666bbca9ff83d46bb1b028ed0ce7a4, type: 2}
@@ -35,8 +35,7 @@ MonoBehaviour:
   numberOfTargets: 1
   rangeType: 0
   numberOfHits: 1
-  energyCost: 8
-  energyRegenPerTurn: 0
+  cooldownTurns: 5
   effects:
   - effectType: 0
     statusEffect: 0
@@ -68,5 +67,6 @@ MonoBehaviour:
   shakeAmplitude: 1
   icon: {fileID: 21300000, guid: 13fcab8f06c4f20448b97e63d904f7da, type: 3}
   vfxConfiguration: {fileID: 0}
+  isParryable: 1
   passiveTrigger: 0
   hpThresholdPercent: 50

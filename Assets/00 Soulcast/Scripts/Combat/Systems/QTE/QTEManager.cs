@@ -3,6 +3,7 @@ using System.Collections;
 using UnityEngine;
 using Soulcast.Combat.Data;
 using Soulcast.Combat.Cinematics;
+using Soulcast.Combat.Systems;
 using DG.Tweening;
 
 namespace Soulcast.Combat.QTE
@@ -85,7 +86,7 @@ namespace Soulcast.Combat.QTE
             Debug.Log($"Starting QTE: {qteType} - Prefab: {prefab.name}");
             Debug.Log($"QTE Container: {qteContainer.name}, Active: {qteContainer.gameObject.activeInHierarchy}, Canvas: {qteContainer.GetComponent<Canvas>()}");
             
-            currentEnergyCost = skill.EnergyCost;
+            currentEnergyCost = 0;
             onQTECompleteCallback = onComplete;
 
             currentQTEInstance = Instantiate(prefab, qteContainer);
@@ -152,6 +153,26 @@ namespace Soulcast.Combat.QTE
             CleanupQTE();
 
             Debug.Log($"[QTEManager] QTE Completed by player - Result: {outcome.Result}, Score: {outcome.PerformanceScore:F2}, Multiplier: {finalOutcome.DamageMultiplier:F2}");
+
+            // Reward momentum for player team attacks based on QTE performance
+            if (Soulcast.Combat.Systems.MomentumManager.Instance != null && config != null)
+            {
+                if (outcome.Result == QTEResult.Success)
+                {
+                    // Use the thresholds from config for consistency
+                    bool isPerfect = outcome.PerformanceScore >= config.PerfectThreshold;
+                    bool isGood = outcome.PerformanceScore >= config.GoodThreshold;
+
+                    if (isPerfect || isGood)
+                    {
+                        Soulcast.Combat.Systems.MomentumManager.Instance.AddAttackTimingReward(isPerfect);
+                    }
+                }
+                else if (outcome.Result == QTEResult.Fail || outcome.Result == QTEResult.Timeout)
+                {
+                    Soulcast.Combat.Systems.MomentumManager.Instance.ReportAttackMiss();
+                }
+            }
 
             onQTECompleteCallback?.Invoke(finalOutcome);
             onQTECompleteCallback = null;
@@ -285,6 +306,18 @@ namespace Soulcast.Combat.QTE
                 Debug.Log($"[QTEManager] Current AnimationClip: {(currentClip != null ? currentClip.name : "NULL")}");
 
                 float desiredQTEDuration = skill.QteTimeLimit > 0 ? skill.QteTimeLimit : config.DefaultTimeLimit;
+                
+                // Momentum Bonus: 15% larger timing window at Threshold 1
+                if (MomentumManager.Instance != null)
+                {
+                    float momentumMultiplier = MomentumManager.Instance.GetTimingWindowMultiplier();
+                    if (momentumMultiplier > 1f)
+                    {
+                        desiredQTEDuration *= momentumMultiplier;
+                        Debug.Log($"[QTEManager] Momentum Bonus Active: Timing window increased by {((momentumMultiplier - 1f) * 100f):F0}% (New: {desiredQTEDuration:F2}s)");
+                    }
+                }
+
                 float singleWindowDuration = CalculateSingleWindowDuration(currentClip, metaId);
                 
                 Debug.Log($"[QTEManager] DEBUG - singleWindowDuration: {singleWindowDuration:F3}s, desiredQTEDuration: {desiredQTEDuration:F3}s");
@@ -332,7 +365,7 @@ namespace Soulcast.Combat.QTE
                 Debug.Log($"[QTEManager] Cinematic started: {skill.CinematicId}");
             }
 
-            currentEnergyCost = skill.EnergyCost;
+            currentEnergyCost = 0;
 
             GameObject prefab = config.GetQTEPrefab(skill.QteType);
             if (prefab == null)
@@ -400,8 +433,35 @@ namespace Soulcast.Combat.QTE
                 performanceScore = currentQTEController.GetCurrentScore();
             }
 
+            currentSession.CurrentScore = performanceScore;
+
             QTEResult result = performanceScore >= config.OkThreshold ? QTEResult.Success : QTEResult.Fail;
             
+            // Add momentum reward based on QTE performance
+            if (Soulcast.Combat.Systems.MomentumManager.Instance != null && config != null)
+            {
+                if (result == QTEResult.Success)
+                {
+                    bool isPerfect = performanceScore >= config.PerfectThreshold;
+                    bool isGood = performanceScore >= config.GoodThreshold;
+
+                    if (isPerfect || isGood)
+                    {
+                        Soulcast.Combat.Systems.MomentumManager.Instance.AddAttackTimingReward(isPerfect);
+                        Debug.Log($"[QTEManager] Momentum reward added (QTE_END) - Perfect: {isPerfect}, Score: {performanceScore:F2}");
+                    }
+                    else
+                    {
+                        Debug.Log($"[QTEManager] QTE_END Success (Score: {performanceScore:F2}) but below Good/Perfect thresholds for momentum.");
+                    }
+                }
+                else
+                {
+                    Soulcast.Combat.Systems.MomentumManager.Instance.ReportAttackMiss();
+                    Debug.Log($"[QTEManager] Momentum missed (QTE_END Fail) - Score: {performanceScore:F2}");
+                }
+            }
+
             RestoreNormalTimeInstant();
             
             CleanupCurrentQTE();
@@ -425,7 +485,38 @@ namespace Soulcast.Combat.QTE
             }
 
             float performanceScore = 1f;
-            QTEResult result = QTEResult.Success;
+            if (currentSession != null)
+            {
+                performanceScore = currentSession.CurrentScore;
+                Debug.Log($"[QTEManager] QTE_COMPLETE PerformanceScore from Session: {performanceScore:F2}");
+            }
+
+            QTEResult result = performanceScore >= config.OkThreshold ? QTEResult.Success : QTEResult.Fail;
+            
+            // Add momentum reward based on QTE performance
+            if (Soulcast.Combat.Systems.MomentumManager.Instance != null && config != null)
+            {
+                if (result == QTEResult.Success)
+                {
+                    bool isPerfect = performanceScore >= config.PerfectThreshold;
+                    bool isGood = performanceScore >= config.GoodThreshold;
+
+                    if (isPerfect || isGood)
+                    {
+                        Soulcast.Combat.Systems.MomentumManager.Instance.AddAttackTimingReward(isPerfect);
+                        Debug.Log($"[QTEManager] Momentum reward added (QTE_COMPLETE) - Perfect: {isPerfect}, Score: {performanceScore:F2}");
+                    }
+                    else
+                    {
+                        Debug.Log($"[QTEManager] QTE_COMPLETE Success (Score: {performanceScore:F2}) but below Good/Perfect thresholds for momentum.");
+                    }
+                }
+                else
+                {
+                    Soulcast.Combat.Systems.MomentumManager.Instance.ReportAttackMiss();
+                    Debug.Log($"[QTEManager] Momentum missed (QTE_COMPLETE Fail) - Score: {performanceScore:F2}");
+                }
+            }
             
             EndQTESession(result, performanceScore);
         }

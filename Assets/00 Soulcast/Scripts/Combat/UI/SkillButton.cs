@@ -13,11 +13,11 @@ namespace Soulcast.Combat.UI
         [SerializeField] private Button button;
         [SerializeField] private Image iconImage;
         [SerializeField] private TextMeshProUGUI skillNameText;
-        [SerializeField] private TextMeshProUGUI energyCostText;
+        [SerializeField] private TextMeshProUGUI cooldownText;
         [SerializeField] private GameObject tooltipPanel;
         [SerializeField] private TextMeshProUGUI tooltipTitleText;
         [SerializeField] private TextMeshProUGUI tooltipDescriptionText;
-        [SerializeField] private TextMeshProUGUI tooltipEnergyCostText;
+        [SerializeField] private TextMeshProUGUI tooltipCooldownText;
         [SerializeField] private GameObject disabledOverlay;
 
         [Header("Colors")]
@@ -61,18 +61,6 @@ namespace Soulcast.Combat.UI
             if (skillNameText != null)
             {
                 skillNameText.text = skill.GetSkillName(elementType);
-            }
-
-            if (energyCostText != null)
-            {
-                if (skill.EnergyCost > 0)
-                {
-                    energyCostText.text = skill.EnergyCost.ToString();
-                }
-                else
-                {
-                    energyCostText.text = "";
-                }
             }
 
             if (iconImage != null)
@@ -135,6 +123,11 @@ namespace Soulcast.Combat.UI
                 {
                     disabledOverlay.SetActive(false);
                 }
+
+                if (cooldownText != null)
+                {
+                    cooldownText.text = "";
+                }
             }
             else
             {
@@ -154,6 +147,12 @@ namespace Soulcast.Combat.UI
                 {
                     disabledOverlay.SetActive(!isUsable);
                 }
+
+                if (cooldownText != null)
+                {
+                    int remaining = caster.GetCooldown(skill);
+                    cooldownText.text = remaining > 0 ? remaining.ToString() : "";
+                }
             }
 
             UpdateTooltip();
@@ -169,15 +168,18 @@ namespace Soulcast.Combat.UI
                 tooltipTitleText.text = skill.GetSkillName(elementType);
             }
 
-            if (tooltipEnergyCostText != null)
+            if (tooltipCooldownText != null)
             {
-                if (isPassive || skill.EnergyCost == 0)
+                if (isPassive || skill.CooldownTurns == 0)
                 {
-                    tooltipEnergyCostText.text = "";
+                    tooltipCooldownText.text = "";
                 }
-                else
+                else if (caster != null)
                 {
-                    tooltipEnergyCostText.text = skill.EnergyCost.ToString();
+                    int remaining = caster.GetCooldown(skill);
+                    tooltipCooldownText.text = remaining > 0
+                        ? $"Cooldown: {remaining} turn(s) remaining"
+                        : $"Cooldown: {skill.CooldownTurns} turn(s)";
                 }
             }
 
@@ -196,9 +198,9 @@ namespace Soulcast.Combat.UI
                     tooltip += $"Type: {skill.SkillType}\n";
                     tooltip += $"Target: {skill.TargetType}\n";
 
-                    if (skill.EnergyCost > 0)
+                    if (skill.CooldownTurns > 0)
                     {
-                        tooltip += $"Energy Cost: {skill.EnergyCost}\n";
+                        tooltip += $"Cooldown: {skill.CooldownTurns} turn(s)\n";
                     }
                 }
 
@@ -213,10 +215,10 @@ namespace Soulcast.Combat.UI
 
                 if (!isPassive && !isUsable && caster != null)
                 {
-                    int currentEnergy = caster.CurrentEnergy;
-                    if (currentEnergy < skill.EnergyCost)
+                    int remaining = caster.GetCooldown(skill);
+                    if (remaining > 0)
                     {
-                        tooltip += $"\n<color=red>Not enough energy ({currentEnergy}/{skill.EnergyCost})</color>";
+                        tooltip += $"\n<color=red>On cooldown ({remaining} turn(s) remaining)</color>";
                     }
                     else if (!caster.Monster.CanUseSkill())
                     {

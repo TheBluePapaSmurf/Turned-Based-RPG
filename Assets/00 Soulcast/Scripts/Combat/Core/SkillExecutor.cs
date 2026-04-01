@@ -42,11 +42,7 @@ namespace Soulcast.Combat.Core
                 return result;
             }
 
-            if (!caster.ConsumeEnergy(skill.EnergyCost))
-            {
-                result.SetFailed("Onvoldoende energie");
-                return result;
-            }
+            caster.TriggerCooldown(skill);
 
             if (skill.RangeType == SkillRangeType.Melee)
             {
@@ -55,12 +51,18 @@ namespace Soulcast.Combat.Core
                 {
                     applicator.RegisterMeleeSkill(caster, targets, skill, result);
                     
-                    foreach (var target in targets)
+                    // We only apply non-damage effects immediately if the caster is NOT an enemy.
+                    // For enemies attacking players, these effects are now handled in the MeleeDamageApplicator
+                    // EXCLUSIVELY during HandleMeleeImpact (SKILL_HIT) to respect parry timing.
+                    if (caster.Team != CombatTeam.Enemy)
                     {
-                        if (target == null || !target.IsAlive)
-                            continue;
+                        foreach (var target in targets)
+                        {
+                            if (target == null || !target.IsAlive)
+                                continue;
 
-                        ApplyNonDamageEffects(caster, target, skill, result);
+                            ApplyNonDamageEffects(caster, target, skill, result);
+                        }
                     }
                 }
                 else
@@ -86,13 +88,18 @@ namespace Soulcast.Combat.Core
                 {
                     rangedApplicator.RegisterRangedSkill(caster, targets, skill, result);
 
-                    // Apply non-damage effects immediately (buffs, debuffs, status effects)
-                    foreach (var target in targets)
+                    // We only apply non-damage effects immediately if the caster is NOT an enemy.
+                    // For enemies attacking players, these effects are handled in RangedDamageApplicator
+                    // EXCLUSIVELY during HandleRangedImpact (SKILL_HIT) to respect parry timing.
+                    if (caster.Team != CombatTeam.Enemy)
                     {
-                        if (target == null || !target.IsAlive)
-                            continue;
+                        foreach (var target in targets)
+                        {
+                            if (target == null || !target.IsAlive)
+                                continue;
 
-                        ApplyNonDamageEffects(caster, target, skill, result);
+                            ApplyNonDamageEffects(caster, target, skill, result);
+                        }
                     }
                 }
                 else
@@ -177,7 +184,7 @@ namespace Soulcast.Combat.Core
             }
         }
 
-        private static void ApplyEffect(
+        public static void ApplyEffect(
             CombatantController caster,
             CombatantController target,
             SkillEffect effect,

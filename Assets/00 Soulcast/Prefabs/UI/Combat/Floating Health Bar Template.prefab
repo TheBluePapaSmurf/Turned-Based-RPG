@@ -62,6 +62,7 @@ Canvas:
   m_OverridePixelPerfect: 0
   m_SortingBucketNormalizedSize: 0
   m_VertexColorAlwaysGammaSpace: 0
+  m_UseReflectionProbes: 0
   m_AdditionalShaderChannelsFlag: 25
   m_UpdateRectTransformForStandalone: 0
   m_SortingLayerID: 0
@@ -89,7 +90,7 @@ MonoBehaviour:
   m_FallbackScreenDPI: 96
   m_DefaultSpriteDPI: 96
   m_DynamicPixelsPerUnit: 1
-  m_PresetInfoIsWorld: 0
+  m_PresetInfoIsWorld: 1
 --- !u!114 &7734102113402350667
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -120,15 +121,19 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Soulcast.Combat.UI.FloatingHealthBar
   hpSlider: {fileID: 1396876171707968454}
-  energySlider: {fileID: 3603073309414593377}
+  momentumSlider: {fileID: 3603073309414593377}
   hpFillImage: {fileID: 2551517872031070935}
-  energyFillImage: {fileID: 2100311415599711305}
+  momentumFillImage: {fileID: 2100311415599711305}
   levelBackgroundImage: {fileID: 6631490515563084787}
   levelText: {fileID: 1277006218338714712}
   hpText: {fileID: 0}
-  energyText: {fileID: 0}
+  momentumText: {fileID: 0}
   canvas: {fileID: 5087064246967345091}
   effectIconManager: {fileID: 7385669863162963909}
+  parryIndicator: {fileID: 0}
+  momentumLowColor: {r: 0.2, g: 0.5, b: 1, a: 1}
+  momentumHighColor: {r: 1, g: 0.65, b: 0, a: 1}
+  momentumFullColor: {r: 1, g: 0.2, b: 0.2, a: 1}
   offset: {x: 0, y: 2.5, z: 0}
   rotateToCamera: 1
   smoothTransition: 1
@@ -191,7 +196,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0, g: 0.7193136, b: 1, a: 1}
+  m_Color: {r: 0.2, g: 0.5, b: 1, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -936,7 +941,7 @@ GameObject:
   - component: {fileID: 6962498218375530202}
   - component: {fileID: 3603073309414593377}
   m_Layer: 0
-  m_Name: Energy Bar
+  m_Name: MomentumBar
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1002,15 +1007,15 @@ MonoBehaviour:
     m_PressedTrigger: Pressed
     m_SelectedTrigger: Selected
     m_DisabledTrigger: Disabled
-  m_Interactable: 1
+  m_Interactable: 0
   m_TargetGraphic: {fileID: 0}
   m_FillRect: {fileID: 1575642875439370518}
   m_HandleRect: {fileID: 0}
   m_Direction: 0
   m_MinValue: 0
-  m_MaxValue: 10
+  m_MaxValue: 100
   m_WholeNumbers: 1
-  m_Value: 10
+  m_Value: 0
   m_OnValueChanged:
     m_PersistentCalls:
       m_Calls: []

@@ -11,7 +11,8 @@ namespace Soulcast.Combat.Data
         Passive,
         Basic,
         Normal,
-        Special
+        Special,
+        Ultimate
     }
 
     public enum SkillRangeType
@@ -95,10 +96,10 @@ namespace Soulcast.Combat.Data
         [Range(0f, 1f)]
         public float scalingMultiplierIncrease = 0.1f;
 
-        [Header("Energy Cost Reduction")]
-        [Tooltip("Energy cost reduction per level")]
+        [Header("Cooldown Reduction")]
+        [Tooltip("Cooldown reduction in turns per level")]
         [Range(0, 5)]
-        public int energyCostReduction = 0;
+        public int cooldownReduction = 0;
 
         [Header("Duration Increase")]
         [Tooltip("Additional turn duration per level")]
@@ -223,9 +224,10 @@ namespace Soulcast.Combat.Data
         [Range(1, 10)]
         [SerializeField] private int numberOfHits = 1;
 
-        [Header("Energy")]
-        [SerializeField] private int energyCost = 0;
-        [SerializeField] private int energyRegenPerTurn = 0;
+        [Header("Cooldown")]
+        [Tooltip("Aantal turns dat deze skill op cooldown staat na gebruik (0 = geen cooldown)")]
+        [Range(0, 10)]
+        [SerializeField] private int cooldownTurns = 0;
 
         [Header("Effects")]
         [SerializeField] private List<SkillEffect> effects = new List<SkillEffect>();
@@ -262,6 +264,10 @@ namespace Soulcast.Combat.Data
         [Tooltip("Standaard VFX configuratie (gebruikt wanneer geen elemental variant beschikbaar is)")]
         [SerializeField] private VFXConfigurationData vfxConfiguration;
 
+        [Header("Parry")]
+        [Tooltip("Kan de speler deze aanval pareren? Zet uit voor boss ultimates en onafwendbare aanvallen.")]
+        [SerializeField] private bool isParryable = true;
+
         [Header("Passive Trigger (Passive Skills Only)")]
         [SerializeField] private PassiveTriggerType passiveTrigger = PassiveTriggerType.AlwaysActive;
         [SerializeField] [Range(0, 100)] private int hpThresholdPercent = 50;
@@ -278,8 +284,7 @@ namespace Soulcast.Combat.Data
         public int NumberOfTargets => numberOfTargets;
         public SkillRangeType RangeType => rangeType;
         public int NumberOfHits => numberOfHits;
-        public int EnergyCost => energyCost;
-        public int EnergyRegenPerTurn => energyRegenPerTurn;
+        public int CooldownTurns => cooldownTurns;
         public List<SkillEffect> Effects => effects;
         public bool RequiresQTE => requiresQTE;
         public QTEType QteType => qteType;
@@ -297,6 +302,7 @@ namespace Soulcast.Combat.Data
         public float BlendDuration => useCustomBlendDuration ? customBlendDuration : 0.5f;
         public bool UseCameraShake => useCameraShake;
         public float ShakeAmplitude => shakeAmplitude;
+        public bool IsParryable => isParryable;
 
         public string GetSkillName(ElementType elementType = ElementType.Neutral)
         {
@@ -379,14 +385,17 @@ namespace Soulcast.Combat.Data
             return baseScaling * (1f + (levelBonus.scalingMultiplierIncrease * levelsGained));
         }
 
-        public int GetEnergyCostAtLevel(int skillLevel)
+        /// <summary>
+        /// Returns the cooldown in turns for this skill at the given level, reduced by level bonuses.
+        /// </summary>
+        public int GetCooldownAtLevel(int skillLevel)
         {
             if (skillLevel <= 1)
-                return energyCost;
+                return cooldownTurns;
 
             int levelsGained = skillLevel - 1;
-            int reducedCost = energyCost - (levelBonus.energyCostReduction * levelsGained);
-            return Mathf.Max(0, reducedCost);
+            int reducedCooldown = cooldownTurns - (levelBonus.cooldownReduction * levelsGained);
+            return Mathf.Max(0, reducedCooldown);
         }
 
         public int GetTurnDurationAtLevel(int baseTurnDuration, int skillLevel)
@@ -458,7 +467,7 @@ namespace Soulcast.Combat.Data
             if (skillType == SkillType.Passive)
                 return false;
 
-            return currentEnergy >= energyCost;
+            return true;
         }
 
         public bool IsCompatibleWithCombatStyle(CombatStyle combatStyle)
@@ -490,13 +499,8 @@ namespace Soulcast.Combat.Data
 
             if (skillType == SkillType.Passive)
             {
-                energyCost = 0;
+                cooldownTurns = 0;
                 requiresQTE = false;
-            }
-
-            if (skillType == SkillType.Basic)
-            {
-                energyCost = 0;
             }
 
             if (!requiresQTE)

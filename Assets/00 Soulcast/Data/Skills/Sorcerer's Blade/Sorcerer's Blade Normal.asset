@@ -18,7 +18,7 @@ MonoBehaviour:
   description: 'Shoots 4 magic bullets that seek enemies with low HP ratio. The bullets
     have a 70% chance to decrease the target''s Defense for 2 turns each. (Reusable
     in 3 turns) '
-  ownerMonsterId: MONSTER_351612B285FA49D39AA340339CC023F5
+  ownerMonsterId: MONSTER_70ED650E06F043DE998ED31D3F58FF62
   upgradeRequirement:
     baseSoulFragmentCost: 40
     baseSoulCoinCost: 50000
@@ -26,7 +26,7 @@ MonoBehaviour:
     maxLevel: 5
   levelBonus:
     scalingMultiplierIncrease: 0.1
-    energyCostReduction: 0
+    cooldownReduction: 1
     turnDurationIncrease: 0
     effectChanceIncrease: 0
   elementalVariants: {fileID: 11400000, guid: 081306035ff98a24a9155216da2ca0ae, type: 2}
@@ -35,8 +35,7 @@ MonoBehaviour:
   numberOfTargets: 1
   rangeType: 0
   numberOfHits: 4
-  energyCost: 4
-  energyRegenPerTurn: 0
+  cooldownTurns: 3
   effects:
   - effectType: 0
     statusEffect: 0
@@ -54,11 +53,11 @@ MonoBehaviour:
     turnDuration: 2
     canStack: 0
     maxStacks: 0
-  requiresQTE: 0
-  qteType: 0
-  qteDifficulty: 4
-  qteTimeLimit: 2.5
-  qteMetaId: QTE_MagicShot
+  requiresQTE: 1
+  qteType: 1
+  qteDifficulty: 3
+  qteTimeLimit: 1.8
+  qteMetaId: QTE_NORMAL
   useCinematic: 0
   cinematicId: 
   targetBoneName: 
@@ -68,5 +67,6 @@ MonoBehaviour:
   shakeAmplitude: 1
   icon: {fileID: 21300000, guid: 4e90e7c4c8390214786f0295af481123, type: 3}
   vfxConfiguration: {fileID: 0}
+  isParryable: 1
   passiveTrigger: 0
   hpThresholdPercent: 50

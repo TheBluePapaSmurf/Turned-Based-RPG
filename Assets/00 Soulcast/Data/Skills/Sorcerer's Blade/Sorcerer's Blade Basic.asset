@@ -18,7 +18,7 @@ MonoBehaviour:
   description: 'Attacks the enemy target 2 times and attacks all enemies with even
     more powerful attack on the 3rd attack. Inflicts continuous damage for 1 turn
     every hit with a 50% chance. '
-  ownerMonsterId: MONSTER_351612B285FA49D39AA340339CC023F5
+  ownerMonsterId: MONSTER_70ED650E06F043DE998ED31D3F58FF62
   upgradeRequirement:
     baseSoulFragmentCost: 40
     baseSoulCoinCost: 50000
@@ -26,7 +26,7 @@ MonoBehaviour:
     maxLevel: 5
   levelBonus:
     scalingMultiplierIncrease: 0.1
-    energyCostReduction: 0
+    cooldownReduction: 0
     turnDurationIncrease: 0
     effectChanceIncrease: 0
   elementalVariants: {fileID: 11400000, guid: 07f26d296e529cf4480aa3bbeab54be3, type: 2}
@@ -35,8 +35,7 @@ MonoBehaviour:
   numberOfTargets: 1
   rangeType: 1
   numberOfHits: 2
-  energyCost: 0
-  energyRegenPerTurn: 0
+  cooldownTurns: 0
   effects:
   - effectType: 0
     statusEffect: 0
@@ -57,8 +56,8 @@ MonoBehaviour:
   requiresQTE: 0
   qteType: 0
   qteDifficulty: 1
-  qteTimeLimit: 2
-  qteMetaId: 
+  qteTimeLimit: 1.2
+  qteMetaId: QTE_BASIC
   useCinematic: 0
   cinematicId: 
   targetBoneName: 
@@ -68,5 +67,6 @@ MonoBehaviour:
   shakeAmplitude: 1
   icon: {fileID: 21300000, guid: f3b329072281fc443ab52dea4eba3d1b, type: 3}
   vfxConfiguration: {fileID: 0}
+  isParryable: 1
   passiveTrigger: 0
   hpThresholdPercent: 50

@@ -10,21 +10,32 @@ namespace Soulcast.Combat.UI
     {
         [Header("References")]
         [SerializeField] private Slider hpSlider;
-        [SerializeField] private Slider energySlider;
+        [SerializeField] private Slider momentumSlider;
         [SerializeField] private Image hpFillImage;
-        [SerializeField] private Image energyFillImage;
+        [SerializeField] private Image momentumFillImage;
         [SerializeField] private Image levelBackgroundImage;
         [SerializeField] private TextMeshProUGUI levelText;
         [SerializeField] private TextMeshProUGUI hpText;
-        [SerializeField] private TextMeshProUGUI energyText;
+        [SerializeField] private TextMeshProUGUI momentumText;
         [SerializeField] private Canvas canvas;
         [SerializeField] private StatusEffectIconManager effectIconManager;
+
+        [Header("Parry Indicator")]
+        [Tooltip("Niet meer gebruikt — de ParryIndicator is een aparte spawned prefab.")]
+        [SerializeField] private ParryIndicator parryIndicator;
+
+        [Header("Momentum Fill Colors")]
+        [SerializeField] private Color momentumLowColor = new Color(0.2f, 0.5f, 1f, 1f);
+        [SerializeField] private Color momentumHighColor = new Color(1f, 0.65f, 0f, 1f);
+        [SerializeField] private Color momentumFullColor = new Color(1f, 0.2f, 0.2f, 1f);
 
         [Header("Settings")]
         [SerializeField] private Vector3 offset = new Vector3(0, 2.5f, 0);
         [SerializeField] private bool rotateToCamera = true;
         [SerializeField] private bool smoothTransition = true;
         [SerializeField] private float transitionSpeed = 5f;
+
+        private const float MomentumMax = 100f;
 
         private CombatantController combatant;
         private Transform targetTransform;
@@ -33,7 +44,7 @@ namespace Soulcast.Combat.UI
         private void Awake()
         {
             mainCamera = UnityEngine.Camera.main;
-            
+
             if (canvas == null)
             {
                 canvas = GetComponentInChildren<Canvas>();
@@ -52,6 +63,9 @@ namespace Soulcast.Combat.UI
                 SubscribeToEvents();
                 UpdateDisplay();
                 UpdateEffectIcons();
+
+                if (parryIndicator != null)
+                    parryIndicator.Initialize(combatant, monsterTransform);
             }
         }
 
@@ -70,16 +84,16 @@ namespace Soulcast.Combat.UI
                 }
             }
 
-            if (energySlider != null && combatant != null)
+            if (momentumSlider != null)
             {
-                energySlider.minValue = 0;
-                energySlider.maxValue = combatant.MaxEnergy;
-                energySlider.value = combatant.CurrentEnergy;
-                energySlider.interactable = false;
+                momentumSlider.minValue = 0;
+                momentumSlider.maxValue = MomentumMax;
+                momentumSlider.value = 0;
+                momentumSlider.interactable = false;
 
-                if (energyFillImage == null && energySlider.fillRect != null)
+                if (momentumFillImage == null && momentumSlider.fillRect != null)
                 {
-                    energyFillImage = energySlider.fillRect.GetComponent<Image>();
+                    momentumFillImage = momentumSlider.fillRect.GetComponent<Image>();
                 }
             }
         }
@@ -90,10 +104,7 @@ namespace Soulcast.Combat.UI
             {
                 ElementType elementType = combatant.Monster.Element;
                 Color elementColor = elementType.GetElementColor();
-                
                 levelBackgroundImage.color = elementColor;
-                
-                Debug.Log($"[FloatingHealthBar] Set element color for {combatant.Monster.MonsterName}: {elementType} = {elementColor}");
             }
         }
 
@@ -104,6 +115,8 @@ namespace Soulcast.Combat.UI
             combatant.Monster.StatusEffects.OnEffectsChanged += UpdateEffectIcons;
         }
 
+        private float targetMomentum;
+
         private void LateUpdate()
         {
             if (targetTransform != null)
@@ -112,7 +125,8 @@ namespace Soulcast.Combat.UI
 
                 if (rotateToCamera && mainCamera != null && canvas != null)
                 {
-                    canvas.transform.LookAt(canvas.transform.position + mainCamera.transform.rotation * Vector3.forward,
+                    canvas.transform.LookAt(
+                        canvas.transform.position + mainCamera.transform.rotation * Vector3.forward,
                         mainCamera.transform.rotation * Vector3.up);
                 }
             }
@@ -124,66 +138,83 @@ namespace Soulcast.Combat.UI
         {
             if (combatant == null || combatant.Monster == null) return;
 
+            UpdateHP();
+            UpdateMomentumVisuals();
+            UpdateTexts();
+        }
+
+        private void UpdateHP()
+        {
+            if (hpSlider == null) return;
+
             MonsterStats stats = combatant.Monster.Stats;
             int currentHP = stats.CurrentHealth;
-            int maxHP = stats.MaxHealth;
             float hpPercent = stats.GetHealthPercentage();
 
-            if (hpSlider != null)
+            if (smoothTransition)
+                hpSlider.value = Mathf.Lerp(hpSlider.value, currentHP, Time.deltaTime * transitionSpeed);
+            else
+                hpSlider.value = currentHP;
+
+            if (hpFillImage != null)
             {
-                if (smoothTransition)
-                {
-                    hpSlider.value = Mathf.Lerp(hpSlider.value, currentHP, Time.deltaTime * transitionSpeed);
-                }
+                if (hpPercent > 0.5f)
+                    hpFillImage.color = Color.green;
+                else if (hpPercent > 0.25f)
+                    hpFillImage.color = Color.yellow;
                 else
-                {
-                    hpSlider.value = currentHP;
-                }
-
-                if (hpFillImage != null)
-                {
-                    if (hpPercent > 0.5f)
-                        hpFillImage.color = Color.green;
-                    else if (hpPercent > 0.25f)
-                        hpFillImage.color = Color.yellow;
-                    else
-                        hpFillImage.color = Color.red;
-                }
+                    hpFillImage.color = Color.red;
             }
+        }
 
-            if (energySlider != null)
+        private void UpdateMomentumVisuals()
+        {
+            if (momentumSlider == null) return;
+
+            if (smoothTransition)
+                momentumSlider.value = Mathf.Lerp(momentumSlider.value, targetMomentum, Time.deltaTime * transitionSpeed);
+            else
+                momentumSlider.value = targetMomentum;
+
+            if (momentumFillImage != null)
             {
-                float targetEnergy = combatant.CurrentEnergy;
-                
-                if (smoothTransition)
-                {
-                    energySlider.value = Mathf.Lerp(energySlider.value, targetEnergy, Time.deltaTime * transitionSpeed);
-                }
+                float t = momentumSlider.value / MomentumMax;
+                if (t >= 1f)
+                    momentumFillImage.color = momentumFullColor;
+                else if (t >= 0.5f)
+                    momentumFillImage.color = Color.Lerp(momentumLowColor, momentumHighColor, (t - 0.5f) * 2f);
                 else
-                {
-                    energySlider.value = targetEnergy;
-                }
-                
-                if (Time.frameCount % 60 == 0)
-                {
-                    Debug.Log($"FloatingHealthBar [{combatant.Name}]: Energy slider - Current: {combatant.CurrentEnergy}, Max: {combatant.MaxEnergy}, SliderValue: {energySlider.value}, SliderMax: {energySlider.maxValue}");
-                }
+                    momentumFillImage.color = Color.Lerp(Color.clear, momentumLowColor, t * 2f);
             }
+        }
 
+        /// <summary>
+        /// Sets the momentum value directly (0–100). Call this from the momentum system later.
+        /// </summary>
+        public void SetMomentum(float value)
+        {
+            targetMomentum = Mathf.Clamp(value, 0f, MomentumMax);
+            
+            // If not smooth, apply instantly so UpdateMomentumVisuals uses it next frame
+            if (!smoothTransition && momentumSlider != null)
+            {
+                momentumSlider.value = targetMomentum;
+            }
+        }
+
+        private void UpdateTexts()
+        {
             if (levelText != null)
-            {
                 levelText.text = combatant.Monster.CurrentLevel.ToString();
-            }
 
             if (hpText != null)
             {
-                hpText.text = $"{currentHP}/{maxHP}";
+                MonsterStats stats = combatant.Monster.Stats;
+                hpText.text = $"{stats.CurrentHealth}/{stats.MaxHealth}";
             }
 
-            if (energyText != null)
-            {
-                energyText.text = $"{combatant.CurrentEnergy}/{combatant.MaxEnergy}";
-            }
+            if (momentumText != null)
+                momentumText.text = "";
         }
 
         private void UpdateEffectIcons()
@@ -207,25 +238,17 @@ namespace Soulcast.Combat.UI
         public void Hide()
         {
             if (canvas != null)
-            {
                 canvas.gameObject.SetActive(false);
-            }
             else
-            {
                 gameObject.SetActive(false);
-            }
         }
 
         public void Show()
         {
             if (canvas != null)
-            {
                 canvas.gameObject.SetActive(true);
-            }
             else
-            {
                 gameObject.SetActive(true);
-            }
         }
     }
 }

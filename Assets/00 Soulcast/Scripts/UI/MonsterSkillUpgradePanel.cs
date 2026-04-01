@@ -253,12 +253,12 @@ namespace Soulcast.UI
                 upgradeSkillNameText.text = $"{currentSelectedSkill.GetSkillName(currentElementType)} ({levelText})";
             }
 
-            int energyCost = currentSelectedSkill.GetEnergyCostAtLevel(currentPreviewLevel);
+            int cooldown = currentSelectedSkill.GetCooldownAtLevel(currentPreviewLevel);
             if (upgradeEnergyCostText != null)
             {
                 upgradeEnergyCostText.text = currentSelectedSkill.SkillType == SkillType.Passive 
                     ? "Passive" 
-                    : $"{energyCost} Energy";
+                    : cooldown > 0 ? $"{cooldown} turn(s) cooldown" : "No Cooldown";
             }
 
             if (upgradeEffectsText != null)

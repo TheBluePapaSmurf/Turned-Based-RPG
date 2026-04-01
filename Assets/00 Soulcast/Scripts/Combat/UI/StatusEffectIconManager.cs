@@ -13,8 +13,8 @@ namespace Soulcast.Combat.UI
         [SerializeField] private float iconSpacing = 5f;
 
         [Header("Icon Paths")]
-        [SerializeField] private string buffIconPath = "2D/Icons/Buffs/";
-        [SerializeField] private string debuffIconPath = "2D/Icons/Debuffs/";
+        [SerializeField] private string buffIconPath = "2D/Buffs/";
+        [SerializeField] private string debuffIconPath = "2D/Debuffs/";
 
         private Dictionary<StatusEffectType, GameObject> activeIconObjects = new Dictionary<StatusEffectType, GameObject>();
         private Dictionary<StatusEffectType, Sprite> cachedIcons = new Dictionary<StatusEffectType, Sprite>();
@@ -105,7 +105,12 @@ namespace Soulcast.Combat.UI
             }
 
             string iconPath;
-            if (effectType.IsBuff())
+            if (effectType == StatusEffectType.Status_1 || effectType == StatusEffectType.Status_2 || effectType == StatusEffectType.Status_3)
+            {
+                // Momentum icons are in the root or a specific folder, based on the name
+                iconPath = buffIconPath + effectType.ToString();
+            }
+            else if (effectType.IsBuff())
             {
                 iconPath = buffIconPath + effectType.ToString();
             }
@@ -152,8 +157,8 @@ namespace Soulcast.Combat.UI
                 durationObject.transform.SetParent(iconObject.transform, false);
                 
                 durationText = durationObject.AddComponent<TMPro.TextMeshProUGUI>();
-                durationText.fontSize = 16;
-                durationText.alignment = TMPro.TextAlignmentOptions.Center;
+                durationText.fontSize = 12;
+                durationText.alignment = TMPro.TextAlignmentOptions.TopLeft;
                 durationText.color = Color.white;
                 durationText.fontStyle = TMPro.FontStyles.Bold;
                 
@@ -168,11 +173,19 @@ namespace Soulcast.Combat.UI
                 RectTransform rectTransform = durationObject.GetComponent<RectTransform>();
                 rectTransform.anchorMin = Vector2.zero;
                 rectTransform.anchorMax = Vector2.one;
-                rectTransform.offsetMin = Vector2.zero;
-                rectTransform.offsetMax = Vector2.zero;
+                rectTransform.offsetMin = new Vector2(2, 2);
+                rectTransform.offsetMax = new Vector2(-2, -2);
             }
 
-            durationText.text = effect.RemainingTurns.ToString();
+            // Don't show duration for Momentum Status effects (infinite/99 turns)
+            if (effect.Type == StatusEffectType.Status_1 || effect.Type == StatusEffectType.Status_2 || effect.Type == StatusEffectType.Status_3)
+            {
+                if (durationText != null) durationText.text = "";
+            }
+            else
+            {
+                if (durationText != null) durationText.text = effect.RemainingTurns.ToString();
+            }
 
             if (effect.StackCount > 1)
             {

@@ -18,8 +18,7 @@ namespace Soulcast.Combat.Editor
         private SerializedProperty numberOfTargetsProp;
         private SerializedProperty rangeTypeProp;
         private SerializedProperty numberOfHitsProp;
-        private SerializedProperty energyCostProp;
-        private SerializedProperty energyRegenPerTurnProp;
+        private SerializedProperty cooldownTurnsProp;
         private SerializedProperty effectsProp;
         private SerializedProperty requiresQTEProp;
         private SerializedProperty qteTypeProp;
@@ -37,6 +36,7 @@ namespace Soulcast.Combat.Editor
         private SerializedProperty customBlendDurationProp;
         private SerializedProperty useCameraShakeProp;
         private SerializedProperty shakeAmplitudeProp;
+        private SerializedProperty isParryableProp;
         private SerializedProperty ownerMonsterIdProp;
         private SerializedProperty upgradeRequirementProp;
         private SerializedProperty levelBonusProp;
@@ -60,8 +60,7 @@ namespace Soulcast.Combat.Editor
             numberOfTargetsProp = serializedObject.FindProperty("numberOfTargets");
             rangeTypeProp = serializedObject.FindProperty("rangeType");
             numberOfHitsProp = serializedObject.FindProperty("numberOfHits");
-            energyCostProp = serializedObject.FindProperty("energyCost");
-            energyRegenPerTurnProp = serializedObject.FindProperty("energyRegenPerTurn");
+            cooldownTurnsProp = serializedObject.FindProperty("cooldownTurns");
             effectsProp = serializedObject.FindProperty("effects");
             requiresQTEProp = serializedObject.FindProperty("requiresQTE");
             qteTypeProp = serializedObject.FindProperty("qteType");
@@ -82,6 +81,7 @@ namespace Soulcast.Combat.Editor
             ownerMonsterIdProp = serializedObject.FindProperty("ownerMonsterId");
             upgradeRequirementProp = serializedObject.FindProperty("upgradeRequirement");
             levelBonusProp = serializedObject.FindProperty("levelBonus");
+            isParryableProp = serializedObject.FindProperty("isParryable");
         }
 
         public override void OnInspectorGUI()
@@ -185,13 +185,33 @@ namespace Soulcast.Combat.Editor
             }
 
             EditorGUILayout.Space(10);
-            EditorGUILayout.LabelField("Energy", EditorStyles.boldLabel);
-            
-            GUI.enabled = !isPassive && currentSkillType != SkillType.Basic;
-            EditorGUILayout.PropertyField(energyCostProp);
+            EditorGUILayout.LabelField("Cooldown", EditorStyles.boldLabel);
+
+            GUI.enabled = !isPassive;
+            EditorGUILayout.PropertyField(cooldownTurnsProp, new GUIContent("Cooldown Turns", "Aantal turns dat deze skill op cooldown staat na gebruik (0 = geen cooldown)"));
             GUI.enabled = true;
-            
-            EditorGUILayout.PropertyField(energyRegenPerTurnProp);
+
+            if (!isPassive && cooldownTurnsProp.intValue == 0)
+            {
+                EditorGUILayout.HelpBox("This skill has no cooldown and can be used every turn.", MessageType.Info);
+            }
+            else if (!isPassive)
+            {
+                EditorGUILayout.HelpBox($"This skill will be unavailable for {cooldownTurnsProp.intValue} turn(s) after use.", MessageType.Info);
+            }
+
+            EditorGUILayout.Space(10);
+            EditorGUILayout.LabelField("Parry", EditorStyles.boldLabel);
+
+            bool enemySkill = currentSkillType != SkillType.Passive;
+            GUI.enabled = enemySkill;
+            EditorGUILayout.PropertyField(isParryableProp, new GUIContent("Is Parryable", "Kan de speler deze aanval pareren? Zet uit voor boss ultimates en onafwendbare aanvallen."));
+            GUI.enabled = true;
+
+            if (!isPassive && !isParryableProp.boolValue)
+            {
+                EditorGUILayout.HelpBox("This skill is unparryable. No parry indicator will appear when this skill is used by an enemy.", MessageType.Warning);
+            }
 
             EditorGUILayout.Space(10);
             EditorGUILayout.LabelField("Effects", EditorStyles.boldLabel);
@@ -462,7 +482,7 @@ namespace Soulcast.Combat.Editor
                 EditorGUILayout.LabelField("Level Bonussen", EditorStyles.boldLabel);
                 
                 SerializedProperty scalingIncreaseProp = levelBonusProp.FindPropertyRelative("scalingMultiplierIncrease");
-                SerializedProperty energyReductionProp = levelBonusProp.FindPropertyRelative("energyCostReduction");
+                SerializedProperty cooldownReductionProp = levelBonusProp.FindPropertyRelative("cooldownReduction");
                 SerializedProperty durationIncreaseProp = levelBonusProp.FindPropertyRelative("turnDurationIncrease");
                 SerializedProperty chanceIncreaseProp = levelBonusProp.FindPropertyRelative("effectChanceIncrease");
                 
@@ -474,13 +494,13 @@ namespace Soulcast.Combat.Editor
                     EditorGUILayout.LabelField($"  → Max bonus op level {maxLevelProp.intValue}: +{maxBonus:F0}%", EditorStyles.miniLabel);
                 }
                 
-                EditorGUILayout.PropertyField(energyReductionProp, new GUIContent("Energy Cost Reduction", "Per level energy cost reductie"));
+                EditorGUILayout.PropertyField(cooldownReductionProp, new GUIContent("Cooldown Reduction", "Per level reductie in cooldown turns"));
                 
-                if (energyReductionProp.intValue > 0 && maxLevelProp.intValue > 1)
+                if (cooldownReductionProp.intValue > 0 && maxLevelProp.intValue > 1)
                 {
-                    int maxReduction = energyReductionProp.intValue * (maxLevelProp.intValue - 1);
-                    int finalCost = Mathf.Max(0, energyCostProp.intValue - maxReduction);
-                    EditorGUILayout.LabelField($"  → Energy cost op level {maxLevelProp.intValue}: {finalCost} (van {energyCostProp.intValue})", EditorStyles.miniLabel);
+                    int maxReduction = cooldownReductionProp.intValue * (maxLevelProp.intValue - 1);
+                    int finalCooldown = Mathf.Max(0, cooldownTurnsProp.intValue - maxReduction);
+                    EditorGUILayout.LabelField($"  → Cooldown op level {maxLevelProp.intValue}: {finalCooldown} turn(s) (van {cooldownTurnsProp.intValue})", EditorStyles.miniLabel);
                 }
                 
                 EditorGUILayout.PropertyField(durationIncreaseProp, new GUIContent("Turn Duration Increase", "Per level extra turns voor effects"));
@@ -501,7 +521,7 @@ namespace Soulcast.Combat.Editor
                 
                 EditorGUILayout.Space(5);
                 bool hasAnyBonus = scalingIncreaseProp.floatValue > 0 || 
-                                   energyReductionProp.intValue > 0 || 
+                                   cooldownReductionProp.intValue > 0 || 
                                    durationIncreaseProp.intValue > 0 || 
                                    chanceIncreaseProp.intValue > 0;
                                    
