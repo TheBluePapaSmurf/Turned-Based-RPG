@@ -143,6 +143,7 @@ GameObject:
   - component: {fileID: 4666231213004757193}
   - component: {fileID: 6615322910483492898}
   - component: {fileID: 7622310770486761694}
+  - component: {fileID: 6461810945678559925}
   m_Layer: 0
   m_Name: Sorcerer's Blade (Red)
   m_TagString: Untagged
@@ -284,6 +285,21 @@ CapsuleCollider:
   m_Height: 1.66
   m_Direction: 1
   m_Center: {x: 0, y: 0.87, z: 0}
+--- !u!114 &6461810945678559925
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1534818798144411904}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: def4ef6bab84f7345b874b3674288128, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Soulcast.Combat.Cinematics.CinematicController
+  config: {fileID: 11400000, guid: 3f44277f2f5575a4e8ad678f3040d74a, type: 2}
+  defaultCombatCamera: {fileID: 0}
+  cinematicCameraContainer: {fileID: 0}
 --- !u!1 &1783946392627573371
 GameObject:
   m_ObjectHideFlags: 0
@@ -31007,7 +31023,7 @@ Light:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 8663739751499722725}
   m_Enabled: 0
-  serializedVersion: 12
+  serializedVersion: 13
   m_Type: 2
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_Intensity: 7.957747
@@ -31059,7 +31075,7 @@ Light:
   m_UseBoundingSphereOverride: 0
   m_UseViewFrustumForShadowCasterCull: 1
   m_ForceVisible: 0
-  m_ShadowRadius: 0
+  m_ShapeRadius: 0
   m_ShadowAngle: 0
   m_LightUnit: 1
   m_LuxAtDistance: 1

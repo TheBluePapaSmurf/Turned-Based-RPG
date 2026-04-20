@@ -143,6 +143,7 @@ GameObject:
   - component: {fileID: 4666231213004757193}
   - component: {fileID: 6615322910483492898}
   - component: {fileID: 7839297130744016743}
+  - component: {fileID: 6859298030554336061}
   m_Layer: 0
   m_Name: Sorcerer's Blade (Brown)
   m_TagString: Untagged
@@ -284,6 +285,21 @@ CapsuleCollider:
   m_Height: 1.66
   m_Direction: 1
   m_Center: {x: 0, y: 0.87, z: 0}
+--- !u!114 &6859298030554336061
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1534818798144411904}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: def4ef6bab84f7345b874b3674288128, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Soulcast.Combat.Cinematics.CinematicController
+  config: {fileID: 11400000, guid: 3f44277f2f5575a4e8ad678f3040d74a, type: 2}
+  defaultCombatCamera: {fileID: 0}
+  cinematicCameraContainer: {fileID: 0}
 --- !u!1 &1639548908434040564
 GameObject:
   m_ObjectHideFlags: 0
