@@ -1,0 +1,93 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 02b202c899610e7408f7040e73359a44, type: 3}
+  m_Name: PlainCaveTileSet
+  m_EditorClassIdentifier: Assembly-CSharp::Soulcast.Dungeon.Data.DungeonTileSet
+  floorTiles:
+  - {fileID: 100000, guid: 6c25033e055070044870b8ca4d850a11, type: 3}
+  - {fileID: 100000, guid: cdd2f2717a82cc14097b630c8bad088f, type: 3}
+  wallTiles:
+  - {fileID: 100000, guid: 84a53daae190a474fa6fa291a32ad04f, type: 3}
+  - {fileID: 100000, guid: 85864b3697a3d3444bb2b34db9d302d0, type: 3}
+  - {fileID: 100000, guid: a540f365d08a8d341aef86e5c662447a, type: 3}
+  - {fileID: 100000, guid: be275fd157cce244fbd4131a7753460b, type: 3}
+  innerCornerTile: {fileID: 100000, guid: 08a0f3d103d970b4296c309eb1218dac, type: 3}
+  outerCornerTiles:
+  - {fileID: 100000, guid: d3412f032163cfa439c44cf64cbb7f78, type: 3}
+  - {fileID: 100000, guid: b3b83b1e90458c34b96269f56658e29e, type: 3}
+  - {fileID: 100000, guid: aabe3ae1416dcce449784692ada0f73c, type: 3}
+  - {fileID: 100000, guid: b8da554d127d1b646b0cbd6dc23e1338, type: 3}
+  threeWayCornerTiles:
+  - {fileID: 100000, guid: 17d6f6abc0180484a9e4ec76f070cb1a, type: 3}
+  - {fileID: 100000, guid: 323fdd566bd51fa47bc277ecb55d4cb2, type: 3}
+  pillarTiles:
+  - {fileID: 100000, guid: 1f8d311cdd2012644888b51d590f988c, type: 3}
+  - {fileID: 100000, guid: 67dd5b71614ee8a4cabc02870479a612, type: 3}
+  - {fileID: 100000, guid: ceda17ffa26b19d4f8a75bb97a9f3394, type: 3}
+  - {fileID: 100000, guid: f5f7a79d29e16414e9b11c028d9d69da, type: 3}
+  caveWallTile: {fileID: 100000, guid: 7065b6f16bf3d384293333f1ee97569b, type: 3}
+  raisedFloorTile: {fileID: 100000, guid: fdbd18678b32ac7469cc809aa964e86a, type: 3}
+  raisedWallTile: {fileID: 100000, guid: 36fa30b1323aa3341bbb1656016882f7, type: 3}
+  raisedStairsTile: {fileID: 100000, guid: 7aeeb7f61c9a1d54e8715f30ccc01332, type: 3}
+  raisedRampTile: {fileID: 100000, guid: 5ba32396c7d95a6428026aa750091c79, type: 3}
+  dropFloorTile: {fileID: 100000, guid: c759bc5f0f32a9f409e828aee35447bd, type: 3}
+  dropWallTile: {fileID: 100000, guid: 71b0d23d91e76bf4dbe584def7f01446, type: 3}
+  dropRampTile: {fileID: 100000, guid: 1f042a68a4f08e84d8aaec582f44bc2f, type: 3}
+  pitFloorTile: {fileID: 100000, guid: 805cef6eedbaf4b47a64871195c877ed, type: 3}
+  pitWallTile: {fileID: 100000, guid: aaef74698d02d6b4cb6f73c3d112df42, type: 3}
+  decorationPrefabs:
+  - {fileID: 100000, guid: e6c264ce2d5ba6442842f7b5acfcb883, type: 3}
+  - {fileID: 100000, guid: d9f51b151c9d41b4ea9e35f633fac63d, type: 3}
+  - {fileID: 100000, guid: 3dea89d077980aa42b484da5c62037c0, type: 3}
+  - {fileID: 100000, guid: aa75d96ca726e5c44b9bedff4146b0d4, type: 3}
+  - {fileID: 100000, guid: ac2e79869ce94b046ab296bc30de2d0c, type: 3}
+  - {fileID: 100000, guid: 0afee720652150e4b8c28f8e8897104f, type: 3}
+  - {fileID: 100000, guid: 2007ac9c3d8a08447b555636fac10246, type: 3}
+  - {fileID: 100000, guid: 8e482ca1c69d1c1459e19df71211ebd7, type: 3}
+  - {fileID: 100000, guid: 9bbe81f0064c8294487fe54f3f2bcfe8, type: 3}
+  - {fileID: 100000, guid: 4a04c62983cf9284f9c968b94cce14c8, type: 3}
+  - {fileID: 100000, guid: 5aef415a89bc43641882a3720d78a609, type: 3}
+  - {fileID: 100000, guid: 79463db7a579cd342b2a2fbcdded053b, type: 3}
+  decorationDensity: 0.15
+  lightPrefabs:
+  - {fileID: 100000, guid: bf4facbafcc3ded46ad1ee6455453193, type: 3}
+  - {fileID: 100000, guid: 5eee533cd634f324d9ed58b3f4d48e53, type: 3}
+  - {fileID: 100000, guid: fed39b50d64e9ab4cab4dcd53e04d284, type: 3}
+  lightDensity: 0.1
+  reverseWallFacing: 1
+  floorScale:
+    overrideScale: 0
+    scale: {x: 1, y: 1, z: 1}
+  wallScale:
+    overrideScale: 0
+    scale: {x: 1, y: 1, z: 1}
+  cornerScale:
+    overrideScale: 0
+    scale: {x: 1, y: 1, z: 1}
+  pillarScale:
+    overrideScale: 0
+    scale: {x: 1, y: 1, z: 1}
+  raisedScale:
+    overrideScale: 0
+    scale: {x: 1, y: 1, z: 1}
+  dropScale:
+    overrideScale: 0
+    scale: {x: 1, y: 1, z: 1}
+  pitScale:
+    overrideScale: 0
+    scale: {x: 1, y: 1, z: 1}
+  decorationScale:
+    overrideScale: 0
+    scale: {x: 1, y: 1, z: 1}
+  lightScale:
+    overrideScale: 0
+    scale: {x: 1, y: 1, z: 1}

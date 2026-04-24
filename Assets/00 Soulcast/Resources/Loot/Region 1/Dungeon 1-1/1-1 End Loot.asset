@@ -1,0 +1,47 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 32f8630438fa2ef4f87e5c3dc68246f7, type: 3}
+  m_Name: 1-1 End Loot
+  m_EditorClassIdentifier: Assembly-CSharp::Soulcast.Loot.ChestLootTable
+  lootEntries:
+  - rewardType: 0
+    minQuantity: 25000
+    maxQuantity: 25000
+    currencyType: 0
+    soulStone: {fileID: 11400000, guid: 5572c0410b7808440926d4f2ce95c079, type: 2}
+    material: {fileID: 0}
+    customIcon: {fileID: 21300000, guid: d80fc79f876d1e6449bff2f44e93249c, type: 3}
+    customDisplayName: Coins
+  - rewardType: 1
+    minQuantity: 10
+    maxQuantity: 10
+    currencyType: 0
+    soulStone: {fileID: 11400000, guid: 5572c0410b7808440926d4f2ce95c079, type: 2}
+    material: {fileID: 0}
+    customIcon: {fileID: 21300000, guid: 4d8f713853684fa4ebdd1ccc911e7b4f, type: 3}
+    customDisplayName: Common Stone
+  - rewardType: 0
+    minQuantity: 75
+    maxQuantity: 75
+    currencyType: 1
+    soulStone: {fileID: 11400000, guid: 5572c0410b7808440926d4f2ce95c079, type: 2}
+    material: {fileID: 0}
+    customIcon: {fileID: 21300000, guid: ec9a07449f8427d48ab52aa28de5d3e8, type: 3}
+    customDisplayName: Crystal
+  - rewardType: 1
+    minQuantity: 1
+    maxQuantity: 1
+    currencyType: 0
+    soulStone: {fileID: 11400000, guid: 3be9e55839043f347bc7c22c33e55a15, type: 2}
+    material: {fileID: 0}
+    customIcon: {fileID: 21300000, guid: 191afb529cc580244b435ac4039f475b, type: 3}
+    customDisplayName: Crystal
