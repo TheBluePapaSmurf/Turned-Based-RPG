@@ -13,11 +13,14 @@ namespace Soulcast.Combat.Core
         [SerializeField] private Transform bossBattleSpawnParent;
         [SerializeField] private GameObject defaultMonsterPrefab;
         [SerializeField] private GameObject floatingHealthBarPrefab;
+        [SerializeField] private GameObject playerCombatInfoPrefab;
+        [SerializeField] private Transform  playerCombatInfoParent;
         [SerializeField] private float spawnHeight = 0f;
 
         private List<GameObject> spawnedPlayerMonsters = new List<GameObject>();
-        private List<GameObject> spawnedEnemyMonsters = new List<GameObject>();
-        private List<FloatingHealthBar> activeHealthBars = new List<FloatingHealthBar>();
+        private List<GameObject> spawnedEnemyMonsters  = new List<GameObject>();
+        private List<FloatingHealthBar> activeHealthBars  = new List<FloatingHealthBar>();
+        private List<PlayerCombatInfo>  activeCombatInfos = new List<PlayerCombatInfo>();
 
         public List<GameObject> SpawnPlayerTeam(List<MonsterInstance> playerMonsters, out List<CombatantController> controllers)
         {
@@ -89,7 +92,10 @@ namespace Soulcast.Combat.Core
                     bool isBossWithDedicatedHealthBar = skipHealthBarIndex >= 0 && i == skipHealthBarIndex;
                     if (!isBossWithDedicatedHealthBar)
                     {
-                        CreateFloatingHealthBar(monsterObj.transform, controller);
+                        if (team == CombatTeam.Player)
+                            CreatePlayerCombatInfo(controller);
+                        else
+                            CreateFloatingHealthBar(monsterObj.transform, controller);
                     }
                     else
                     {
@@ -104,11 +110,12 @@ namespace Soulcast.Combat.Core
 
         private GameObject SpawnMonsterAtPosition(MonsterInstance monster, Vector3 position, Quaternion rotation)
         {
-            GameObject prefabToUse = monster.MonsterData.ModelPrefab;
+            int evolutionStage = monster.CurrentEvolutionStage;
+            GameObject prefabToUse = monster.MonsterData.GetModelPrefabForStage(evolutionStage);
 
             if (prefabToUse == null)
             {
-                Debug.LogWarning($"{monster.MonsterName} heeft geen Model Prefab! Gebruik default prefab.");
+                Debug.LogWarning($"{monster.MonsterName} (stage {evolutionStage}) heeft geen Model Prefab! Gebruik default prefab.");
                 prefabToUse = defaultMonsterPrefab;
             }
 
@@ -123,6 +130,8 @@ namespace Soulcast.Combat.Core
             }
 
             GameObject monsterObj = Instantiate(prefabToUse, position + Vector3.up * spawnHeight, rotation);
+
+            monsterObj.transform.localScale = monster.ModelScale;
             
             SetupMonsterAnimator(monsterObj, monster);
             
@@ -131,7 +140,8 @@ namespace Soulcast.Combat.Core
 
         private void SetupMonsterAnimator(GameObject monsterObj, MonsterInstance monster)
         {
-            RuntimeAnimatorController animatorController = monster.MonsterData.AnimatorController;
+            int evolutionStage = monster.CurrentEvolutionStage;
+            RuntimeAnimatorController animatorController = monster.MonsterData.GetAnimatorControllerForStage(evolutionStage);
             
             if (animatorController == null)
             {
@@ -152,7 +162,33 @@ namespace Soulcast.Combat.Core
             }
 
             animator.runtimeAnimatorController = animatorController;
-            Debug.Log($"✓ Animator controller ingesteld voor {monster.MonsterName}");
+            Debug.Log($"✓ Animator controller ingesteld voor {monster.MonsterName} (stage {evolutionStage})");
+        }
+
+        /// <summary>Instantiates a PlayerCombatInfo card and docks it under playerCombatInfoParent.</summary>
+        private void CreatePlayerCombatInfo(CombatantController controller)
+        {
+            if (playerCombatInfoPrefab == null)
+            {
+                Debug.LogWarning("[MonsterSpawner] Player Combat Info prefab niet ingesteld — speler krijgt geen Combat Info kaart.");
+                return;
+            }
+
+            Transform parent = playerCombatInfoParent != null ? playerCombatInfoParent : transform;
+            GameObject infoObj = Instantiate(playerCombatInfoPrefab, parent);
+            infoObj.SetActive(true);
+
+            PlayerCombatInfo combatInfo = infoObj.GetComponent<PlayerCombatInfo>();
+            if (combatInfo != null)
+            {
+                combatInfo.Initialize(controller);
+                activeCombatInfos.Add(combatInfo);
+                controller.SetCombatInfo(combatInfo);
+            }
+            else
+            {
+                Debug.LogWarning("[MonsterSpawner] PlayerCombatInfo component niet gevonden op prefab!");
+            }
         }
 
         private void CreateFloatingHealthBar(Transform monsterTransform, CombatantController controller)
@@ -239,23 +275,21 @@ namespace Soulcast.Combat.Core
         public void ClearAllMonsters()
         {
             foreach (var monster in spawnedPlayerMonsters)
-            {
                 if (monster != null) Destroy(monster);
-            }
 
             foreach (var monster in spawnedEnemyMonsters)
-            {
                 if (monster != null) Destroy(monster);
-            }
 
             foreach (var healthBar in activeHealthBars)
-            {
                 if (healthBar != null) Destroy(healthBar.gameObject);
-            }
+
+            foreach (var combatInfo in activeCombatInfos)
+                if (combatInfo != null) Destroy(combatInfo.gameObject);
 
             spawnedPlayerMonsters.Clear();
             spawnedEnemyMonsters.Clear();
             activeHealthBars.Clear();
+            activeCombatInfos.Clear();
         }
     }
 }

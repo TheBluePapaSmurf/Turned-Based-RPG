@@ -37,6 +37,9 @@ namespace Soulcast.Inventory.UI
         [SerializeField] private GameObject awakenPanel;
         [SerializeField] private GameObject monsterRunePanel;
 
+        [Header("Evolve")]
+        [SerializeField] private MonsterEvolvePanel monsterEvolvePanel;
+
         [Header("Monster List")]
         [SerializeField] private Transform monsterListContent;
         [SerializeField] private GameObject monsterItemPrefab;
@@ -86,6 +89,7 @@ namespace Soulcast.Inventory.UI
             InventoryManager.OnMonsterAdded += OnMonsterChanged;
             InventoryManager.OnMonsterRemoved += OnMonsterRemoved;
             InventoryManager.OnSkillCollected += OnSkillCollected;
+            InventoryManager.OnMonsterEvolved += OnMonsterEvolved;
         }
 
         private void OnDisable()
@@ -93,6 +97,7 @@ namespace Soulcast.Inventory.UI
             InventoryManager.OnMonsterAdded -= OnMonsterChanged;
             InventoryManager.OnMonsterRemoved -= OnMonsterRemoved;
             InventoryManager.OnSkillCollected -= OnSkillCollected;
+            InventoryManager.OnMonsterEvolved -= OnMonsterEvolved;
         }
 
         private void Start()
@@ -138,7 +143,20 @@ namespace Soulcast.Inventory.UI
                 skillPanel.SetActive(tab == TabType.Skills);
 
             if (awakenPanel != null)
+            {
                 awakenPanel.SetActive(tab == TabType.Awaken);
+
+                if (tab == TabType.Awaken)
+                {
+                    CanvasGroup awakenCanvasGroup = awakenPanel.GetComponent<CanvasGroup>();
+                    if (awakenCanvasGroup != null)
+                    {
+                        awakenCanvasGroup.alpha = 1f;
+                        awakenCanvasGroup.interactable = true;
+                        awakenCanvasGroup.blocksRaycasts = true;
+                    }
+                }
+            }
 
             if (monsterRunePanel != null)
                 monsterRunePanel.SetActive(tab == TabType.MonsterRune);
@@ -154,6 +172,11 @@ namespace Soulcast.Inventory.UI
             if (tab == TabType.MonsterRune && selectedMonster != null)
             {
                 OnMonsterSelected?.Invoke(selectedMonster);
+            }
+
+            if (tab == TabType.Awaken && monsterEvolvePanel != null && selectedMonster != null)
+            {
+                monsterEvolvePanel.SetMonster(selectedMonster);
             }
         }
 
@@ -203,13 +226,6 @@ namespace Soulcast.Inventory.UI
             if (monsterLeftPanel != null)
             {
                 monsterLeftPanel.SetActive(true);
-                CanvasGroup leftPanelCanvasGroup = monsterLeftPanel.GetComponent<CanvasGroup>();
-                if (leftPanelCanvasGroup != null)
-                {
-                    leftPanelCanvasGroup.alpha = 1f;
-                    leftPanelCanvasGroup.interactable = true;
-                    leftPanelCanvasGroup.blocksRaycasts = true;
-                }
             }
             
             if (monsterRuneSlots != null)
@@ -338,6 +354,11 @@ namespace Soulcast.Inventory.UI
             {
                 Debug.LogWarning("[MonsterInventoryUI] equippedRunePreview is null!");
             }
+
+            if (currentTab == TabType.Awaken && monsterEvolvePanel != null)
+            {
+                monsterEvolvePanel.SetMonster(monster);
+            }
             
             OnMonsterSelected?.Invoke(monster);
         }
@@ -421,6 +442,17 @@ namespace Soulcast.Inventory.UI
         private void OnSkillCollected(string skillId)
         {
             RefreshSkillList();
+        }
+
+        /// <summary>Handles the monster evolved event by refreshing the UI with the evolved monster's data.</summary>
+        private void OnMonsterEvolved(MonsterInstance evolvedMonster)
+        {
+            RefreshMonsterList();
+
+            if (selectedMonster?.InstanceId == evolvedMonster.InstanceId)
+            {
+                ShowMonsterDetails(evolvedMonster);
+            }
         }
     }
 }

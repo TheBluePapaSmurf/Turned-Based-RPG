@@ -46,17 +46,19 @@ namespace Soulcast.Combat.UI
 
         public void Show(CombatantController target)
         {
+            Debug.Log($"[ParryPopupUI] Show() CALLED — target: {target.Name}, caller: {new System.Diagnostics.StackTrace(1, false).GetFrame(0)?.GetMethod()?.DeclaringType?.Name ?? "unknown"}, already visible: {visuals != null && visuals.activeSelf}");
+
             currentTarget = target;
             if (visuals != null) visuals.SetActive(true);
 
             if (activeRoutine != null) StopCoroutine(activeRoutine);
             activeRoutine = StartCoroutine(PulseRoutine());
-            
-            Debug.Log($"[ParryPopupUI] Toont indicator boven {target.Name}");
         }
 
         public void Hide()
         {
+            Debug.Log($"[ParryPopupUI] Hide() CALLED — caller: {new System.Diagnostics.StackTrace(1, false).GetFrame(0)?.GetMethod()?.DeclaringType?.Name ?? "unknown"}");
+
             if (visuals != null) visuals.SetActive(false);
             currentTarget = null;
         }

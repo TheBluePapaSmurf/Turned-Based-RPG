@@ -26,6 +26,9 @@ namespace Soulcast.Inventory.UI
         [SerializeField] private Transform monsterGridContainer;
         [SerializeField] private GameObject monsterBookItemPrefab;
 
+        [Header("Monster Preview")]
+        [SerializeField] private MonsterPreviewUI monsterPreviewUI;
+
         private List<GameObject> monsterBookItems = new List<GameObject>();
         private MonsterData selectedMonsterData;
         private ElementType currentFilter = ElementType.Neutral;
@@ -162,6 +165,9 @@ namespace Soulcast.Inventory.UI
                 return;
 
             selectedMonsterData = monsterData;
+
+            if (monsterPreviewUI != null)
+                monsterPreviewUI.Show(monsterData);
 
             Debug.Log($"[MonsterBookUI] Selected monster: {monsterData.MonsterName}");
         }

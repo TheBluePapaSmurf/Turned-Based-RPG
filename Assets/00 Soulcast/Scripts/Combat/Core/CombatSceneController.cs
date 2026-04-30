@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Soulcast.Combat.Data;
 using Soulcast.Combat.Monsters;
@@ -6,6 +7,20 @@ using UnityEngine;
 
 namespace Soulcast.Combat.Core
 {
+    [Serializable]
+    public class TestMonsterEntry
+    {
+        [Tooltip("The monster to use in the test combat")]
+        public MonsterData monsterData;
+
+        [Tooltip("The level to spawn this monster at")]
+        public int level = 10;
+
+        [Tooltip("The evolution stage to spawn this monster at (0 = base form)")]
+        [Range(0, 2)]
+        public int evolutionStage = 0;
+    }
+
     public class CombatSceneController : MonoBehaviour
     {
         [Header("Core Systems")]
@@ -16,8 +31,8 @@ namespace Soulcast.Combat.Core
         [SerializeField] private SkillPanel skillPanel;
 
         [Header("Test Configuration")]
-        [SerializeField] private List<MonsterData> testPlayerMonsters;
-        [SerializeField] private List<MonsterData> testEnemyMonsters;
+        [SerializeField] private List<TestMonsterEntry> testPlayerMonsters;
+        [SerializeField] private List<TestMonsterEntry> testEnemyMonsters;
         [SerializeField] private bool startCombatOnAwake = false;
         
         private bool currentBattleIsBoss = false;
@@ -172,17 +187,18 @@ namespace Soulcast.Combat.Core
             Debug.Log($"Combat gestart: {playerMonsters.Count} vs {enemyMonsters.Count} (Boss: {currentBattleIsBoss})");
         }
 
-        private List<MonsterInstance> CreateMonsterInstances(List<MonsterData> monsterDataList)
+        private List<MonsterInstance> CreateMonsterInstances(List<TestMonsterEntry> entries)
         {
-            List<MonsterInstance> instances = new List<MonsterInstance>();
+            var instances = new List<MonsterInstance>();
 
-            foreach (var data in monsterDataList)
+            foreach (var entry in entries)
             {
-                if (data != null)
-                {
-                    MonsterInstance instance = new MonsterInstance(data, level: 10);
-                    instances.Add(instance);
-                }
+                if (entry?.monsterData == null)
+                    continue;
+
+                int clampedStage = Mathf.Clamp(entry.evolutionStage, 0, entry.monsterData.MaxEvolutionStages);
+                var instance = new MonsterInstance(entry.monsterData, level: entry.level, evolutionStage: clampedStage);
+                instances.Add(instance);
             }
 
             return instances;

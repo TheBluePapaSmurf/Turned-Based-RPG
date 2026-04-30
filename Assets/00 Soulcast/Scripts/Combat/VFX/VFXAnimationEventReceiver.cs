@@ -165,8 +165,6 @@ namespace Soulcast.Combat.VFX
         {
             if (currentCaster == null || currentSkill == null) return;
 
-            // Only trigger parry if an enemy is attacking a player-side monster
-            // We'll use the first target as the representative for the window
             CombatantController target = currentTarget;
             if (target == null && currentTargets != null && currentTargets.Count > 0)
                 target = currentTargets[0];
@@ -177,7 +175,7 @@ namespace Soulcast.Combat.VFX
             {
                 if (ParryManager.Instance != null)
                 {
-                    Debug.Log($"[VFXAnimationEventReceiver] 🛡️ StartParryWindow event triggered for {currentSkill.SkillName}");
+                    Debug.Log($"[VFXAnimationEventReceiver] StartParryWindow CALLING OpenParryWindow — skill: '{currentSkill.SkillName}', target: {target.Name}");
                     ParryManager.Instance.OpenParryWindow(currentCaster, target, currentSkill);
                 }
             }

@@ -444,7 +444,7 @@ CanvasGroup:
   m_Enabled: 1
   m_Alpha: 0
   m_Interactable: 1
-  m_BlocksRaycasts: 1
+  m_BlocksRaycasts: 0
   m_IgnoreParentGroups: 0
 --- !u!114 &510434580
 MonoBehaviour:
@@ -1436,8 +1436,11 @@ MonoBehaviour:
     amount: 12
   starterMonsters:
   - {fileID: 11400000, guid: 3e82b48f4dffeaa41b2bb457b3125f29, type: 2}
-  defaultMonsterLevel: 1
-  defaultMonsterStars: 3
+  - {fileID: 11400000, guid: fb75a24b28141bf44bc68b9fd7cb8261, type: 2}
+  - {fileID: 11400000, guid: 0f4de9650beddec419ec1a8ce6371bb2, type: 2}
+  - {fileID: 11400000, guid: 0f4de9650beddec419ec1a8ce6371bb2, type: 2}
+  defaultMonsterLevel: 60
+  defaultMonsterStars: 5
   starterRunes: []
   starterMaterials: []
   defaultMaterialAmount: 0

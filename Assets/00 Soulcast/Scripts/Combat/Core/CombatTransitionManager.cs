@@ -1,8 +1,10 @@
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using Soulcast.Combat.Monsters;
 using Soulcast.Enemy;
+using Soulcast.SaveSystem;
 
 namespace Soulcast.Combat.Core
 {
@@ -38,6 +40,9 @@ namespace Soulcast.Combat.Core
         private bool playerWonLastCombat = false;
         private bool pendingIsBossBattle = false;
         private int pendingBossIndex = 0;
+        private bool pendingIsPermanentDefeat = false;
+        private bool needsSaveOnOverworldReturn = false;
+        private string deferredPermanentDefeatId = null;
         
         public bool HasPendingCombat => hasPendingCombat;
         public bool HasReturnScene => !string.IsNullOrEmpty(returnSceneName);
@@ -72,6 +77,53 @@ namespace Soulcast.Combat.Core
             if (scene.name == returnSceneName && !string.IsNullOrEmpty(returnSceneName))
             {
                 RestorePlayerPosition();
+            }
+
+            if (needsSaveOnOverworldReturn && scene.name == returnSceneName && !string.IsNullOrEmpty(returnSceneName))
+            {
+                needsSaveOnOverworldReturn = false;
+                StartCoroutine(SaveAfterFrame());
+            }
+        }
+
+        /// <summary>Wacht tot WorldStateSaveModule beschikbaar is, verwerk de permanent defeat en sla op</summary>
+        private IEnumerator SaveAfterFrame()
+        {
+            float maxWaitTime = 3f;
+            float elapsedTime = 0f;
+
+            while (WorldStateSaveModule.Instance == null && elapsedTime < maxWaitTime)
+            {
+                yield return null;
+                elapsedTime += Time.unscaledDeltaTime;
+            }
+
+            if (WorldStateSaveModule.Instance != null && !string.IsNullOrEmpty(deferredPermanentDefeatId))
+            {
+                WorldStateSaveModule.Instance.MarkEnemyPermanentlyDefeated(deferredPermanentDefeatId);
+                Debug.Log($"[CombatTransitionManager] WorldStateSaveModule: Enemy '{deferredPermanentDefeatId}' permanent verslagen geregistreerd.");
+            }
+            else if (WorldStateSaveModule.Instance == null)
+            {
+                Debug.LogWarning($"[CombatTransitionManager] WorldStateSaveModule niet beschikbaar na {maxWaitTime}s wachten — permanent defeat '{deferredPermanentDefeatId}' niet opgeslagen.");
+            }
+
+            deferredPermanentDefeatId = null;
+
+            while (SaveManager.Instance == null && elapsedTime < maxWaitTime)
+            {
+                yield return null;
+                elapsedTime += Time.unscaledDeltaTime;
+            }
+
+            if (SaveManager.Instance != null)
+            {
+                SaveManager.Instance.SaveGame();
+                Debug.Log("[CombatTransitionManager] Game opgeslagen na permanent verslagen vijand.");
+            }
+            else
+            {
+                Debug.LogWarning("[CombatTransitionManager] SaveManager niet gevonden — permanent defeat niet opgeslagen naar schijf.");
             }
         }
         
@@ -114,14 +166,17 @@ namespace Soulcast.Combat.Core
         
         public void InitiateCombat(List<MonsterInstance> playerTeam, List<MonsterInstance> enemyTeam, EnemyTeamManager.BattleRewards rewards, string enemyId)
         {
-            InitiateCombat(playerTeam, enemyTeam, rewards, enemyId, false, 0);
+            InitiateCombat(playerTeam, enemyTeam, rewards, enemyId, false, 0, combatSceneName, false);
         }
 
         /// <summary>Start combat waarbij de combat scene uit de EnemyTeamManager gehaald wordt</summary>
         public void InitiateCombat(List<MonsterInstance> playerTeam, EnemyTeamManager enemyManager)
         {
             string resolvedScene = ResolveSceneName(enemyManager);
-            string enemyId = enemyManager.GetComponent<Soulcast.Core.UniqueIdentifier>()?.UniqueId;
+            string enemyId = enemyManager.UniqueEnemyId;
+            bool isPermanentDefeat = enemyManager.IsPermanentDefeat;
+
+            Debug.Log($"[CombatTransitionManager] InitiateCombat — enemyId: {enemyId}, isPermanentDefeat: {isPermanentDefeat}");
 
             InitiateCombat(
                 playerTeam,
@@ -130,18 +185,19 @@ namespace Soulcast.Combat.Core
                 enemyId,
                 enemyManager.IsBossBattle,
                 enemyManager.BossMonsterIndex,
-                resolvedScene
+                resolvedScene,
+                isPermanentDefeat
             );
         }
         
         /// <summary>Start een combat met optionele boss battle configuratie</summary>
         public void InitiateCombat(List<MonsterInstance> playerTeam, List<MonsterInstance> enemyTeam, EnemyTeamManager.BattleRewards rewards, string enemyId, bool isBossBattle, int bossIndex)
         {
-            InitiateCombat(playerTeam, enemyTeam, rewards, enemyId, isBossBattle, bossIndex, combatSceneName);
+            InitiateCombat(playerTeam, enemyTeam, rewards, enemyId, isBossBattle, bossIndex, combatSceneName, false);
         }
 
         /// <summary>Interne implementatie — gebruikt de meegegeven scene naam</summary>
-        private void InitiateCombat(List<MonsterInstance> playerTeam, List<MonsterInstance> enemyTeam, EnemyTeamManager.BattleRewards rewards, string enemyId, bool isBossBattle, int bossIndex, string targetSceneName)
+        private void InitiateCombat(List<MonsterInstance> playerTeam, List<MonsterInstance> enemyTeam, EnemyTeamManager.BattleRewards rewards, string enemyId, bool isBossBattle, int bossIndex, string targetSceneName, bool isPermanentDefeat)
         {
             if (playerTeam == null || playerTeam.Count == 0)
             {
@@ -161,6 +217,7 @@ namespace Soulcast.Combat.Core
             defeatedEnemyId = enemyId;
             pendingIsBossBattle = isBossBattle;
             pendingBossIndex = bossIndex;
+            pendingIsPermanentDefeat = isPermanentDefeat;
             returnSceneName = SceneManager.GetActiveScene().name;
             hasPendingCombat = true;
             
@@ -286,6 +343,14 @@ namespace Soulcast.Combat.Core
             if (playerWonLastCombat && !string.IsNullOrEmpty(defeatedEnemyId))
             {
                 Enemy.DefeatedEnemyTracker.Instance.MarkEnemyAsDefeated(defeatedEnemyId);
+
+                if (pendingIsPermanentDefeat)
+                {
+                    deferredPermanentDefeatId = defeatedEnemyId;
+                    needsSaveOnOverworldReturn = true;
+                    Debug.Log($"[CombatTransitionManager] Enemy '{defeatedEnemyId}' permanent verslagen — wordt verwerkt na scene load.");
+                }
+
                 Debug.Log($"[CombatTransitionManager] Enemy {defeatedEnemyId} gemarkeerd als verslagen (player won)");
                 defeatedEnemyId = null;
             }
@@ -295,6 +360,7 @@ namespace Soulcast.Combat.Core
                 defeatedEnemyId = null;
             }
             
+            pendingIsPermanentDefeat = false;
             playerWonLastCombat = false;
             
             Debug.Log("[CombatTransitionManager] Alle pending combat data gewist");

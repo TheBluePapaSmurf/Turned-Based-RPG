@@ -20,6 +20,8 @@ namespace Soulcast.Combat.Monsters
         private bool isEnemy;
         private int chapterId;
         private bool isPlayerCharacter;
+        private int currentEvolutionStage;
+        private Vector3 modelScale;
 
         public MonsterData MonsterData => monsterData;
         public int CurrentLevel => currentLevel;
@@ -35,12 +37,14 @@ namespace Soulcast.Combat.Monsters
         public StatusEffectManager StatusEffects => statusEffectManager;
         public IReadOnlyList<StatusEffect> ActiveStatusEffects => statusEffectManager.ActiveEffects;
         public string InstanceId => instanceId;
-        public Sprite Icon => monsterData.Portrait;
+        public Sprite Icon => monsterData.GetPortraitForStage(currentEvolutionStage);
         public bool IsEnemy => isEnemy;
         public int ChapterId => chapterId;
         public bool IsPlayerCharacter => isPlayerCharacter;
+        public int CurrentEvolutionStage => currentEvolutionStage;
+        public Vector3 ModelScale => modelScale;
 
-        public MonsterInstance(MonsterData data, int level = 1, int stars = -1, bool isEnemy = false, int chapterId = 0, string existingInstanceId = null, bool isPlayerCharacter = false)
+        public MonsterInstance(MonsterData data, int level = 1, int stars = -1, bool isEnemy = false, int chapterId = 0, string existingInstanceId = null, bool isPlayerCharacter = false, int evolutionStage = 0, Vector3? modelScale = null)
         {
             monsterData = data;
             currentLevel = Mathf.Max(1, level);
@@ -53,6 +57,8 @@ namespace Soulcast.Combat.Monsters
             this.isEnemy = isEnemy;
             this.chapterId = chapterId;
             this.isPlayerCharacter = isPlayerCharacter;
+            currentEvolutionStage = Mathf.Clamp(evolutionStage, 0, data.MaxEvolutionStages);
+            this.modelScale = modelScale ?? data.GetModelScaleForStage(currentEvolutionStage);
 
             RecalculateStats();
         }
@@ -60,6 +66,68 @@ namespace Soulcast.Combat.Monsters
         public void SetPlayerCharacter(bool value)
         {
             isPlayerCharacter = value;
+        }
+
+        /// <summary>Returns true if this monster can evolve to the next stage.</summary>
+        public bool CanEvolve()
+        {
+            if (!monsterData.CanEvolve)
+                return false;
+
+            return currentEvolutionStage < monsterData.MaxEvolutionStages;
+        }
+
+        /// <summary>Returns the next evolution stage number (1-based), or -1 if evolution is not possible.</summary>
+        public int GetNextEvolutionStage()
+        {
+            if (!CanEvolve())
+                return -1;
+
+            return currentEvolutionStage + 1;
+        }
+
+        /// <summary>Evolves this monster to the next stage, applying stat boosts and updating visuals data.</summary>
+        public bool Evolve()
+        {
+            if (!CanEvolve())
+            {
+                Debug.LogWarning($"[MonsterInstance] {MonsterName} cannot evolve further (stage {currentEvolutionStage}/{monsterData.MaxEvolutionStages}).");
+                return false;
+            }
+
+            currentEvolutionStage++;
+            RecalculateStats();
+
+            Debug.Log($"[MonsterInstance] {MonsterName} evolved to stage {currentEvolutionStage}!");
+            return true;
+        }
+
+        /// <summary>Returns the model prefab for the current evolution stage.</summary>
+        public GameObject GetCurrentModelPrefab()
+        {
+            return monsterData.GetModelPrefabForStage(currentEvolutionStage);
+        }
+
+        /// <summary>Returns the animator controller for the current evolution stage.</summary>
+        public RuntimeAnimatorController GetCurrentAnimatorController()
+        {
+            return monsterData.GetAnimatorControllerForStage(currentEvolutionStage);
+        }
+
+        /// <summary>Returns the portrait for the current evolution stage.</summary>
+        public Sprite GetCurrentPortrait()
+        {
+            return monsterData.GetPortraitForStage(currentEvolutionStage);
+        }
+
+        /// <summary>
+        /// Returns the combat portrait for the current evolution stage.
+        /// Used exclusively by the PlayerCombatInfo card.
+        /// Falls back through: evolution combat portrait → evolution portrait → base combat portrait → base portrait.
+        /// </summary>
+        public Sprite GetCurrentCombatPortrait()
+        {
+            return monsterData.GetCombatPortraitForStage(currentEvolutionStage);
         }
 
         public void RecalculateStats()
@@ -70,7 +138,8 @@ namespace Soulcast.Combat.Monsters
                 currentStars,
                 equippedRunes,
                 isEnemy,
-                chapterId
+                chapterId,
+                evolutionStage: currentEvolutionStage
             );
 
             if (stats == null)
@@ -91,7 +160,8 @@ namespace Soulcast.Combat.Monsters
                 currentStars,
                 null,
                 isEnemy,
-                chapterId
+                chapterId,
+                evolutionStage: currentEvolutionStage
             );
         }
 

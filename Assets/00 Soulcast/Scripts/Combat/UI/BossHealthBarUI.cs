@@ -75,12 +75,12 @@ namespace Soulcast.Combat.UI
 
         private void Awake()
         {
-            // Als bossPanelRoot niet is ingesteld, gebruik dan dit GameObject zelf
             if (bossPanelRoot == null)
             {
                 bossPanelRoot = gameObject;
             }
             
+            bossPanelRoot.transform.localScale = Vector3.one;
             bossPanelRoot.SetActive(false);
         }
 
@@ -108,7 +108,7 @@ namespace Soulcast.Combat.UI
                 return;
             }
 
-            CombatManager combatManager = FindFirstObjectByType<CombatManager>();
+            CombatManager combatManager = FindAnyObjectByType<CombatManager>();
             if (combatManager == null)
             {
                 Debug.LogWarning("[BossHealthBarUI] CombatManager niet gevonden!");
@@ -367,8 +367,8 @@ namespace Soulcast.Combat.UI
         /// <summary>Toon het boss panel</summary>
         public void Show()
         {
+            bossPanelRoot.transform.localScale = Vector3.one;
             bossPanelRoot.SetActive(true);
-            Debug.Log("[BossHealthBarUI] Boss panel getoond");
         }
 
         /// <summary>Verberg het boss panel</summary>

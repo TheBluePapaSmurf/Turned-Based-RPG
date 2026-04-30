@@ -62,6 +62,7 @@ namespace Soulcast.Inventory
         public static event Action OnRuneInventoryFull;
         public static event Action<string, int> OnSoulFragmentsChanged;
         public static event Action<string, int> OnSkillUpgraded;
+        public static event Action<MonsterInstance> OnMonsterEvolved;
 
         public IReadOnlyDictionary<CurrencyType, int> Currencies => inventoryData.currencies;
         public IReadOnlyCollection<MonsterInstance> Monsters => monsterInstances.Values;
@@ -233,7 +234,8 @@ namespace Soulcast.Inventory
                         isEnemy: false,
                         chapterId: 0,
                         existingInstanceId: serializedMonster.uniqueInstanceId,
-                        isPlayerCharacter: serializedMonster.isPlayerCharacter
+                        isPlayerCharacter: serializedMonster.isPlayerCharacter,
+                        evolutionStage: serializedMonster.evolutionStage
                     );
                     instance.GainExperience(serializedMonster.currentExperience);
                     instance.SetLocked(serializedMonster.isLocked);
@@ -354,6 +356,33 @@ namespace Soulcast.Inventory
 
             monsterInstances.Remove(uniqueInstanceId);
             OnMonsterRemoved?.Invoke(uniqueInstanceId);
+            return true;
+        }
+
+        /// <summary>Evolves a monster to its next evolution stage and triggers a save.</summary>
+        public bool EvolveMonster(string uniqueInstanceId)
+        {
+            if (!monsterInstances.TryGetValue(uniqueInstanceId, out MonsterInstance monsterInstance))
+            {
+                Debug.LogWarning($"[InventoryManager] Monster with ID {uniqueInstanceId} not found for evolution.");
+                return false;
+            }
+
+            if (!monsterInstance.CanEvolve())
+            {
+                Debug.LogWarning($"[InventoryManager] {monsterInstance.MonsterName} cannot evolve further.");
+                return false;
+            }
+
+            bool evolutionSucceeded = monsterInstance.Evolve();
+            if (!evolutionSucceeded)
+                return false;
+
+            OnMonsterEvolved?.Invoke(monsterInstance);
+            
+            SaveManager.Instance?.SaveGame();
+
+            Debug.Log($"[InventoryManager] {monsterInstance.MonsterName} evolved to stage {monsterInstance.CurrentEvolutionStage}. Save triggered.");
             return true;
         }
 

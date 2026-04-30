@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Events;
 using Soulcast.SaveSystem;
+using Soulcast.Enemy;
 
 namespace Soulcast.Dungeon
 {
@@ -128,37 +129,33 @@ namespace Soulcast.Dungeon
         /// </summary>
         private void CheckUnlockConditions()
         {
-            if (WorldStateSaveModule.Instance == null)
-            {
-                return;
-            }
-
             int currentDefeatedCount = CountDefeatedEnemies();
 
             // Fire progress event if defeated count changed
             if (currentDefeatedCount != lastDefeatedCount)
             {
                 lastDefeatedCount = currentDefeatedCount;
-                float progress = (float)currentDefeatedCount / unlockRequirements.Count;
+                float progress = unlockRequirements.Count > 0
+                    ? (float)currentDefeatedCount / unlockRequirements.Count
+                    : 1f;
                 onProgressChanged?.Invoke(progress);
 
                 Debug.Log($"[DungeonDoor] {gameObject.name} progress: {currentDefeatedCount}/{unlockRequirements.Count} enemies defeated.");
             }
 
             // All requirements met
-            if (currentDefeatedCount >= unlockRequirements.Count)
+            if (unlockRequirements.Count > 0 && currentDefeatedCount >= unlockRequirements.Count)
             {
                 UnlockDoor(playEffects: true);
             }
         }
 
         /// <summary>
-        /// Counts how many of the required enemies have been defeated according to WorldStateSaveModule.
+        /// Counts how many of the required enemies have been defeated.
+        /// Checks both WorldStateSaveModule (persistent) and DefeatedEnemyTracker (session).
         /// </summary>
         private int CountDefeatedEnemies()
         {
-            if (WorldStateSaveModule.Instance == null) return 0;
-
             int defeatedCount = 0;
 
             for (int i = 0; i < unlockRequirements.Count; i++)
@@ -168,7 +165,13 @@ namespace Soulcast.Dungeon
                 if (string.IsNullOrEmpty(requirement.enemyId))
                     continue;
 
-                if (WorldStateSaveModule.Instance.IsEnemyDefeated(requirement.enemyId))
+                bool isPersistentlyDefeated = WorldStateSaveModule.Instance != null
+                    && WorldStateSaveModule.Instance.IsEnemyDefeated(requirement.enemyId);
+
+                bool isSessionDefeated = DefeatedEnemyTracker.Instance != null
+                    && DefeatedEnemyTracker.Instance.IsEnemyDefeated(requirement.enemyId);
+
+                if (isPersistentlyDefeated || isSessionDefeated)
                 {
                     defeatedCount++;
                 }
@@ -268,18 +271,20 @@ namespace Soulcast.Dungeon
             for (int i = 0; i < unlockRequirements.Count; i++)
             {
                 DoorUnlockRequirement requirement = unlockRequirements[i];
-                bool isDefeated = false;
 
-                if (!string.IsNullOrEmpty(requirement.enemyId) && WorldStateSaveModule.Instance != null)
-                {
-                    isDefeated = WorldStateSaveModule.Instance.IsEnemyDefeated(requirement.enemyId);
-                }
+                bool isPersistentlyDefeated = !string.IsNullOrEmpty(requirement.enemyId)
+                    && WorldStateSaveModule.Instance != null
+                    && WorldStateSaveModule.Instance.IsEnemyDefeated(requirement.enemyId);
+
+                bool isSessionDefeated = !string.IsNullOrEmpty(requirement.enemyId)
+                    && DefeatedEnemyTracker.Instance != null
+                    && DefeatedEnemyTracker.Instance.IsEnemyDefeated(requirement.enemyId);
 
                 statusList.Add(new DoorUnlockStatus
                 {
                     displayName = requirement.displayName,
                     enemyId = requirement.enemyId,
-                    isDefeated = isDefeated
+                    isDefeated = isPersistentlyDefeated || isSessionDefeated
                 });
             }
 

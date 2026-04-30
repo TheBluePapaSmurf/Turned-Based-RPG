@@ -107,44 +107,22 @@ namespace Soulcast.Combat.Core
                 return;
             }
 
-            Debug.Log($"[RangedDamageApplicator] Applying ranged hit from {context.caster.Name} to {target.Name}");
+            Debug.Log($"[RangedDamageApplicator] ProcessImpact — skill: '{context.skill.SkillName}', caster: {context.caster.Name}, target: {target.Name}");
 
-            // Enemy attacking player — open parry window, apply damage after window closes.
-            if (context.caster.Team == CombatTeam.Enemy && target.Team == CombatTeam.Player
-                && ParryManager.Instance != null)
+            float parryMultiplier = 1f;
+
+            if (context.caster.Team == CombatTeam.Enemy && target.Team == CombatTeam.Player)
             {
-                pendingParryContext = context;
-                pendingParryTarget = target;
-                CombatEvents.OnParryResolved += ApplyDamageAfterParry;
-                ParryManager.Instance.OpenParryWindow(context.caster, target, context.skill);
+                // Parry window is exclusively opened by the StartParryWindow animation event.
+                // By the time SKILL_HIT fires, the window is already resolved — read LastResult directly.
+                if (ParryManager.Instance != null)
+                    parryMultiplier = ParryManager.Instance.LastResult.GetDamageMultiplier();
+
+                Debug.Log($"[RangedDamageApplicator] Applying ranged damage for '{context.skill.SkillName}' with parry multiplier: {parryMultiplier:F2}x");
             }
-            else
-            {
-                ApplyRangedDamage(context, target);
-                // Apply non-damage effects here too for consistency, parryMultiplier is 1.0 (Miss)
-                ApplyNonDamageEffects(context, target, 1f);
-            }
-        }
 
-        // ── Parry integration ─────────────────────────────────────────────────
-
-        private RangedSkillContext pendingParryContext;
-        private CombatantController pendingParryTarget;
-
-        private void ApplyDamageAfterParry(CombatantController target, SkillData skill, ParryResult result)
-        {
-            CombatEvents.OnParryResolved -= ApplyDamageAfterParry;
-
-            if (pendingParryContext == null || pendingParryTarget == null) return;
-
-            float parryMultiplier = result.GetDamageMultiplier();
-            ApplyRangedDamage(pendingParryContext, pendingParryTarget, parryMultiplier);
-
-            pendingParryContext.hitsRemaining--;
-            CheckAndRemoveContext(pendingParryContext);
-
-            pendingParryContext = null;
-            pendingParryTarget  = null;
+            ApplyRangedDamage(context, target, parryMultiplier);
+            ApplyNonDamageEffects(context, target, parryMultiplier);
         }
 
         /// <summary>

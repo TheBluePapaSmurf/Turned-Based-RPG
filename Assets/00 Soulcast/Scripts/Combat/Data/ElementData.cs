@@ -14,6 +14,7 @@ namespace Soulcast.Combat.Data
 
         [Header("Visuals")]
         [SerializeField] private Sprite icon;
+        [SerializeField] private Sprite elementBackground;
         [SerializeField] private GameObject particleEffectPrefab;
 
         [Header("Audio")]
@@ -25,6 +26,7 @@ namespace Soulcast.Combat.Data
         public ElementType ElementType => elementType;
         public string Description => description;
         public Sprite Icon => icon;
+        public Sprite ElementBackground => elementBackground;
         public GameObject ParticleEffectPrefab => particleEffectPrefab;
         public AudioClip SkillCastSound => skillCastSound;
         public AudioClip HitSound => hitSound;

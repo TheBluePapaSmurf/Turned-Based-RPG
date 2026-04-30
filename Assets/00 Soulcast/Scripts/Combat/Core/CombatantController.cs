@@ -15,6 +15,7 @@ namespace Soulcast.Combat.Core
         private GameObject visualRepresentation;
         private CombatAnimationController animationController;
         private FloatingHealthBar healthBar;
+        private PlayerCombatInfo combatInfo;
         private int spawnPositionIndex;
 
         // Tracks remaining cooldown turns per skill ID.
@@ -28,6 +29,7 @@ namespace Soulcast.Combat.Core
         public bool IsAlive => monsterInstance.Stats.CurrentHealth > 0;
         public string Name => monsterInstance.MonsterName;
         public FloatingHealthBar HealthBar => healthBar;
+        public PlayerCombatInfo CombatInfo => combatInfo;
         public int SpawnPositionIndex => spawnPositionIndex;
 
         public CombatantController(MonsterInstance monster, CombatTeam team, GameObject visual = null, int spawnIndex = 0)
@@ -104,6 +106,7 @@ namespace Soulcast.Combat.Core
             if (!monsterInstance.CanAct()) return false;
             if (skill.SkillType == SkillType.Passive) return false;
             if (IsOnCooldown(skill)) return false;
+            if (!monsterInstance.MonsterData.IsSkillUnlockedAtStage(skill.SkillType, monsterInstance.CurrentEvolutionStage)) return false;
 
             return true;
         }
@@ -153,14 +156,14 @@ namespace Soulcast.Combat.Core
             var usableSkills = new List<SkillData>();
             
             if (!monsterInstance.CanUseSkill()) return usableSkills;
-            
-            var allSkills = monsterInstance.MonsterData.GetAllSkills();
-            foreach (var skill in allSkills)
+
+            int evolutionStage = monsterInstance.CurrentEvolutionStage;
+            var unlockedSkills = monsterInstance.MonsterData.GetUnlockedSkillsAtStage(evolutionStage);
+
+            foreach (var skill in unlockedSkills)
             {
                 if (skill != null && CanUseSkill(skill))
-                {
                     usableSkills.Add(skill);
-                }
             }
             
             return usableSkills;
@@ -168,7 +171,14 @@ namespace Soulcast.Combat.Core
 
         public SkillData GetBasicAttack()
         {
-            return monsterInstance.MonsterData.BasicSkill;
+            var basicSkill = monsterInstance.MonsterData.BasicSkill;
+            if (basicSkill == null) return null;
+
+            bool isUnlocked = monsterInstance.MonsterData.IsSkillUnlockedAtStage(
+                SkillType.Basic,
+                monsterInstance.CurrentEvolutionStage);
+
+            return isUnlocked ? basicSkill : null;
         }
 
         public float GetSpeed()
@@ -213,20 +223,21 @@ namespace Soulcast.Combat.Core
             healthBar = bar;
         }
 
+        public void SetCombatInfo(PlayerCombatInfo info)
+        {
+            combatInfo = info;
+        }
+
         public void HideHealthBar()
         {
-            if (healthBar != null)
-            {
-                healthBar.Hide();
-            }
+            healthBar?.Hide();
+            combatInfo?.Hide();
         }
 
         public void ShowHealthBar()
         {
-            if (healthBar != null)
-            {
-                healthBar.Show();
-            }
+            healthBar?.Show();
+            combatInfo?.Show();
         }
     }
 }

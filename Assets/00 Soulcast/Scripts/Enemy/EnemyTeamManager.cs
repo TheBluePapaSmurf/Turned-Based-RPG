@@ -42,6 +42,16 @@ namespace Soulcast.Enemy
             [Tooltip("Het aantal sterren van dit monster")]
             [Range(1, 6)]
             public int stars = 1;
+
+            [Tooltip("De evolutie stage van dit monster (0 = basisvorm)")]
+            [Range(0, 2)]
+            public int evolutionStage = 0;
+
+            [Tooltip("Als true, overschrijft de modelScale hieronder de scale die in de MonsterData is ingesteld")]
+            public bool overrideMonsterDataScale = false;
+
+            [Tooltip("Schaalfactor van het gespawnd model. Alleen actief als overrideMonsterDataScale aan staat.")]
+            public Vector3 modelScale = Vector3.one;
         }
         
         [System.Serializable]
@@ -155,12 +165,19 @@ namespace Soulcast.Enemy
 
         /// <summary>
         /// Checks if this enemy was already defeated and deactivates it if so.
+        /// Checks both WorldStateSaveModule (persistent) and DefeatedEnemyTracker (session).
         /// </summary>
         private void Start()
         {
-            if (WorldStateSaveModule.Instance != null && WorldStateSaveModule.Instance.IsEnemyDefeated(uniqueEnemyId))
+            bool isPermanentlyDefeated = WorldStateSaveModule.Instance != null
+                && WorldStateSaveModule.Instance.IsEnemyDefeated(uniqueEnemyId);
+
+            bool isSessionDefeated = DefeatedEnemyTracker.Instance != null
+                && DefeatedEnemyTracker.Instance.IsEnemyDefeated(uniqueEnemyId);
+
+            if (isPermanentlyDefeated || isSessionDefeated)
             {
-                Debug.Log($"[EnemyTeamManager] {gameObject.name} (ID: {uniqueEnemyId}) is already defeated. Deactivating.");
+                Debug.Log($"[EnemyTeamManager] {gameObject.name} (ID: {uniqueEnemyId}) is already defeated (permanent: {isPermanentlyDefeated}, session: {isSessionDefeated}). Deactivating.");
                 gameObject.SetActive(false);
             }
         }
@@ -218,18 +235,22 @@ namespace Soulcast.Enemy
                 {
                     int validLevel = Mathf.Clamp(setup.level, 1, 100);
                     int validStars = Mathf.Clamp(setup.stars, 1, 6);
-                    
+                    int validStage = Mathf.Clamp(setup.evolutionStage, 0, setup.monsterData.MaxEvolutionStages);
+                    Vector3? scaleOverride = setup.overrideMonsterDataScale ? setup.modelScale : (Vector3?)null;
+
                     MonsterInstance instance = new MonsterInstance(
                         setup.monsterData,
                         validLevel,
                         validStars,
                         isEnemy: true,
-                        chapterId: chapterId
+                        chapterId: chapterId,
+                        evolutionStage: validStage,
+                        modelScale: scaleOverride
                     );
                     
                     teamInstances.Add(instance);
                     
-                    Debug.Log($"[EnemyTeamManager] {gameObject.name} - Monster aangemaakt: {instance.MonsterName} (Level {instance.CurrentLevel}, {instance.CurrentStars} sterren)");
+                    Debug.Log($"[EnemyTeamManager] {gameObject.name} - Monster aangemaakt: {instance.MonsterName} (Level {instance.CurrentLevel}, {instance.CurrentStars} sterren, Stage {instance.CurrentEvolutionStage})");
                 }
                 else
                 {

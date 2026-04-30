@@ -37,6 +37,26 @@ MonoBehaviour:
   basicSkill: {fileID: 11400000, guid: f0c5ce0a35065c64a9c6b0a2d6ef80a3, type: 2}
   normalSkill: {fileID: 11400000, guid: 83657e9c8dc3bd14cb9d65105c9f9853, type: 2}
   specialSkill: {fileID: 0}
-  portrait: {fileID: 21300000, guid: a136fd59337f1ed4fa76e25236e460fb, type: 3}
+  skillUnlockRequirements: []
+  canEvolve: 1
+  maxEvolutionStages: 1
+  evolutionForms:
+  - evolutionName: Bat King
+    statBoosts:
+      healthPoints: 350
+      attack: 150
+      defense: 80
+      speed: 20
+      criticalRate: 0
+      criticalDamage: 0
+      accuracy: 0
+      resistance: 0
+    modelPrefab: {fileID: 4215448376728912989, guid: 0f7d0093bd4881c4d8d7f3bbe0f01044, type: 3}
+    animatorController: {fileID: 9100000, guid: 7d5864fc99524964fa26883c7811ff4b, type: 2}
+    portrait: {fileID: 21300000, guid: c64376e71259e5d409fb140adcc2ecd3, type: 3}
+    combatPortrait: {fileID: 21300000, guid: 2183f7f7e36106e4689a5235949d7b26, type: 3}
+    modelScale: {x: 0.5, y: 0.5, z: 0.5}
+  portrait: {fileID: 21300000, guid: c64376e71259e5d409fb140adcc2ecd3, type: 3}
+  combatPortrait: {fileID: 21300000, guid: 2183f7f7e36106e4689a5235949d7b26, type: 3}
   modelPrefab: {fileID: 4738056738981178975, guid: 41464c747a3f458489a1ea8285c7e773, type: 3}
   animatorController: {fileID: 9100000, guid: baee9b7a058d1db4881effd692da07f0, type: 2}

@@ -1,0 +1,83 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 950ca1aeb5e5a6242b34fba2e44a2bcf, type: 3}
+  m_Name: Spider (Dark)
+  m_EditorClassIdentifier: Assembly-CSharp::Soulcast.Combat.Data.MonsterData
+  monsterId: MONSTER_CAA765F6DF784278A755D7049EC00C84
+  monsterName: Spider
+  element: {fileID: 11400000, guid: 1f4e07694408014418b0b3d53dfeb32f, type: 2}
+  role: 8
+  description: A small but vicious arachnid. It relies on quick strikes and venomous
+    bites to wear down enemies before they can react.
+  baseStars: 2
+  baseStats:
+    healthPoints: 483
+    attack: 225
+    defense: 52
+    speed: 135
+    criticalRate: 35
+    criticalDamage: 90
+    accuracy: 25
+    resistance: 10
+  levelScalingFactor: 1.05
+  starScalingFactor: 1.15
+  maxEnergy: 10
+  energyRegenPerTurn: 2
+  passiveSkill: {fileID: 11400000, guid: b3fda4f2fb3d75142a6b8c4665927b5c, type: 2}
+  basicSkill: {fileID: 11400000, guid: 7da0f852280c4604597e7a3365e34aa1, type: 2}
+  normalSkill: {fileID: 11400000, guid: a72ff02aaafce2b49a44eebea11badb9, type: 2}
+  specialSkill: {fileID: 11400000, guid: df1ab091944cfd44aac3fdfa260eacdf, type: 2}
+  skillUnlockRequirements:
+  - skillType: 1
+    requiredEvolutionStage: 0
+  - skillType: 0
+    requiredEvolutionStage: 1
+  - skillType: 3
+    requiredEvolutionStage: 2
+  canEvolve: 1
+  maxEvolutionStages: 2
+  evolutionForms:
+  - evolutionName: Spider Toxin
+    statBoosts:
+      healthPoints: 120
+      attack: 45
+      defense: 30
+      speed: 8
+      criticalRate: 0
+      criticalDamage: 0
+      accuracy: 0
+      resistance: 0
+    modelPrefab: {fileID: 5232106451380469458, guid: 5540bc6bdfcb4154c85a2ce184e7769e, type: 3}
+    animatorController: {fileID: 9100000, guid: 52f9b10d8ac2b5c4183265da71bb1aba, type: 2}
+    portrait: {fileID: 21300000, guid: 017e4b9267e99ec43a12a0547090a9c3, type: 3}
+    combatPortrait: {fileID: 0}
+    modelScale: {x: 1, y: 1, z: 1}
+  - evolutionName: Spider King
+    statBoosts:
+      healthPoints: 200
+      attack: 80
+      defense: 55
+      speed: 12
+      criticalRate: 0
+      criticalDamage: 0
+      accuracy: 0
+      resistance: 0
+    modelPrefab: {fileID: 9106809589324883369, guid: 66334a87336976044b711752d66e8bc8, type: 3}
+    animatorController: {fileID: 9100000, guid: e8703b3110cc01245a709afba33d8c3d, type: 2}
+    portrait: {fileID: 21300000, guid: e0245863e7f77714cbd0ead191df2f39, type: 3}
+    combatPortrait: {fileID: 0}
+    modelScale: {x: 1, y: 1, z: 1}
+  elementalVariants: {fileID: 11400000, guid: 32919839883d5bb43a54f32157496983, type: 2}
+  portrait: {fileID: 21300000, guid: 3bc1c2ab3d7f8a644a8fba3bd0e71404, type: 3}
+  combatPortrait: {fileID: 0}
+  modelPrefab: {fileID: 624424062835197819, guid: ac613344b4a7683409eef1ed28ca5683, type: 3}
+  animatorController: {fileID: 9100000, guid: 02baa32b60ab2834984e421cd2104240, type: 2}

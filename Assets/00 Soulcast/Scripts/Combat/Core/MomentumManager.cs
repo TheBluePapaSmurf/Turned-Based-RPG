@@ -200,18 +200,15 @@ namespace Soulcast.Combat.Systems
 
         private void UpdateAllUI()
         {
-            // Update any UI that needs to show momentum
-            // For example, the FloatingHealthBars of the player team
             var combatManager = FindFirstObjectByType<CombatManager>();
-            if (combatManager != null)
+            if (combatManager == null) return;
+
+            foreach (var combatant in combatManager.AllCombatants)
             {
-                foreach (var combatant in combatManager.AllCombatants)
-                {
-                    if (combatant.Team == CombatTeam.Player && combatant.HealthBar != null)
-                    {
-                        combatant.HealthBar.SetMomentum(currentMomentum);
-                    }
-                }
+                if (combatant.Team != CombatTeam.Player) continue;
+
+                combatant.HealthBar?.SetMomentum(currentMomentum);
+                combatant.CombatInfo?.SetMomentum(currentMomentum);
             }
         }
     }

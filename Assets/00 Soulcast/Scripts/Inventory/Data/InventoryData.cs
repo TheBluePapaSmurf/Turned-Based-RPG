@@ -57,6 +57,7 @@ namespace Soulcast.Inventory
         public string[] equippedRuneIds;
         public string uniqueInstanceId;
         public bool isPlayerCharacter;
+        public int evolutionStage;
 
         public SerializableMonsterInstance(MonsterInstance monster)
         {
@@ -67,6 +68,7 @@ namespace Soulcast.Inventory
             isLocked = monster.IsLocked;
             uniqueInstanceId = System.Guid.NewGuid().ToString();
             isPlayerCharacter = monster.IsPlayerCharacter;
+            evolutionStage = monster.CurrentEvolutionStage;
 
             equippedRuneIds = new string[6];
             for (int i = 0; i < 6; i++)

@@ -1,20 +1,22 @@
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.EventSystems;
+using Soulcast.Combat.Data;
 using Soulcast.Combat.Monsters;
 using Soulcast.CharacterCustomization;
 using Soulcast.SaveSystem;
 
 namespace Soulcast.Inventory.UI
 {
-    public class Monster3DPreview : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IDragHandler
+    public class Monster3DPreview : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IDragHandler, IScrollHandler
     {
         [Header("Render Setup")]
         [SerializeField] private RawImage previewDisplay;
         [SerializeField] private UnityEngine.Camera previewCamera;
         [SerializeField] private Transform modelSpawnPoint;
         [SerializeField] private RenderTexture renderTexture;
-        [SerializeField] private int renderTextureResolution = 1024;
+        [SerializeField] private int renderWidth = 1024;
+        [SerializeField] private int renderHeight = 1024;
 
         [Header("Camera Settings")]
         [SerializeField] private Vector3 cameraOffset = new Vector3(0, 1, -3);
@@ -29,6 +31,12 @@ namespace Soulcast.Inventory.UI
         [SerializeField] private bool enableMouseRotation = true;
         [SerializeField] private float rotationSensitivity = 0.5f;
         [SerializeField] private bool invertRotation = false;
+
+        [Header("Scroll Zoom")]
+        [SerializeField] private bool enableScrollZoom = true;
+        [SerializeField] private float zoomSensitivity = 2f;
+        [SerializeField] private float minFieldOfView = 10f;
+        [SerializeField] private float maxFieldOfView = 60f;
 
         private GameObject currentModelInstance;
         private MonsterInstance currentMonster;
@@ -60,8 +68,8 @@ namespace Soulcast.Inventory.UI
             if (renderTexture == null)
             {
                 renderTexture = new RenderTexture(
-                    renderTextureResolution, 
-                    renderTextureResolution, 
+                    renderWidth, 
+                    renderHeight, 
                     16, 
                     RenderTextureFormat.ARGB32
                 );
@@ -86,7 +94,7 @@ namespace Soulcast.Inventory.UI
 
             previewCamera.enabled = true;
 
-            Debug.Log($"[Monster3DPreview] Preview camera setup complete ({renderTextureResolution}x{renderTextureResolution})");
+            Debug.Log($"[Monster3DPreview] Preview camera setup complete ({renderWidth}x{renderHeight})");
         }
 
         public void ShowMonster(MonsterInstance monster)
@@ -101,9 +109,10 @@ namespace Soulcast.Inventory.UI
 
             ClearPreview();
 
-            if (monster.MonsterData.ModelPrefab == null)
+            GameObject prefabToSpawn = monster.GetCurrentModelPrefab();
+            if (prefabToSpawn == null)
             {
-                Debug.LogWarning($"[Monster3DPreview] No model prefab for {monster.MonsterName}");
+                Debug.LogWarning($"[Monster3DPreview] No model prefab for {monster.MonsterName} (evolution stage {monster.CurrentEvolutionStage})");
                 return;
             }
 
@@ -114,7 +123,7 @@ namespace Soulcast.Inventory.UI
             }
 
             currentModelInstance = Instantiate(
-                monster.MonsterData.ModelPrefab,
+                prefabToSpawn,
                 modelSpawnPoint.position,
                 Quaternion.Euler(modelRotation)
             );
@@ -137,6 +146,12 @@ namespace Soulcast.Inventory.UI
             Animator animator = currentModelInstance.GetComponent<Animator>();
             if (animator != null)
             {
+                RuntimeAnimatorController overrideController = monster.GetCurrentAnimatorController();
+                if (overrideController != null)
+                {
+                    animator.runtimeAnimatorController = overrideController;
+                }
+
                 animator.updateMode = AnimatorUpdateMode.Normal;
                 animator.SetTrigger("Idle");
             }
@@ -263,6 +278,67 @@ namespace Soulcast.Inventory.UI
             {
                 currentModelInstance.transform.localScale = Vector3.one * modelScale;
             }
+        }
+
+        /// <summary>Spawns the 3D model for a MonsterData asset at the specified evolution stage, without requiring a MonsterInstance.</summary>
+        public void ShowMonsterDataAtStage(MonsterData monsterData, int evolutionStage = 0)
+        {
+            if (monsterData == null)
+            {
+                ClearPreview();
+                return;
+            }
+
+            ClearPreview();
+
+            GameObject prefabToSpawn = evolutionStage > 0
+                ? monsterData.GetModelPrefabForStage(evolutionStage)
+                : monsterData.ModelPrefab;
+
+            if (prefabToSpawn == null)
+            {
+                Debug.LogWarning($"[Monster3DPreview] No model prefab for {monsterData.MonsterName} at evolution stage {evolutionStage}");
+                return;
+            }
+
+            if (modelSpawnPoint == null)
+            {
+                Debug.LogError("[Monster3DPreview] Model spawn point not assigned!");
+                return;
+            }
+
+            currentModelInstance = Instantiate(prefabToSpawn, modelSpawnPoint.position, Quaternion.Euler(modelRotation));
+            currentModelInstance.transform.SetParent(modelSpawnPoint);
+            currentModelInstance.transform.localScale = Vector3.one * modelScale;
+            currentYRotation = modelRotation.y;
+
+            if (previewLayer.value != 0)
+                SetLayerRecursively(currentModelInstance, LayerMaskToLayer(previewLayer));
+
+            RuntimeAnimatorController controller = evolutionStage > 0
+                ? monsterData.GetAnimatorControllerForStage(evolutionStage)
+                : monsterData.AnimatorController;
+
+            Animator animator = currentModelInstance.GetComponent<Animator>();
+            if (animator != null)
+            {
+                if (controller != null)
+                    animator.runtimeAnimatorController = controller;
+
+                animator.updateMode = AnimatorUpdateMode.Normal;
+                animator.SetTrigger("Idle");
+            }
+
+            Debug.Log($"[Monster3DPreview] Showing 3D model for {monsterData.MonsterName} (evolution stage {evolutionStage})");
+        }
+
+        /// <summary>Zooms the preview in or out using the scroll wheel by adjusting the camera's field of view.</summary>
+        public void OnScroll(PointerEventData eventData)
+        {
+            if (!enableScrollZoom || previewCamera == null) return;
+
+            previewCamera.fieldOfView -= eventData.scrollDelta.y * zoomSensitivity;
+            previewCamera.fieldOfView = Mathf.Clamp(previewCamera.fieldOfView, minFieldOfView, maxFieldOfView);
         }
 
         private void OnDestroy()

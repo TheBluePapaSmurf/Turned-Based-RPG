@@ -77,21 +77,23 @@ namespace Soulcast.Combat.Parry
         /// </summary>
         public void OpenParryWindow(CombatantController attacker, CombatantController target, SkillData skill)
         {
+            Debug.Log($"[ParryManager] OpenParryWindow CALLED — skill: '{skill.SkillName}', target: {target.Name}, caller: {new System.Diagnostics.StackTrace(1, false).GetFrame(0)?.GetMethod()?.DeclaringType?.Name ?? "unknown"}");
+
             if (!skill.IsParryable)
             {
-                Debug.Log($"[ParryManager] Skill '{skill.SkillName}' is NOT parryable.");
+                Debug.Log($"[ParryManager] Skill '{skill.SkillName}' is NOT parryable — skipping window.");
                 LastResult = ParryResult.Miss;
                 CombatEvents.RaiseParryResolved(target, skill, ParryResult.Miss);
                 return;
             }
 
-            Debug.Log($"[ParryManager] Opening parry window for '{skill.SkillName}' against {target.Name}");
-
             if (windowActive)
             {
-                Debug.LogWarning("[ParryManager] A parry window is already active — closing it as Miss.");
-                CloseWindow(ParryResult.Miss);
+                Debug.LogWarning($"[ParryManager] DUPLICATE CALL IGNORED — window already active for '{pendingSkill?.SkillName}'. Skipping.");
+                return;
             }
+
+            Debug.Log($"[ParryManager] Opening parry window for '{skill.SkillName}' against {target.Name}");
 
             pendingTarget = target;
             pendingSkill  = skill;
@@ -108,6 +110,7 @@ namespace Soulcast.Combat.Parry
             // Toon de centrale popup boven de target
             if (Soulcast.Combat.UI.ParryPopupUI.Instance != null)
             {
+                Debug.Log($"[ParryManager] Showing ParryPopupUI above {target.Name}");
                 Soulcast.Combat.UI.ParryPopupUI.Instance.Show(target);
             }
 
@@ -157,6 +160,8 @@ namespace Soulcast.Combat.Parry
         {
             if (!windowActive) return;
 
+            Debug.Log($"[ParryManager] CloseWindow — result: {result}, skill: '{pendingSkill?.SkillName}', caller: {new System.Diagnostics.StackTrace(1, false).GetFrame(0)?.GetMethod()?.DeclaringType?.Name ?? "unknown"}");
+
             windowActive = false;
             LastResult   = result;
 
@@ -166,6 +171,7 @@ namespace Soulcast.Combat.Parry
 
             if (Soulcast.Combat.UI.ParryPopupUI.Instance != null)
             {
+                Debug.Log($"[ParryManager] Hiding ParryPopupUI");
                 Soulcast.Combat.UI.ParryPopupUI.Instance.Hide();
             }
 

@@ -54,9 +54,16 @@ namespace Soulcast.Combat.Systems
             bool isEnemy = false,
             int chapterId = 0,
             LevelScalingProfile levelScalingOverride = null,
-            EnemyPacingProfile enemyPacingOverride = null)
+            EnemyPacingProfile enemyPacingOverride = null,
+            int evolutionStage = 0)
         {
             BaseStats stats = monsterData.BaseStats;
+
+            if (evolutionStage > 0)
+            {
+                BaseStats evolutionBoosts = monsterData.GetCumulativeEvolutionBoosts(evolutionStage);
+                stats = stats + evolutionBoosts;
+            }
 
             stats = ApplyStarScaling(stats, currentStars, monsterData.StarScalingFactor);
 

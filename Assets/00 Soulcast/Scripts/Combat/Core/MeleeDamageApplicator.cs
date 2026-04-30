@@ -108,41 +108,19 @@ namespace Soulcast.Combat.Core
                 return;
             }
 
-            // The parry window and slow motion are now triggered EXCLUSIVELY via animation events
-            // (StartParryWindow). Damage is stashed and applied once the parry resolves.
+            float parryMultiplier = 1f;
+
             if (context.caster.Team == CombatTeam.Enemy && target.Team == CombatTeam.Player)
             {
-                pendingParryContext = context;
-                pendingParryTarget = target;
-                CombatEvents.OnParryResolved += ApplyDamageAfterParry;
-                
-                Debug.Log($"[MeleeDamageApplicator] Impact reached for {context.skill.SkillName} on {target.Name}. Waiting for parry resolution...");
+                // Parry result is determined exclusively by the StartParryWindow animation event.
+                // By the time SKILL_HIT fires, the window is already resolved — read LastResult directly.
+                if (ParryManager.Instance != null)
+                    parryMultiplier = ParryManager.Instance.LastResult.GetDamageMultiplier();
+
+                Debug.Log($"[MeleeDamageApplicator] Applying damage for {context.skill.SkillName} with parry multiplier: {parryMultiplier:F2}x");
             }
-            else
-            {
-                // Non-parryable path (player attacking enemies).
-                ApplyDamageForContext(context, target);
-                // Apply non-damage effects here too for consistency, parryMultiplier is 1.0 (Miss)
-                ApplyNonDamageEffects(context, target, 1f);
-            }
-        }
 
-        // ── Parry integration ─────────────────────────────────────────────────
-
-        private MeleeSkillContext pendingParryContext;
-        private CombatantController pendingParryTarget;
-
-        private void ApplyDamageAfterParry(CombatantController target, SkillData skill, ParryResult result)
-        {
-            CombatEvents.OnParryResolved -= ApplyDamageAfterParry;
-
-            if (pendingParryContext == null || pendingParryTarget == null) return;
-
-            float parryMultiplier = result.GetDamageMultiplier();
-            ApplyDamageForContext(pendingParryContext, pendingParryTarget, parryMultiplier);
-
-            pendingParryContext = null;
-            pendingParryTarget  = null;
+            ApplyDamageForContext(context, target, parryMultiplier);
         }
 
         private void ApplyDamageForContext(MeleeSkillContext context, CombatantController target, float parryMultiplier = 1f)

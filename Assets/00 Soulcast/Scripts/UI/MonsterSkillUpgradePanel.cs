@@ -65,6 +65,7 @@ namespace Soulcast.UI
                 InventoryManager.OnSkillUpgraded += OnSkillUpgraded;
                 InventoryManager.OnSoulFragmentsChanged += OnSoulFragmentsChanged;
                 InventoryManager.OnCurrencyChanged += OnCurrencyChanged;
+                InventoryManager.OnMonsterEvolved += OnMonsterEvolved;
             }
         }
 
@@ -75,6 +76,7 @@ namespace Soulcast.UI
                 InventoryManager.OnSkillUpgraded -= OnSkillUpgraded;
                 InventoryManager.OnSoulFragmentsChanged -= OnSoulFragmentsChanged;
                 InventoryManager.OnCurrencyChanged -= OnCurrencyChanged;
+                InventoryManager.OnMonsterEvolved -= OnMonsterEvolved;
             }
         }
 
@@ -148,7 +150,7 @@ namespace Soulcast.UI
         {
             foreach (var icon in allSkillIcons)
             {
-                if (icon != null && icon.SkillData != null)
+                if (icon != null && icon.gameObject.activeSelf && icon.SkillData != null)
                 {
                     SelectSkill(icon.SkillData);
                     return;
@@ -161,18 +163,26 @@ namespace Soulcast.UI
             if (currentMonster == null) return;
 
             var data = currentMonster.MonsterData;
+            int evolutionStage = currentMonster.CurrentEvolutionStage;
 
-            if (passiveSkillIcon != null)
-                passiveSkillIcon.SetSkill(data.PassiveSkill, currentElementType);
+            SetSkillIconForSlot(passiveSkillIcon, data.PassiveSkill, SkillType.Passive, data, evolutionStage);
+            SetSkillIconForSlot(basicSkillIcon, data.BasicSkill, SkillType.Basic, data, evolutionStage);
+            SetSkillIconForSlot(normalSkillIcon, data.NormalSkill, SkillType.Normal, data, evolutionStage);
+            SetSkillIconForSlot(specialSkillIcon, data.SpecialSkill, SkillType.Special, data, evolutionStage);
+        }
 
-            if (basicSkillIcon != null)
-                basicSkillIcon.SetSkill(data.BasicSkill, currentElementType);
+        /// <summary>Sets the skill on the icon if unlocked at the current evolution stage, otherwise hides the icon.</summary>
+        private void SetSkillIconForSlot(SkillIconButton icon, SkillData skill, SkillType skillType, MonsterData data, int evolutionStage)
+        {
+            if (icon == null)
+                return;
 
-            if (normalSkillIcon != null)
-                normalSkillIcon.SetSkill(data.NormalSkill, currentElementType);
+            bool isUnlocked = skill != null && data.IsSkillUnlockedAtStage(skillType, evolutionStage);
 
-            if (specialSkillIcon != null)
-                specialSkillIcon.SetSkill(data.SpecialSkill, currentElementType);
+            icon.gameObject.SetActive(isUnlocked);
+
+            if (isUnlocked)
+                icon.SetSkill(skill, currentElementType);
         }
 
         private void OnSkillIconClicked(SkillData skill)
@@ -594,6 +604,16 @@ namespace Soulcast.UI
 
             if (enhanceSkillButton != null)
                 enhanceSkillButton.interactable = false;
+        }
+
+        /// <summary>Refreshes skill icons when the displayed monster evolves, revealing newly unlocked skills.</summary>
+        private void OnMonsterEvolved(MonsterInstance evolvedMonster)
+        {
+            if (currentMonster == null || currentMonster.InstanceId != evolvedMonster.InstanceId)
+                return;
+
+            UpdateSkillIcons();
+            SelectFirstAvailableSkill();
         }
 
         private void OnDestroy()
