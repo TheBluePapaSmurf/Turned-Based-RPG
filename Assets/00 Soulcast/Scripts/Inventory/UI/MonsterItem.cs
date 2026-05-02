@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
+using Soulcast.Combat;
 using Soulcast.Combat.Data;
 using Soulcast.Combat.Monsters;
 
@@ -12,8 +13,22 @@ namespace Soulcast.Inventory.UI
         [Header("UI References")]
         [SerializeField] private Image iconImage;
         [SerializeField] private Image elementIcon;
+        [SerializeField] private Image backgroundImage;
         [SerializeField] private TextMeshProUGUI levelText;
         [SerializeField] private TextMeshProUGUI fragmentAmountText;
+
+        [Header("Element Backgrounds")]
+        [SerializeField] private Sprite fireBackground;
+        [SerializeField] private Sprite waterBackground;
+        [SerializeField] private Sprite earthBackground;
+        [SerializeField] private Sprite lightBackground;
+        [Tooltip("Used for the Dark element type, shown as Void in the UI.")]
+        [SerializeField] private Sprite voidBackground;
+
+        [Header("Selection")]
+        [SerializeField] private GameObject selectionHighlight;
+        [SerializeField] private Image selectionHighlightImage;
+        [SerializeField] private Color selectedHighlightColor = new Color(0.4f, 0.6f, 1f, 0.35f);
         
         [Header("Star Display")]
         [SerializeField] private Transform starsContainer;
@@ -24,9 +39,16 @@ namespace Soulcast.Inventory.UI
         private int fragmentAmount;
         private bool isFragmentDisplay;
         private Button button;
+        private Sprite defaultBackgroundSprite;
+        private Color defaultBackgroundColor;
+        private bool hasCachedDefaultBackground;
+        private bool isSelected;
 
         private void Awake()
         {
+            CacheDefaultBackground();
+            UpdateSelectionVisual();
+
             button = GetComponent<Button>();
             if (button != null)
             {
@@ -73,7 +95,7 @@ namespace Soulcast.Inventory.UI
 
             if (levelText != null)
             {
-                levelText.text = $"Lv.{monsterInstance.CurrentLevel}";
+                levelText.text = $"{monsterInstance.CurrentLevel}";
             }
 
             if (fragmentAmountText != null)
@@ -83,6 +105,7 @@ namespace Soulcast.Inventory.UI
 
             UpdateStarDisplay(monsterInstance.CurrentStars);
             UpdateElementIcon(data.Element);
+            UpdateElementBackground(data.Element);
         }
 
         private void UpdateFragmentDisplay(int stars)
@@ -113,6 +136,7 @@ namespace Soulcast.Inventory.UI
 
             UpdateStarDisplay(stars);
             UpdateElementIcon(fragmentMonsterData.Element);
+            UpdateElementBackground(fragmentMonsterData.Element);
         }
 
         private void UpdateStarDisplay(int starCount)
@@ -158,6 +182,68 @@ namespace Soulcast.Inventory.UI
             }
         }
 
+        private void UpdateElementBackground(ElementData elementData)
+        {
+            CacheDefaultBackground();
+
+            if (backgroundImage == null)
+            {
+                return;
+            }
+
+            Sprite backgroundSprite = GetBackgroundForElement(elementData);
+            if (backgroundSprite != null)
+            {
+                backgroundImage.sprite = backgroundSprite;
+                backgroundImage.color = Color.white;
+                backgroundImage.enabled = true;
+                return;
+            }
+
+            backgroundImage.sprite = defaultBackgroundSprite;
+            backgroundImage.color = hasCachedDefaultBackground ? defaultBackgroundColor : Color.white;
+        }
+
+        private Sprite GetBackgroundForElement(ElementData elementData)
+        {
+            if (elementData == null)
+            {
+                return null;
+            }
+
+            return elementData.ElementType switch
+            {
+                ElementType.Fire => fireBackground,
+                ElementType.Water => waterBackground,
+                ElementType.Earth => earthBackground,
+                ElementType.Light => lightBackground,
+                ElementType.Dark => voidBackground,
+                _ => null
+            };
+        }
+
+        private void CacheDefaultBackground()
+        {
+            if (hasCachedDefaultBackground)
+            {
+                return;
+            }
+
+            if (backgroundImage == null)
+            {
+                backgroundImage = GetComponent<Image>();
+            }
+
+            if (backgroundImage == null)
+            {
+                return;
+            }
+
+            defaultBackgroundSprite = backgroundImage.sprite;
+            defaultBackgroundColor = backgroundImage.color;
+            hasCachedDefaultBackground = true;
+        }
+
         public void OnClick()
         {
             MonsterSelectionItem selectionItem = GetComponent<MonsterSelectionItem>();
@@ -187,6 +273,26 @@ namespace Soulcast.Inventory.UI
         public MonsterInstance GetMonsterInstance()
         {
             return monsterInstance;
+        }
+
+        public void SetSelected(bool selected)
+        {
+            isSelected = selected;
+            UpdateSelectionVisual();
+        }
+
+        private void UpdateSelectionVisual()
+        {
+            if (selectionHighlight != null)
+            {
+                selectionHighlight.SetActive(isSelected);
+            }
+
+            if (selectionHighlightImage != null)
+            {
+                selectionHighlightImage.enabled = isSelected;
+                selectionHighlightImage.color = selectedHighlightColor;
+            }
         }
     }
 }

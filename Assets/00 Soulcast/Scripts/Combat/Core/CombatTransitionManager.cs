@@ -197,6 +197,15 @@ namespace Soulcast.Combat.Core
         }
 
         /// <summary>Interne implementatie — gebruikt de meegegeven scene naam</summary>
+        public void InitiateCombatInScene(List<MonsterInstance> playerTeam, List<MonsterInstance> enemyTeam, string targetSceneName, bool isBossBattle = false, int bossIndex = 0)
+        {
+            string resolvedSceneName = string.IsNullOrWhiteSpace(targetSceneName)
+                ? combatSceneName
+                : targetSceneName;
+
+            InitiateCombat(playerTeam, enemyTeam, null, null, isBossBattle, bossIndex, resolvedSceneName, false);
+        }
+
         private void InitiateCombat(List<MonsterInstance> playerTeam, List<MonsterInstance> enemyTeam, EnemyTeamManager.BattleRewards rewards, string enemyId, bool isBossBattle, int bossIndex, string targetSceneName, bool isPermanentDefeat)
         {
             if (playerTeam == null || playerTeam.Count == 0)

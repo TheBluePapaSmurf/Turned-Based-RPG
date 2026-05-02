@@ -24,16 +24,10 @@ namespace Soulcast.UI
         [SerializeField] private TextMeshProUGUI skillInfoDescriptionText;
         [SerializeField] private TextMeshProUGUI skillInfoEffectsText;
 
-        [Header("Skill Upgrade Panel")]
-        [SerializeField] private TextMeshProUGUI upgradeSkillNameText;
-        [SerializeField] private TextMeshProUGUI upgradeEnergyCostText;
-        [SerializeField] private TextMeshProUGUI upgradeEffectsText;
-
-        [Header("Skill Level Buttons")]
-        [SerializeField] private SkillLevelButton[] skillLevelButtons;
-        [SerializeField] private Color unlockedLevelColor = Color.yellow;
-        [SerializeField] private Color lockedLevelColor = Color.gray;
-        [SerializeField] private Color previewLevelColor = new Color(0.5f, 0.5f, 1f);
+        [Header("Skill Level Selector")]
+        [SerializeField] private Button decreaseSkillLevelButton;
+        [SerializeField] private TextMeshProUGUI skillLevelSelectorText;
+        [SerializeField] private Button increaseSkillLevelButton;
 
         [Header("Enhance Button")]
         [SerializeField] private Button enhanceSkillButton;
@@ -54,7 +48,7 @@ namespace Soulcast.UI
         private void Awake()
         {
             InitializeSkillIcons();
-            InitializeSkillLevelButtons();
+            InitializeSkillLevelSelector();
             InitializeEnhanceButton();
         }
 
@@ -109,16 +103,16 @@ namespace Soulcast.UI
             }
         }
 
-        private void InitializeSkillLevelButtons()
+        private void InitializeSkillLevelSelector()
         {
-            for (int i = 0; i < skillLevelButtons.Length; i++)
+            if (decreaseSkillLevelButton != null)
             {
-                if (skillLevelButtons[i] != null)
-                {
-                    int level = i + 1;
-                    skillLevelButtons[i].Initialize(level);
-                    skillLevelButtons[i].OnLevelButtonClicked += OnSkillLevelButtonClicked;
-                }
+                decreaseSkillLevelButton.onClick.AddListener(OnDecreaseSkillLevelClicked);
+            }
+
+            if (increaseSkillLevelButton != null)
+            {
+                increaseSkillLevelButton.onClick.AddListener(OnIncreaseSkillLevelClicked);
             }
         }
 
@@ -196,30 +190,39 @@ namespace Soulcast.UI
 
             currentSelectedSkill = skill;
             int currentLevel = SkillLevelUtility.GetCurrentSkillLevel(skill);
-            currentPreviewLevel = currentLevel + 1;
+            int maxLevel = skill.GetMaxLevel();
+            currentPreviewLevel = Mathf.Clamp(currentLevel + 1, 1, maxLevel);
 
             UpdateSkillInfoPanel();
-            UpdateSkillUpgradePanel();
-            UpdateSkillLevelButtons();
+            UpdateSkillLevelControls();
             UpdateEnhanceButton();
             UpdateCurrencyDisplay();
         }
 
-        private void OnSkillLevelButtonClicked(int level)
+        private void OnDecreaseSkillLevelClicked()
+        {
+            SetPreviewLevel(currentPreviewLevel - 1);
+        }
+
+        private void OnIncreaseSkillLevelClicked()
+        {
+            SetPreviewLevel(currentPreviewLevel + 1);
+        }
+
+        private void SetPreviewLevel(int level)
         {
             if (currentSelectedSkill == null) return;
 
-            currentPreviewLevel = level;
-            UpdateSkillUpgradePanel();
-            UpdateSkillLevelButtons();
+            int maxLevel = currentSelectedSkill.GetMaxLevel();
+            currentPreviewLevel = Mathf.Clamp(level, 1, maxLevel);
+
+            UpdateSkillLevelControls();
             UpdateEnhanceButton();
         }
 
         private void UpdateSkillInfoPanel()
         {
             if (currentSelectedSkill == null) return;
-
-            int currentLevel = SkillLevelUtility.GetCurrentSkillLevel(currentSelectedSkill);
 
             if (skillInfoNameText != null)
                 skillInfoNameText.text = currentSelectedSkill.GetSkillName(currentElementType);
@@ -240,41 +243,12 @@ namespace Soulcast.UI
 
             for (int level = 1; level <= maxLevel; level++)
             {
-                text += $"<b>Lvl {level}.</b> ";
+                text += $"<color=#00FF00><b>Lvl {level}.</b></color> ";
                 text += GetSkillEffectsForLevel(level, detailed: false);
                 text += "\n";
             }
 
             return text;
-        }
-
-        private void UpdateSkillUpgradePanel()
-        {
-            if (currentSelectedSkill == null) return;
-
-            int currentLevel = SkillLevelUtility.GetCurrentSkillLevel(currentSelectedSkill);
-            bool isPreviewingFutureLevel = currentPreviewLevel > currentLevel;
-
-            if (upgradeSkillNameText != null)
-            {
-                string levelText = isPreviewingFutureLevel 
-                    ? $"Lvl.{currentLevel} → Lvl.{currentPreviewLevel}" 
-                    : $"Lvl.{currentLevel}";
-                upgradeSkillNameText.text = $"{currentSelectedSkill.GetSkillName(currentElementType)} ({levelText})";
-            }
-
-            int cooldown = currentSelectedSkill.GetCooldownAtLevel(currentPreviewLevel);
-            if (upgradeEnergyCostText != null)
-            {
-                upgradeEnergyCostText.text = currentSelectedSkill.SkillType == SkillType.Passive 
-                    ? "Passive" 
-                    : cooldown > 0 ? $"{cooldown} turn(s) cooldown" : "No Cooldown";
-            }
-
-            if (upgradeEffectsText != null)
-            {
-                upgradeEffectsText.text = GetSkillEffectsForLevel(currentPreviewLevel, detailed: true);
-            }
         }
 
         private string GetSkillEffectsForLevel(int level, bool detailed)
@@ -340,44 +314,38 @@ namespace Soulcast.UI
             return text;
         }
 
-        private void UpdateSkillLevelButtons()
+        private void UpdateSkillLevelControls()
         {
-            if (currentSelectedSkill == null) return;
+            UpdateSkillLevelSelector();
+        }
 
-            int currentLevel = SkillLevelUtility.GetCurrentSkillLevel(currentSelectedSkill);
-            int maxLevel = currentSelectedSkill.GetMaxLevel();
-
-            for (int i = 0; i < skillLevelButtons.Length; i++)
+        private void UpdateSkillLevelSelector()
+        {
+            if (currentSelectedSkill == null)
             {
-                if (skillLevelButtons[i] == null) continue;
+                if (skillLevelSelectorText != null)
+                    skillLevelSelectorText.text = "";
 
-                int buttonLevel = i + 1;
-                
-                if (buttonLevel > maxLevel)
-                {
-                    skillLevelButtons[i].gameObject.SetActive(false);
-                }
-                else
-                {
-                    skillLevelButtons[i].gameObject.SetActive(true);
+                if (decreaseSkillLevelButton != null)
+                    decreaseSkillLevelButton.interactable = false;
 
-                    if (buttonLevel <= currentLevel)
-                    {
-                        skillLevelButtons[i].SetColor(unlockedLevelColor);
-                        skillLevelButtons[i].SetInteractable(true);
-                    }
-                    else if (buttonLevel == currentPreviewLevel && buttonLevel > currentLevel)
-                    {
-                        skillLevelButtons[i].SetColor(previewLevelColor);
-                        skillLevelButtons[i].SetInteractable(true);
-                    }
-                    else
-                    {
-                        skillLevelButtons[i].SetColor(lockedLevelColor);
-                        skillLevelButtons[i].SetInteractable(buttonLevel == currentLevel + 1);
-                    }
-                }
+                if (increaseSkillLevelButton != null)
+                    increaseSkillLevelButton.interactable = false;
+
+                return;
             }
+
+            int maxLevel = currentSelectedSkill.GetMaxLevel();
+            currentPreviewLevel = Mathf.Clamp(currentPreviewLevel, 1, maxLevel);
+
+            if (skillLevelSelectorText != null)
+                skillLevelSelectorText.text = $"{currentPreviewLevel}/{maxLevel}";
+
+            if (decreaseSkillLevelButton != null)
+                decreaseSkillLevelButton.interactable = currentPreviewLevel > 1;
+
+            if (increaseSkillLevelButton != null)
+                increaseSkillLevelButton.interactable = currentPreviewLevel < maxLevel;
         }
 
         private void UpdateEnhanceButton()
@@ -391,7 +359,7 @@ namespace Soulcast.UI
                 
                 if (fragmentCostText != null)
                     fragmentCostText.text = "0 / 0";
-                
+
                 if (coinCostText != null)
                     coinCostText.text = "0";
                     
@@ -399,6 +367,21 @@ namespace Soulcast.UI
             }
 
             int currentLevel = SkillLevelUtility.GetCurrentSkillLevel(currentSelectedSkill);
+            int maxLevel = currentSelectedSkill.GetMaxLevel();
+
+            if (currentLevel >= maxLevel)
+            {
+                currentPreviewLevel = maxLevel;
+
+                if (fragmentCostText != null)
+                    fragmentCostText.text = "MAX";
+
+                if (coinCostText != null)
+                    coinCostText.text = "0";
+
+                enhanceSkillButton.interactable = false;
+                return;
+            }
             
             int levelToUpgradeTo = currentPreviewLevel > currentLevel ? currentPreviewLevel : currentLevel + 1;
             int levelToCalculateCostFor = levelToUpgradeTo - 1;
@@ -593,14 +576,7 @@ namespace Soulcast.UI
             if (skillInfoEffectsText != null)
                 skillInfoEffectsText.text = "";
 
-            if (upgradeSkillNameText != null)
-                upgradeSkillNameText.text = "";
-            
-            if (upgradeEnergyCostText != null)
-                upgradeEnergyCostText.text = "";
-            
-            if (upgradeEffectsText != null)
-                upgradeEffectsText.text = "";
+            UpdateSkillLevelControls();
 
             if (enhanceSkillButton != null)
                 enhanceSkillButton.interactable = false;
@@ -624,11 +600,11 @@ namespace Soulcast.UI
                     icon.OnSkillIconClicked -= OnSkillIconClicked;
             }
 
-            foreach (var button in skillLevelButtons)
-            {
-                if (button != null)
-                    button.OnLevelButtonClicked -= OnSkillLevelButtonClicked;
-            }
+            if (decreaseSkillLevelButton != null)
+                decreaseSkillLevelButton.onClick.RemoveListener(OnDecreaseSkillLevelClicked);
+
+            if (increaseSkillLevelButton != null)
+                increaseSkillLevelButton.onClick.RemoveListener(OnIncreaseSkillLevelClicked);
 
             if (enhanceSkillButton != null)
                 enhanceSkillButton.onClick.RemoveListener(OnEnhanceSkillButtonClicked);

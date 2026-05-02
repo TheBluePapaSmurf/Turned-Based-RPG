@@ -651,6 +651,80 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &697773453
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 697773456}
+  - component: {fileID: 697773455}
+  - component: {fileID: 697773454}
+  m_Layer: 0
+  m_Name: DatabaseBootstrapper
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &697773454
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 697773453}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1b0ad457e5327c5489fb065ebab62784, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Soulcast.Database.Seeders.ScriptableObjectDatabaseSeeder
+  monsterDatabase: {fileID: 11400000, guid: e61d3c59bd6f5c0478fc30e70bc49a9f, type: 2}
+  skillDatabase: {fileID: 11400000, guid: e8b75e49b05d7154cbc648baa6b67d8d, type: 2}
+  materialDatabase: {fileID: 0}
+  monsterAssets:
+  - {fileID: 11400000, guid: 0f4de9650beddec419ec1a8ce6371bb2, type: 2}
+  skillAssets: []
+  materialAssets: []
+  soulStoneAssets: []
+  shopBundles: []
+  loadScriptableObjectsFromResources: 1
+  resourcesRootPath: 
+--- !u!114 &697773455
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 697773453}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1c1e595d526c82949a15560c2a6d0145, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Soulcast.Database.DatabaseBootstrapper
+  seeder: {fileID: 697773454}
+  initializeOnAwake: 1
+  seedDatabaseOnStart: 1
+  logMonstersAfterSeed: 1
+  dontDestroyOnLoad: 1
+  closeDatabaseOnApplicationQuit: 1
+--- !u!4 &697773456
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 697773453}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &839018082
 GameObject:
   m_ObjectHideFlags: 0
@@ -2101,6 +2175,67 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: f907b1416ebdbf645a73183ab47aa2b8, type: 3}
+--- !u!1 &2099914400
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2099914403}
+  - component: {fileID: 2099914402}
+  - component: {fileID: 2099914401}
+  m_Layer: 0
+  m_Name: ArenaDebugTester
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &2099914401
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2099914400}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b4f79ea257d03b14da54fdcdd2b8566a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Soulcast.Database.Seeders.Arena.ArenaDatabaseSeeder
+--- !u!114 &2099914402
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2099914400}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5f80b40f83a6a864e943a25e0f39bec4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Soulcast.Arena.ArenaDebugTester
+  arenaDatabaseSeeder: {fileID: 2099914401}
+  runOnStart: 1
+  testWinPoints: 25
+  maxTeamsToLog: 3
+--- !u!4 &2099914403
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2099914400}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -2112,8 +2247,10 @@ SceneRoots:
   - {fileID: 2073525109}
   - {fileID: 144781430}
   - {fileID: 268710878}
+  - {fileID: 697773456}
   - {fileID: 1061509009}
   - {fileID: 981034663}
   - {fileID: 1514207044}
   - {fileID: 654389414}
   - {fileID: 510434583}
+  - {fileID: 2099914403}

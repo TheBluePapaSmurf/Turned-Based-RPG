@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.Serialization;
 using TMPro;
 using System;
 using System.Collections.Generic;
@@ -43,6 +44,9 @@ namespace Soulcast.Inventory.UI
         [Header("Monster List")]
         [SerializeField] private Transform monsterListContent;
         [SerializeField] private GameObject monsterItemPrefab;
+        [SerializeField] private TextMeshProUGUI monsterCapacityText;
+        [SerializeField] private string monsterCapacityFormat = "{0}/{1}";
+        [SerializeField] private TMP_Dropdown monsterFilterDropdown;
 
         [Header("Skills List")]
         [SerializeField] private Transform skillListContent;
@@ -55,10 +59,92 @@ namespace Soulcast.Inventory.UI
         [SerializeField] private Monster3DPreview monster3DPreview;
         [SerializeField] private EquippedRunePreview equippedRunePreview;
 
+        [Header("Selected Monster Header")]
+        [SerializeField] private GameObject selectedMonsterHeaderRoot;
+        [SerializeField] private TextMeshProUGUI selectedMonsterNameText;
+        [FormerlySerializedAs("selectedMonsterIcon")]
+        [SerializeField] private Image selectedMonsterElementIcon;
+        [SerializeField] private Transform selectedMonsterStarsContainer;
+        [SerializeField] private GameObject selectedMonsterStarPrefab;
+        [SerializeField] private TextMeshProUGUI selectedMonsterRoleText;
+        [SerializeField] private Image selectedMonsterRoleIcon;
+        [SerializeField] private Image selectedMonsterRarityLabelImage;
+        [SerializeField] private TextMeshProUGUI selectedMonsterRarityText;
+        [SerializeField] private TextMeshProUGUI selectedMonsterLevelText;
+        [SerializeField] private Slider selectedMonsterExpSlider;
+        [SerializeField] private TextMeshProUGUI selectedMonsterExpText;
+
+        [Header("Selected Monster Rarity Label Images")]
+        [SerializeField] private Sprite commonRarityLabelImage;
+        [SerializeField] private Sprite rareRarityLabelImage;
+        [SerializeField] private Sprite epicRarityLabelImage;
+        [SerializeField] private Sprite legendaryRarityLabelImage;
+        [SerializeField] private Sprite mythicRarityLabelImage;
+
+        [Header("Selected Monster Rarity Colors")]
+        [SerializeField] private Color commonRarityColor = new Color(0.88f, 0.88f, 0.98f);
+        [SerializeField] private Color rareRarityColor = new Color(0.3f, 0.64f, 1f);
+        [SerializeField] private Color epicRarityColor = new Color(0.62f, 0.28f, 1f);
+        [SerializeField] private Color legendaryRarityColor = new Color(1f, 0.84f, 0f);
+        [SerializeField] private Color mythicRarityColor = new Color(1f, 0.28f, 0.78f);
+
+        [Header("Selected Monster Role Icons")]
+        [SerializeField] private Sprite attackerRoleIcon;
+        [SerializeField] private Sprite defenderRoleIcon;
+        [SerializeField] private Sprite supportRoleIcon;
+        [SerializeField] private Sprite healerRoleIcon;
+        [SerializeField] private Sprite debufferRoleIcon;
+        [SerializeField] private Sprite bufferRoleIcon;
+        [SerializeField] private Sprite hybridRoleIcon;
+        [SerializeField] private Sprite hpRoleIcon;
+        [SerializeField] private Sprite assassinRoleIcon;
+
         private List<GameObject> monsterListItems = new List<GameObject>();
         private List<GameObject> skillListItems = new List<GameObject>();
 
         private MonsterInstance selectedMonster;
+        private MonsterFilterType currentMonsterFilter = MonsterFilterType.All;
+        private readonly List<MonsterFilterOption> monsterFilterOptions = new List<MonsterFilterOption>();
+
+        private enum MonsterFilterType
+        {
+            All,
+            ElementFire,
+            ElementWater,
+            ElementEarth,
+            ElementWind,
+            ElementLight,
+            ElementVoid,
+            Stars1,
+            Stars2,
+            Stars3,
+            Stars4,
+            Stars5,
+            Stars6,
+            RoleAttacker,
+            RoleDefender,
+            RoleSupport,
+            RoleHealer,
+            RoleDebuffer,
+            RoleBuffer,
+            RoleHybrid,
+            RoleHP,
+            RoleAssassin,
+            Locked,
+            Unlocked
+        }
+
+        private struct MonsterFilterOption
+        {
+            public MonsterFilterType FilterType;
+            public string Label;
+
+            public MonsterFilterOption(MonsterFilterType filterType, string label)
+            {
+                FilterType = filterType;
+                Label = label;
+            }
+        }
 
         public enum TabType
         {
@@ -82,10 +168,14 @@ namespace Soulcast.Inventory.UI
             }
 
             SetupTabButtons();
+            ResolveMonsterListControls();
+            ResolveSelectedMonsterHeaderControls();
+            SetupMonsterFilterDropdown();
         }
 
         private void OnEnable()
         {
+            InventoryManager.OnInventoryLoaded += OnInventoryLoaded;
             InventoryManager.OnMonsterAdded += OnMonsterChanged;
             InventoryManager.OnMonsterRemoved += OnMonsterRemoved;
             InventoryManager.OnSkillCollected += OnSkillCollected;
@@ -94,10 +184,19 @@ namespace Soulcast.Inventory.UI
 
         private void OnDisable()
         {
+            InventoryManager.OnInventoryLoaded -= OnInventoryLoaded;
             InventoryManager.OnMonsterAdded -= OnMonsterChanged;
             InventoryManager.OnMonsterRemoved -= OnMonsterRemoved;
             InventoryManager.OnSkillCollected -= OnSkillCollected;
             InventoryManager.OnMonsterEvolved -= OnMonsterEvolved;
+        }
+
+        private void OnDestroy()
+        {
+            if (monsterFilterDropdown != null)
+            {
+                monsterFilterDropdown.onValueChanged.RemoveListener(OnMonsterFilterDropdownChanged);
+            }
         }
 
         private void Start()
@@ -242,13 +341,15 @@ namespace Soulcast.Inventory.UI
 
         private void RefreshMonsterList()
         {
+            UpdateMonsterCapacityText();
+
             foreach (var item in monsterListItems)
             {
                 Destroy(item);
             }
             monsterListItems.Clear();
 
-            var monsters = InventoryManager.Instance.GetAllMonsters();
+            var monsters = GetFilteredMonsters();
             foreach (var monster in monsters)
             {
                 CreateMonsterListItem(monster);
@@ -323,14 +424,16 @@ namespace Soulcast.Inventory.UI
         public void ShowMonsterDetails(MonsterInstance monster)
         {
             Debug.Log($"[MonsterInventoryUI] ShowMonsterDetails called for: {monster?.MonsterName}");
-            
+
+            selectedMonster = monster;
+            UpdateSelectedMonsterHeader(monster);
+
             if (monsterRightPanelController == null)
             {
                 Debug.LogWarning("[MonsterInventoryUI] MonsterRightPanelController is not assigned!");
                 return;
             }
 
-            selectedMonster = monster;
             monsterRightPanelController.gameObject.SetActive(true);
             monsterRightPanelController.SetMonster(monster);
             HighlightSelectedMonsterInList(monster);
@@ -365,7 +468,7 @@ namespace Soulcast.Inventory.UI
 
         private void SelectFirstMonster()
         {
-            var monsters = InventoryManager.Instance.GetAllMonsters();
+            var monsters = GetFilteredMonsters();
             
             if (monsters.Count > 0)
             {
@@ -376,6 +479,7 @@ namespace Soulcast.Inventory.UI
             else
             {
                 selectedMonster = null;
+                UpdateSelectedMonsterHeader(null);
                 if (monsterRightPanelController != null)
                 {
                     monsterRightPanelController.gameObject.SetActive(false);
@@ -395,12 +499,7 @@ namespace Soulcast.Inventory.UI
                 if (monsterItem != null)
                 {
                     bool isSelected = monsterItem.GetMonsterInstance()?.InstanceId == monster.InstanceId;
-                    
-                    Image background = item.GetComponent<Image>();
-                    if (background != null)
-                    {
-                        background.color = isSelected ? new Color(0.4f, 0.6f, 1f, 1f) : new Color(0.2f, 0.2f, 0.25f, 1f);
-                    }
+                    monsterItem.SetSelected(isSelected);
                 }
             }
         }
@@ -413,7 +512,7 @@ namespace Soulcast.Inventory.UI
             if (!string.IsNullOrEmpty(previouslySelectedId))
             {
                 var previousMonster = InventoryManager.Instance.GetMonsterByInstanceId(previouslySelectedId);
-                if (previousMonster != null)
+                if (previousMonster != null && MonsterPassesFilter(previousMonster))
                 {
                     SelectMonster(previousMonster);
                 }
@@ -434,9 +533,290 @@ namespace Soulcast.Inventory.UI
             if (selectedMonster?.InstanceId == instanceId)
             {
                 selectedMonster = null;
-                if (monsterRightPanelController != null)
+                UpdateSelectedMonsterHeader(null);
+                SelectFirstMonster();
+
+                if (selectedMonster == null && monsterRightPanelController != null)
                     monsterRightPanelController.gameObject.SetActive(false);
             }
+            else if (selectedMonster != null && MonsterPassesFilter(selectedMonster))
+            {
+                HighlightSelectedMonsterInList(selectedMonster);
+            }
+            else
+            {
+                SelectFirstMonster();
+            }
+        }
+
+        private void UpdateSelectedMonsterHeader(MonsterInstance monster)
+        {
+            ResolveSelectedMonsterHeaderControls();
+
+            bool hasMonster = monster != null && monster.MonsterData != null;
+            if (selectedMonsterHeaderRoot != null)
+            {
+                selectedMonsterHeaderRoot.SetActive(hasMonster);
+            }
+
+            if (!hasMonster)
+            {
+                ClearSelectedMonsterHeader();
+                return;
+            }
+
+            if (selectedMonsterNameText != null)
+            {
+                selectedMonsterNameText.text = monster.MonsterName;
+            }
+
+            UpdateSelectedMonsterElementIcon(monster);
+
+            UpdateSelectedMonsterStars(monster.CurrentStars);
+            UpdateSelectedMonsterRole(monster.Role);
+            UpdateSelectedMonsterRarity(monster.MonsterData.BaseStars);
+            UpdateSelectedMonsterLevelAndExp(monster);
+        }
+
+        private void ClearSelectedMonsterHeader()
+        {
+            if (selectedMonsterNameText != null)
+            {
+                selectedMonsterNameText.text = string.Empty;
+            }
+
+            ClearImage(selectedMonsterElementIcon);
+
+            UpdateSelectedMonsterStars(0);
+
+            if (selectedMonsterRoleText != null)
+            {
+                selectedMonsterRoleText.text = string.Empty;
+            }
+
+            ClearImage(selectedMonsterRoleIcon);
+            ClearImage(selectedMonsterRarityLabelImage);
+
+            if (selectedMonsterRarityText != null)
+            {
+                selectedMonsterRarityText.text = string.Empty;
+            }
+
+            if (selectedMonsterLevelText != null)
+            {
+                selectedMonsterLevelText.text = string.Empty;
+            }
+
+            if (selectedMonsterExpSlider != null)
+            {
+                selectedMonsterExpSlider.minValue = 0;
+                selectedMonsterExpSlider.maxValue = 1;
+                selectedMonsterExpSlider.value = 0;
+            }
+
+            if (selectedMonsterExpText != null)
+            {
+                selectedMonsterExpText.text = string.Empty;
+            }
+        }
+
+        private void UpdateSelectedMonsterElementIcon(MonsterInstance monster)
+        {
+            if (selectedMonsterElementIcon == null)
+            {
+                return;
+            }
+
+            Sprite elementIcon = monster.MonsterData.Element != null ? monster.MonsterData.Element.Icon : null;
+            selectedMonsterElementIcon.sprite = elementIcon;
+            selectedMonsterElementIcon.enabled = elementIcon != null;
+            selectedMonsterElementIcon.preserveAspect = true;
+        }
+
+        private void UpdateSelectedMonsterStars(int starCount)
+        {
+            if (selectedMonsterStarsContainer == null)
+            {
+                return;
+            }
+
+            for (int i = selectedMonsterStarsContainer.childCount - 1; i >= 0; i--)
+            {
+                Destroy(selectedMonsterStarsContainer.GetChild(i).gameObject);
+            }
+
+            if (selectedMonsterStarPrefab == null)
+            {
+                return;
+            }
+
+            int clampedStarCount = Mathf.Clamp(starCount, 0, 6);
+            for (int i = 0; i < clampedStarCount; i++)
+            {
+                GameObject star = Instantiate(selectedMonsterStarPrefab, selectedMonsterStarsContainer);
+                star.SetActive(true);
+            }
+        }
+
+        private void UpdateSelectedMonsterRole(MonsterRole role)
+        {
+            if (selectedMonsterRoleText != null)
+            {
+                selectedMonsterRoleText.text = GetRoleText(role);
+            }
+
+            if (selectedMonsterRoleIcon == null)
+            {
+                return;
+            }
+
+            Sprite roleIcon = GetRoleIcon(role);
+            selectedMonsterRoleIcon.sprite = roleIcon;
+            selectedMonsterRoleIcon.enabled = roleIcon != null;
+            selectedMonsterRoleIcon.preserveAspect = true;
+        }
+
+        private void UpdateSelectedMonsterRarity(int baseStars)
+        {
+            if (selectedMonsterRarityText != null)
+            {
+                selectedMonsterRarityText.text = GetRarityText(baseStars);
+                selectedMonsterRarityText.color = GetRarityColor(baseStars);
+            }
+
+            if (selectedMonsterRarityLabelImage == null)
+            {
+                return;
+            }
+
+            Sprite labelSprite = GetRarityLabelImage(baseStars);
+            selectedMonsterRarityLabelImage.sprite = labelSprite;
+            selectedMonsterRarityLabelImage.enabled = labelSprite != null;
+            selectedMonsterRarityLabelImage.preserveAspect = true;
+        }
+
+        private void UpdateSelectedMonsterLevelAndExp(MonsterInstance monster)
+        {
+            int maxLevel = monster.GetMaxLevel();
+
+            if (selectedMonsterLevelText != null)
+            {
+                selectedMonsterLevelText.text = $"{monster.CurrentLevel} / {maxLevel}";
+            }
+
+            if (selectedMonsterExpSlider != null)
+            {
+                selectedMonsterExpSlider.minValue = 0;
+
+                if (monster.CurrentLevel >= maxLevel)
+                {
+                    selectedMonsterExpSlider.maxValue = 1;
+                    selectedMonsterExpSlider.value = 1;
+                }
+                else
+                {
+                    int expToNext = Mathf.Max(1, monster.GetExperienceRequired());
+                    selectedMonsterExpSlider.maxValue = expToNext;
+                    selectedMonsterExpSlider.value = Mathf.Clamp(monster.CurrentExperience, 0, expToNext);
+                }
+            }
+
+            if (selectedMonsterExpText != null)
+            {
+                if (monster.CurrentLevel >= maxLevel)
+                {
+                    selectedMonsterExpText.text = "MAX";
+                }
+                else
+                {
+                    int expToNext = monster.GetExperienceRequired();
+                    selectedMonsterExpText.text = $"{monster.CurrentExperience}/{expToNext}";
+                }
+            }
+        }
+
+        private string GetRoleText(MonsterRole role)
+        {
+            return role switch
+            {
+                MonsterRole.Attacker => "Attacker",
+                MonsterRole.Defender => "Defender",
+                MonsterRole.Support => "Support",
+                MonsterRole.Healer => "Healer",
+                MonsterRole.Debuffer => "Debuffer",
+                MonsterRole.Buffer => "Buffer",
+                MonsterRole.Hybrid => "Hybrid",
+                MonsterRole.HP => "HP",
+                MonsterRole.Assassin => "Assassin",
+                _ => "Unknown"
+            };
+        }
+
+        private Sprite GetRoleIcon(MonsterRole role)
+        {
+            return role switch
+            {
+                MonsterRole.Attacker => attackerRoleIcon,
+                MonsterRole.Defender => defenderRoleIcon,
+                MonsterRole.Support => supportRoleIcon,
+                MonsterRole.Healer => healerRoleIcon,
+                MonsterRole.Debuffer => debufferRoleIcon,
+                MonsterRole.Buffer => bufferRoleIcon,
+                MonsterRole.Hybrid => hybridRoleIcon,
+                MonsterRole.HP => hpRoleIcon,
+                MonsterRole.Assassin => assassinRoleIcon,
+                _ => null
+            };
+        }
+
+        private string GetRarityText(int baseStars)
+        {
+            return baseStars switch
+            {
+                1 => "Common",
+                2 => "Rare",
+                3 => "Epic",
+                4 => "Legendary",
+                >= 5 => "Mythic",
+                _ => "Common"
+            };
+        }
+
+        private Color GetRarityColor(int baseStars)
+        {
+            return baseStars switch
+            {
+                1 => commonRarityColor,
+                2 => rareRarityColor,
+                3 => epicRarityColor,
+                4 => legendaryRarityColor,
+                >= 5 => mythicRarityColor,
+                _ => commonRarityColor
+            };
+        }
+
+        private Sprite GetRarityLabelImage(int baseStars)
+        {
+            return baseStars switch
+            {
+                1 => commonRarityLabelImage,
+                2 => rareRarityLabelImage,
+                3 => epicRarityLabelImage,
+                4 => legendaryRarityLabelImage,
+                >= 5 => mythicRarityLabelImage,
+                _ => commonRarityLabelImage
+            };
+        }
+
+        private void ClearImage(Image image)
+        {
+            if (image == null)
+            {
+                return;
+            }
+
+            image.sprite = null;
+            image.enabled = false;
         }
 
         private void OnSkillCollected(string skillId)
@@ -449,10 +829,376 @@ namespace Soulcast.Inventory.UI
         {
             RefreshMonsterList();
 
-            if (selectedMonster?.InstanceId == evolvedMonster.InstanceId)
+            if (selectedMonster?.InstanceId == evolvedMonster.InstanceId && MonsterPassesFilter(evolvedMonster))
             {
                 ShowMonsterDetails(evolvedMonster);
             }
+            else if (selectedMonster == null || !MonsterPassesFilter(selectedMonster))
+            {
+                SelectFirstMonster();
+            }
+        }
+
+        private void OnInventoryLoaded()
+        {
+            RefreshMonsterList();
+
+            if (selectedMonster == null || !MonsterPassesFilter(selectedMonster))
+            {
+                SelectFirstMonster();
+            }
+            else
+            {
+                UpdateSelectedMonsterHeader(selectedMonster);
+                HighlightSelectedMonsterInList(selectedMonster);
+            }
+        }
+
+        private void SetupMonsterFilterDropdown()
+        {
+            BuildMonsterFilterOptions();
+
+            if (monsterFilterDropdown == null)
+            {
+                return;
+            }
+
+            monsterFilterDropdown.onValueChanged.RemoveListener(OnMonsterFilterDropdownChanged);
+            monsterFilterDropdown.ClearOptions();
+            monsterFilterDropdown.AddOptions(GetMonsterFilterLabels());
+
+            int selectedIndex = GetDropdownIndexForFilter(currentMonsterFilter);
+            monsterFilterDropdown.SetValueWithoutNotify(selectedIndex);
+            monsterFilterDropdown.onValueChanged.AddListener(OnMonsterFilterDropdownChanged);
+        }
+
+        private void BuildMonsterFilterOptions()
+        {
+            monsterFilterOptions.Clear();
+            monsterFilterOptions.Add(new MonsterFilterOption(MonsterFilterType.All, "All Monsters"));
+            monsterFilterOptions.Add(new MonsterFilterOption(MonsterFilterType.ElementFire, "Fire"));
+            monsterFilterOptions.Add(new MonsterFilterOption(MonsterFilterType.ElementWater, "Water"));
+            monsterFilterOptions.Add(new MonsterFilterOption(MonsterFilterType.ElementEarth, "Earth"));
+            monsterFilterOptions.Add(new MonsterFilterOption(MonsterFilterType.ElementWind, "Wind"));
+            monsterFilterOptions.Add(new MonsterFilterOption(MonsterFilterType.ElementLight, "Light"));
+            monsterFilterOptions.Add(new MonsterFilterOption(MonsterFilterType.ElementVoid, "Void"));
+            monsterFilterOptions.Add(new MonsterFilterOption(MonsterFilterType.Stars1, "1 Star"));
+            monsterFilterOptions.Add(new MonsterFilterOption(MonsterFilterType.Stars2, "2 Stars"));
+            monsterFilterOptions.Add(new MonsterFilterOption(MonsterFilterType.Stars3, "3 Stars"));
+            monsterFilterOptions.Add(new MonsterFilterOption(MonsterFilterType.Stars4, "4 Stars"));
+            monsterFilterOptions.Add(new MonsterFilterOption(MonsterFilterType.Stars5, "5 Stars"));
+            monsterFilterOptions.Add(new MonsterFilterOption(MonsterFilterType.Stars6, "6 Stars"));
+            monsterFilterOptions.Add(new MonsterFilterOption(MonsterFilterType.RoleAttacker, "Role: Attacker"));
+            monsterFilterOptions.Add(new MonsterFilterOption(MonsterFilterType.RoleDefender, "Role: Defender"));
+            monsterFilterOptions.Add(new MonsterFilterOption(MonsterFilterType.RoleSupport, "Role: Support"));
+            monsterFilterOptions.Add(new MonsterFilterOption(MonsterFilterType.RoleHealer, "Role: Healer"));
+            monsterFilterOptions.Add(new MonsterFilterOption(MonsterFilterType.RoleDebuffer, "Role: Debuffer"));
+            monsterFilterOptions.Add(new MonsterFilterOption(MonsterFilterType.RoleBuffer, "Role: Buffer"));
+            monsterFilterOptions.Add(new MonsterFilterOption(MonsterFilterType.RoleHybrid, "Role: Hybrid"));
+            monsterFilterOptions.Add(new MonsterFilterOption(MonsterFilterType.RoleHP, "Role: HP"));
+            monsterFilterOptions.Add(new MonsterFilterOption(MonsterFilterType.RoleAssassin, "Role: Assassin"));
+            monsterFilterOptions.Add(new MonsterFilterOption(MonsterFilterType.Locked, "Locked"));
+            monsterFilterOptions.Add(new MonsterFilterOption(MonsterFilterType.Unlocked, "Unlocked"));
+        }
+
+        private List<string> GetMonsterFilterLabels()
+        {
+            var labels = new List<string>();
+            foreach (MonsterFilterOption option in monsterFilterOptions)
+            {
+                labels.Add(option.Label);
+            }
+
+            return labels;
+        }
+
+        private int GetDropdownIndexForFilter(MonsterFilterType filterType)
+        {
+            for (int i = 0; i < monsterFilterOptions.Count; i++)
+            {
+                if (monsterFilterOptions[i].FilterType == filterType)
+                {
+                    return i;
+                }
+            }
+
+            return 0;
+        }
+
+        private void OnMonsterFilterDropdownChanged(int optionIndex)
+        {
+            if (optionIndex < 0 || optionIndex >= monsterFilterOptions.Count)
+            {
+                currentMonsterFilter = MonsterFilterType.All;
+            }
+            else
+            {
+                currentMonsterFilter = monsterFilterOptions[optionIndex].FilterType;
+            }
+
+            RefreshMonsterList();
+
+            if (selectedMonster != null && MonsterPassesFilter(selectedMonster))
+            {
+                HighlightSelectedMonsterInList(selectedMonster);
+            }
+            else
+            {
+                SelectFirstMonster();
+            }
+        }
+
+        private List<MonsterInstance> GetFilteredMonsters()
+        {
+            var allMonsters = InventoryManager.Instance.GetAllMonsters();
+            var filteredMonsters = new List<MonsterInstance>();
+
+            foreach (MonsterInstance monster in allMonsters)
+            {
+                if (MonsterPassesFilter(monster))
+                {
+                    filteredMonsters.Add(monster);
+                }
+            }
+
+            return filteredMonsters;
+        }
+
+        private bool MonsterPassesFilter(MonsterInstance monster)
+        {
+            if (monster == null)
+            {
+                return false;
+            }
+
+            return currentMonsterFilter switch
+            {
+                MonsterFilterType.All => true,
+                MonsterFilterType.ElementFire => monster.Element == ElementType.Fire,
+                MonsterFilterType.ElementWater => monster.Element == ElementType.Water,
+                MonsterFilterType.ElementEarth => monster.Element == ElementType.Earth,
+                MonsterFilterType.ElementWind => monster.Element == ElementType.Wind,
+                MonsterFilterType.ElementLight => monster.Element == ElementType.Light,
+                MonsterFilterType.ElementVoid => monster.Element == ElementType.Dark,
+                MonsterFilterType.Stars1 => monster.CurrentStars == 1,
+                MonsterFilterType.Stars2 => monster.CurrentStars == 2,
+                MonsterFilterType.Stars3 => monster.CurrentStars == 3,
+                MonsterFilterType.Stars4 => monster.CurrentStars == 4,
+                MonsterFilterType.Stars5 => monster.CurrentStars == 5,
+                MonsterFilterType.Stars6 => monster.CurrentStars == 6,
+                MonsterFilterType.RoleAttacker => monster.Role == MonsterRole.Attacker,
+                MonsterFilterType.RoleDefender => monster.Role == MonsterRole.Defender,
+                MonsterFilterType.RoleSupport => monster.Role == MonsterRole.Support,
+                MonsterFilterType.RoleHealer => monster.Role == MonsterRole.Healer,
+                MonsterFilterType.RoleDebuffer => monster.Role == MonsterRole.Debuffer,
+                MonsterFilterType.RoleBuffer => monster.Role == MonsterRole.Buffer,
+                MonsterFilterType.RoleHybrid => monster.Role == MonsterRole.Hybrid,
+                MonsterFilterType.RoleHP => monster.Role == MonsterRole.HP,
+                MonsterFilterType.RoleAssassin => monster.Role == MonsterRole.Assassin,
+                MonsterFilterType.Locked => monster.IsLocked,
+                MonsterFilterType.Unlocked => !monster.IsLocked,
+                _ => true
+            };
+        }
+
+        private void UpdateMonsterCapacityText()
+        {
+            if (monsterCapacityText == null)
+            {
+                return;
+            }
+
+            int currentCount = InventoryManager.Instance.GetMonsterInventoryCount();
+            int maxCapacity = InventoryManager.Instance.GetMaxMonsterCapacity();
+            string format = string.IsNullOrWhiteSpace(monsterCapacityFormat) ? "{0}/{1}" : monsterCapacityFormat;
+            monsterCapacityText.text = string.Format(format, currentCount, maxCapacity);
+        }
+
+        private void ResolveMonsterListControls()
+        {
+            if (monsterCapacityText == null)
+            {
+                Transform capacityTransform = FindChildByName("MonsterCapacityText");
+                if (capacityTransform == null)
+                {
+                    capacityTransform = FindChildByName("CapacityText");
+                }
+
+                if (capacityTransform != null)
+                {
+                    monsterCapacityText = capacityTransform.GetComponent<TextMeshProUGUI>();
+                }
+            }
+
+            if (monsterFilterDropdown == null)
+            {
+                TMP_Dropdown[] dropdowns = GetComponentsInChildren<TMP_Dropdown>(true);
+                foreach (TMP_Dropdown dropdown in dropdowns)
+                {
+                    string dropdownName = dropdown.name.ToLowerInvariant();
+                    if (dropdownName.Contains("monsterfilter") || dropdownName.Contains("filter"))
+                    {
+                        monsterFilterDropdown = dropdown;
+                        break;
+                    }
+                }
+
+                if (monsterFilterDropdown == null && dropdowns.Length == 1)
+                {
+                    monsterFilterDropdown = dropdowns[0];
+                }
+            }
+        }
+
+        private void ResolveSelectedMonsterHeaderControls()
+        {
+            if (selectedMonsterHeaderRoot == null)
+            {
+                Transform headerTransform = FindChildByName("SelectedMonsterHeader");
+                if (headerTransform == null)
+                {
+                    headerTransform = FindChildByName("PersistentMonsterHeader");
+                }
+
+                if (headerTransform != null)
+                {
+                    selectedMonsterHeaderRoot = headerTransform.gameObject;
+                }
+            }
+
+            if (selectedMonsterNameText == null)
+            {
+                selectedMonsterNameText = GetHeaderTextFromNamedChild("SelectedMonsterNameText", "SelectedMonsterName");
+            }
+
+            if (selectedMonsterElementIcon == null)
+            {
+                selectedMonsterElementIcon = GetHeaderImageFromNamedChild("SelectedMonsterElementIcon", "SelectedMonsterElement", "ElementIcon", "SelectedMonsterIcon");
+            }
+
+            if (selectedMonsterStarsContainer == null)
+            {
+                Transform starsTransform = FindHeaderChildByName("SelectedMonsterStarsContainer");
+                if (starsTransform == null)
+                {
+                    starsTransform = FindHeaderChildByName("SelectedMonsterStarContainer");
+                }
+
+                if (starsTransform != null)
+                {
+                    selectedMonsterStarsContainer = starsTransform;
+                }
+            }
+
+            if (selectedMonsterRoleText == null)
+            {
+                selectedMonsterRoleText = GetHeaderTextFromNamedChild("SelectedMonsterRoleText", "SelectedMonsterRole");
+            }
+
+            if (selectedMonsterRoleIcon == null)
+            {
+                selectedMonsterRoleIcon = GetHeaderImageFromNamedChild("SelectedMonsterRoleIcon", "RoleIcon");
+            }
+
+            if (selectedMonsterRarityLabelImage == null)
+            {
+                selectedMonsterRarityLabelImage = GetHeaderImageFromNamedChild("SelectedMonsterRarityLabelImage", "RarityLabelImage", "SelectedMonsterRarityLabel", "RarityLabel");
+            }
+
+            if (selectedMonsterRarityText == null)
+            {
+                selectedMonsterRarityText = GetHeaderTextFromNamedChild("SelectedMonsterRarityText", "RarityText", "RarityLabel");
+            }
+
+            if (selectedMonsterLevelText == null)
+            {
+                selectedMonsterLevelText = GetHeaderTextFromNamedChild("SelectedMonsterLevelText", "SelectedMonsterLevel");
+            }
+
+            if (selectedMonsterExpSlider == null)
+            {
+                selectedMonsterExpSlider = GetHeaderSliderFromNamedChild("SelectedMonsterExpSlider", "SelectedMonsterExpBar");
+            }
+
+            if (selectedMonsterExpText == null)
+            {
+                selectedMonsterExpText = GetHeaderTextFromNamedChild("SelectedMonsterExpText", "SelectedMonsterExperienceText");
+            }
+        }
+
+        private TextMeshProUGUI GetHeaderTextFromNamedChild(params string[] childNames)
+        {
+            foreach (string childName in childNames)
+            {
+                Transform childTransform = FindHeaderChildByName(childName);
+                if (childTransform != null && childTransform.TryGetComponent(out TextMeshProUGUI text))
+                {
+                    return text;
+                }
+            }
+
+            return null;
+        }
+
+        private Image GetHeaderImageFromNamedChild(params string[] childNames)
+        {
+            foreach (string childName in childNames)
+            {
+                Transform childTransform = FindHeaderChildByName(childName);
+                if (childTransform != null && childTransform.TryGetComponent(out Image image))
+                {
+                    return image;
+                }
+            }
+
+            return null;
+        }
+
+        private Slider GetHeaderSliderFromNamedChild(params string[] childNames)
+        {
+            foreach (string childName in childNames)
+            {
+                Transform childTransform = FindHeaderChildByName(childName);
+                if (childTransform != null && childTransform.TryGetComponent(out Slider slider))
+                {
+                    return slider;
+                }
+            }
+
+            return null;
+        }
+
+        private Transform FindHeaderChildByName(string childName)
+        {
+            if (selectedMonsterHeaderRoot == null)
+            {
+                return FindChildByName(childName);
+            }
+
+            Transform[] childTransforms = selectedMonsterHeaderRoot.GetComponentsInChildren<Transform>(true);
+            foreach (Transform childTransform in childTransforms)
+            {
+                if (childTransform.name == childName)
+                {
+                    return childTransform;
+                }
+            }
+
+            return null;
+        }
+
+        private Transform FindChildByName(string childName)
+        {
+            Transform[] childTransforms = GetComponentsInChildren<Transform>(true);
+            foreach (Transform childTransform in childTransforms)
+            {
+                if (childTransform.name == childName)
+                {
+                    return childTransform;
+                }
+            }
+
+            return null;
         }
     }
 }

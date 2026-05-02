@@ -1,8 +1,11 @@
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
+using System.Globalization;
+using Soulcast.Combat;
 using Soulcast.Combat.Monsters;
 using Soulcast.Combat.Data;
+using Soulcast.Combat.Systems;
 
 namespace Soulcast.Inventory.UI
 {
@@ -29,6 +32,29 @@ namespace Soulcast.Inventory.UI
 
         [Header("Stat Preview")]
         [SerializeField] private TextMeshProUGUI statBoostPreviewLabel;
+
+        [Header("Evolution Preview")]
+        [SerializeField] private GameObject evolutionPreviewRoot;
+        [SerializeField] private bool previewStatsAtMaxLevel = true;
+        [SerializeField] private int maxLevelIncreasePerEvolution = 10;
+
+        [Header("Evolution Preview - Current Stats")]
+        [SerializeField] private TextMeshProUGUI currentMaxLevelText;
+        [SerializeField] private TextMeshProUGUI currentHpText;
+        [SerializeField] private TextMeshProUGUI currentAttackText;
+        [SerializeField] private TextMeshProUGUI currentDefenseText;
+        [SerializeField] private TextMeshProUGUI currentSpeedText;
+        [SerializeField] private TextMeshProUGUI currentCritRateText;
+        [SerializeField] private TextMeshProUGUI currentCritDamageText;
+
+        [Header("Evolution Preview - Evolved Stats")]
+        [SerializeField] private TextMeshProUGUI evolvedMaxLevelText;
+        [SerializeField] private TextMeshProUGUI evolvedHpText;
+        [SerializeField] private TextMeshProUGUI evolvedAttackText;
+        [SerializeField] private TextMeshProUGUI evolvedDefenseText;
+        [SerializeField] private TextMeshProUGUI evolvedSpeedText;
+        [SerializeField] private TextMeshProUGUI evolvedCritRateText;
+        [SerializeField] private TextMeshProUGUI evolvedCritDamageText;
 
         [Header("Arrow")]
         [SerializeField] private GameObject arrowIndicator;
@@ -148,26 +174,128 @@ namespace Soulcast.Inventory.UI
         /// <summary>Shows a preview of the stat boosts the next evolution will provide.</summary>
         private void UpdateStatBoostPreview(MonsterData monsterData, int nextStage, bool canEvolve)
         {
-            if (statBoostPreviewLabel == null)
-                return;
-
             if (!canEvolve || nextStage <= 0)
             {
-                statBoostPreviewLabel.text = string.Empty;
+                ClearEvolutionPreview();
                 return;
             }
 
             EvolutionFormData nextForm = monsterData.GetEvolutionForm(nextStage);
             if (nextForm == null)
             {
-                statBoostPreviewLabel.text = string.Empty;
+                ClearEvolutionPreview();
                 return;
             }
 
-            var boosts = nextForm.StatBoosts;
-            statBoostPreviewLabel.text =
-                $"HP +{boosts.healthPoints}  ATK +{boosts.attack}  DEF +{boosts.defense}\n" +
-                $"SPD +{boosts.speed}  CR +{boosts.criticalRate}%  CD +{boosts.criticalDamage}%";
+            if (evolutionPreviewRoot != null)
+                evolutionPreviewRoot.SetActive(true);
+
+            int currentStage = currentMonster.CurrentEvolutionStage;
+            int currentMaxLevel = GetPreviewMaxLevel(currentMonster.CurrentStars, currentStage);
+            int evolvedMaxLevel = GetPreviewMaxLevel(currentMonster.CurrentStars, nextStage);
+            int currentPreviewLevel = previewStatsAtMaxLevel ? currentMaxLevel : currentMonster.CurrentLevel;
+            int evolvedPreviewLevel = previewStatsAtMaxLevel ? evolvedMaxLevel : Mathf.Min(currentMonster.CurrentLevel, evolvedMaxLevel);
+
+            BaseStats currentStats = StatsCalculator.CalculateFinalStats(
+                monsterData,
+                currentPreviewLevel,
+                currentMonster.CurrentStars,
+                currentMonster.EquippedRunes,
+                evolutionStage: currentStage);
+
+            BaseStats evolvedStats = StatsCalculator.CalculateFinalStats(
+                monsterData,
+                evolvedPreviewLevel,
+                currentMonster.CurrentStars,
+                currentMonster.EquippedRunes,
+                evolutionStage: nextStage);
+
+            UpdateEvolutionPreviewText(currentMaxLevel, evolvedMaxLevel, currentStats, evolvedStats);
+        }
+
+        private int GetPreviewMaxLevel(int stars, int evolutionStage)
+        {
+            int baseMaxLevel = GameConstants.Leveling.GetMaxLevel(stars);
+            int evolutionBonus = Mathf.Max(0, evolutionStage) * Mathf.Max(0, maxLevelIncreasePerEvolution);
+            return baseMaxLevel + evolutionBonus;
+        }
+
+        private void UpdateEvolutionPreviewText(int currentMaxLevel, int evolvedMaxLevel, BaseStats currentStats, BaseStats evolvedStats)
+        {
+            SetPreviewText(currentMaxLevelText, currentMaxLevel.ToString(CultureInfo.InvariantCulture));
+            SetPreviewText(evolvedMaxLevelText, evolvedMaxLevel.ToString(CultureInfo.InvariantCulture));
+            SetPreviewText(currentHpText, FormatNumber(currentStats.healthPoints));
+            SetPreviewText(evolvedHpText, FormatNumber(evolvedStats.healthPoints));
+            SetPreviewText(currentAttackText, FormatNumber(currentStats.attack));
+            SetPreviewText(evolvedAttackText, FormatNumber(evolvedStats.attack));
+            SetPreviewText(currentDefenseText, FormatNumber(currentStats.defense));
+            SetPreviewText(evolvedDefenseText, FormatNumber(evolvedStats.defense));
+            SetPreviewText(currentSpeedText, FormatNumber(currentStats.speed));
+            SetPreviewText(evolvedSpeedText, FormatNumber(evolvedStats.speed));
+            SetPreviewText(currentCritRateText, FormatPercent(currentStats.criticalRate));
+            SetPreviewText(evolvedCritRateText, FormatPercent(evolvedStats.criticalRate));
+            SetPreviewText(currentCritDamageText, FormatPercent(currentStats.criticalDamage));
+            SetPreviewText(evolvedCritDamageText, FormatPercent(evolvedStats.criticalDamage));
+
+            if (statBoostPreviewLabel != null)
+            {
+                statBoostPreviewLabel.text =
+                    $"Max Level {currentMaxLevel} -> {evolvedMaxLevel}\n" +
+                    $"HP {FormatNumber(currentStats.healthPoints)} -> {FormatNumber(evolvedStats.healthPoints)}\n" +
+                    $"ATK {FormatNumber(currentStats.attack)} -> {FormatNumber(evolvedStats.attack)}\n" +
+                    $"DEF {FormatNumber(currentStats.defense)} -> {FormatNumber(evolvedStats.defense)}\n" +
+                    $"SPD {FormatNumber(currentStats.speed)} -> {FormatNumber(evolvedStats.speed)}\n" +
+                    $"CRIT Rate {FormatPercent(currentStats.criticalRate)} -> {FormatPercent(evolvedStats.criticalRate)}\n" +
+                    $"CRIT DMG {FormatPercent(currentStats.criticalDamage)} -> {FormatPercent(evolvedStats.criticalDamage)}";
+            }
+        }
+
+        private void SetPreviewText(TextMeshProUGUI text, string value)
+        {
+            if (text == null)
+                return;
+
+            text.text = value;
+        }
+
+        private string FormatNumber(int value)
+        {
+            return value.ToString("N0", CultureInfo.InvariantCulture);
+        }
+
+        private string FormatPercent(int value)
+        {
+            return $"{value.ToString(CultureInfo.InvariantCulture)}%";
+        }
+
+        private void ClearEvolutionPreview()
+        {
+            if (evolutionPreviewRoot != null)
+                evolutionPreviewRoot.SetActive(false);
+
+            ClearPreviewText(currentMaxLevelText);
+            ClearPreviewText(evolvedMaxLevelText);
+            ClearPreviewText(currentHpText);
+            ClearPreviewText(evolvedHpText);
+            ClearPreviewText(currentAttackText);
+            ClearPreviewText(evolvedAttackText);
+            ClearPreviewText(currentDefenseText);
+            ClearPreviewText(evolvedDefenseText);
+            ClearPreviewText(currentSpeedText);
+            ClearPreviewText(evolvedSpeedText);
+            ClearPreviewText(currentCritRateText);
+            ClearPreviewText(evolvedCritRateText);
+            ClearPreviewText(currentCritDamageText);
+            ClearPreviewText(evolvedCritDamageText);
+
+            if (statBoostPreviewLabel != null)
+                statBoostPreviewLabel.text = string.Empty;
+        }
+
+        private void ClearPreviewText(TextMeshProUGUI text)
+        {
+            if (text != null)
+                text.text = string.Empty;
         }
 
         /// <summary>Enables or disables the evolve button based on whether evolution is possible.</summary>
@@ -227,7 +355,7 @@ namespace Soulcast.Inventory.UI
             if (currentFormNameLabel != null) currentFormNameLabel.text = string.Empty;
             if (evolvedFormNameLabel != null) evolvedFormNameLabel.text = string.Empty;
             if (evolutionStatusLabel != null) evolutionStatusLabel.text = string.Empty;
-            if (statBoostPreviewLabel != null) statBoostPreviewLabel.text = string.Empty;
+            ClearEvolutionPreview();
             if (evolveButton != null) evolveButton.interactable = false;
             if (evolveButtonText != null) evolveButtonText.text = "No Monster Selected";
             if (arrowIndicator != null) arrowIndicator.SetActive(false);
