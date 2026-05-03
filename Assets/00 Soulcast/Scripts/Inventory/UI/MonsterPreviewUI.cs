@@ -166,7 +166,7 @@ namespace Soulcast.Inventory.UI
             if (roleText != null)
                 roleText.text = data.Role.ToString();
 
-            PopulateStars(data.BaseStars);
+            PopulateStars(data.GetCurrentStarCount(evolutionStage));
         }
 
         /// <summary>Instantiates star prefabs to show the monster's base star rating.</summary>
@@ -185,16 +185,10 @@ namespace Soulcast.Inventory.UI
             }
         }
 
-        /// <summary>Fills stat labels with base stats plus cumulative evolution boosts for the current stage.</summary>
+        /// <summary>Fills stat labels with calculated rarity and evolution stats for the current stage.</summary>
         private void PopulateStats(MonsterData data, int evolutionStage)
         {
-            BaseStats stats = data.BaseStats;
-
-            if (evolutionStage > 0)
-            {
-                BaseStats evolutionBoosts = data.GetCumulativeEvolutionBoosts(evolutionStage);
-                stats = stats + evolutionBoosts;
-            }
+            BaseStats stats = data.GetFinalStats(evolutionStage);
 
             if (hpText != null) hpText.text = stats.healthPoints.ToString();
             if (attackText != null) attackText.text = stats.attack.ToString();

@@ -57,17 +57,7 @@ namespace Soulcast.Combat.Systems
             EnemyPacingProfile enemyPacingOverride = null,
             int evolutionStage = 0)
         {
-            BaseStats stats = monsterData.BaseStats;
-
-            if (evolutionStage > 0)
-            {
-                BaseStats evolutionBoosts = monsterData.GetCumulativeEvolutionBoosts(evolutionStage);
-                stats = stats + evolutionBoosts;
-            }
-
-            stats = ApplyStarScaling(stats, currentStars, monsterData.StarScalingFactor);
-
-            stats = ApplyRoleModifiers(stats, monsterData.Role);
+            BaseStats stats = monsterData.GetFinalStats(evolutionStage);
 
             LevelScalingProfile levelProfile = levelScalingOverride ?? DefaultLevelScaling;
             stats = ApplyLevelScaling(stats, currentLevel, levelProfile);
@@ -90,12 +80,6 @@ namespace Soulcast.Combat.Systems
             return stats;
         }
 
-        private static BaseStats ApplyRoleModifiers(BaseStats baseStats, MonsterRole role)
-        {
-            var modifiers = RoleStatModifiers.GetModifiersForRole(role);
-            return modifiers.ApplyToStats(baseStats);
-        }
-
         private static BaseStats ApplyLevelScaling(BaseStats baseStats, int level, LevelScalingProfile profile)
         {
             if (level <= GameConstants.Leveling.MinLevel || profile == null)
@@ -111,25 +95,6 @@ namespace Soulcast.Combat.Systems
                 Mathf.RoundToInt(baseStats.attack * atkMult),
                 Mathf.RoundToInt(baseStats.defense * defMult),
                 Mathf.RoundToInt(baseStats.speed * spdMult),
-                baseStats.criticalRate,
-                baseStats.criticalDamage,
-                baseStats.accuracy,
-                baseStats.resistance
-            );
-        }
-
-        private static BaseStats ApplyStarScaling(BaseStats baseStats, int stars, float scalingFactor)
-        {
-            if (stars <= GameConstants.Stars.MinStars)
-                return baseStats;
-
-            float multiplier = Mathf.Pow(scalingFactor, stars - 1);
-            
-            return new BaseStats(
-                Mathf.RoundToInt(baseStats.healthPoints * multiplier),
-                Mathf.RoundToInt(baseStats.attack * multiplier),
-                Mathf.RoundToInt(baseStats.defense * multiplier),
-                Mathf.RoundToInt(baseStats.speed * multiplier),
                 baseStats.criticalRate,
                 baseStats.criticalDamage,
                 baseStats.accuracy,

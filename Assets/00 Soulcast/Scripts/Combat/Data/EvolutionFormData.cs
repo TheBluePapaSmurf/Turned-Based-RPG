@@ -9,8 +9,8 @@ namespace Soulcast.Combat.Data
         [Tooltip("Display name for this evolution form")]
         [SerializeField] private string evolutionName;
 
-        [Header("Stat Boosts")]
-        [Tooltip("Flat stat bonuses applied when the monster reaches this evolution form")]
+        [HideInInspector]
+        [Tooltip("Legacy stat boosts. Primary evolution stats are now calculated from MonsterEvolutionConfig.")]
         [SerializeField] private BaseStats statBoosts;
 
         [Header("Visuals")]

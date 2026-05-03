@@ -11,8 +11,8 @@ namespace Soulcast.Combat.Data
         [Tooltip("Which skill slot this requirement applies to")]
         [SerializeField] private SkillType skillType;
 
-        [Tooltip("The minimum evolution stage required to unlock this skill (0 = always unlocked)")]
-        [Range(0, 2)]
+        [Tooltip("The minimum evolution level required to unlock this skill (0 = always unlocked)")]
+        [Range(MonsterEvolutionConfig.MinEvolutionLevel, MonsterEvolutionConfig.MaxEvolutionLevel)]
         [SerializeField] private int requiredEvolutionStage;
 
         public SkillType SkillType => skillType;
@@ -30,8 +30,8 @@ namespace Soulcast.Combat.Data
         [SerializeField] [TextArea(3, 5)] private string description;
 
         [Header("Rarity")]
-        [Tooltip("Base star rating (1-6) - determines natural rarity")]
-        [Range(1, 6)]
+        [Tooltip("Default rarity (1-5). Evolution rules determine the displayed star count up to 6 stars.")]
+        [Range(MonsterEvolutionConfig.MinDefaultRarity, MonsterEvolutionConfig.MaxDefaultRarity)]
         [SerializeField] private int baseStars = 1;
 
         [Header("Base Stats (Level 1, 1-Star)")]
@@ -42,7 +42,7 @@ namespace Soulcast.Combat.Data
         [Range(GameConstants.Scaling.MinLevelScaling, GameConstants.Scaling.MaxLevelScaling)]
         [SerializeField] private float levelScalingFactor = GameConstants.Scaling.DefaultLevelScalingFactor;
 
-        [Tooltip("Stats multiplier per star (e.g., 1.15 = 15% increase per star)")]
+        [Tooltip("Legacy star scaling factor. Evolution stats now use MonsterEvolutionConfig default rarity multipliers.")]
         [Range(GameConstants.Scaling.MinStarScaling, GameConstants.Scaling.MaxStarScaling)]
         [SerializeField] private float starScalingFactor = GameConstants.Scaling.DefaultStarScalingFactor;
 
@@ -60,14 +60,17 @@ namespace Soulcast.Combat.Data
         [SerializeField] private List<SkillUnlockRequirement> skillUnlockRequirements = new List<SkillUnlockRequirement>();
 
         [Header("Evolution")]
-        [Tooltip("Whether this monster can evolve into a stronger form")]
+        [Tooltip("Optional per-monster override. If empty, the default MonsterEvolutionConfig from Resources or runtime defaults is used.")]
+        [SerializeField] private MonsterEvolutionConfig evolutionConfig;
+
+        [Tooltip("Legacy field. All monsters now use evolution levels 0-5.")]
         [SerializeField] private bool canEvolve;
 
-        [Tooltip("How many times this monster can evolve (1 or 2)")]
-        [Range(1, 2)]
-        [SerializeField] private int maxEvolutionStages = 1;
+        [Tooltip("Legacy serialized field. The new evolution system always uses 5 evolution levels for evolvable monsters.")]
+        [Range(MonsterEvolutionConfig.MaxEvolutionLevel, MonsterEvolutionConfig.MaxEvolutionLevel)]
+        [SerializeField] private int maxEvolutionStages = MonsterEvolutionConfig.MaxEvolutionLevel;
 
-        [Tooltip("Data for each evolution form in order (first evolution, second evolution)")]
+        [Tooltip("Optional visual/name overrides for each evolution level. Stat boosts are calculated from MonsterEvolutionConfig.")]
         [SerializeField] private EvolutionFormData[] evolutionForms = new EvolutionFormData[0];
 
         [Header("Visuals")]
@@ -82,7 +85,8 @@ namespace Soulcast.Combat.Data
         public ElementData Element => element;
         public MonsterRole Role => role;
         public string Description => description;
-        public int BaseStars => baseStars;
+        public int BaseStars => ClampDefaultRarity(baseStars);
+        public int DefaultRarity => BaseStars;
         public BaseStats BaseStats => baseStats;
         public float LevelScalingFactor => levelScalingFactor;
         public float StarScalingFactor => starScalingFactor;
@@ -93,14 +97,112 @@ namespace Soulcast.Combat.Data
         public SkillData NormalSkill => normalSkill;
         public SkillData SpecialSkill => specialSkill;
         public IReadOnlyList<SkillUnlockRequirement> SkillUnlockRequirements => skillUnlockRequirements;
-        public bool CanEvolve => canEvolve;
-        public int MaxEvolutionStages => canEvolve ? maxEvolutionStages : 0;
+        public MonsterEvolutionConfig EvolutionConfig => evolutionConfig != null ? evolutionConfig : MonsterEvolutionConfig.Default;
+        public bool CanEvolve => true;
+        public int MaxEvolutionStages => MonsterEvolutionConfig.MaxEvolutionLevel;
         public EvolutionFormData[] EvolutionForms => evolutionForms;
         public Sprite Portrait => portrait;
         public Sprite CombatPortrait => combatPortrait;
         public GameObject ModelPrefab => modelPrefab;
         public RuntimeAnimatorController AnimatorController => animatorController;
         public List<SkillData> Skills => GetAllSkills();
+
+        public int ClampDefaultRarity(int defaultRarity)
+        {
+            return EvolutionConfig.ClampDefaultRarity(defaultRarity);
+        }
+
+        public int ClampEvolutionLevel(int evolutionLevel)
+        {
+            return EvolutionConfig.ClampEvolutionLevel(evolutionLevel);
+        }
+
+        public float GetDefaultRarityMultiplier()
+        {
+            return GetDefaultRarityMultiplier(BaseStars);
+        }
+
+        public float GetDefaultRarityMultiplier(int defaultRarity)
+        {
+            return EvolutionConfig.GetDefaultRarityMultiplier(defaultRarity);
+        }
+
+        public float GetEvolutionStatMultiplier(int evolutionLevel = MonsterEvolutionConfig.MinEvolutionLevel)
+        {
+            return EvolutionConfig.GetEvolutionStatMultiplier(evolutionLevel);
+        }
+
+        public string GetCurrentStarDisplay(int evolutionLevel = MonsterEvolutionConfig.MinEvolutionLevel)
+        {
+            return EvolutionConfig.GetCurrentStarDisplay(BaseStars, evolutionLevel);
+        }
+
+        public int GetCurrentStarCount(int evolutionLevel = MonsterEvolutionConfig.MinEvolutionLevel)
+        {
+            return EvolutionConfig.GetCurrentStarCount(BaseStars, evolutionLevel);
+        }
+
+        public EvolutionCost GetEvolutionCost(int currentEvolutionLevel)
+        {
+            return GetEvolutionCost(currentEvolutionLevel, BaseStars);
+        }
+
+        public EvolutionCost GetEvolutionCost(int currentEvolutionLevel, int defaultRarity)
+        {
+            return EvolutionConfig.GetEvolutionCost(currentEvolutionLevel, defaultRarity);
+        }
+
+        public EvolutionCost GetEvolutionCostToLevel(int currentEvolutionLevel, int targetEvolutionLevel)
+        {
+            return GetEvolutionCostToLevel(currentEvolutionLevel, targetEvolutionLevel, BaseStars);
+        }
+
+        public EvolutionCost GetEvolutionCostToLevel(int currentEvolutionLevel, int targetEvolutionLevel, int defaultRarity)
+        {
+            return EvolutionConfig.GetEvolutionCostToLevel(currentEvolutionLevel, targetEvolutionLevel, defaultRarity);
+        }
+
+        public bool CanEvolveFromLevel(int currentEvolutionLevel)
+        {
+            return EvolutionConfig.CanEvolve(currentEvolutionLevel);
+        }
+
+        public BaseStats GetFinalStats(int evolutionLevel = MonsterEvolutionConfig.MinEvolutionLevel)
+        {
+            evolutionLevel = ClampEvolutionLevel(evolutionLevel);
+            float totalMultiplier = GetDefaultRarityMultiplier() * GetEvolutionStatMultiplier(evolutionLevel);
+
+            return new BaseStats(
+                Mathf.RoundToInt(baseStats.healthPoints * totalMultiplier),
+                Mathf.RoundToInt(baseStats.attack * totalMultiplier),
+                Mathf.RoundToInt(baseStats.defense * totalMultiplier),
+                Mathf.RoundToInt(baseStats.speed * totalMultiplier),
+                baseStats.criticalRate,
+                baseStats.criticalDamage,
+                baseStats.accuracy,
+                baseStats.resistance
+            );
+        }
+
+        public int GetFinalHealth(int evolutionLevel = MonsterEvolutionConfig.MinEvolutionLevel)
+        {
+            return GetFinalStats(evolutionLevel).healthPoints;
+        }
+
+        public int GetFinalAttack(int evolutionLevel = MonsterEvolutionConfig.MinEvolutionLevel)
+        {
+            return GetFinalStats(evolutionLevel).attack;
+        }
+
+        public int GetFinalDefense(int evolutionLevel = MonsterEvolutionConfig.MinEvolutionLevel)
+        {
+            return GetFinalStats(evolutionLevel).defense;
+        }
+
+        public int GetFinalSpeed(int evolutionLevel = MonsterEvolutionConfig.MinEvolutionLevel)
+        {
+            return GetFinalStats(evolutionLevel).speed;
+        }
 
         public List<SkillData> GetAllSkills()
         {
@@ -121,7 +223,7 @@ namespace Soulcast.Combat.Data
             foreach (var requirement in skillUnlockRequirements)
             {
                 if (requirement.SkillType == skillType)
-                    return requirement.RequiredEvolutionStage;
+                    return ClampEvolutionLevel(requirement.RequiredEvolutionStage);
             }
 
             return 0;
@@ -154,7 +256,7 @@ namespace Soulcast.Combat.Data
         /// <summary>Returns the evolution form data for the given stage (1-based), or null if invalid.</summary>
         public EvolutionFormData GetEvolutionForm(int evolutionStage)
         {
-            if (!canEvolve || evolutionStage < 1 || evolutionStage > maxEvolutionStages)
+            if (evolutionStage < 1 || evolutionStage > MaxEvolutionStages)
                 return null;
 
             int formIndex = evolutionStage - 1;
@@ -224,22 +326,22 @@ namespace Soulcast.Combat.Data
             return portrait;
         }
 
-        /// <summary>Returns cumulative stat boosts for the given evolution stage (all previous stages included).</summary>
+        /// <summary>Returns the calculated primary stat delta between Evo 0 and the given evolution level.</summary>
         public BaseStats GetCumulativeEvolutionBoosts(int evolutionStage)
         {
-            var totalBoosts = new BaseStats();
+            BaseStats baseFinalStats = GetFinalStats(0);
+            BaseStats evolvedStats = GetFinalStats(evolutionStage);
 
-            if (!canEvolve || evolutionForms == null)
-                return totalBoosts;
-
-            int stagesApplied = Mathf.Min(evolutionStage, maxEvolutionStages);
-            for (int i = 0; i < stagesApplied && i < evolutionForms.Length; i++)
-            {
-                if (evolutionForms[i] != null)
-                    totalBoosts = totalBoosts + evolutionForms[i].StatBoosts;
-            }
-
-            return totalBoosts;
+            return new BaseStats(
+                evolvedStats.healthPoints - baseFinalStats.healthPoints,
+                evolvedStats.attack - baseFinalStats.attack,
+                evolvedStats.defense - baseFinalStats.defense,
+                evolvedStats.speed - baseFinalStats.speed,
+                0,
+                0,
+                0,
+                0
+            );
         }
 
         private void OnValidate()
@@ -249,7 +351,9 @@ namespace Soulcast.Combat.Data
                 GenerateUniqueId();
             }
 
-            baseStars = Mathf.Clamp(baseStars, GameConstants.Stars.MinStars, GameConstants.Stars.MaxStars);
+            baseStars = ClampDefaultRarity(baseStars);
+            canEvolve = true;
+            maxEvolutionStages = MonsterEvolutionConfig.MaxEvolutionLevel;
 
 #if UNITY_EDITOR
             UpdateBaseStats();
@@ -267,18 +371,21 @@ namespace Soulcast.Combat.Data
         }
 
 #if UNITY_EDITOR
-        private int previousBaseStars = -1;
-        private MonsterRole previousRole;
-
         private void UpdateBaseStats()
         {
-            if (previousBaseStars != baseStars || previousRole != role)
+            if (IsPrimaryBaseStatsEmpty())
             {
-                baseStats = MonsterStatGenerator.GenerateStatsForRole(role, baseStars);
-                previousBaseStars = baseStars;
-                previousRole = role;
+                baseStats = MonsterStatGenerator.GenerateBaseStatsForRole(role);
                 UnityEditor.EditorUtility.SetDirty(this);
             }
+        }
+
+        private bool IsPrimaryBaseStatsEmpty()
+        {
+            return baseStats.healthPoints <= 0 &&
+                   baseStats.attack <= 0 &&
+                   baseStats.defense <= 0 &&
+                   baseStats.speed <= 0;
         }
 
         private void AssignOwnerToSkills()

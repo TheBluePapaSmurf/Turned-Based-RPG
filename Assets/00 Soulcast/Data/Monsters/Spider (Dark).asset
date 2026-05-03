@@ -40,13 +40,14 @@ MonoBehaviour:
   - skillType: 1
     requiredEvolutionStage: 0
   - skillType: 0
-    requiredEvolutionStage: 1
+    requiredEvolutionStage: 3
   - skillType: 3
-    requiredEvolutionStage: 2
+    requiredEvolutionStage: 5
+  evolutionConfig: {fileID: 11400000, guid: b76857a5d538f1343af2ae6dfb6a71da, type: 2}
   canEvolve: 1
-  maxEvolutionStages: 2
+  maxEvolutionStages: 5
   evolutionForms:
-  - evolutionName: Spider Toxin
+  - evolutionName: Spider
     statBoosts:
       healthPoints: 120
       attack: 45
@@ -56,7 +57,52 @@ MonoBehaviour:
       criticalDamage: 0
       accuracy: 0
       resistance: 0
-    modelPrefab: {fileID: 5232106451380469458, guid: 5540bc6bdfcb4154c85a2ce184e7769e, type: 3}
+    modelPrefab: {fileID: 624424062835197819, guid: ac613344b4a7683409eef1ed28ca5683, type: 3}
+    animatorController: {fileID: 9100000, guid: 02baa32b60ab2834984e421cd2104240, type: 2}
+    portrait: {fileID: 21300000, guid: 3bc1c2ab3d7f8a644a8fba3bd0e71404, type: 3}
+    combatPortrait: {fileID: 0}
+    modelScale: {x: 1, y: 1, z: 1}
+  - evolutionName: Spider
+    statBoosts:
+      healthPoints: 200
+      attack: 80
+      defense: 55
+      speed: 12
+      criticalRate: 0
+      criticalDamage: 0
+      accuracy: 0
+      resistance: 0
+    modelPrefab: {fileID: 5232106451380469458, guid: f60aa6b195051a84c850e62352186f77, type: 3}
+    animatorController: {fileID: 9100000, guid: 52f9b10d8ac2b5c4183265da71bb1aba, type: 2}
+    portrait: {fileID: 21300000, guid: 017e4b9267e99ec43a12a0547090a9c3, type: 3}
+    combatPortrait: {fileID: 0}
+    modelScale: {x: 1, y: 1, z: 1}
+  - evolutionName: Spider Toxin
+    statBoosts:
+      healthPoints: 200
+      attack: 80
+      defense: 55
+      speed: 12
+      criticalRate: 0
+      criticalDamage: 0
+      accuracy: 0
+      resistance: 0
+    modelPrefab: {fileID: 5232106451380469458, guid: f60aa6b195051a84c850e62352186f77, type: 3}
+    animatorController: {fileID: 9100000, guid: 52f9b10d8ac2b5c4183265da71bb1aba, type: 2}
+    portrait: {fileID: 21300000, guid: 017e4b9267e99ec43a12a0547090a9c3, type: 3}
+    combatPortrait: {fileID: 0}
+    modelScale: {x: 1, y: 1, z: 1}
+  - evolutionName: Spider Toxin
+    statBoosts:
+      healthPoints: 200
+      attack: 80
+      defense: 55
+      speed: 12
+      criticalRate: 0
+      criticalDamage: 0
+      accuracy: 0
+      resistance: 0
+    modelPrefab: {fileID: 5232106451380469458, guid: f60aa6b195051a84c850e62352186f77, type: 3}
     animatorController: {fileID: 9100000, guid: 52f9b10d8ac2b5c4183265da71bb1aba, type: 2}
     portrait: {fileID: 21300000, guid: 017e4b9267e99ec43a12a0547090a9c3, type: 3}
     combatPortrait: {fileID: 0}

@@ -374,9 +374,24 @@ namespace Soulcast.Inventory
                 return false;
             }
 
+            EvolutionCost cost = monsterInstance.GetEvolutionCost();
+            if (!HasEvolutionResources(monsterInstance))
+            {
+                Debug.LogWarning(
+                    $"[InventoryManager] Not enough resources to evolve {monsterInstance.MonsterName}. " +
+                    $"Required: {cost.SoulCoins:N0} Soul Coins, {cost.SoulFragments:N0} Soul Fragments.");
+                return false;
+            }
+
+            if (!SpendEvolutionCost(monsterInstance, cost))
+                return false;
+
             bool evolutionSucceeded = monsterInstance.Evolve();
             if (!evolutionSucceeded)
+            {
+                RefundEvolutionCost(monsterInstance, cost);
                 return false;
+            }
 
             OnMonsterEvolved?.Invoke(monsterInstance);
             
@@ -384,6 +399,54 @@ namespace Soulcast.Inventory
 
             Debug.Log($"[InventoryManager] {monsterInstance.MonsterName} evolved to stage {monsterInstance.CurrentEvolutionStage}. Save triggered.");
             return true;
+        }
+
+        public bool HasEvolutionResources(MonsterInstance monsterInstance)
+        {
+            if (monsterInstance == null)
+                return false;
+
+            EvolutionCost cost = monsterInstance.GetEvolutionCost();
+            return HasCurrency(CurrencyType.SoulCoins, cost.SoulCoins) &&
+                   HasSoulFragments(monsterInstance.MonsterId, cost.SoulFragments);
+        }
+
+        public bool HasEvolutionResources(MonsterInstance monsterInstance, int targetEvolutionStage)
+        {
+            if (monsterInstance == null)
+                return false;
+
+            EvolutionCost cost = monsterInstance.MonsterData.GetEvolutionCostToLevel(
+                monsterInstance.CurrentEvolutionStage,
+                targetEvolutionStage);
+
+            return HasCurrency(CurrencyType.SoulCoins, cost.SoulCoins) &&
+                   HasSoulFragments(monsterInstance.MonsterId, cost.SoulFragments);
+        }
+
+        private bool SpendEvolutionCost(MonsterInstance monsterInstance, EvolutionCost cost)
+        {
+            if (cost.SoulCoins > 0 && !SpendCurrency(CurrencyType.SoulCoins, cost.SoulCoins))
+                return false;
+
+            if (cost.SoulFragments > 0 && !SpendSoulFragments(monsterInstance.MonsterId, cost.SoulFragments))
+            {
+                if (cost.SoulCoins > 0)
+                    AddCurrency(CurrencyType.SoulCoins, cost.SoulCoins);
+
+                return false;
+            }
+
+            return true;
+        }
+
+        private void RefundEvolutionCost(MonsterInstance monsterInstance, EvolutionCost cost)
+        {
+            if (cost.SoulCoins > 0)
+                AddCurrency(CurrencyType.SoulCoins, cost.SoulCoins);
+
+            if (cost.SoulFragments > 0)
+                AddSoulFragments(monsterInstance.MonsterId, cost.SoulFragments);
         }
 
         public MonsterInstance GetMonsterByInstanceId(string uniqueInstanceId)

@@ -1,0 +1,135 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a8d8c393e8a44d24a9a2e4d5fbc21b75, type: 3}
+  m_Name: MonsterEvolutionConfig
+  m_EditorClassIdentifier: Assembly-CSharp::Soulcast.Combat.Data.MonsterEvolutionConfig
+  defaultRaritySettings:
+  - defaultRarity: 1
+    statMultiplier: 1
+    soulCoinCostMultiplier: 1
+    fragmentCostMultiplier: 1
+  - defaultRarity: 2
+    statMultiplier: 1.15
+    soulCoinCostMultiplier: 1
+    fragmentCostMultiplier: 1.2
+  - defaultRarity: 3
+    statMultiplier: 1.35
+    soulCoinCostMultiplier: 1
+    fragmentCostMultiplier: 1.5
+  - defaultRarity: 4
+    statMultiplier: 1.65
+    soulCoinCostMultiplier: 1
+    fragmentCostMultiplier: 2
+  - defaultRarity: 5
+    statMultiplier: 2
+    soulCoinCostMultiplier: 1
+    fragmentCostMultiplier: 3
+  evolutionLevelMultipliers:
+  - evolutionLevel: 0
+    statMultiplier: 1
+  - evolutionLevel: 1
+    statMultiplier: 1.12
+  - evolutionLevel: 2
+    statMultiplier: 1.27
+  - evolutionLevel: 3
+    statMultiplier: 1.45
+  - evolutionLevel: 4
+    statMultiplier: 1.68
+  - evolutionLevel: 5
+    statMultiplier: 2
+  evolutionCosts:
+  - currentEvolutionLevel: 0
+    baseSoulCoins: 5000
+    baseSoulFragments: 40
+  - currentEvolutionLevel: 1
+    baseSoulCoins: 15000
+    baseSoulFragments: 80
+  - currentEvolutionLevel: 2
+    baseSoulCoins: 40000
+    baseSoulFragments: 160
+  - currentEvolutionLevel: 3
+    baseSoulCoins: 100000
+    baseSoulFragments: 320
+  - currentEvolutionLevel: 4
+    baseSoulCoins: 250000
+    baseSoulFragments: 640
+  starRules:
+  - defaultRarity: 1
+    displayByEvolutionLevel:
+    - starCount: 1
+      plusCount: 0
+    - starCount: 2
+      plusCount: 0
+    - starCount: 3
+      plusCount: 0
+    - starCount: 4
+      plusCount: 0
+    - starCount: 5
+      plusCount: 0
+    - starCount: 6
+      plusCount: 0
+  - defaultRarity: 2
+    displayByEvolutionLevel:
+    - starCount: 2
+      plusCount: 0
+    - starCount: 2
+      plusCount: 1
+    - starCount: 3
+      plusCount: 0
+    - starCount: 4
+      plusCount: 0
+    - starCount: 5
+      plusCount: 0
+    - starCount: 6
+      plusCount: 0
+  - defaultRarity: 3
+    displayByEvolutionLevel:
+    - starCount: 3
+      plusCount: 0
+    - starCount: 3
+      plusCount: 1
+    - starCount: 4
+      plusCount: 0
+    - starCount: 4
+      plusCount: 1
+    - starCount: 5
+      plusCount: 0
+    - starCount: 6
+      plusCount: 0
+  - defaultRarity: 4
+    displayByEvolutionLevel:
+    - starCount: 4
+      plusCount: 0
+    - starCount: 4
+      plusCount: 1
+    - starCount: 4
+      plusCount: 2
+    - starCount: 5
+      plusCount: 0
+    - starCount: 5
+      plusCount: 1
+    - starCount: 6
+      plusCount: 0
+  - defaultRarity: 5
+    displayByEvolutionLevel:
+    - starCount: 5
+      plusCount: 0
+    - starCount: 5
+      plusCount: 1
+    - starCount: 5
+      plusCount: 2
+    - starCount: 5
+      plusCount: 3
+    - starCount: 5
+      plusCount: 4
+    - starCount: 6
+      plusCount: 0

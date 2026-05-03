@@ -20,9 +20,9 @@ namespace Soulcast.Combat.Data
             SetPrivateField(playerMonster, "element", element);
             SetPrivateField(playerMonster, "role", role);
             SetPrivateField(playerMonster, "description", $"{playerName}, Soul Caster van {element.ElementName}");
-            SetPrivateField(playerMonster, "baseStars", Mathf.Clamp(baseStars, 1, 6));
+            SetPrivateField(playerMonster, "baseStars", Mathf.Clamp(baseStars, MonsterEvolutionConfig.MinDefaultRarity, MonsterEvolutionConfig.MaxDefaultRarity));
 
-            BaseStats generatedStats = MonsterStatGenerator.GenerateStatsForRole(role, baseStars);
+            BaseStats generatedStats = MonsterStatGenerator.GenerateBaseStatsForRole(role);
             SetPrivateField(playerMonster, "baseStats", generatedStats);
 
             SetPrivateField(playerMonster, "levelScalingFactor", GameConstants.Scaling.DefaultLevelScalingFactor);
@@ -83,7 +83,7 @@ namespace Soulcast.Combat.Data
             SetPrivateField(playerMonster, "monsterId", data.monsterId);
             SetPrivateField(playerMonster, "monsterName", data.monsterName);
             SetPrivateField(playerMonster, "description", data.description);
-            SetPrivateField(playerMonster, "baseStars", data.baseStars);
+            SetPrivateField(playerMonster, "baseStars", Mathf.Clamp(data.baseStars, MonsterEvolutionConfig.MinDefaultRarity, MonsterEvolutionConfig.MaxDefaultRarity));
 
             ElementData element = null;
             if (!string.IsNullOrEmpty(data.elementId) && elementDatabase != null)

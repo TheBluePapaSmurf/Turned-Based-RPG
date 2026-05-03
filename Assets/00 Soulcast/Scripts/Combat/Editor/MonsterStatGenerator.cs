@@ -1,4 +1,5 @@
 using UnityEngine;
+using Soulcast.Combat.Data;
 
 namespace Soulcast.Combat
 {
@@ -15,29 +16,28 @@ namespace Soulcast.Combat
             res: 15
         );
 
-        private const float StarScalingFactor = 1.15f;
-
         public static BaseStats GenerateStatsForRole(MonsterRole role, int baseStars)
         {
-            baseStars = Mathf.Clamp(baseStars, GameConstants.Stars.MinStars, GameConstants.Stars.MaxStars);
+            baseStars = Mathf.Clamp(baseStars, MonsterEvolutionConfig.MinDefaultRarity, MonsterEvolutionConfig.MaxDefaultRarity);
+            BaseStats baseRoleStats = GenerateBaseStatsForRole(role);
+            float rarityMultiplier = MonsterEvolutionConfig.Default.GetDefaultRarityMultiplier(baseStars);
 
-            float starMultiplier = Mathf.Pow(StarScalingFactor, baseStars - 1);
-            
-            BaseStats scaledStats = new BaseStats(
-                Mathf.RoundToInt(BaselineStats1Star.healthPoints * starMultiplier),
-                Mathf.RoundToInt(BaselineStats1Star.attack * starMultiplier),
-                Mathf.RoundToInt(BaselineStats1Star.defense * starMultiplier),
-                Mathf.RoundToInt(BaselineStats1Star.speed * starMultiplier),
-                BaselineStats1Star.criticalRate,
-                BaselineStats1Star.criticalDamage,
-                BaselineStats1Star.accuracy,
-                BaselineStats1Star.resistance
+            return new BaseStats(
+                Mathf.RoundToInt(baseRoleStats.healthPoints * rarityMultiplier),
+                Mathf.RoundToInt(baseRoleStats.attack * rarityMultiplier),
+                Mathf.RoundToInt(baseRoleStats.defense * rarityMultiplier),
+                Mathf.RoundToInt(baseRoleStats.speed * rarityMultiplier),
+                baseRoleStats.criticalRate,
+                baseRoleStats.criticalDamage,
+                baseRoleStats.accuracy,
+                baseRoleStats.resistance
             );
+        }
 
+        public static BaseStats GenerateBaseStatsForRole(MonsterRole role)
+        {
             RoleStatModifiers roleModifiers = RoleStatModifiers.GetModifiersForRole(role);
-            BaseStats finalStats = roleModifiers.ApplyToStats(scaledStats);
-
-            return finalStats;
+            return roleModifiers.ApplyToStats(BaselineStats1Star);
         }
 
         public static string GetStatsPreview(MonsterRole role, int baseStars)

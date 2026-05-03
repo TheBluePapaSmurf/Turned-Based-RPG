@@ -42,13 +42,13 @@ namespace Soulcast.Combat.Monsters
         public int ChapterId => chapterId;
         public bool IsPlayerCharacter => isPlayerCharacter;
         public int CurrentEvolutionStage => currentEvolutionStage;
+        public string CurrentStarDisplay => monsterData.GetCurrentStarDisplay(currentEvolutionStage);
         public Vector3 ModelScale => modelScale;
 
         public MonsterInstance(MonsterData data, int level = 1, int stars = -1, bool isEnemy = false, int chapterId = 0, string existingInstanceId = null, bool isPlayerCharacter = false, int evolutionStage = 0, Vector3? modelScale = null)
         {
             monsterData = data;
             currentLevel = Mathf.Max(1, level);
-            currentStars = stars < 0 ? data.BaseStars : Mathf.Clamp(stars, data.BaseStars, 6);
             currentExperience = 0;
             equippedRunes = new RuneData[6];
             isLocked = false;
@@ -58,6 +58,7 @@ namespace Soulcast.Combat.Monsters
             this.chapterId = chapterId;
             this.isPlayerCharacter = isPlayerCharacter;
             currentEvolutionStage = Mathf.Clamp(evolutionStage, 0, data.MaxEvolutionStages);
+            currentStars = data.GetCurrentStarCount(currentEvolutionStage);
             this.modelScale = modelScale ?? data.GetModelScaleForStage(currentEvolutionStage);
 
             RecalculateStats();
@@ -71,10 +72,7 @@ namespace Soulcast.Combat.Monsters
         /// <summary>Returns true if this monster can evolve to the next stage.</summary>
         public bool CanEvolve()
         {
-            if (!monsterData.CanEvolve)
-                return false;
-
-            return currentEvolutionStage < monsterData.MaxEvolutionStages;
+            return monsterData.CanEvolveFromLevel(currentEvolutionStage);
         }
 
         /// <summary>Returns the next evolution stage number (1-based), or -1 if evolution is not possible.</summary>
@@ -96,6 +94,9 @@ namespace Soulcast.Combat.Monsters
             }
 
             currentEvolutionStage++;
+            currentEvolutionStage = Mathf.Clamp(currentEvolutionStage, 0, monsterData.MaxEvolutionStages);
+            currentStars = monsterData.GetCurrentStarCount(currentEvolutionStage);
+            modelScale = monsterData.GetModelScaleForStage(currentEvolutionStage);
             RecalculateStats();
 
             Debug.Log($"[MonsterInstance] {MonsterName} evolved to stage {currentEvolutionStage}!");
@@ -181,16 +182,12 @@ namespace Soulcast.Combat.Monsters
 
         public bool CanUpgradeStars()
         {
-            return currentStars < GameConstants.Stars.MaxStars;
+            return false;
         }
 
         public void UpgradeStars()
         {
-            if (CanUpgradeStars())
-            {
-                currentStars++;
-                RecalculateStats();
-            }
+            Debug.LogWarning("[MonsterInstance] Direct star upgrades are disabled. Stars are now controlled by evolution level.");
         }
 
         public void GainExperience(int amount)
@@ -224,6 +221,11 @@ namespace Soulcast.Combat.Monsters
         public int GetMaxLevel()
         {
             return GameConstants.Leveling.GetMaxLevel(currentStars);
+        }
+
+        public EvolutionCost GetEvolutionCost()
+        {
+            return monsterData.GetEvolutionCost(currentEvolutionStage);
         }
 
         public bool EquipRune(RuneData rune)
