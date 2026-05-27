@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 76211def339e9bf40841cf5e1149f52e, type: 3}
+  m_Name: CBM_Special
+  m_EditorClassIdentifier: Assembly-CSharp::Soulcast.Combat.VFX.VFXConfigurationData
+  configuration:
+    vfxId: CBM_Special
+    vfxType: 2
+    triggerTiming: 0
+    vfxPrefab: {fileID: 3999356085035331995, guid: 222673ff103d79a4d98fb82fb42fc811, type: 3}
+    impactVfxPrefab: {fileID: 763365568920728721, guid: a8a5ec26d6271c243b172e689026c079, type: 3}
+    spawnOffset: {x: 0, y: 1.5, z: 0}
+    rotationOffset: {x: 0, y: 0, z: 0}
+    scaleMultiplier: 1
+    targetBoneName: 
+    projectileSpeed: 10
+    useHoming: 1
+    homingStrength: 5
+    projectileLifetime: 5
+    maxBeamLength: 50
+    beamUpdateRate: 30
+    beamCollisionMask:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    buffDuration: 5
+    buffRadius: 1
+    spawnSound: {fileID: 0}
+    impactSound: {fileID: 0}
+    drainReturnSound: {fileID: 0}
+    audioVolume: 1
+    applyDamageOnHit: 1
+    damageDelay: 0
+    autoDestroyAfter: 0.9

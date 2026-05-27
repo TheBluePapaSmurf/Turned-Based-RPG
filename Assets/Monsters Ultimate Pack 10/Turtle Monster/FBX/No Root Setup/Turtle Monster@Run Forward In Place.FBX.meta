@@ -1,0 +1,291 @@
+fileFormatVersion: 2
+guid: 9696db526e6d0ca40b391a888542f5be
+ModelImporter:
+  serializedVersion: 22200
+  internalIDToNameTable: []
+  externalObjects: {}
+  materials:
+    materialImportMode: 2
+    materialName: 0
+    materialSearch: 1
+    materialLocation: 1
+  animations:
+    legacyGenerateAnimations: 4
+    bakeSimulation: 0
+    resampleCurves: 1
+    optimizeGameObjects: 0
+    removeConstantScaleCurves: 0
+    motionNodeName: 
+    rigImportErrors: 
+    rigImportWarnings: 
+    animationImportErrors: 
+    animationImportWarnings: 
+    animationRetargetingWarnings: 
+    animationDoRetargetingWarnings: 0
+    importAnimatedCustomProperties: 0
+    importConstraints: 0
+    animationCompression: 3
+    animationRotationError: 0.5
+    animationPositionError: 0.5
+    animationScaleError: 0.5
+    animationWrapMode: 0
+    extraExposedTransformPaths: []
+    extraUserProperties: []
+    clipAnimations:
+    - serializedVersion: 16
+      name: Run Forward In Place
+      takeName: Take 001
+      internalID: 1827226128182048838
+      firstFrame: 0
+      lastFrame: 20
+      wrapMode: 0
+      orientationOffsetY: 0
+      level: 0
+      cycleOffset: 0
+      loop: 0
+      hasAdditiveReferencePose: 0
+      loopTime: 1
+      loopBlend: 0
+      loopBlendOrientation: 0
+      loopBlendPositionY: 0
+      loopBlendPositionXZ: 0
+      keepOriginalOrientation: 1
+      keepOriginalPositionY: 1
+      keepOriginalPositionXZ: 0
+      heightFromFeet: 0
+      mirror: 0
+      bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000
+      curves: []
+      events: []
+      transformMask: []
+      maskType: 3
+      maskSource: {instanceID: 0}
+      additiveReferencePoseFrame: 0
+    isReadable: 0
+  meshes:
+    lODScreenPercentages: []
+    globalScale: 1
+    meshCompression: 0
+    addColliders: 0
+    useSRGBMaterialColor: 1
+    sortHierarchyByName: 1
+    importPhysicalCameras: 1
+    importVisibility: 1
+    importBlendShapes: 1
+    importCameras: 1
+    importLights: 1
+    nodeNameCollisionStrategy: 1
+    fileIdsGeneration: 2
+    swapUVChannels: 0
+    generateSecondaryUV: 0
+    useFileUnits: 1
+    keepQuads: 0
+    weldVertices: 1
+    bakeAxisConversion: 0
+    preserveHierarchy: 0
+    skinWeightsMode: 0
+    maxBonesPerVertex: 4
+    minBoneWeight: 0.001
+    optimizeBones: 1
+    meshOptimizationFlags: -1
+    indexFormat: 0
+    secondaryUVAngleDistortion: 8
+    secondaryUVAreaDistortion: 15.000001
+    secondaryUVHardAngle: 88
+    secondaryUVMarginMethod: 1
+    secondaryUVMinLightmapResolution: 40
+    secondaryUVMinObjectScale: 1
+    secondaryUVPackMargin: 4
+    useFileScale: 1
+    strictVertexDataChecks: 0
+  tangentSpace:
+    normalSmoothAngle: 60
+    normalImportMode: 0
+    tangentImportMode: 3
+    normalCalculationMode: 4
+    legacyComputeAllNormalsFromSmoothingGroupsWhenMeshHasBlendShapes: 0
+    blendShapeNormalImportMode: 1
+    normalSmoothingSource: 0
+  referencedClips: []
+  importAnimation: 1
+  humanDescription:
+    serializedVersion: 3
+    human: []
+    skeleton:
+    - name: Turtle Monster(Clone)
+      parentName: 
+      position: {x: 0, y: 0, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Rig
+      parentName: Turtle Monster(Clone)
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0.50000006, y: -0.50000006, z: -0.49999997, w: 0.49999997}
+      scale: {x: 1, y: 1, z: 1}
+    - name: RigLPlatform
+      parentName: Turtle Monster(Clone)
+      position: {x: -0.21756996, y: -8.5151036e-10, z: 0.044615578}
+      rotation: {x: 0.50000006, y: -0.50000006, z: -0.49999997, w: 0.49999997}
+      scale: {x: 1, y: 1, z: 1}
+    - name: RigRPlatform
+      parentName: Turtle Monster(Clone)
+      position: {x: 0.21756996, y: -8.5152185e-10, z: 0.044615645}
+      rotation: {x: 0.50000006, y: -0.50000006, z: -0.49999997, w: 0.49999997}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Turtle Monster
+      parentName: Turtle Monster(Clone)
+      position: {x: 0.0040051267, y: 0, z: 0.0017333755}
+      rotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071068}
+      scale: {x: 1, y: 1, z: 1}
+    - name: RigPelvis
+      parentName: Turtle Monster(Clone)
+      position: {x: 0.000000038479666, y: 0.28695258, z: -0.019607019}
+      rotation: {x: 0.5408815, y: -0.45546386, z: -0.5408814, w: 0.45546377}
+      scale: {x: 0.9999998, y: 1.0000002, z: 1}
+    - name: RigTail1
+      parentName: RigPelvis
+      position: {x: 0.124565996, y: -0.12668072, z: 0.0000000299847}
+      rotation: {x: -0, y: 0.00000020861626, z: 0.9368547, w: 0.34971887}
+      scale: {x: 1.0000005, y: 0.99999964, z: 1.0000005}
+    - name: RigTail2
+      parentName: RigTail1
+      position: {x: -0.09060148, y: 0, z: 0}
+      rotation: {x: 0.000000029802319, y: 0.00000008940696, z: -0.16590238, w: 0.98614216}
+      scale: {x: 1.0000006, y: 0.9999996, z: 1.0000005}
+    - name: RigTail3
+      parentName: RigTail2
+      position: {x: -0.08706482, y: 0, z: 0}
+      rotation: {x: 0.000000029802322, y: -0.00000014901161, z: -0.30037653, w: 0.95382077}
+      scale: {x: 0.99999994, y: 0.99999976, z: 0.9999998}
+    - name: RigRThigh
+      parentName: RigPelvis
+      position: {x: -0.035101354, y: 0.032422803, z: -0.21011278}
+      rotation: {x: -0.108003154, y: 0.9940071, z: 0.0057998896, w: -0.01586333}
+      scale: {x: 1.0000011, y: 1.0000012, z: 1.0000012}
+    - name: RigRCalf
+      parentName: RigRThigh
+      position: {x: -0.16477847, y: 0.00000022172928, z: -0.000000057220458}
+      rotation: {x: -0.01384304, y: -0.009801713, z: 0.25169897, w: 0.9676569}
+      scale: {x: 1, y: 1.0000004, z: 1}
+    - name: RigRFoot
+      parentName: RigRCalf
+      position: {x: -0.113460615, y: 0, z: 0}
+      rotation: {x: 0.018209148, y: 0.0035294974, z: -0.7294561, w: 0.6837762}
+      scale: {x: 1.0000008, y: 1.0000002, z: 1.0000008}
+    - name: RigRToes1
+      parentName: RigRFoot
+      position: {x: -0.10499746, y: -0.0000000023841857, z: 0.000000019073486}
+      rotation: {x: 0.000003198161, y: -0.000015623631, z: -0.19839059, w: 0.98012304}
+      scale: {x: 1.0000007, y: 1, z: 1.000001}
+    - name: RigLThigh
+      parentName: RigPelvis
+      position: {x: -0.035101395, y: 0.032422803, z: 0.21011278}
+      rotation: {x: -0.10800356, y: 0.99400705, z: -0.0057943463, w: 0.015863076}
+      scale: {x: 1.0000011, y: 1, z: 1.0000001}
+    - name: RigLCalf
+      parentName: RigLThigh
+      position: {x: -0.16477846, y: 0.00000021934508, z: 0.000000076293944}
+      rotation: {x: 0.013847834, y: 0.0098008, z: 0.25169963, w: 0.9676568}
+      scale: {x: 1.0000019, y: 1.000002, z: 1.0000017}
+    - name: RigLFoot
+      parentName: RigLCalf
+      position: {x: -0.113460615, y: 0, z: 0.000000019073486}
+      rotation: {x: -0.018208472, y: -0.0035293396, z: -0.72945625, w: 0.68377596}
+      scale: {x: 0.9999996, y: 0.999999, z: 0.9999991}
+    - name: RigLToes1
+      parentName: RigLFoot
+      position: {x: -0.10499746, y: -0.0000000023841857, z: 0}
+      rotation: {x: -0.0000031581144, y: 0.00001584226, z: -0.19839062, w: 0.9801231}
+      scale: {x: 1.0000007, y: 0.99999994, z: 1.000001}
+    - name: RigSpine1
+      parentName: RigPelvis
+      position: {x: -0.035237122, y: -0.0026960087, z: -0.0000000066910455}
+      rotation: {x: -0, y: -0, z: -0.055014394, w: 0.99848557}
+      scale: {x: 1.0000001, y: 1.0000002, z: 1}
+    - name: RigSpine2
+      parentName: RigSpine1
+      position: {x: -0.11861856, y: -0.000000009536743, z: 2.2737367e-15}
+      rotation: {x: -0.0000005364418, y: -0.000000074505806, z: 0.1922614, w: 0.98134375}
+      scale: {x: 1.0000012, y: 1.0000005, z: 1.0000004}
+    - name: RigRibcage
+      parentName: RigSpine2
+      position: {x: -0.19278453, y: 0.0000000047683715, z: -4.5474734e-15}
+      rotation: {x: -0.0000005066395, y: -0.000000029802322, z: 0.052877218, w: -0.9986011}
+      scale: {x: 0.9999996, y: 1.0000001, z: 1.0000001}
+    - name: RigRUpperarm
+      parentName: RigRibcage
+      position: {x: 0.022612303, y: 0.04185762, z: -0.22156858}
+      rotation: {x: 0.042297054, y: -0.70759, z: -0.002381796, w: 0.70535225}
+      scale: {x: 1.0000017, y: 1.0000014, z: 1.0000006}
+    - name: RigRForearm
+      parentName: RigRUpperarm
+      position: {x: -0.08645414, y: -0.00000007390976, z: 0}
+      rotation: {x: -0.015984928, y: 0.006613402, z: -0.008210858, w: 0.99981666}
+      scale: {x: 0.99999994, y: 1.0000014, z: 1.0000004}
+    - name: RigRPalm
+      parentName: RigRForearm
+      position: {x: -0.09306503, y: -0.000000095367426, z: -0.000000038146972}
+      rotation: {x: 0.7010537, y: 0.0025784464, z: 0.02824419, w: 0.71254426}
+      scale: {x: 1.0000005, y: 0.9999991, z: 1.0000005}
+    - name: RigNeck
+      parentName: RigRibcage
+      position: {x: -0.00061229704, y: -0.002696011, z: -0.0000000051775575}
+      rotation: {x: -0.00000008964855, y: -0.000000006315293, z: 0.24246794, w: -0.9701595}
+      scale: {x: 1.0000001, y: 1.0000008, z: 1.0000002}
+    - name: RigHead
+      parentName: RigNeck
+      position: {x: -0.112114675, y: 0, z: 0}
+      rotation: {x: 0.000000029802322, y: -0.000000044703484, z: -0.3314212, w: -0.9434829}
+      scale: {x: 1, y: 1.0000002, z: 1.0000002}
+    - name: RigJaw
+      parentName: RigHead
+      position: {x: 0.022192763, y: 0.12177934, z: -0.000000023711308}
+      rotation: {x: 0.000000015519163, y: -0.00000012818927, z: -0.7660444, w: 0.6427877}
+      scale: {x: 1.0000005, y: 1.0000018, z: 1.0000007}
+    - name: RigLUpperarm
+      parentName: RigRibcage
+      position: {x: 0.022612266, y: 0.04185762, z: 0.22156858}
+      rotation: {x: 0.042296376, y: -0.7075899, z: 0.0023809979, w: -0.7053523}
+      scale: {x: 0.9999998, y: 1.0000011, z: 1.0000007}
+    - name: RigLForearm
+      parentName: RigLUpperarm
+      position: {x: -0.08645412, y: 0.000000069141386, z: 0}
+      rotation: {x: 0.015984658, y: -0.006613432, z: -0.008211136, w: 0.99981666}
+      scale: {x: 0.99999994, y: 1.0000002, z: 1.0000005}
+    - name: RigLPalm
+      parentName: RigLForearm
+      position: {x: -0.09306505, y: 0.0000000667572, z: 0.000000076293944}
+      rotation: {x: -0.7010537, y: -0.0025784823, z: 0.028244272, w: 0.7125443}
+      scale: {x: 0.99999994, y: 1, z: 0.99999994}
+    armTwist: 0.5
+    foreArmTwist: 0.5
+    upperLegTwist: 0.5
+    legTwist: 0.495
+    armStretch: 0.05
+    legStretch: 0.079
+    feetSpacing: 0.092
+    globalScale: 1
+    rootMotionBoneName: RigPelvis
+    hasTranslationDoF: 1
+    hasExtraRoot: 1
+    skeletonHasParents: 1
+  lastHumanDescriptionAvatarSource: {instanceID: 0}
+  autoGenerateAvatarMappingIfUnspecified: 1
+  animationType: 2
+  humanoidOversampling: 1
+  avatarSetup: 0
+  addHumanoidExtraRootOnlyWhenUsingAvatar: 1
+  importBlendShapeDeformPercent: 1
+  remapMaterialsIfMaterialImportModeIsNone: 0
+  additionalBone: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 330576
+  packageName: Monsters Ultimate Pack 10 Cute Pro Series
+  packageVersion: 1.0
+  assetPath: Assets/Monsters Ultimate Pack 10/Turtle Monster/FBX/No Root Setup/Turtle
+    Monster@Run Forward In Place.FBX
+  uploadId: 782478

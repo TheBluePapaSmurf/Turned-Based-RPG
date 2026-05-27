@@ -9,6 +9,7 @@ using Soulcast.Combat.Data;
 
 namespace Soulcast.Inventory.UI
 {
+    [Obsolete("Replaced by new RuneInventoryPanelUI.")]
     public class MonsterRunePanel : MonoBehaviour
     {
         public event Action<int> OnRuneSlotClicked;

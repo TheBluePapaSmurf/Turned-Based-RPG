@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using Soulcast.Combat.Monsters;
 using Soulcast.UI;
@@ -12,7 +13,9 @@ namespace Soulcast.Inventory.UI
         [Header("Panel Components")]
         [SerializeField] private MonsterInfoPanel infoPanel;
         [SerializeField] private MonsterSkillUpgradePanel skillPanel;
+        [Obsolete("Replaced by new RuneInventoryPanelUI in MonsterInventoryUI.")]
         [SerializeField] private MonsterRunePanel runePanel;
+        [Obsolete("Replaced by new RuneInventoryPanelUI in MonsterInventoryUI.")]
         [SerializeField] private RunePanelMonsterSelector runePanelMonsterSelector;
 
         private MonsterInstance currentMonster;
@@ -24,10 +27,6 @@ namespace Soulcast.Inventory.UI
                 tabsController.OnTabChanged += HandleTabChanged;
             }
 
-            if (runePanel != null)
-            {
-                runePanel.OnRuneSlotClicked += HandleRuneSlotClicked;
-            }
         }
 
         public void SetMonster(MonsterInstance monster)
@@ -73,12 +72,11 @@ namespace Soulcast.Inventory.UI
                     break;
 
                 case MonsterDetailsTabs.TabType.Rune:
-                    if (runePanel != null)
-                        runePanel.UpdateRunes(currentMonster);
                     break;
             }
         }
 
+        [Obsolete("Replaced by new RuneInventoryPanelUI.")]
         private void HandleRuneSlotClicked(int slotIndex)
         {
             Debug.Log($"Rune slot {slotIndex + 1} clicked");
@@ -96,9 +94,6 @@ namespace Soulcast.Inventory.UI
             
             if (skillPanel != null)
                 skillPanel.SetMonster(null);
-            
-            if (runePanel != null)
-                runePanel.UpdateRunes(null);
         }
 
         private void OnDestroy()
@@ -108,10 +103,6 @@ namespace Soulcast.Inventory.UI
                 tabsController.OnTabChanged -= HandleTabChanged;
             }
 
-            if (runePanel != null)
-            {
-                runePanel.OnRuneSlotClicked -= HandleRuneSlotClicked;
-            }
         }
     }
 }

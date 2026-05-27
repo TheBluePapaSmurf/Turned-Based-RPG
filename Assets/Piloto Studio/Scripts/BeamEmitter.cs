@@ -96,6 +96,17 @@ namespace PilotoStudio
             PlayBeam();
         }
 
+        public void SetBeamTarget(Transform target)
+        {
+            if (target == null)
+            {
+                return;
+            }
+
+            beamTarget = target;
+            PlayBeam();
+        }
+
 
         private IEnumerator BeamStart()
         {
@@ -135,6 +146,11 @@ namespace PilotoStudio
 
         private void UpdateParticleDensity()
         {
+            if (beamTarget == null)
+            {
+                return;
+            }
+
             float distance = Vector3.Distance(this.transform.position, beamTarget.position);
             distance -= 5f;
             if (distance > 0)
@@ -161,6 +177,11 @@ namespace PilotoStudio
 
         private void UpdateImpactFX()
         {
+            if (beamTarget == null || beamTargetHitFX == null)
+            {
+                return;
+            }
+
             beamTargetHitFX.transform.position = beamTarget.position;
             beamTargetHitFX.transform.LookAt(this.transform.position);
 
@@ -251,6 +272,11 @@ namespace PilotoStudio
 
         private void PlayLineRenderers()
         {
+            if (beamTarget == null)
+            {
+                return;
+            }
+
             foreach (LineRenderer _line in beams)
             {
                 _line.useWorldSpace = true; // Needed.
@@ -261,6 +287,11 @@ namespace PilotoStudio
 
         private void PlayEdgeSystems()
         {
+            if (beamTarget == null)
+            {
+                return;
+            }
+
             foreach (ParticleSystem _ps in beamSystems)
             {
                 // Make particle look toward target.

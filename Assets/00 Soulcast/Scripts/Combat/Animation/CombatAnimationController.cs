@@ -441,6 +441,10 @@ namespace Soulcast.Combat.Animation
             
             int attackBoolHash = GetAnimationBoolHashForSkill(skill);
             animator.SetBool(attackBoolHash, true);
+            if (ShouldUseTimedBeamVFXFallback(skill))
+            {
+                StartCoroutine(SpawnBeamVFXFallback(skill));
+            }
             
             Debug.Log($"[ExecuteAttackAnimation] START - Skill: {skill.SkillName}, RequiresQTE: {skill.RequiresQTE}, SkillType: {skill.SkillType}, Bool set to true");
             
@@ -495,6 +499,29 @@ namespace Soulcast.Combat.Animation
             animator.SetBool(attackBoolHash, false);
             
             Debug.Log($"[ExecuteAttackAnimation] COMPLETE - Skill: {skill.SkillName}, Bool reset to false");
+        }
+
+        private bool ShouldUseTimedBeamVFXFallback(SkillData skill)
+        {
+            if (skill == null || vfxEventReceiver == null)
+                return false;
+
+            ElementType casterElement = combatant?.Monster != null
+                ? combatant.Monster.Element
+                : ElementType.Neutral;
+
+            VFXConfigurationData vfxConfig = skill.GetVFXConfiguration(casterElement);
+            return vfxConfig?.Configuration != null && vfxConfig.Configuration.vfxType == VFXType.Beam;
+        }
+
+        private IEnumerator SpawnBeamVFXFallback(SkillData skill)
+        {
+            yield return new WaitForSeconds(0.15f);
+
+            if (currentSkill == skill && vfxEventReceiver != null)
+            {
+                vfxEventReceiver.SpawnCurrentSkillVFXIfNeeded();
+            }
         }
 
         private int GetAnimationBoolHashForSkill(SkillData skill)

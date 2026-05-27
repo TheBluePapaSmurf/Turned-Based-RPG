@@ -37,10 +37,73 @@ MonoBehaviour:
   basicSkill: {fileID: 11400000, guid: f0c5ce0a35065c64a9c6b0a2d6ef80a3, type: 2}
   normalSkill: {fileID: 11400000, guid: 83657e9c8dc3bd14cb9d65105c9f9853, type: 2}
   specialSkill: {fileID: 0}
-  skillUnlockRequirements: []
+  skillUnlockRequirements:
+  - skillType: 0
+    requiredEvolutionStage: 0
+  evolutionConfig: {fileID: 11400000, guid: b76857a5d538f1343af2ae6dfb6a71da, type: 2}
   canEvolve: 1
-  maxEvolutionStages: 1
+  maxEvolutionStages: 5
   evolutionForms:
+  - evolutionName: 'Bat '
+    statBoosts:
+      healthPoints: 350
+      attack: 150
+      defense: 80
+      speed: 20
+      criticalRate: 0
+      criticalDamage: 0
+      accuracy: 0
+      resistance: 0
+    modelPrefab: {fileID: 4738056738981178975, guid: 41464c747a3f458489a1ea8285c7e773, type: 3}
+    animatorController: {fileID: 9100000, guid: baee9b7a058d1db4881effd692da07f0, type: 2}
+    portrait: {fileID: 21300000, guid: 89ca8e4523b4137499fc329f1780a019, type: 3}
+    combatPortrait: {fileID: 21300000, guid: 89ca8e4523b4137499fc329f1780a019, type: 3}
+    modelScale: {x: 1, y: 1, z: 1}
+  - evolutionName: Bat
+    statBoosts:
+      healthPoints: 350
+      attack: 150
+      defense: 80
+      speed: 20
+      criticalRate: 0
+      criticalDamage: 0
+      accuracy: 0
+      resistance: 0
+    modelPrefab: {fileID: 4738056738981178975, guid: 41464c747a3f458489a1ea8285c7e773, type: 3}
+    animatorController: {fileID: 9100000, guid: baee9b7a058d1db4881effd692da07f0, type: 2}
+    portrait: {fileID: 21300000, guid: 89ca8e4523b4137499fc329f1780a019, type: 3}
+    combatPortrait: {fileID: 21300000, guid: 89ca8e4523b4137499fc329f1780a019, type: 3}
+    modelScale: {x: 1, y: 1, z: 1}
+  - evolutionName: Bat
+    statBoosts:
+      healthPoints: 350
+      attack: 150
+      defense: 80
+      speed: 20
+      criticalRate: 0
+      criticalDamage: 0
+      accuracy: 0
+      resistance: 0
+    modelPrefab: {fileID: 4738056738981178975, guid: 41464c747a3f458489a1ea8285c7e773, type: 3}
+    animatorController: {fileID: 9100000, guid: baee9b7a058d1db4881effd692da07f0, type: 2}
+    portrait: {fileID: 21300000, guid: 89ca8e4523b4137499fc329f1780a019, type: 3}
+    combatPortrait: {fileID: 21300000, guid: 89ca8e4523b4137499fc329f1780a019, type: 3}
+    modelScale: {x: 1, y: 1, z: 1}
+  - evolutionName: Bat
+    statBoosts:
+      healthPoints: 350
+      attack: 150
+      defense: 80
+      speed: 20
+      criticalRate: 0
+      criticalDamage: 0
+      accuracy: 0
+      resistance: 0
+    modelPrefab: {fileID: 4738056738981178975, guid: 41464c747a3f458489a1ea8285c7e773, type: 3}
+    animatorController: {fileID: 9100000, guid: baee9b7a058d1db4881effd692da07f0, type: 2}
+    portrait: {fileID: 21300000, guid: 89ca8e4523b4137499fc329f1780a019, type: 3}
+    combatPortrait: {fileID: 21300000, guid: 89ca8e4523b4137499fc329f1780a019, type: 3}
+    modelScale: {x: 1, y: 1, z: 1}
   - evolutionName: Bat King
     statBoosts:
       healthPoints: 350
@@ -56,7 +119,7 @@ MonoBehaviour:
     portrait: {fileID: 21300000, guid: c64376e71259e5d409fb140adcc2ecd3, type: 3}
     combatPortrait: {fileID: 21300000, guid: 2183f7f7e36106e4689a5235949d7b26, type: 3}
     modelScale: {x: 0.5, y: 0.5, z: 0.5}
-  portrait: {fileID: 21300000, guid: c64376e71259e5d409fb140adcc2ecd3, type: 3}
-  combatPortrait: {fileID: 21300000, guid: 2183f7f7e36106e4689a5235949d7b26, type: 3}
+  portrait: {fileID: 21300000, guid: 89ca8e4523b4137499fc329f1780a019, type: 3}
+  combatPortrait: {fileID: 21300000, guid: 89ca8e4523b4137499fc329f1780a019, type: 3}
   modelPrefab: {fileID: 4738056738981178975, guid: 41464c747a3f458489a1ea8285c7e773, type: 3}
   animatorController: {fileID: 9100000, guid: baee9b7a058d1db4881effd692da07f0, type: 2}

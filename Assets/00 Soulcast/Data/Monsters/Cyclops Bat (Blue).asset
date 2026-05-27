@@ -1,0 +1,127 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 950ca1aeb5e5a6242b34fba2e44a2bcf, type: 3}
+  m_Name: Cyclops Bat (Blue)
+  m_EditorClassIdentifier: Assembly-CSharp::Soulcast.Combat.Data.MonsterData
+  monsterId: MONSTER_CDF7AF266B934D61B0B4D79A17D04907
+  monsterName: Cyclops Bat
+  element: {fileID: 11400000, guid: 516bb3a6be08eb84cb23f8211664ad91, type: 2}
+  role: 4
+  description: Een duistere support-debuffer met een hypnotiserend oog en magische
+    echo's. Cyclops Bat doet bewust lage schade, maar verstoort vijanden met Slow,
+    Blind, Attack Down en Defense Break.
+  baseStars: 3
+  baseStats:
+    healthPoints: 720
+    attack: 128
+    defense: 84
+    speed: 112
+    criticalRate: 15
+    criticalDamage: 50
+    accuracy: 35
+    resistance: 25
+  levelScalingFactor: 1.05
+  starScalingFactor: 1.15
+  maxEnergy: 10
+  energyRegenPerTurn: 2
+  passiveSkill: {fileID: 11400000, guid: 96cbe85399d147918a0c8dc3043333d4, type: 2}
+  basicSkill: {fileID: 11400000, guid: 841c0265492f47f1b69d68c1415a2bfd, type: 2}
+  normalSkill: {fileID: 11400000, guid: 54441ef09b354afc9db09acbce719fa1, type: 2}
+  specialSkill: {fileID: 11400000, guid: 9d85a537f9cc4b8184405e927c42b24d, type: 2}
+  skillUnlockRequirements:
+  - skillType: 2
+    requiredEvolutionStage: 3
+  - skillType: 3
+    requiredEvolutionStage: 5
+  evolutionConfig: {fileID: 11400000, guid: b76857a5d538f1343af2ae6dfb6a71da, type: 2}
+  canEvolve: 1
+  maxEvolutionStages: 5
+  evolutionForms:
+  - evolutionName: Cyclops Bat
+    statBoosts:
+      healthPoints: 0
+      attack: 0
+      defense: 0
+      speed: 0
+      criticalRate: 0
+      criticalDamage: 0
+      accuracy: 0
+      resistance: 0
+    modelPrefab: {fileID: 4738056738981178975, guid: 8dfe05dd339fd7647bda6d1eb7bc2923, type: 3}
+    animatorController: {fileID: 9100000, guid: 09aeba044da5ec044a2cc62e3709d126, type: 2}
+    portrait: {fileID: 21300000, guid: 3ad7d254157ff6d4da3bd7027a74e60a, type: 3}
+    combatPortrait: {fileID: 21300000, guid: 3ad7d254157ff6d4da3bd7027a74e60a, type: 3}
+    modelScale: {x: 1, y: 1, z: 1}
+  - evolutionName: Cyclops Bat
+    statBoosts:
+      healthPoints: 0
+      attack: 0
+      defense: 0
+      speed: 0
+      criticalRate: 0
+      criticalDamage: 0
+      accuracy: 0
+      resistance: 0
+    modelPrefab: {fileID: 4738056738981178975, guid: 8dfe05dd339fd7647bda6d1eb7bc2923, type: 3}
+    animatorController: {fileID: 9100000, guid: 09aeba044da5ec044a2cc62e3709d126, type: 2}
+    portrait: {fileID: 21300000, guid: 3ad7d254157ff6d4da3bd7027a74e60a, type: 3}
+    combatPortrait: {fileID: 21300000, guid: 3ad7d254157ff6d4da3bd7027a74e60a, type: 3}
+    modelScale: {x: 1, y: 1, z: 1}
+  - evolutionName: Cyclops Wizard Bat
+    statBoosts:
+      healthPoints: 0
+      attack: 0
+      defense: 0
+      speed: 0
+      criticalRate: 0
+      criticalDamage: 0
+      accuracy: 0
+      resistance: 0
+    modelPrefab: {fileID: 4738056738981178975, guid: 345c8ac342cb98649998cd0509ce1892, type: 3}
+    animatorController: {fileID: 9100000, guid: e01a5ec1dfa2aa847b3895e6c5a71d35, type: 2}
+    portrait: {fileID: 21300000, guid: e2d3a654065bc7c4d96abdb772f6cf2f, type: 3}
+    combatPortrait: {fileID: 21300000, guid: e2d3a654065bc7c4d96abdb772f6cf2f, type: 3}
+    modelScale: {x: 1, y: 1, z: 1}
+  - evolutionName: Cyclops Wizard Bat
+    statBoosts:
+      healthPoints: 0
+      attack: 0
+      defense: 0
+      speed: 0
+      criticalRate: 0
+      criticalDamage: 0
+      accuracy: 0
+      resistance: 0
+    modelPrefab: {fileID: 4738056738981178975, guid: 345c8ac342cb98649998cd0509ce1892, type: 3}
+    animatorController: {fileID: 9100000, guid: e01a5ec1dfa2aa847b3895e6c5a71d35, type: 2}
+    portrait: {fileID: 21300000, guid: e2d3a654065bc7c4d96abdb772f6cf2f, type: 3}
+    combatPortrait: {fileID: 21300000, guid: e2d3a654065bc7c4d96abdb772f6cf2f, type: 3}
+    modelScale: {x: 1, y: 1, z: 1}
+  - evolutionName: Cyclops Mage Bat
+    statBoosts:
+      healthPoints: 0
+      attack: 0
+      defense: 0
+      speed: 0
+      criticalRate: 0
+      criticalDamage: 0
+      accuracy: 0
+      resistance: 0
+    modelPrefab: {fileID: 4738056738981178975, guid: 96acd0da7920e9040a100bf4873819f9, type: 3}
+    animatorController: {fileID: 9100000, guid: 83c5298b2c216404f89b7f69f846d699, type: 2}
+    portrait: {fileID: 21300000, guid: 158e8b1f696b9224fb06c27621d59285, type: 3}
+    combatPortrait: {fileID: 21300000, guid: 158e8b1f696b9224fb06c27621d59285, type: 3}
+    modelScale: {x: 1, y: 1, z: 1}
+  portrait: {fileID: 21300000, guid: 3ad7d254157ff6d4da3bd7027a74e60a, type: 3}
+  combatPortrait: {fileID: 21300000, guid: 3ad7d254157ff6d4da3bd7027a74e60a, type: 3}
+  modelPrefab: {fileID: 4738056738981178975, guid: 8dfe05dd339fd7647bda6d1eb7bc2923, type: 3}
+  animatorController: {fileID: 9100000, guid: 09aeba044da5ec044a2cc62e3709d126, type: 2}

@@ -1,8 +1,10 @@
 using UnityEngine;
+using System;
 using Soulcast.Combat.Monsters;
 
 namespace Soulcast.Inventory.UI
 {
+    [Obsolete("Replaced by new RuneInventoryPanelUI.")]
     public class RunePanelMonsterSelector : MonoBehaviour
     {
         [Header("References")]
@@ -13,12 +15,10 @@ namespace Soulcast.Inventory.UI
 
         private void OnEnable()
         {
-            MonsterInventoryUI.OnMonsterSelected += OnMonsterSelected;
         }
 
         private void OnDisable()
         {
-            MonsterInventoryUI.OnMonsterSelected -= OnMonsterSelected;
         }
 
         private void OnMonsterSelected(MonsterInstance monster)

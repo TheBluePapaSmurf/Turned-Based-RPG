@@ -1,12 +1,14 @@
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Soulcast.Combat.Data;
 
 namespace Soulcast.Inventory.UI
 {
+    [Obsolete("Replaced by new RuneInventoryPanelUI.")]
     public class RuneInventoryUI : MonoBehaviour
     {
         [Header("Filters")]

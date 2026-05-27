@@ -238,6 +238,13 @@ namespace Soulcast.Combat.VFX
                 return;
             }
 
+            PilotoStudio.BeamEmitter beamEmitter = vfxInstance.GetComponentInChildren<PilotoStudio.BeamEmitter>();
+            if (beamEmitter != null)
+            {
+                SetupBeamEmitter(vfxInstance, config, beamEmitter, targetTransform);
+                return;
+            }
+
             VFXBeam beam = vfxInstance.GetComponent<VFXBeam>();
             if (beam == null)
             {
@@ -276,6 +283,35 @@ namespace Soulcast.Combat.VFX
             {
                 StartCoroutine(DestroyBeamAfterDelay(beam, config.autoDestroyAfter));
             }
+        }
+
+        private void SetupBeamEmitter(
+            GameObject vfxInstance,
+            VFXConfiguration config,
+            PilotoStudio.BeamEmitter beamEmitter,
+            Transform targetTransform)
+        {
+            beamEmitter.SetBeamTarget(targetTransform);
+
+            if (config.impactSound != null)
+            {
+                AudioSource.PlayClipAtPoint(config.impactSound, targetTransform.position, config.audioVolume);
+            }
+
+            if (config.applyDamageOnHit)
+            {
+                if (config.damageDelay > 0f)
+                {
+                    StartCoroutine(DelayedDamageApplication(currentTarget, config.damageDelay));
+                }
+                else
+                {
+                    onDamageCallback?.Invoke(currentTarget);
+                }
+            }
+
+            float destroyTime = config.autoDestroyAfter > 0f ? config.autoDestroyAfter : 1f;
+            Destroy(vfxInstance, destroyTime);
         }
 
         private void SetupStandardVFX(GameObject vfxInstance, VFXConfiguration config)
@@ -444,6 +480,10 @@ namespace Soulcast.Combat.VFX
                     SetupDrainProjectile(vfxInstance, config);
                     break;
 
+                case VFXType.Beam:
+                    SetupBeam(vfxInstance, config, overrideSpawnPoint);
+                    break;
+
                 case VFXType.Hit:
                 case VFXType.Blast:
                     SetupStandardVFX(vfxInstance, config);
@@ -468,7 +508,12 @@ namespace Soulcast.Combat.VFX
                 case VFXType.Projectile:
                 case VFXType.Drain:
                 case VFXType.Beam:
-                    spawnPoint = FindBoneTransform("Hand_R") ?? FindBoneTransform("Hand_L");
+                    if (!string.IsNullOrEmpty(config.targetBoneName))
+                    {
+                        spawnPoint = FindBoneTransform(config.targetBoneName);
+                    }
+
+                    spawnPoint = spawnPoint ?? FindBoneTransform("Hand_R") ?? FindBoneTransform("Hand_L");
                     break;
 
                 case VFXType.Blast:

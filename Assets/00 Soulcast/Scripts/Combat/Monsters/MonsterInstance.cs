@@ -300,20 +300,7 @@ namespace Soulcast.Combat.Monsters
 
         private int GetSetBonusRequirement(RuneSetType setType)
         {
-            return setType switch
-            {
-                RuneSetType.Energy or RuneSetType.Guard or RuneSetType.Swift or
-                RuneSetType.Blade or RuneSetType.Rage or RuneSetType.Focus or
-                RuneSetType.Endure or RuneSetType.Fatal or RuneSetType.Vampire or
-                RuneSetType.Violent or RuneSetType.Nemesis or RuneSetType.Will or
-                RuneSetType.Shield or RuneSetType.Revenge or RuneSetType.Despair or
-                RuneSetType.Destroy => GameConstants.Runes.Set4PieceRequirement,
-
-                RuneSetType.Fight or RuneSetType.Determination or
-                RuneSetType.Enhance or RuneSetType.Accuracy or RuneSetType.Tolerance => GameConstants.Runes.Set2PieceRequirement,
-
-                _ => 0
-            };
+            return RuneSetRules.GetSetRequirement(setType);
         }
 
         public void SetLocked(bool locked)

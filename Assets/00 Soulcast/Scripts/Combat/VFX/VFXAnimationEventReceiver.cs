@@ -23,6 +23,7 @@ namespace Soulcast.Combat.VFX
 
         private VFXSpawner vfxSpawner;
         private int meleeImpactIndex = 0;
+        private bool currentSkillVfxSpawned = false;
 
         public SkillData CurrentSkill => currentSkill;
 
@@ -71,6 +72,7 @@ namespace Soulcast.Combat.VFX
         {
             this.currentSkill = skill;
             this.meleeImpactIndex = 0;
+            this.currentSkillVfxSpawned = false;
         }
 
         public void OnMeleeImpact()
@@ -226,6 +228,12 @@ namespace Soulcast.Combat.VFX
                 return;
             }
 
+            if (currentSkillVfxSpawned)
+            {
+                Debug.Log($"[VFXAnimationEventReceiver] SKILL_SPAWN_VFX skipped duplicate spawn for skill '{currentSkill.SkillName}'");
+                return;
+            }
+
             ElementType casterElement = currentCaster != null && currentCaster.Monster != null
                 ? currentCaster.Monster.Element
                 : ElementType.Neutral;
@@ -238,8 +246,17 @@ namespace Soulcast.Combat.VFX
             }
 
             string resolvedVfxId = vfxConfigData.Configuration.vfxId;
+            currentSkillVfxSpawned = true;
             Debug.Log($"[VFXAnimationEventReceiver] 🎆 SKILL_SPAWN_VFX triggert VFX '{resolvedVfxId}' voor skill '{currentSkill.SkillName}'");
             SpawnVFXById(resolvedVfxId);
+        }
+
+        public void SpawnCurrentSkillVFXIfNeeded()
+        {
+            if (currentSkillVfxSpawned)
+                return;
+
+            SKILL_SPAWN_VFX();
         }
 
         public void SpawnVFXById(string vfxId)

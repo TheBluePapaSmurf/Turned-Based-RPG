@@ -17,7 +17,7 @@ namespace Soulcast.Combat.Core
         public int level = 10;
 
         [Tooltip("The evolution stage to spawn this monster at (0 = base form)")]
-        [Range(0, 2)]
+        [Range(0, 5)]
         public int evolutionStage = 0;
     }
 
@@ -85,19 +85,19 @@ namespace Soulcast.Combat.Core
         private void InitializeSystems()
         {
             if (combatManager == null)
-                combatManager = FindFirstObjectByType<CombatManager>();
+                combatManager = FindAnyObjectByType<CombatManager>();
 
             if (monsterSpawner == null)
-                monsterSpawner = FindFirstObjectByType<MonsterSpawner>();
+                monsterSpawner = FindAnyObjectByType<MonsterSpawner>();
 
             if (targetSelector == null)
-                targetSelector = FindFirstObjectByType<TargetSelector>();
+                targetSelector = FindAnyObjectByType<TargetSelector>();
 
             if (playerActionController == null)
-                playerActionController = FindFirstObjectByType<PlayerActionController>();
+                playerActionController = FindAnyObjectByType<PlayerActionController>();
 
             if (skillPanel == null)
-                skillPanel = FindFirstObjectByType<SkillPanel>();
+                skillPanel = FindAnyObjectByType<SkillPanel>();
 
             if (targetSelector != null && combatManager != null)
             {

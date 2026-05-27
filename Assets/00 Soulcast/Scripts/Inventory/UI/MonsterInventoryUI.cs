@@ -38,6 +38,10 @@ namespace Soulcast.Inventory.UI
         [SerializeField] private GameObject awakenPanel;
         [SerializeField] private GameObject monsterRunePanel;
 
+        [Header("Rune Inventory")]
+        [SerializeField] private RuneInventoryPanelUI runeInventoryPanel;
+        [SerializeField] private bool disableLegacyRunePanel = true;
+
         [Header("Evolve")]
         [SerializeField] private MonsterEvolvePanel monsterEvolvePanel;
 
@@ -170,6 +174,7 @@ namespace Soulcast.Inventory.UI
             SetupTabButtons();
             ResolveMonsterListControls();
             ResolveSelectedMonsterHeaderControls();
+            ResolveRuneInventoryPanel();
             SetupMonsterFilterDropdown();
         }
 
@@ -212,6 +217,7 @@ namespace Soulcast.Inventory.UI
                 }
             }
 
+            ResolveRuneInventoryPanel();
             ShowMonstersTab();
             SwitchTab(TabType.Info);
         }
@@ -257,8 +263,24 @@ namespace Soulcast.Inventory.UI
                 }
             }
 
+            bool isRuneTab = tab == TabType.MonsterRune;
+            bool runeInventoryUsesLegacyRoot = RuneInventoryUsesLegacyRoot();
+
             if (monsterRunePanel != null)
-                monsterRunePanel.SetActive(tab == TabType.MonsterRune);
+            {
+                bool showLegacyRoot = isRuneTab && (runeInventoryUsesLegacyRoot || runeInventoryPanel == null || !disableLegacyRunePanel);
+                monsterRunePanel.SetActive(showLegacyRoot);
+
+                if (showLegacyRoot && runeInventoryUsesLegacyRoot && disableLegacyRunePanel)
+                {
+                    HideLegacyRunePanelChildrenExceptNewPanel();
+                }
+            }
+
+            if (runeInventoryPanel != null)
+            {
+                runeInventoryPanel.gameObject.SetActive(isRuneTab);
+            }
 
             UpdateTabHighlights(tab);
             UpdateMonster3DDisplayVisibility(tab);
@@ -270,6 +292,11 @@ namespace Soulcast.Inventory.UI
             
             if (tab == TabType.MonsterRune && selectedMonster != null)
             {
+                if (runeInventoryPanel != null)
+                {
+                    runeInventoryPanel.SetMonster(selectedMonster);
+                }
+
                 OnMonsterSelected?.Invoke(selectedMonster);
             }
 
@@ -461,6 +488,11 @@ namespace Soulcast.Inventory.UI
             if (currentTab == TabType.Awaken && monsterEvolvePanel != null)
             {
                 monsterEvolvePanel.SetMonster(monster);
+            }
+
+            if (currentTab == TabType.MonsterRune && runeInventoryPanel != null)
+            {
+                runeInventoryPanel.SetMonster(monster);
             }
             
             OnMonsterSelected?.Invoke(monster);
@@ -1199,6 +1231,76 @@ namespace Soulcast.Inventory.UI
             }
 
             return null;
+        }
+
+        private void ResolveRuneInventoryPanel()
+        {
+            if (runeInventoryPanel == null)
+            {
+                runeInventoryPanel = GetComponentInChildren<RuneInventoryPanelUI>(true);
+            }
+
+            if (runeInventoryPanel != null)
+            {
+                return;
+            }
+
+            Transform parent = monsterRunePanel != null && monsterRunePanel.transform.parent != null
+                ? monsterRunePanel.transform.parent
+                : transform;
+            GameObject panelObject = new GameObject("New Rune Inventory Panel", typeof(RectTransform), typeof(RuneInventoryPanelUI));
+            panelObject.transform.SetParent(parent, false);
+
+            RectTransform rectTransform = panelObject.GetComponent<RectTransform>();
+            RectTransform legacyRect = monsterRunePanel != null ? monsterRunePanel.GetComponent<RectTransform>() : null;
+            if (legacyRect != null)
+            {
+                rectTransform.anchorMin = legacyRect.anchorMin;
+                rectTransform.anchorMax = legacyRect.anchorMax;
+                rectTransform.pivot = legacyRect.pivot;
+                rectTransform.anchoredPosition = legacyRect.anchoredPosition;
+                rectTransform.sizeDelta = legacyRect.sizeDelta;
+            }
+            else
+            {
+                rectTransform.anchorMin = Vector2.zero;
+                rectTransform.anchorMax = Vector2.one;
+                rectTransform.offsetMin = Vector2.zero;
+                rectTransform.offsetMax = Vector2.zero;
+            }
+
+            runeInventoryPanel = panelObject.GetComponent<RuneInventoryPanelUI>();
+            Debug.LogWarning("[MonsterInventoryUI] RuneInventoryPanelUI was not assigned. A runtime panel was created; assign a prefab/reference in the Inspector for production UI polish.");
+        }
+
+        private bool RuneInventoryUsesLegacyRoot()
+        {
+            if (runeInventoryPanel == null || monsterRunePanel == null)
+            {
+                return false;
+            }
+
+            Transform runeTransform = runeInventoryPanel.transform;
+            Transform legacyTransform = monsterRunePanel.transform;
+            return runeTransform == legacyTransform || runeTransform.IsChildOf(legacyTransform);
+        }
+
+        private void HideLegacyRunePanelChildrenExceptNewPanel()
+        {
+            if (monsterRunePanel == null || runeInventoryPanel == null || runeInventoryPanel.transform == monsterRunePanel.transform)
+            {
+                return;
+            }
+
+            Transform runeTransform = runeInventoryPanel.transform;
+            Transform legacyTransform = monsterRunePanel.transform;
+
+            for (int i = 0; i < legacyTransform.childCount; i++)
+            {
+                Transform child = legacyTransform.GetChild(i);
+                bool keepChildActive = child == runeTransform || runeTransform.IsChildOf(child);
+                child.gameObject.SetActive(keepChildActive);
+            }
         }
     }
 }
