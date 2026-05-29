@@ -1,0 +1,87 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 01bd3be97db100a4ab9fb21d14984f34, type: 3}
+  m_Name: Treant Water Special
+  m_EditorClassIdentifier: Assembly-CSharp::Soulcast.Combat.Data.SkillData
+  skillId: SKILL_7CE9A8680B194C089CB511D127A163E0
+  skillName: Winter Root Prison
+  skillType: 3
+  description: Laat bevroren wortels onder alle vijanden uitbreken. Doet lage area
+    damage, vertraagt iedereen en kan meerdere doelen bevriezen.
+  ownerMonsterId: MONSTER_5569CC5713024876AEF8595E7072B583
+  upgradeRequirement:
+    baseSoulFragmentCost: 40
+    baseSoulCoinCost: 50000
+    costScaling: 1.5
+    maxLevel: 5
+  levelBonus:
+    scalingMultiplierIncrease: 0.05
+    cooldownReduction: 0
+    turnDurationIncrease: 0
+    effectChanceIncrease: 5
+  elementalVariants: {fileID: 0}
+  allowedCombatStyles: 63
+  targetType: 3
+  numberOfTargets: 1
+  rangeType: 0
+  numberOfHits: 1
+  cooldownTurns: 5
+  effects:
+  - effectType: 0
+    statusEffect: 0
+    scalingMultiplier: 0.055
+    scalingStat: 2
+    baseChance: 100
+    turnDuration: 0
+    canStack: 0
+    maxStacks: 1
+  - effectType: 3
+    statusEffect: 14
+    scalingMultiplier: 0.25
+    scalingStat: 3
+    baseChance: 100
+    turnDuration: 2
+    canStack: 0
+    maxStacks: 1
+  - effectType: 3
+    statusEffect: 8
+    scalingMultiplier: 0.15
+    scalingStat: 2
+    baseChance: 45
+    turnDuration: 1
+    canStack: 0
+    maxStacks: 1
+  - effectType: 3
+    statusEffect: 6
+    scalingMultiplier: 0.2
+    scalingStat: 3
+    baseChance: 60
+    turnDuration: 0
+    canStack: 0
+    maxStacks: 1
+  requiresQTE: 0
+  qteType: 0
+  qteDifficulty: 1
+  qteTimeLimit: 2
+  qteMetaId: 
+  useCinematic: 0
+  cinematicId: 
+  targetBoneName: 
+  useCustomBlendDuration: 0
+  customBlendDuration: 0.5
+  useCameraShake: 0
+  shakeAmplitude: 1
+  icon: {fileID: 21300000, guid: 2e9e8b1caf0b8a149b39934d84471492, type: 3}
+  vfxConfiguration: {fileID: 11400000, guid: 6b04d8628b91f6846bf7edfca573d3ac, type: 2}
+  isParryable: 1
+  passiveTrigger: 0
+  hpThresholdPercent: 50

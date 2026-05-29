@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 76211def339e9bf40841cf5e1149f52e, type: 3}
+  m_Name: Treant G Normal
+  m_EditorClassIdentifier: Assembly-CSharp::Soulcast.Combat.VFX.VFXConfigurationData
+  configuration:
+    vfxId: Treant G Normal
+    vfxType: 5
+    triggerTiming: 0
+    vfxPrefab: {fileID: 7364043808024623643, guid: 79e8888e90142f144a67953cba119a4b, type: 3}
+    impactVfxPrefab: {fileID: 1897977816027265971, guid: ca68d13795c68d545a12d4157e1d30f4, type: 3}
+    spawnOffset: {x: 0, y: 0.01, z: 0}
+    rotationOffset: {x: 0, y: 0, z: 0}
+    scaleMultiplier: 1
+    targetBoneName: 
+    projectileSpeed: 10
+    useHoming: 1
+    homingStrength: 5
+    projectileLifetime: 3
+    maxBeamLength: 50
+    beamUpdateRate: 30
+    beamCollisionMask:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    buffDuration: 3
+    buffRadius: 1
+    spawnSound: {fileID: 8300000, guid: d787477e035ef31449c49439f212f96c, type: 3}
+    impactSound: {fileID: 0}
+    drainReturnSound: {fileID: 0}
+    audioVolume: 1
+    applyDamageOnHit: 1
+    damageDelay: 0
+    autoDestroyAfter: 2.5

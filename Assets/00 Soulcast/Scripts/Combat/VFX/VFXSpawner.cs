@@ -22,7 +22,7 @@ namespace Soulcast.Combat.VFX
             this.currentTarget = target;
         }
 
-        public void SpawnVFX(VFXConfiguration config)
+        public void SpawnVFX(VFXConfiguration config, bool playImpactSound = true)
         {
             if (config == null || config.vfxPrefab == null)
             {
@@ -63,7 +63,7 @@ namespace Soulcast.Combat.VFX
                     break;
 
                 case VFXType.Buff:
-                    SetupBuff(vfxInstance, config, spawnPoint);
+                    SetupBuff(vfxInstance, config, spawnPoint, playImpactSound);
                     break;
 
                 case VFXType.Hit:
@@ -389,11 +389,11 @@ namespace Soulcast.Combat.VFX
             Destroy(vfxInstance, destroyTime);
         }
 
-        private void SetupBuff(GameObject vfxInstance, VFXConfiguration config, Transform originPoint)
+        private void SetupBuff(GameObject vfxInstance, VFXConfiguration config, Transform originPoint, bool playImpactSound)
         {
-            if (caster == null || caster.VisualRepresentation == null)
+            if (originPoint == null)
             {
-                Debug.LogWarning("[VFXSpawner] No valid caster for buff VFX");
+                Debug.LogWarning("[VFXSpawner] No valid origin point for buff VFX");
                 Destroy(vfxInstance);
                 return;
             }
@@ -401,6 +401,9 @@ namespace Soulcast.Combat.VFX
             vfxInstance.transform.SetParent(originPoint, false);
             vfxInstance.transform.localPosition = config.spawnOffset;
             vfxInstance.transform.localRotation = Quaternion.Euler(config.rotationOffset);
+
+            SpawnBuffImpactVFX(config, originPoint);
+            PlayBuffImpactSound(config, originPoint, playImpactSound);
 
             PixPlays.ElementalVFX.BaseVfx baseVfx = vfxInstance.GetComponent<PixPlays.ElementalVFX.BaseVfx>();
             if (baseVfx != null)
@@ -429,14 +432,57 @@ namespace Soulcast.Combat.VFX
                     animator.enabled = true;
                 }
 
-                float destroyTime = config.autoDestroyAfter;
-                if (destroyTime > 0f)
-                {
-                    Destroy(vfxInstance, destroyTime);
-                }
-                
                 Debug.Log($"[VFXSpawner] ✓ Started standard buff VFX: {vfxInstance.name}");
             }
+
+            Destroy(vfxInstance, GetBuffDestroyTime(vfxInstance, config));
+        }
+
+        private void SpawnBuffImpactVFX(VFXConfiguration config, Transform targetPoint)
+        {
+            if (config.impactVfxPrefab == null || targetPoint == null)
+                return;
+
+            Vector3 impactPosition = targetPoint.position + targetPoint.TransformDirection(config.spawnOffset);
+            Quaternion impactRotation = targetPoint.rotation * Quaternion.Euler(config.rotationOffset);
+            GameObject impactInstance = Instantiate(config.impactVfxPrefab, impactPosition, impactRotation);
+            impactInstance.transform.localScale *= config.scaleMultiplier;
+
+            Destroy(impactInstance, GetBuffDestroyTime(impactInstance, config));
+        }
+
+        private void PlayBuffImpactSound(VFXConfiguration config, Transform targetPoint, bool playImpactSound)
+        {
+            if (!playImpactSound || config.impactSound == null || targetPoint == null)
+                return;
+
+            AudioSource.PlayClipAtPoint(config.impactSound, targetPoint.position, config.audioVolume);
+        }
+
+        private float GetBuffDestroyTime(GameObject vfxInstance, VFXConfiguration config)
+        {
+            if (config.autoDestroyAfter > 0f)
+                return config.autoDestroyAfter;
+
+            if (config.buffDuration > 0f)
+                return config.buffDuration;
+
+            return GetParticleDestroyTime(vfxInstance, 3f);
+        }
+
+        private float GetParticleDestroyTime(GameObject vfxInstance, float fallback)
+        {
+            float destroyTime = 0f;
+            ParticleSystem[] particleSystems = vfxInstance.GetComponentsInChildren<ParticleSystem>();
+            foreach (ParticleSystem ps in particleSystems)
+            {
+                ParticleSystem.MainModule main = ps.main;
+                float particleTime = main.duration + main.startLifetime.constantMax;
+                if (particleTime > destroyTime)
+                    destroyTime = particleTime;
+            }
+
+            return destroyTime > 0f ? destroyTime : fallback;
         }
 
         /// <summary>
@@ -444,7 +490,7 @@ namespace Soulcast.Combat.VFX
         /// Wordt aangeroepen via het SKILL_SPAWN_VFX_FROM animatie event voor projectiles
         /// die elk vanuit een ander spawn point moeten worden afgevuurd.
         /// </summary>
-        public void SpawnVFXFromPoint(VFXConfiguration config, Transform overrideSpawnPoint)
+        public void SpawnVFXFromPoint(VFXConfiguration config, Transform overrideSpawnPoint, bool playImpactSound = true)
         {
             if (config == null || config.vfxPrefab == null)
             {
@@ -455,7 +501,7 @@ namespace Soulcast.Combat.VFX
             if (overrideSpawnPoint == null)
             {
                 Debug.LogWarning("[VFXSpawner] SpawnVFXFromPoint: overrideSpawnPoint is null, val terug op SpawnVFX()");
-                SpawnVFX(config);
+                SpawnVFX(config, playImpactSound);
                 return;
             }
 
@@ -482,6 +528,10 @@ namespace Soulcast.Combat.VFX
 
                 case VFXType.Beam:
                     SetupBeam(vfxInstance, config, overrideSpawnPoint);
+                    break;
+
+                case VFXType.Buff:
+                    SetupBuff(vfxInstance, config, overrideSpawnPoint, playImpactSound);
                     break;
 
                 case VFXType.Hit:

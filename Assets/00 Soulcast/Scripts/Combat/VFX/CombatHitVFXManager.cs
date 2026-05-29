@@ -1,5 +1,9 @@
 using UnityEngine;
+using System.Collections;
+using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 using Soulcast.Audio;
+using Soulcast.Combat;
 using Soulcast.Combat.Core;
 using Soulcast.Combat.Data;
 
@@ -23,6 +27,10 @@ namespace Soulcast.Combat.VFX
         [Header("Default Impact VFX")]
         [Tooltip("VFX prefab dat gespawnt wordt op het target wanneer de VFXConfiguration geen impactVfxPrefab heeft ingesteld.")]
         [SerializeField] private GameObject defaultImpactVfxPrefab;
+
+        private readonly Dictionary<string, int> oneByOneImpactCounters = new Dictionary<string, int>();
+        private readonly HashSet<string> queuedOneByOneTargets = new HashSet<string>();
+        private int oneByOneFrame = -1;
 
         private void Awake()
         {
@@ -49,10 +57,15 @@ namespace Soulcast.Combat.VFX
             if (target == null || target.VisualRepresentation == null)
                 return;
 
+            VFXConfiguration vfxConfig = GetVFXConfiguration(skill, attacker);
+
+            if (ShouldQueueImpactOneByOne(skill, vfxConfig))
+            {
+                QueueImpactVFXOneByOne(attacker, target, skill, vfxConfig, isCritical);
+                return;
+            }
+
             PlayImpactSound(isCritical, skill);
-
-            VFXConfiguration vfxConfig = skill?.VFXConfiguration?.Configuration;
-
             SpawnImpactVFX(target, vfxConfig);
 
             if (vfxConfig != null && vfxConfig.vfxType == VFXType.Hit && vfxConfig.vfxPrefab != null)
@@ -89,6 +102,101 @@ namespace Soulcast.Combat.VFX
             Destroy(impactInstance, duration);
         }
 
+        private bool ShouldQueueImpactOneByOne(SkillData skill, VFXConfiguration vfxConfig)
+        {
+            if (skill == null || vfxConfig == null)
+                return false;
+
+            return vfxConfig.triggerTiming == VFXTriggerTiming.OneByOne &&
+                   vfxConfig.vfxType == VFXType.Blast &&
+                   IsAoeTargetType(skill.TargetType);
+        }
+
+        private VFXConfiguration GetVFXConfiguration(SkillData skill, CombatantController attacker)
+        {
+            if (skill == null)
+                return null;
+
+            ElementType attackerElement = attacker != null && attacker.Monster != null
+                ? attacker.Monster.Element
+                : ElementType.Neutral;
+
+            VFXConfigurationData configData = skill.GetVFXConfiguration(attackerElement);
+            return configData != null ? configData.Configuration : null;
+        }
+
+        private bool IsAoeTargetType(TargetType targetType)
+        {
+            return targetType == TargetType.AllEnemies ||
+                   targetType == TargetType.AllAllies ||
+                   targetType == TargetType.Everyone;
+        }
+
+        private void QueueImpactVFXOneByOne(
+            CombatantController attacker,
+            CombatantController target,
+            SkillData skill,
+            VFXConfiguration vfxConfig,
+            bool isCritical)
+        {
+            ResetOneByOneFrameIfNeeded();
+
+            string sequenceKey = BuildOneByOneSequenceKey(attacker, skill);
+            string targetKey = $"{sequenceKey}_{RuntimeHelpers.GetHashCode(target)}";
+            if (!queuedOneByOneTargets.Add(targetKey))
+                return;
+
+            if (!oneByOneImpactCounters.TryGetValue(sequenceKey, out int sequenceIndex))
+            {
+                sequenceIndex = 0;
+            }
+
+            oneByOneImpactCounters[sequenceKey] = sequenceIndex + 1;
+            float interval = GetOneByOneInterval(vfxConfig);
+            StartCoroutine(PlayImpactVFXAfterDelay(target, vfxConfig, skill, isCritical, sequenceIndex * interval));
+        }
+
+        private void ResetOneByOneFrameIfNeeded()
+        {
+            if (oneByOneFrame == Time.frameCount)
+                return;
+
+            oneByOneFrame = Time.frameCount;
+            oneByOneImpactCounters.Clear();
+            queuedOneByOneTargets.Clear();
+        }
+
+        private string BuildOneByOneSequenceKey(CombatantController attacker, SkillData skill)
+        {
+            int attackerId = attacker != null ? RuntimeHelpers.GetHashCode(attacker) : 0;
+            int skillId = skill != null ? RuntimeHelpers.GetHashCode(skill) : 0;
+            return $"{Time.frameCount}_{attackerId}_{skillId}";
+        }
+
+        private float GetOneByOneInterval(VFXConfiguration vfxConfig)
+        {
+            return vfxConfig.oneByOneInterval > 0f ? vfxConfig.oneByOneInterval : 0.15f;
+        }
+
+        private IEnumerator PlayImpactVFXAfterDelay(
+            CombatantController target,
+            VFXConfiguration vfxConfig,
+            SkillData skill,
+            bool isCritical,
+            float delay)
+        {
+            if (delay > 0f)
+            {
+                yield return new WaitForSeconds(delay);
+            }
+
+            if (target == null || target.VisualRepresentation == null)
+                yield break;
+
+            PlayOneByOneImpactSound(isCritical, skill, vfxConfig, target.VisualRepresentation.transform.position);
+            SpawnImpactVFX(target, vfxConfig);
+        }
+
         /// <summary>
         /// Speelt het juiste impact geluid af op basis van de volgende prioriteit:
         /// 1. Critical hit  → defaultCriticalImpactSound (altijd, als ingesteld)
@@ -113,6 +221,33 @@ namespace Soulcast.Combat.VFX
             if (defaultImpactSound != null)
             {
                 AudioManager.Instance?.PlaySFX(defaultImpactSound, defaultSoundVolumeScale);
+            }
+        }
+
+        private void PlayOneByOneImpactSound(
+            bool isCritical,
+            SkillData skill,
+            VFXConfiguration vfxConfig,
+            Vector3 position)
+        {
+            if (isCritical && defaultCriticalImpactSound != null)
+            {
+                AudioSource.PlayClipAtPoint(defaultCriticalImpactSound, position, defaultSoundVolumeScale);
+                return;
+            }
+
+            if (vfxConfig != null && vfxConfig.impactSound != null)
+            {
+                AudioSource.PlayClipAtPoint(vfxConfig.impactSound, position, vfxConfig.audioVolume);
+                return;
+            }
+
+            if (skill?.VFXConfiguration?.Configuration?.spawnSound != null)
+                return;
+
+            if (defaultImpactSound != null)
+            {
+                AudioSource.PlayClipAtPoint(defaultImpactSound, position, defaultSoundVolumeScale);
             }
         }
 

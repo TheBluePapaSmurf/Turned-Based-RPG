@@ -24,6 +24,7 @@ namespace Soulcast.Combat.VFX
         private VFXSpawner vfxSpawner;
         private int meleeImpactIndex = 0;
         private bool currentSkillVfxSpawned = false;
+        private bool currentBuffImpactSoundPlayed = false;
 
         public SkillData CurrentSkill => currentSkill;
 
@@ -73,6 +74,7 @@ namespace Soulcast.Combat.VFX
             this.currentSkill = skill;
             this.meleeImpactIndex = 0;
             this.currentSkillVfxSpawned = false;
+            this.currentBuffImpactSoundPlayed = false;
         }
 
         public void OnMeleeImpact()
@@ -125,11 +127,20 @@ namespace Soulcast.Combat.VFX
             if (ShouldSpawnOnAllTargets())
             {
                 Debug.Log($"[VFXAnimationEventReceiver] 💥 SKILL_HIT (AOE) for {currentSkill.SkillName}");
+                bool playImpactSoundOnce = IsCurrentSkillVFXType(VFXType.Buff);
+                bool impactSoundQueuedWithVFX = IsCurrentSkillOneByOneImpact();
+                bool impactSoundPlayed = false;
+
                 foreach (CombatantController target in currentTargets)
                 {
                     if (target != null && target.IsAlive)
                     {
-                        PlayImpactSoundAtTarget(target);
+                        if (!impactSoundQueuedWithVFX && (!playImpactSoundOnce || !impactSoundPlayed))
+                        {
+                            PlayImpactSoundAtTarget(target);
+                            impactSoundPlayed = true;
+                        }
+
                         if (currentSkill.RangeType == SkillRangeType.Melee)
                             CombatEvents.RaiseMeleeImpact(currentCaster, target, currentSkill);
                         else
@@ -192,6 +203,14 @@ namespace Soulcast.Combat.VFX
                 return;
 
             ElementType casterElement = currentCaster?.Monster?.Element ?? ElementType.Neutral;
+
+            if (IsCurrentSkillVFXType(VFXType.Buff))
+            {
+                if (currentBuffImpactSoundPlayed)
+                    return;
+
+                currentBuffImpactSoundPlayed = true;
+            }
 
             CombatVFXManager.Instance.PlayImpactSound(currentSkill, casterElement);
         }
@@ -276,7 +295,11 @@ namespace Soulcast.Combat.VFX
                     return;
                 }
                 
-                if (config.vfxType == VFXType.Blast && ShouldSpawnOnAllTargets())
+                if (config.vfxType == VFXType.Buff)
+                {
+                    SpawnBuffVFX(config);
+                }
+                else if (config.vfxType == VFXType.Blast && ShouldSpawnOnAllTargets())
                 {
                     vfxSpawner.SpawnVFX(config);
                     
@@ -399,6 +422,96 @@ namespace Soulcast.Combat.VFX
             return currentSkill.TargetType == TargetType.AllAllies || 
                    currentSkill.TargetType == TargetType.AllEnemies || 
                    currentSkill.TargetType == TargetType.Everyone;
+        }
+
+        private void SpawnBuffVFX(VFXConfiguration config)
+        {
+            List<CombatantController> buffTargets = GetBuffVFXTargets();
+            if (buffTargets.Count == 0)
+            {
+                vfxSpawner.SpawnVFX(config);
+                return;
+            }
+
+            bool playImpactSound = true;
+            foreach (CombatantController target in buffTargets)
+            {
+                vfxSpawner.SetCurrentTarget(target);
+                vfxSpawner.SpawnVFX(config, playImpactSound);
+                if (playImpactSound && config.impactSound != null)
+                {
+                    currentBuffImpactSoundPlayed = true;
+                }
+
+                playImpactSound = false;
+            }
+        }
+
+        private List<CombatantController> GetBuffVFXTargets()
+        {
+            var buffTargets = new List<CombatantController>();
+
+            if (currentTargets != null)
+            {
+                foreach (CombatantController target in currentTargets)
+                {
+                    if (IsValidBuffTarget(target))
+                    {
+                        buffTargets.Add(target);
+                    }
+                }
+            }
+
+            if (buffTargets.Count == 0 && IsValidBuffTarget(currentTarget))
+            {
+                buffTargets.Add(currentTarget);
+            }
+
+            if (buffTargets.Count == 0 && currentCaster != null && currentCaster.IsAlive)
+            {
+                buffTargets.Add(currentCaster);
+            }
+
+            return buffTargets;
+        }
+
+        private bool IsValidBuffTarget(CombatantController target)
+        {
+            if (target == null || !target.IsAlive)
+                return false;
+
+            return currentCaster == null || target.Team == currentCaster.Team;
+        }
+
+        private bool IsCurrentSkillVFXType(VFXType vfxType)
+        {
+            if (currentSkill == null)
+                return false;
+
+            ElementType casterElement = currentCaster != null && currentCaster.Monster != null
+                ? currentCaster.Monster.Element
+                : ElementType.Neutral;
+
+            VFXConfigurationData vfxConfigData = currentSkill.GetVFXConfiguration(casterElement);
+            return vfxConfigData != null &&
+                   vfxConfigData.Configuration != null &&
+                   vfxConfigData.Configuration.vfxType == vfxType;
+        }
+
+        private bool IsCurrentSkillOneByOneImpact()
+        {
+            if (currentSkill == null)
+                return false;
+
+            ElementType casterElement = currentCaster != null && currentCaster.Monster != null
+                ? currentCaster.Monster.Element
+                : ElementType.Neutral;
+
+            VFXConfigurationData vfxConfigData = currentSkill.GetVFXConfiguration(casterElement);
+            return vfxConfigData != null &&
+                   vfxConfigData.Configuration != null &&
+                   vfxConfigData.Configuration.triggerTiming == VFXTriggerTiming.OneByOne &&
+                   ShouldSpawnOnAllTargets();
         }
 
         private VFXConfiguration GetVFXConfiguration(string vfxId)

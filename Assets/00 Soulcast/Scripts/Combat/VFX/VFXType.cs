@@ -17,6 +17,7 @@ namespace Soulcast.Combat.VFX
         OnCast,
         OnImpact,
         OnHit,
-        Continuous
+        Continuous,
+        OneByOne
     }
 }

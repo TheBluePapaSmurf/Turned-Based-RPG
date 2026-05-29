@@ -1,0 +1,79 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 01bd3be97db100a4ab9fb21d14984f34, type: 3}
+  m_Name: Treant Earth Special
+  m_EditorClassIdentifier: Assembly-CSharp::Soulcast.Combat.Data.SkillData
+  skillId: SKILL_2B2C129802C946BC80D1CDCD01585D5B
+  skillName: Grove Sanctuary
+  skillType: 3
+  description: Laat een beschermend bosveld opbloeien. Healt alle bondgenoten, geeft
+    Shield en laat Regeneration achter voor langere gevechten.
+  ownerMonsterId: MONSTER_A6099F9D17344BB79C114E7AFDFCA731
+  upgradeRequirement:
+    baseSoulFragmentCost: 40
+    baseSoulCoinCost: 50000
+    costScaling: 1.5
+    maxLevel: 5
+  levelBonus:
+    scalingMultiplierIncrease: 0.08
+    cooldownReduction: 0
+    turnDurationIncrease: 1
+    effectChanceIncrease: 0
+  elementalVariants: {fileID: 0}
+  allowedCombatStyles: 63
+  targetType: 4
+  numberOfTargets: 1
+  rangeType: 0
+  numberOfHits: 1
+  cooldownTurns: 5
+  effects:
+  - effectType: 1
+    statusEffect: 0
+    scalingMultiplier: 1.15
+    scalingStat: 1
+    baseChance: 100
+    turnDuration: 0
+    canStack: 0
+    maxStacks: 1
+  - effectType: 2
+    statusEffect: 30
+    scalingMultiplier: 0.35
+    scalingStat: 1
+    baseChance: 100
+    turnDuration: 3
+    canStack: 0
+    maxStacks: 1
+  - effectType: 2
+    statusEffect: 28
+    scalingMultiplier: 0.25
+    scalingStat: 1
+    baseChance: 100
+    turnDuration: 2
+    canStack: 0
+    maxStacks: 1
+  requiresQTE: 0
+  qteType: 0
+  qteDifficulty: 1
+  qteTimeLimit: 2
+  qteMetaId: 
+  useCinematic: 0
+  cinematicId: 
+  targetBoneName: 
+  useCustomBlendDuration: 0
+  customBlendDuration: 0.5
+  useCameraShake: 0
+  shakeAmplitude: 1
+  icon: {fileID: 21300000, guid: e4ff8f1fe5517f84db29bbf235bc042d, type: 3}
+  vfxConfiguration: {fileID: 11400000, guid: a720a838f11a1c946804e19dbcbd54de, type: 2}
+  isParryable: 1
+  passiveTrigger: 0
+  hpThresholdPercent: 50

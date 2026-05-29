@@ -85,6 +85,11 @@ namespace Soulcast.Combat.VFX
             if (config == null)
                 return;
 
+            if (config.vfxType == VFXType.Buff && !IsValidBuffTarget(caster, target))
+            {
+                target = caster != null && caster.IsAlive ? caster : null;
+            }
+
             GameObject spawnerObject = new GameObject($"VFXSpawner_{vfxId}");
             VFXSpawner spawner = spawnerObject.AddComponent<VFXSpawner>();
             
@@ -106,19 +111,28 @@ namespace Soulcast.Combat.VFX
 
             if (skill.VFXConfiguration != null && skill.VFXConfiguration.Configuration != null)
             {
+                List<CombatantController> vfxTargets = GetVFXTargets(skill, caster, targets);
+                if (vfxTargets.Count == 0)
+                    return;
+
                 if (ShouldSpawnOnAllTargets(skill))
                 {
-                    foreach (CombatantController target in targets)
+                    bool playImpactSound = true;
+                    foreach (CombatantController target in vfxTargets)
                     {
                         if (target != null && target.IsAlive)
                         {
-                            SpawnVFXFromConfigurationData(skill.VFXConfiguration, caster, target, onDamageCallback);
+                            SpawnVFXFromConfigurationData(skill.VFXConfiguration, caster, target, onDamageCallback, playImpactSound);
+                            if (skill.VFXConfiguration.Configuration.vfxType == VFXType.Buff)
+                            {
+                                playImpactSound = false;
+                            }
                         }
                     }
                 }
                 else
                 {
-                    CombatantController primaryTarget = targets[0];
+                    CombatantController primaryTarget = vfxTargets[0];
                     SpawnVFXFromConfigurationData(skill.VFXConfiguration, caster, primaryTarget, onDamageCallback);
                 }
             }
@@ -133,6 +147,39 @@ namespace Soulcast.Combat.VFX
             return skill.TargetType == TargetType.AllAllies || 
                    skill.TargetType == TargetType.AllEnemies || 
                    skill.TargetType == TargetType.Everyone;
+        }
+
+        private bool IsValidBuffTarget(CombatantController caster, CombatantController target)
+        {
+            if (target == null || !target.IsAlive)
+                return false;
+
+            return caster == null || target.Team == caster.Team;
+        }
+
+        private List<CombatantController> GetVFXTargets(
+            SkillData skill,
+            CombatantController caster,
+            List<CombatantController> targets)
+        {
+            if (skill.VFXConfiguration.Configuration.vfxType != VFXType.Buff)
+                return targets;
+
+            var buffTargets = new List<CombatantController>();
+            foreach (CombatantController target in targets)
+            {
+                if (IsValidBuffTarget(caster, target))
+                {
+                    buffTargets.Add(target);
+                }
+            }
+
+            if (buffTargets.Count == 0 && caster != null && caster.IsAlive)
+            {
+                buffTargets.Add(caster);
+            }
+
+            return buffTargets;
         }
 
         public void SpawnSkillImpactVFX(
@@ -170,7 +217,8 @@ namespace Soulcast.Combat.VFX
             VFXConfigurationData configData,
             CombatantController caster,
             CombatantController target,
-            System.Action<CombatantController> onDamageCallback)
+            System.Action<CombatantController> onDamageCallback,
+            bool playImpactSound = true)
         {
             if (configData == null || configData.Configuration == null)
                 return;
@@ -179,7 +227,7 @@ namespace Soulcast.Combat.VFX
             VFXSpawner spawner = spawnerObject.AddComponent<VFXSpawner>();
             spawner.Initialize(caster, onDamageCallback);
             spawner.SetCurrentTarget(target);
-            spawner.SpawnVFX(configData.Configuration);
+            spawner.SpawnVFX(configData.Configuration, playImpactSound);
             Destroy(spawnerObject, 10f);
         }
 

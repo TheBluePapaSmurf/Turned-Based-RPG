@@ -1,0 +1,71 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 01bd3be97db100a4ab9fb21d14984f34, type: 3}
+  m_Name: Treant Water Passive
+  m_EditorClassIdentifier: Assembly-CSharp::Soulcast.Combat.Data.SkillData
+  skillId: SKILL_DBE6EE8965C943F99A5B217BCC8858B7
+  skillName: Glacial Sap
+  skillType: 0
+  description: De sapstroom van de Frost Treant is ijskoud. Wanneer hij wordt geraakt,
+    kan zijn kou aanvallers vertragen of kort bevriezen.
+  ownerMonsterId: MONSTER_5569CC5713024876AEF8595E7072B583
+  upgradeRequirement:
+    baseSoulFragmentCost: 40
+    baseSoulCoinCost: 50000
+    costScaling: 1.5
+    maxLevel: 5
+  levelBonus:
+    scalingMultiplierIncrease: 0.05
+    cooldownReduction: 0
+    turnDurationIncrease: 0
+    effectChanceIncrease: 5
+  elementalVariants: {fileID: 0}
+  allowedCombatStyles: 63
+  targetType: 0
+  numberOfTargets: 1
+  rangeType: 0
+  numberOfHits: 1
+  cooldownTurns: 0
+  effects:
+  - effectType: 3
+    statusEffect: 14
+    scalingMultiplier: 0.15
+    scalingStat: 2
+    baseChance: 25
+    turnDuration: 1
+    canStack: 0
+    maxStacks: 1
+  - effectType: 3
+    statusEffect: 8
+    scalingMultiplier: 0.1
+    scalingStat: 2
+    baseChance: 10
+    turnDuration: 1
+    canStack: 0
+    maxStacks: 1
+  requiresQTE: 0
+  qteType: 0
+  qteDifficulty: 1
+  qteTimeLimit: 2
+  qteMetaId: 
+  useCinematic: 0
+  cinematicId: 
+  targetBoneName: 
+  useCustomBlendDuration: 0
+  customBlendDuration: 0.5
+  useCameraShake: 0
+  shakeAmplitude: 1
+  icon: {fileID: 21300000, guid: 2e9e8b1caf0b8a149b39934d84471492, type: 3}
+  vfxConfiguration: {fileID: 0}
+  isParryable: 1
+  passiveTrigger: 4
+  hpThresholdPercent: 50

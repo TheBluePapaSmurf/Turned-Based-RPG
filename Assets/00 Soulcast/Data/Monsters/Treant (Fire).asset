@@ -1,0 +1,129 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 950ca1aeb5e5a6242b34fba2e44a2bcf, type: 3}
+  m_Name: Treant (Fire)
+  m_EditorClassIdentifier: Assembly-CSharp::Soulcast.Combat.Data.MonsterData
+  monsterId: MONSTER_618DB101199945C0A983234F74455B03
+  monsterName: Treant (Fire)
+  element: {fileID: 11400000, guid: 0e6918560d5541d409fa1c985282e7dd, type: 2}
+  role: 6
+  description: Een brandende Hybrid Treant die offense en control mengt. Hij gebruikt
+    melee slagen, projectielen en spell casts om Burn, Defense Break en Weaken te
+    plaatsen zonder pure damage dealer te worden.
+  baseStars: 3
+  baseStats:
+    healthPoints: 840
+    attack: 168
+    defense: 98
+    speed: 102
+    criticalRate: 20
+    criticalDamage: 65
+    accuracy: 28
+    resistance: 22
+  levelScalingFactor: 1.05
+  starScalingFactor: 1.15
+  maxEnergy: 10
+  energyRegenPerTurn: 2
+  passiveSkill: {fileID: 11400000, guid: f07c6bf5b62a43d9b0fadd86a8196c33, type: 2}
+  basicSkill: {fileID: 11400000, guid: 84d7074db7ce4105ac5308b05a250dc9, type: 2}
+  normalSkill: {fileID: 11400000, guid: f1b3a9353175411cb698ef19fe6ddc65, type: 2}
+  specialSkill: {fileID: 11400000, guid: 11bf819308d6450280cc42197df6b4cb, type: 2}
+  skillUnlockRequirements:
+  - skillType: 2
+    requiredEvolutionStage: 3
+  - skillType: 3
+    requiredEvolutionStage: 5
+  - skillType: 0
+    requiredEvolutionStage: 1
+  evolutionConfig: {fileID: 11400000, guid: b76857a5d538f1343af2ae6dfb6a71da, type: 2}
+  canEvolve: 1
+  maxEvolutionStages: 5
+  evolutionForms:
+  - evolutionName: Ember Treant Sapling
+    statBoosts:
+      healthPoints: 0
+      attack: 0
+      defense: 0
+      speed: 0
+      criticalRate: 0
+      criticalDamage: 0
+      accuracy: 0
+      resistance: 0
+    modelPrefab: {fileID: 4738056738981178975, guid: 2a6845860e4aeb649b0b432a69b5d3d6, type: 3}
+    animatorController: {fileID: 9100000, guid: 8a0e48e35ced98849b02b1abeab290e3, type: 2}
+    portrait: {fileID: 21300000, guid: e9e3da57d4c647b4e980d0129922eda9, type: 3}
+    combatPortrait: {fileID: 21300000, guid: e9e3da57d4c647b4e980d0129922eda9, type: 3}
+    modelScale: {x: 1, y: 1, z: 1}
+  - evolutionName: Ember Treant Sapling
+    statBoosts:
+      healthPoints: 0
+      attack: 0
+      defense: 0
+      speed: 0
+      criticalRate: 0
+      criticalDamage: 0
+      accuracy: 0
+      resistance: 0
+    modelPrefab: {fileID: 4738056738981178975, guid: 2a6845860e4aeb649b0b432a69b5d3d6, type: 3}
+    animatorController: {fileID: 9100000, guid: 8a0e48e35ced98849b02b1abeab290e3, type: 2}
+    portrait: {fileID: 21300000, guid: e9e3da57d4c647b4e980d0129922eda9, type: 3}
+    combatPortrait: {fileID: 21300000, guid: e9e3da57d4c647b4e980d0129922eda9, type: 3}
+    modelScale: {x: 1, y: 1, z: 1}
+  - evolutionName: Cinderbark Treant
+    statBoosts:
+      healthPoints: 0
+      attack: 0
+      defense: 0
+      speed: 0
+      criticalRate: 0
+      criticalDamage: 0
+      accuracy: 0
+      resistance: 0
+    modelPrefab: {fileID: 4738056738981178975, guid: 6790c37fc7c08074b878033e1ee313b6, type: 3}
+    animatorController: {fileID: 9100000, guid: 35b93939aa41d4d4bae5d31c88dd1f02, type: 2}
+    portrait: {fileID: 21300000, guid: dd5b41c59f64f664d9b23c4aea48cdb7, type: 3}
+    combatPortrait: {fileID: 21300000, guid: dd5b41c59f64f664d9b23c4aea48cdb7, type: 3}
+    modelScale: {x: 1, y: 1, z: 1}
+  - evolutionName: Cinderbark Treant
+    statBoosts:
+      healthPoints: 0
+      attack: 0
+      defense: 0
+      speed: 0
+      criticalRate: 0
+      criticalDamage: 0
+      accuracy: 0
+      resistance: 0
+    modelPrefab: {fileID: 4738056738981178975, guid: 6790c37fc7c08074b878033e1ee313b6, type: 3}
+    animatorController: {fileID: 9100000, guid: 35b93939aa41d4d4bae5d31c88dd1f02, type: 2}
+    portrait: {fileID: 21300000, guid: dd5b41c59f64f664d9b23c4aea48cdb7, type: 3}
+    combatPortrait: {fileID: 21300000, guid: dd5b41c59f64f664d9b23c4aea48cdb7, type: 3}
+    modelScale: {x: 1, y: 1, z: 1}
+  - evolutionName: Ancient Wildfire Treant
+    statBoosts:
+      healthPoints: 0
+      attack: 0
+      defense: 0
+      speed: 0
+      criticalRate: 0
+      criticalDamage: 0
+      accuracy: 0
+      resistance: 0
+    modelPrefab: {fileID: 4738056738981178975, guid: b8573943d4fd7e242b529c4bf8d2c10f, type: 3}
+    animatorController: {fileID: 9100000, guid: 52fb7adcdf37e7b4da24fec11a7848be, type: 2}
+    portrait: {fileID: 21300000, guid: 5595a5044c69504439c40d9d3c35275e, type: 3}
+    combatPortrait: {fileID: 21300000, guid: 5595a5044c69504439c40d9d3c35275e, type: 3}
+    modelScale: {x: 0.7, y: 0.7, z: 0.7}
+  portrait: {fileID: 21300000, guid: e9e3da57d4c647b4e980d0129922eda9, type: 3}
+  combatPortrait: {fileID: 21300000, guid: e9e3da57d4c647b4e980d0129922eda9, type: 3}
+  modelPrefab: {fileID: 4738056738981178975, guid: 2a6845860e4aeb649b0b432a69b5d3d6, type: 3}
+  animatorController: {fileID: 9100000, guid: 8a0e48e35ced98849b02b1abeab290e3, type: 2}

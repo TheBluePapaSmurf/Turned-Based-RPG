@@ -12,12 +12,13 @@ namespace Soulcast.Combat.VFX
 
         [Header("VFX Type")]
         public VFXType vfxType;
+        [Tooltip("Wanneer de VFX triggert. OneByOne speelt AOE impact VFX target voor target af.")]
         public VFXTriggerTiming triggerTiming = VFXTriggerTiming.OnCast;
 
         [Header("Prefabs")]
         [Tooltip("VFX prefab die wordt gespawnd")]
         public GameObject vfxPrefab;
-        [Tooltip("Impact VFX die spawnt bij hit (alleen voor Projectile type)")]
+        [Tooltip("Impact VFX die spawnt bij hit. Voor Buff type wordt deze op elk ally target gespawnd.")]
         public GameObject impactVfxPrefab;
 
         [Header("Spawn Settings")]
@@ -55,6 +56,10 @@ namespace Soulcast.Combat.VFX
         [Tooltip("Radius voor buff/shield effecten (gebruikt voor scaling)")]
         public float buffRadius = 1f;
 
+        [Header("AOE Impact Timing")]
+        [Tooltip("Tijd tussen impact VFX per target wanneer Trigger Timing op OneByOne staat.")]
+        public float oneByOneInterval = 0.15f;
+
         [Header("Audio")]
         [Tooltip("Sound effect bij spawn")]
         public AudioClip spawnSound;
@@ -72,7 +77,7 @@ namespace Soulcast.Combat.VFX
         public float damageDelay = 0f;
 
         [Header("Lifetime")]
-        [Tooltip("Automatisch destroy na X seconden (0 = gebruik particle duration)")]
+        [Tooltip("Automatisch destroy na X seconden. Voor Buff type: 0 = gebruik buffDuration, daarna particle duration.")]
         public float autoDestroyAfter = 0f;
     }
 }
