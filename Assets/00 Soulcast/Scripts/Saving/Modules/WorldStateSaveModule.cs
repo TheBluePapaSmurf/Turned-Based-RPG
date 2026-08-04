@@ -12,7 +12,7 @@ namespace Soulcast.SaveSystem
     {
         public static WorldStateSaveModule Instance { get; private set; }
 
-        public string SaveKey => "WorldStateData";
+        public string SaveKey => GameStrings.SaveKeys.WorldStateData;
 
         private WorldStateSaveData stateData = new WorldStateSaveData();
 

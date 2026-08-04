@@ -37,16 +37,16 @@ namespace Soulcast.Combat.Animation
         private Action onAnimationComplete;
         private bool qteAnimationComplete;
 
-        private static readonly int IdleHash = Animator.StringToHash("Idle");
-        private static readonly int IsBasicAttackingHash = Animator.StringToHash("IsBasicAttacking");
-        private static readonly int IsNormalAttackingHash = Animator.StringToHash("IsNormalAttacking");
-        private static readonly int IsSpecialAttackingHash = Animator.StringToHash("IsSpecialAttacking");
-        private static readonly int DeathHash = Animator.StringToHash("Death");
-        private static readonly int StunHash = Animator.StringToHash("Stun");
-        private static readonly int FreezeHash = Animator.StringToHash("Freeze");
-        private static readonly int IsMovingHash = Animator.StringToHash("IsMoving");
-        private static readonly int HitHash = Animator.StringToHash("Hit");
-        private static readonly int ParriedHash = Animator.StringToHash("Parried");
+        private static readonly int IdleHash = Animator.StringToHash(GameStrings.AnimatorParameters.Idle);
+        private static readonly int IsBasicAttackingHash = Animator.StringToHash(GameStrings.AnimatorParameters.IsBasicAttacking);
+        private static readonly int IsNormalAttackingHash = Animator.StringToHash(GameStrings.AnimatorParameters.IsNormalAttacking);
+        private static readonly int IsSpecialAttackingHash = Animator.StringToHash(GameStrings.AnimatorParameters.IsSpecialAttacking);
+        private static readonly int DeathHash = Animator.StringToHash(GameStrings.AnimatorParameters.Death);
+        private static readonly int StunHash = Animator.StringToHash(GameStrings.AnimatorParameters.Stun);
+        private static readonly int FreezeHash = Animator.StringToHash(GameStrings.AnimatorParameters.Freeze);
+        private static readonly int IsMovingHash = Animator.StringToHash(GameStrings.AnimatorParameters.IsMoving);
+        private static readonly int HitHash = Animator.StringToHash(GameStrings.AnimatorParameters.Hit);
+        private static readonly int ParriedHash = Animator.StringToHash(GameStrings.AnimatorParameters.Parried);
 
         private const float PositionTolerance = 0.3f;
 
@@ -86,7 +86,7 @@ namespace Soulcast.Combat.Animation
                 effectController = GetComponent<SkillEffectController>();
                 if (effectController == null)
                 {
-                    effectController = gameObject.AddComponent<SkillEffectController>();
+                    Debug.LogWarning($"[CombatAnimationController] SkillEffectController is not assigned on {gameObject.name}.");
                 }
             }
 
@@ -95,7 +95,7 @@ namespace Soulcast.Combat.Animation
                 vfxEventReceiver = GetComponent<VFXAnimationEventReceiver>();
                 if (vfxEventReceiver == null)
                 {
-                    vfxEventReceiver = gameObject.AddComponent<VFXAnimationEventReceiver>();
+                    Debug.LogWarning($"[CombatAnimationController] VFXAnimationEventReceiver is not assigned on {gameObject.name}.");
                 }
             }
 

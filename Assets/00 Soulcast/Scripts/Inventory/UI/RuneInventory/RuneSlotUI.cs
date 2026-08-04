@@ -6,13 +6,18 @@ using UnityEngine.UI;
 
 namespace Soulcast.Inventory.UI
 {
+    [RequireComponent(typeof(Button))]
     public class RuneSlotUI : MonoBehaviour
     {
+        private const string EmptyLabel = "Empty";
+
         public event Action<int, RuneData> OnSlotSelected;
 
         [Header("UI References")]
         [SerializeField] private Button button;
         [SerializeField] private Image background;
+        [SerializeField] private Image rarityBackground;
+        [SerializeField] private Image selectionFrame;
         [SerializeField] private Image runeIcon;
         [SerializeField] private TextMeshProUGUI slotNumberText;
         [SerializeField] private TextMeshProUGUI setText;
@@ -23,20 +28,26 @@ namespace Soulcast.Inventory.UI
         [SerializeField] private GameObject emptyRoot;
         [SerializeField] private GameObject equippedRoot;
 
+        [Header("Data")]
+        [SerializeField] private RuneRarityDatabase rarityDatabase;
+
         [Header("Colors")]
-        [SerializeField] private Color emptyColor = new Color(0.06f, 0.07f, 0.08f, 0.88f);
-        [SerializeField] private Color equippedColor = new Color(0.16f, 0.11f, 0.22f, 0.95f);
-        [SerializeField] private Color textColor = new Color(1f, 0.84f, 0.52f);
+        [SerializeField] private Color emptyColor = new Color(0.08f, 0.1f, 0.13f, 0.92f);
+        [SerializeField] private Color equippedColor = new Color(0.2f, 0.16f, 0.28f, 0.96f);
+        [SerializeField] private Color selectedColor = new Color(0.25f, 0.52f, 0.78f, 0.98f);
+        [SerializeField] private Color textColor = new Color(0.88f, 0.96f, 1f);
 
-        private int slotNumber;
-        private RuneData currentRune;
+        private int _slotNumber;
+        private RuneData _currentRune;
+        private bool _isSelected;
 
-        public RuneData CurrentRune => currentRune;
-        public int SlotNumber => slotNumber;
+        public RuneData CurrentRune => _currentRune;
+        public int SlotNumber => _slotNumber;
 
         private void Awake()
         {
-            EnsureReferences();
+            ResolveLocalReferences();
+
             if (button != null)
             {
                 button.onClick.AddListener(HandleClick);
@@ -53,75 +64,108 @@ namespace Soulcast.Inventory.UI
 
         public void Setup(int slot, RuneData rune)
         {
-            slotNumber = slot;
-            currentRune = rune;
+            _slotNumber = slot;
+            _currentRune = rune;
             UpdateDisplay();
+        }
+
+        public void SetSelected(bool selected)
+        {
+            _isSelected = selected;
+            UpdateBackground();
         }
 
         private void UpdateDisplay()
         {
-            bool hasRune = currentRune != null;
+            bool hasRune = _currentRune != null;
 
-            if (background != null)
-            {
-                background.color = hasRune ? equippedColor : emptyColor;
-            }
+            UpdateBackground();
+            SetObjectActive(emptyRoot, !hasRune);
+            SetObjectActive(equippedRoot, hasRune);
 
-            if (slotNumberText != null)
-            {
-                slotNumberText.text = $"Slot {slotNumber}";
-            }
-
-            if (emptyRoot != null)
-            {
-                emptyRoot.SetActive(!hasRune);
-            }
-
-            if (equippedRoot != null)
-            {
-                equippedRoot.SetActive(hasRune);
-            }
+            SetText(slotNumberText, _slotNumber.ToString(), textColor);
 
             if (emptyText != null)
             {
-                emptyText.text = "Empty";
+                emptyText.text = EmptyLabel;
             }
 
             if (!hasRune)
             {
+                ClearRarityBackground();
+
                 if (runeIcon != null)
                 {
                     runeIcon.enabled = false;
                     runeIcon.sprite = null;
                 }
 
-                SetText(setText, string.Empty);
-                SetText(levelText, string.Empty);
-                SetText(rarityText, string.Empty);
-                SetText(mainStatText, string.Empty);
+                SetText(setText, string.Empty, textColor);
+                SetText(levelText, string.Empty, textColor);
+                SetText(rarityText, string.Empty, textColor);
+                SetText(mainStatText, string.Empty, textColor);
                 return;
             }
 
+            UpdateRarityBackground(_currentRune);
+
             if (runeIcon != null)
             {
-                runeIcon.sprite = currentRune.Icon;
-                runeIcon.enabled = currentRune.Icon != null;
+                runeIcon.sprite = _currentRune.Icon;
+                runeIcon.enabled = _currentRune.Icon != null;
+                runeIcon.preserveAspect = true;
             }
 
-            SetText(setText, currentRune.SetType.ToString());
-            SetText(levelText, $"+{currentRune.Level}");
-            SetText(rarityText, currentRune.Rarity.ToString(), RuneUIFormatting.RarityColor(currentRune.Rarity));
-            SetText(mainStatText, RuneUIFormatting.FormatRuneStat(currentRune.MainStat, currentRune.MainStatValue));
+            SetText(setText, _currentRune.SetType.ToString(), textColor);
+            SetText(levelText, RuneUIFormatting.FormatRuneLevel(_currentRune.Level), Color.white);
+            SetText(rarityText, RuneUIFormatting.FormatRarityStars(_currentRune.Rarity), RuneUIFormatting.RarityColor(_currentRune.Rarity));
+            SetText(mainStatText, RuneUIFormatting.FormatRuneStat(_currentRune.MainStat, _currentRune.MainStatValue), Color.white);
+        }
+
+        private void UpdateRarityBackground(RuneData rune)
+        {
+            if (rarityBackground == null)
+            {
+                return;
+            }
+
+            Sprite raritySprite = rarityDatabase != null
+                ? rarityDatabase.GetRarityBackground(rune.Slot, rune.Rarity)
+                : null;
+
+            rarityBackground.sprite = raritySprite;
+            rarityBackground.color = Color.white;
+            rarityBackground.preserveAspect = true;
+            rarityBackground.enabled = raritySprite != null;
+        }
+
+        private void ClearRarityBackground()
+        {
+            if (rarityBackground == null)
+            {
+                return;
+            }
+
+            rarityBackground.sprite = null;
+            rarityBackground.enabled = false;
+        }
+
+        private void UpdateBackground()
+        {
+            if (background != null)
+            {
+                background.color = _isSelected ? selectedColor : _currentRune != null ? equippedColor : emptyColor;
+            }
+
+            if (selectionFrame != null)
+            {
+                selectionFrame.gameObject.SetActive(_isSelected);
+            }
         }
 
         private void HandleClick()
         {
-            OnSlotSelected?.Invoke(slotNumber, currentRune);
-        }
-
-        private void SetText(TextMeshProUGUI text, string value)
-        {
-            SetText(text, value, textColor);
+            OnSlotSelected?.Invoke(_slotNumber, _currentRune);
         }
 
         private void SetText(TextMeshProUGUI text, string value, Color color)
@@ -135,50 +179,25 @@ namespace Soulcast.Inventory.UI
             text.color = color;
         }
 
-        private void EnsureReferences()
+        private void SetObjectActive(GameObject target, bool active)
+        {
+            if (target != null)
+            {
+                target.SetActive(active);
+            }
+        }
+
+        private void ResolveLocalReferences()
         {
             if (button == null)
             {
                 button = GetComponent<Button>();
-                if (button == null)
-                {
-                    button = gameObject.AddComponent<Button>();
-                }
             }
 
             if (background == null)
             {
                 background = GetComponent<Image>();
-                if (background == null)
-                {
-                    background = gameObject.AddComponent<Image>();
-                }
             }
-
-            if (slotNumberText != null)
-            {
-                return;
-            }
-
-            GameObject contentObject = new GameObject("Rune Slot Content", typeof(RectTransform), typeof(VerticalLayoutGroup));
-            contentObject.transform.SetParent(transform, false);
-
-            VerticalLayoutGroup layout = contentObject.GetComponent<VerticalLayoutGroup>();
-            layout.padding = new RectOffset(8, 8, 8, 8);
-            layout.spacing = 2f;
-            layout.childControlHeight = true;
-            layout.childControlWidth = true;
-            layout.childForceExpandHeight = false;
-
-            equippedRoot = contentObject;
-            slotNumberText = RuneUIFactory.CreateText(contentObject.transform, "Slot Number", 18, textColor, TextAlignmentOptions.Center);
-            setText = RuneUIFactory.CreateText(contentObject.transform, "Rune Set", 17, textColor, TextAlignmentOptions.Center);
-            levelText = RuneUIFactory.CreateText(contentObject.transform, "Rune Level", 16, Color.white, TextAlignmentOptions.Center);
-            rarityText = RuneUIFactory.CreateText(contentObject.transform, "Rune Rarity", 15, textColor, TextAlignmentOptions.Center);
-            mainStatText = RuneUIFactory.CreateText(contentObject.transform, "Main Stat", 14, Color.white, TextAlignmentOptions.Center);
-
-            emptyText = RuneUIFactory.CreateText(contentObject.transform, "Empty Label", 15, new Color(0.78f, 0.72f, 0.62f), TextAlignmentOptions.Center);
-            emptyRoot = emptyText.gameObject;
         }
     }
 }

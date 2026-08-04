@@ -9,18 +9,18 @@ namespace Soulcast.UI.InGameMenu
         [SerializeField] private bool blockPlayerInputWhenMenuOpen = true;
         [SerializeField] private bool blockCameraInputWhenMenuOpen = true;
 
-        private PlayerInput playerInput;
+        [Header("References")]
+        [SerializeField] private PlayerInput playerInput;
+
         private InputActionMap playerActionMap;
         private InputActionMap cameraActionMap;
 
         private void Awake()
         {
-            playerInput = FindObjectOfType<PlayerInput>();
-            
             if (playerInput != null)
             {
-                playerActionMap = playerInput.actions.FindActionMap("Player");
-                cameraActionMap = playerInput.actions.FindActionMap("Camera");
+                playerActionMap = playerInput.actions.FindActionMap(GameStrings.InputActionMaps.Player);
+                cameraActionMap = playerInput.actions.FindActionMap(GameStrings.InputActionMaps.Camera);
             }
         }
 

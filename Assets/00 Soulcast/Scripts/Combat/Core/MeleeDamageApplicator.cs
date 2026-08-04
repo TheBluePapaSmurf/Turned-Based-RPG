@@ -5,6 +5,7 @@ using Soulcast.Combat.Parry;
 using System.Collections.Generic;
 
 using Soulcast.Combat.Systems;
+using Soulcast.Combat.QTE;
 
 namespace Soulcast.Combat.Core
 {
@@ -25,12 +26,14 @@ namespace Soulcast.Combat.Core
 
         private void OnEnable()
         {
+            SkillExecutorWithQTE.RegisterMeleeDamageApplicator(this);
             CombatEvents.OnMeleeImpact += HandleMeleeImpact;
         }
 
         private void OnDisable()
         {
             CombatEvents.OnMeleeImpact -= HandleMeleeImpact;
+            SkillExecutorWithQTE.UnregisterMeleeDamageApplicator(this);
         }
 
         public void RegisterMeleeSkill(

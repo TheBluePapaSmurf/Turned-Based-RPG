@@ -13,24 +13,42 @@ namespace Soulcast.Combat.QTE
         private static MeleeDamageApplicator meleeDamageApplicator;
         private static RangedDamageApplicator rangedDamageApplicator;
 
+        public static void RegisterMeleeDamageApplicator(MeleeDamageApplicator applicator)
+        {
+            meleeDamageApplicator = applicator;
+        }
+
+        public static void RegisterRangedDamageApplicator(RangedDamageApplicator applicator)
+        {
+            rangedDamageApplicator = applicator;
+        }
+
+        public static void UnregisterMeleeDamageApplicator(MeleeDamageApplicator applicator)
+        {
+            if (meleeDamageApplicator == applicator)
+            {
+                meleeDamageApplicator = null;
+            }
+        }
+
+        public static void UnregisterRangedDamageApplicator(RangedDamageApplicator applicator)
+        {
+            if (rangedDamageApplicator == applicator)
+            {
+                rangedDamageApplicator = null;
+            }
+        }
+
         private static MeleeDamageApplicator GetMeleeDamageApplicator()
         {
-            if (meleeDamageApplicator == null)
-            {
-                meleeDamageApplicator = UnityEngine.Object.FindAnyObjectByType<MeleeDamageApplicator>();
-            }
             return meleeDamageApplicator;
         }
 
         /// <summary>
-        /// Finds the RangedDamageApplicator in the scene for deferred hit registration.
+        /// Returns the registered ranged applicator for deferred hit registration.
         /// </summary>
         private static RangedDamageApplicator GetRangedDamageApplicator()
         {
-            if (rangedDamageApplicator == null)
-            {
-                rangedDamageApplicator = UnityEngine.Object.FindAnyObjectByType<RangedDamageApplicator>();
-            }
             return rangedDamageApplicator;
         }
 

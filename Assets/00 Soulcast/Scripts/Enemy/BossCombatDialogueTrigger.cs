@@ -81,7 +81,7 @@ namespace Soulcast.Enemy
 
         private void OnTriggerEnter(Collider other)
         {
-            if (hasTriggered || !other.CompareTag("Player"))
+            if (hasTriggered || !other.CompareTag(GameStrings.Tags.Player))
             {
                 return;
             }

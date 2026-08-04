@@ -28,12 +28,14 @@ namespace Soulcast.Combat.Core
 
         private void OnEnable()
         {
+            SkillExecutorWithQTE.RegisterRangedDamageApplicator(this);
             CombatEvents.OnRangedImpact += HandleRangedImpact;
         }
 
         private void OnDisable()
         {
             CombatEvents.OnRangedImpact -= HandleRangedImpact;
+            SkillExecutorWithQTE.UnregisterRangedDamageApplicator(this);
         }
 
         /// <summary>

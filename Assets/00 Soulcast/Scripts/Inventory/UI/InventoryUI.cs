@@ -37,7 +37,7 @@ namespace Soulcast.Inventory.UI
         [SerializeField] private Transform monsterListContent;
         [SerializeField] private GameObject monsterItemPrefab;
         [SerializeField] private TextMeshProUGUI monsterCapacityText;
-        [SerializeField] private string monsterCapacityFormat = "{0}/{1}";
+        [SerializeField] private string monsterCapacityFormat = GameStrings.UI.MonsterCapacityFormat;
         [SerializeField] private TMP_Dropdown monsterFilterDropdown;
 
         [Header("Skills List")]
@@ -770,7 +770,9 @@ namespace Soulcast.Inventory.UI
 
             int currentCount = InventoryManager.Instance.GetMonsterInventoryCount();
             int maxCapacity = InventoryManager.Instance.GetMaxMonsterCapacity();
-            string format = string.IsNullOrWhiteSpace(monsterCapacityFormat) ? "{0}/{1}" : monsterCapacityFormat;
+            string format = string.IsNullOrWhiteSpace(monsterCapacityFormat)
+                ? GameStrings.UI.MonsterCapacityFormat
+                : monsterCapacityFormat;
             monsterCapacityText.text = string.Format(format, currentCount, maxCapacity);
         }
 

@@ -141,7 +141,7 @@ namespace Soulcast.Combat.Data
         [Range(GameConstants.Stars.MinStars, GameConstants.Stars.MaxStars)]
         [SerializeField] private int starCount = 1;
 
-        [Range(0, 4)]
+        [Range(0, GameConstants.Evolution.MaxEvolutionPlusCount)]
         [SerializeField] private int plusCount;
 
         public int StarCount => starCount;
@@ -163,7 +163,7 @@ namespace Soulcast.Combat.Data
         public void Clamp()
         {
             starCount = Mathf.Clamp(starCount, GameConstants.Stars.MinStars, GameConstants.Stars.MaxStars);
-            plusCount = Mathf.Clamp(plusCount, 0, 4);
+            plusCount = Mathf.Clamp(plusCount, 0, GameConstants.Evolution.MaxEvolutionPlusCount);
         }
     }
 
@@ -226,12 +226,12 @@ namespace Soulcast.Combat.Data
     [CreateAssetMenu(fileName = "MonsterEvolutionConfig", menuName = "Soul Casters/Data/Monster Evolution Config")]
     public class MonsterEvolutionConfig : ScriptableObject
     {
-        public const int MinDefaultRarity = 1;
-        public const int MaxDefaultRarity = 5;
-        public const int MinEvolutionLevel = 0;
-        public const int MaxEvolutionLevel = 5;
+        public const int MinDefaultRarity = GameConstants.Evolution.MinDefaultRarity;
+        public const int MaxDefaultRarity = GameConstants.Evolution.MaxDefaultRarity;
+        public const int MinEvolutionLevel = GameConstants.Evolution.MinEvolutionLevel;
+        public const int MaxEvolutionLevel = GameConstants.Evolution.MaxEvolutionLevel;
 
-        private const string DefaultResourcePath = "MonsterEvolutionConfig";
+        private const string DefaultResourcePath = GameStrings.ResourcePaths.MonsterEvolutionConfig;
 
         private static MonsterEvolutionConfig defaultConfig;
 

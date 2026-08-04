@@ -25,7 +25,7 @@ namespace Soulcast.Tutorial
             if (hasTriggered && triggerOnce)
                 return;
 
-            if (!other.CompareTag("Player"))
+            if (!other.CompareTag(GameStrings.Tags.Player))
                 return;
 
             hasTriggered = true;

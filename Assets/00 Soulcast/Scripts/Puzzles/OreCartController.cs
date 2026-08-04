@@ -143,8 +143,8 @@ namespace Soulcast.Puzzles
 
         private DamageNumber activePromptInstance;
 
-        private static readonly int AnimatorSpeedHash = Animator.StringToHash("Speed");
-        private static readonly int AnimatorIsPushingHash = Animator.StringToHash("IsPushing");
+        private static readonly int AnimatorSpeedHash = Animator.StringToHash(GameStrings.AnimatorParameters.Speed);
+        private static readonly int AnimatorIsPushingHash = Animator.StringToHash(GameStrings.AnimatorParameters.IsPushing);
 
         /// <summary>Returns the waypoints of the currently active track.</summary>
         private WaypointSettings[] ActiveWaypoints => availableTracks[activeTrackIndex].waypoints;

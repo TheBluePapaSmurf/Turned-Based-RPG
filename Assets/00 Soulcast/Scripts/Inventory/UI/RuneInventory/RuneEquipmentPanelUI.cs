@@ -2,7 +2,6 @@ using System;
 using Soulcast.Combat.Data;
 using Soulcast.Combat.Monsters;
 using UnityEngine;
-using UnityEngine.UI;
 
 namespace Soulcast.Inventory.UI
 {
@@ -12,28 +11,41 @@ namespace Soulcast.Inventory.UI
 
         [Header("Slots")]
         [SerializeField] private Transform slotsContainer;
-        [SerializeField] private RuneSlotUI slotPrefab;
-        [SerializeField] private RuneSlotUI[] slots = new RuneSlotUI[6];
+        [SerializeField] private RuneSlotUI[] slots = new RuneSlotUI[GameConstants.Runes.TotalRuneSlots];
 
-        private MonsterInstance currentMonster;
+        private MonsterInstance _currentMonster;
+        private RuneData _selectedRune;
 
         private void Awake()
         {
-            EnsureSlots();
+            ResolveSlots();
+            SubscribeSlots();
+        }
+
+        private void OnDestroy()
+        {
+            UnsubscribeSlots();
         }
 
         public void SetMonster(MonsterInstance monster)
         {
-            currentMonster = monster;
+            _currentMonster = monster;
+            _selectedRune = null;
             Refresh();
+        }
+
+        public void SetSelectedRune(RuneData rune)
+        {
+            _selectedRune = rune;
+            UpdateSlotSelection();
         }
 
         public void Refresh()
         {
-            EnsureSlots();
+            ResolveSlots();
 
-            RuneData[] equippedRunes = currentMonster?.EquippedRunes;
-            for (int i = 0; i < 6; i++)
+            RuneData[] equippedRunes = _currentMonster?.EquippedRunes;
+            for (int i = 0; i < GameConstants.Runes.TotalRuneSlots; i++)
             {
                 RuneData rune = equippedRunes != null && i < equippedRunes.Length ? equippedRunes[i] : null;
                 if (slots[i] != null)
@@ -41,69 +53,83 @@ namespace Soulcast.Inventory.UI
                     slots[i].Setup(i + 1, rune);
                 }
             }
+
+            UpdateSlotSelection();
         }
 
-        private void EnsureSlots()
+        private void ResolveSlots()
         {
             if (slotsContainer == null)
             {
                 slotsContainer = transform;
             }
 
+            if (slots == null || slots.Length != GameConstants.Runes.TotalRuneSlots)
+            {
+                slots = new RuneSlotUI[GameConstants.Runes.TotalRuneSlots];
+            }
+
             RuneSlotUI[] discoveredSlots = slotsContainer.GetComponentsInChildren<RuneSlotUI>(true);
-            for (int i = 0; i < Mathf.Min(6, discoveredSlots.Length); i++)
+            for (int i = 0; i < Mathf.Min(GameConstants.Runes.TotalRuneSlots, discoveredSlots.Length); i++)
             {
                 if (slots[i] == null)
                 {
                     slots[i] = discoveredSlots[i];
                 }
             }
+        }
 
-            GridLayoutGroup grid = slotsContainer.GetComponent<GridLayoutGroup>();
-            if (grid == null)
-            {
-                grid = slotsContainer.gameObject.AddComponent<GridLayoutGroup>();
-                grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
-                grid.constraintCount = 2;
-                grid.cellSize = new Vector2(150f, 118f);
-                grid.spacing = new Vector2(8f, 8f);
-            }
-
-            for (int i = 0; i < 6; i++)
+        private void SubscribeSlots()
+        {
+            for (int i = 0; i < slots.Length; i++)
             {
                 if (slots[i] == null)
                 {
-                    slots[i] = CreateSlot(i + 1);
+                    Debug.LogWarning($"[RuneEquipmentPanelUI] Rune slot {i + 1} is not assigned.");
+                    continue;
                 }
 
+                slots[i].OnSlotSelected -= HandleSlotSelected;
+                slots[i].OnSlotSelected += HandleSlotSelected;
+            }
+        }
+
+        private void UnsubscribeSlots()
+        {
+            if (slots == null)
+            {
+                return;
+            }
+
+            for (int i = 0; i < slots.Length; i++)
+            {
                 if (slots[i] != null)
                 {
                     slots[i].OnSlotSelected -= HandleSlotSelected;
-                    slots[i].OnSlotSelected += HandleSlotSelected;
                 }
             }
         }
 
-        private RuneSlotUI CreateSlot(int slotNumber)
+        private void UpdateSlotSelection()
         {
-            RuneSlotUI slot = null;
-            if (slotPrefab != null)
+            if (slots == null)
             {
-                slot = Instantiate(slotPrefab, slotsContainer);
-            }
-            else
-            {
-                GameObject slotObject = new GameObject($"Rune Slot {slotNumber}", typeof(RectTransform), typeof(Image), typeof(Button), typeof(RuneSlotUI));
-                slotObject.transform.SetParent(slotsContainer, false);
-                slot = slotObject.GetComponent<RuneSlotUI>();
+                return;
             }
 
-            slot.Setup(slotNumber, null);
-            return slot;
+            for (int i = 0; i < slots.Length; i++)
+            {
+                if (slots[i] != null)
+                {
+                    slots[i].SetSelected(_selectedRune != null && slots[i].CurrentRune == _selectedRune);
+                }
+            }
         }
 
         private void HandleSlotSelected(int slotNumber, RuneData rune)
         {
+            _selectedRune = rune;
+            UpdateSlotSelection();
             OnSlotSelected?.Invoke(slotNumber, rune);
         }
     }

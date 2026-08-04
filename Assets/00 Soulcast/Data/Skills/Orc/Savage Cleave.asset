@@ -24,7 +24,7 @@ MonoBehaviour:
     maxLevel: 5
   levelBonus:
     scalingMultiplierIncrease: 0.15
-    energyCostReduction: 0
+    cooldownReduction: 0
     turnDurationIncrease: 0
     effectChanceIncrease: 0
   elementalVariants: {fileID: 0}
@@ -33,10 +33,17 @@ MonoBehaviour:
   numberOfTargets: 1
   rangeType: 1
   numberOfHits: 1
-  energyCost: 0
-  energyRegenPerTurn: 0
+  cooldownTurns: 0
   effects:
   - effectType: 0
+    statusEffect: 0
+    scalingMultiplier: 0.9
+    scalingStat: 0
+    baseChance: 100
+    turnDuration: 0
+    canStack: 0
+    maxStacks: 1
+  - effectType: 2
     statusEffect: 0
     scalingMultiplier: 0.9
     scalingStat: 0
@@ -58,5 +65,6 @@ MonoBehaviour:
   shakeAmplitude: 1
   icon: {fileID: 21300000, guid: 3f9b40994d9e6124bb4a9b7e646ca237, type: 3}
   vfxConfiguration: {fileID: 11400000, guid: 3cc66930ce54a71428834b04fd6a2d0f, type: 2}
+  isParryable: 1
   passiveTrigger: 0
   hpThresholdPercent: 50

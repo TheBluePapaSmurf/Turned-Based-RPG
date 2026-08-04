@@ -10,6 +10,26 @@ namespace Soulcast.Inventory.UI
 {
     internal static class RuneUIFormatting
     {
+        public static string FormatRuneLevel(int level)
+        {
+            return level > 0 ? $"+{level}" : string.Empty;
+        }
+
+        public static string FormatRarityStars(RuneRarity rarity)
+        {
+            int starCount = rarity switch
+            {
+                RuneRarity.Common => 1,
+                RuneRarity.Rare => 2,
+                RuneRarity.Heroic => 3,
+                RuneRarity.Legendary => 4,
+                RuneRarity.Ancient => 5,
+                _ => 1
+            };
+
+            return new string('*', starCount);
+        }
+
         public static string FormatRuneStat(RuneStat stat, int value)
         {
             return $"{GetStatLabel(stat)} +{value}{(IsPercentStat(stat) ? "%" : string.Empty)}";

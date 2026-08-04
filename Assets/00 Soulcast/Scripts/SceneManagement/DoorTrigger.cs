@@ -49,7 +49,7 @@ namespace Soulcast.SceneManagement
 
         private void OnTriggerEnter(Collider other)
         {
-            if (other.CompareTag("Player"))
+            if (other.CompareTag(GameStrings.Tags.Player))
             {
                 playerInRange = true;
 
@@ -67,7 +67,7 @@ namespace Soulcast.SceneManagement
 
         private void OnTriggerExit(Collider other)
         {
-            if (other.CompareTag("Player"))
+            if (other.CompareTag(GameStrings.Tags.Player))
             {
                 playerInRange = false;
 

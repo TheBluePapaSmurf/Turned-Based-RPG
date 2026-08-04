@@ -12,8 +12,6 @@ namespace Soulcast.Inventory.Testing
         [Header("Debug")]
         [SerializeField] private bool alwaysGiveOnStart = false;
 
-        private const string STARTER_STONES_KEY = "HasReceivedStarterSoulStones";
-
         private void Start()
         {
             if (starterGrants == null || starterGrants.Count == 0)
@@ -47,19 +45,23 @@ namespace Soulcast.Inventory.Testing
 
         private bool HasReceivedStarterStones()
         {
-            return PlayerPrefs.GetInt(STARTER_STONES_KEY, 0) == 1;
+            return PlayerPrefs.GetInt(
+                GameStrings.PlayerPrefsKeys.HasReceivedStarterSoulStones,
+                GameConstants.General.BooleanFalseInt) == GameConstants.General.BooleanTrueInt;
         }
 
         private void MarkStarterStonesReceived()
         {
-            PlayerPrefs.SetInt(STARTER_STONES_KEY, 1);
+            PlayerPrefs.SetInt(
+                GameStrings.PlayerPrefsKeys.HasReceivedStarterSoulStones,
+                GameConstants.General.BooleanTrueInt);
             PlayerPrefs.Save();
         }
 
         [ContextMenu("Reset Starter Stones Flag")]
         private void ResetStarterStonesFlag()
         {
-            PlayerPrefs.DeleteKey(STARTER_STONES_KEY);
+            PlayerPrefs.DeleteKey(GameStrings.PlayerPrefsKeys.HasReceivedStarterSoulStones);
             PlayerPrefs.Save();
             Debug.Log("Starter Soul Stones flag gereset. Speler kan weer starter stones ontvangen.");
         }

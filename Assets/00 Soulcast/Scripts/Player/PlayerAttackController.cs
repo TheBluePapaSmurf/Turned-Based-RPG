@@ -23,7 +23,7 @@ namespace Soulcast.Player
         private float lastAttackTime;
         private bool isAttacking;
         
-        private static readonly int AttackTriggerHash = Animator.StringToHash("Attack");
+        private static readonly int AttackTriggerHash = Animator.StringToHash(GameStrings.AnimatorParameters.Attack);
 
         private void Awake()
         {

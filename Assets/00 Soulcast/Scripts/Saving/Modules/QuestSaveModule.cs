@@ -12,7 +12,7 @@ namespace Soulcast.SaveSystem
     {
         public static QuestSaveModule Instance { get; private set; }
 
-        public string SaveKey => "PixelCrushersSaveData";
+        public string SaveKey => GameStrings.SaveKeys.PixelCrushersSaveData;
 
         private QuestSaveData questData = new QuestSaveData();
 

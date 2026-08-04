@@ -9,6 +9,7 @@ namespace Soulcast.Combat.Effects
         [Header("Effect Spawn Points")]
         [SerializeField] private Transform handSpawnPoint;
         [SerializeField] private Transform bodySpawnPoint;
+        [SerializeField] private Transform effectsParent;
 
         [Header("Settings")]
         [SerializeField] private float effectLifetime = 5f;
@@ -16,19 +17,11 @@ namespace Soulcast.Combat.Effects
         [SerializeField] private bool scaleBlastEffectsToTarget = true;
         [SerializeField] private float blastBaseLength = 5f;
 
-        private Transform effectsParent;
         private SkillData currentSkill;
         private Vector3 currentTargetPosition;
 
         private void Awake()
         {
-            GameObject effectsContainer = GameObject.Find("EffectsContainer");
-            if (effectsContainer == null)
-            {
-                effectsContainer = new GameObject("EffectsContainer");
-            }
-            effectsParent = effectsContainer.transform;
-
             if (autoFindHandBone && handSpawnPoint == null)
             {
                 FindHandBone();
@@ -37,6 +30,11 @@ namespace Soulcast.Combat.Effects
             if (bodySpawnPoint == null)
             {
                 bodySpawnPoint = transform;
+            }
+
+            if (effectsParent == null)
+            {
+                effectsParent = transform;
             }
         }
 

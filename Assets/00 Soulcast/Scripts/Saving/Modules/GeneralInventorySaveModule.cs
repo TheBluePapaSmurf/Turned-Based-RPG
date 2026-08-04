@@ -11,7 +11,7 @@ namespace Soulcast.SaveSystem
     /// </summary>
     public class GeneralInventorySaveModule : MonoBehaviour, ISaveModule
     {
-        public string SaveKey => "GeneralInventory";
+        public string SaveKey => GameStrings.SaveKeys.GeneralInventory;
 
         /// <summary>
         /// Reads currency, soul stone, material, and team data, then writes to file.

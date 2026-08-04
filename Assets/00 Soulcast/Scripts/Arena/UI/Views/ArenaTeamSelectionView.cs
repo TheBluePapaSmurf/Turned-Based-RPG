@@ -13,7 +13,7 @@ namespace Soulcast.Arena.UI
 {
     public class ArenaTeamSelectionView : MonoBehaviour
     {
-        private const int RequiredTeamSize = 4;
+        private const int RequiredTeamSize = GameConstants.Combat.MaxTeamSize;
 
         [Serializable]
         private class SelectedMonsterSlot
@@ -44,6 +44,7 @@ namespace Soulcast.Arena.UI
 
         [Header("Inventory Source")]
         [Tooltip("Uses the real player monster inventory through InventoryManager. This data is rebuilt from Easy Save 3 by the existing save flow.")]
+        [SerializeField] private InventoryManager inventoryManager;
         [SerializeField] private bool usePlayerInventory = true;
         [SerializeField] private bool includeLockedMonsters = true;
         [SerializeField] private bool includePlayerCharacter = true;
@@ -194,15 +195,17 @@ namespace Soulcast.Arena.UI
         private List<ArenaMonsterUiData> BuildPlayerInventoryUiData()
         {
             List<ArenaMonsterUiData> result = new List<ArenaMonsterUiData>();
-            InventoryManager inventoryManager = FindAnyObjectByType<InventoryManager>();
+            InventoryManager resolvedInventoryManager = inventoryManager != null
+                ? inventoryManager
+                : InventoryManager.Instance;
 
-            if (inventoryManager == null)
+            if (resolvedInventoryManager == null)
             {
                 Debug.LogWarning("[ArenaTeamSelectionView] No InventoryManager found. Open Arena after the save/inventory bootstrap has loaded, or enable mock fallback for standalone UI testing.");
                 return result;
             }
 
-            List<MonsterInstance> ownedMonsters = inventoryManager.GetAllMonsters();
+            List<MonsterInstance> ownedMonsters = resolvedInventoryManager.GetAllMonsters();
             foreach (MonsterInstance monster in ownedMonsters)
             {
                 ArenaMonsterUiData uiData = CreateMonsterUiData(monster);
@@ -410,12 +413,6 @@ namespace Soulcast.Arena.UI
                 return battleLauncher;
 
             battleLauncher = GetComponentInParent<ArenaBattleLauncher>();
-
-            if (battleLauncher == null)
-                battleLauncher = FindAnyObjectByType<ArenaBattleLauncher>();
-
-            if (battleLauncher == null)
-                battleLauncher = gameObject.AddComponent<ArenaBattleLauncher>();
 
             return battleLauncher;
         }

@@ -22,8 +22,8 @@ namespace Soulcast.UI
         [SerializeField] private AudioClip mainMenuMusic;
 
         [Header("Scene Settings")]
-        [SerializeField] private string characterCreatorSceneName = "Character Creator";
-        [SerializeField] private string gameSceneName = "Game";
+        [SerializeField] private string characterCreatorSceneName = GameStrings.SceneNames.CharacterCreator;
+        [SerializeField] private string gameSceneName = GameStrings.SceneNames.DefaultGame;
 
         private void Start()
         {
@@ -63,7 +63,7 @@ namespace Soulcast.UI
         {
             if (AudioManager.Instance != null && mainMenuMusic != null)
             {
-                AudioManager.Instance.PlayMusicWithFade(mainMenuMusic, 2f, true);
+                AudioManager.Instance.PlayMusicWithFade(mainMenuMusic, GameConstants.UI.DefaultMusicFadeDuration, true);
             }
         }
 

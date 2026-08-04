@@ -39,8 +39,8 @@ namespace Soulcast.Enemy
         private bool isChasing;
         private bool isAttacking;
         
-        private static readonly int SpeedHash = Animator.StringToHash("Speed");
-        private static readonly int AttackTriggerHash = Animator.StringToHash("Attack");
+        private static readonly int SpeedHash = Animator.StringToHash(GameStrings.AnimatorParameters.Speed);
+        private static readonly int AttackTriggerHash = Animator.StringToHash(GameStrings.AnimatorParameters.Attack);
 
         public bool IsChasing => isChasing;
         public Transform CurrentTarget => currentTarget;

@@ -9,7 +9,7 @@ namespace Soulcast.SaveSystem
     /// </summary>
     public class RuneInventorySaveModule : MonoBehaviour, ISaveModule
     {
-        public string SaveKey => "RuneInventory";
+        public string SaveKey => GameStrings.SaveKeys.RuneInventory;
 
         /// <summary>
         /// Reads rune data from InventoryManager and writes it to the save file.

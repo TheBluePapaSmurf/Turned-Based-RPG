@@ -10,7 +10,7 @@ namespace Soulcast.SaveSystem
     /// </summary>
     public class MonsterSaveModule : MonoBehaviour, ISaveModule
     {
-        public string SaveKey => "MonsterCollection";
+        public string SaveKey => GameStrings.SaveKeys.MonsterCollection;
 
         /// <summary>
         /// Syncs monster runtime data and writes it to the save file.

@@ -39,7 +39,7 @@ namespace Soulcast.Tutorial
             if (!triggerOnColliderEnter)
                 return;
 
-            if (!other.CompareTag("Player"))
+            if (!other.CompareTag(GameStrings.Tags.Player))
                 return;
 
             TryTrigger();

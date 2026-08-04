@@ -17,7 +17,7 @@ namespace Soulcast.Combat.Systems
             {
                 if (defaultLevelScaling == null)
                 {
-                    defaultLevelScaling = Resources.Load<LevelScalingProfile>("DefaultLevelScaling");
+                    defaultLevelScaling = Resources.Load<LevelScalingProfile>(GameStrings.ResourcePaths.DefaultLevelScaling);
                     if (defaultLevelScaling == null)
                     {
                         Debug.LogWarning("DefaultLevelScaling not found in Resources. Creating runtime instance with default values.");
@@ -35,7 +35,7 @@ namespace Soulcast.Combat.Systems
             {
                 if (defaultEnemyPacing == null)
                 {
-                    defaultEnemyPacing = Resources.Load<EnemyPacingProfile>("DefaultEnemyPacing");
+                    defaultEnemyPacing = Resources.Load<EnemyPacingProfile>(GameStrings.ResourcePaths.DefaultEnemyPacing);
                     if (defaultEnemyPacing == null)
                     {
                         Debug.LogWarning("DefaultEnemyPacing not found in Resources. Enemy pacing will be disabled.");
@@ -133,9 +133,9 @@ namespace Soulcast.Combat.Systems
             }
 
             return new BaseStats(
-                baseStats.healthPoints + hpFlat + Mathf.RoundToInt(baseStats.healthPoints * hpPercent / 100f),
-                baseStats.attack + atkFlat + Mathf.RoundToInt(baseStats.attack * atkPercent / 100f),
-                baseStats.defense + defFlat + Mathf.RoundToInt(baseStats.defense * defPercent / 100f),
+                baseStats.healthPoints + hpFlat + Mathf.RoundToInt(baseStats.healthPoints * hpPercent / GameConstants.General.PercentMultiplier),
+                baseStats.attack + atkFlat + Mathf.RoundToInt(baseStats.attack * atkPercent / GameConstants.General.PercentMultiplier),
+                baseStats.defense + defFlat + Mathf.RoundToInt(baseStats.defense * defPercent / GameConstants.General.PercentMultiplier),
                 baseStats.speed + spdFlat,
                 Mathf.Clamp(baseStats.criticalRate + critRate, 
                     GameConstants.Stats.MinCriticalRate, 
@@ -169,18 +169,18 @@ namespace Soulcast.Combat.Systems
                     {
                         case RuneSetType.Energy:
                         case RuneSetType.Enhance:
-                            hpBonus += Mathf.RoundToInt(baseStats.healthPoints * bonus.effectValue / 100f);
+                            hpBonus += Mathf.RoundToInt(baseStats.healthPoints * bonus.effectValue / GameConstants.General.PercentMultiplier);
                             break;
                         case RuneSetType.Fatal:
                         case RuneSetType.Fight:
-                            atkBonus += Mathf.RoundToInt(baseStats.attack * bonus.effectValue / 100f);
+                            atkBonus += Mathf.RoundToInt(baseStats.attack * bonus.effectValue / GameConstants.General.PercentMultiplier);
                             break;
                         case RuneSetType.Guard:
                         case RuneSetType.Determination:
-                            defBonus += Mathf.RoundToInt(baseStats.defense * bonus.effectValue / 100f);
+                            defBonus += Mathf.RoundToInt(baseStats.defense * bonus.effectValue / GameConstants.General.PercentMultiplier);
                             break;
                         case RuneSetType.Swift:
-                            spdBonus += Mathf.RoundToInt(baseStats.speed * bonus.effectValue / 100f);
+                            spdBonus += Mathf.RoundToInt(baseStats.speed * bonus.effectValue / GameConstants.General.PercentMultiplier);
                             break;
                     }
                 }
@@ -345,9 +345,9 @@ namespace Soulcast.Combat.Systems
             BaseStats earlyStats = CalculateFinalStats(monsterData, earlyLevel, stars, null, isEnemy, earlyChapter);
             BaseStats lateStats = CalculateFinalStats(monsterData, lateLevel, stars, null, isEnemy, lateChapter);
 
-            float hpGrowth = ((float)lateStats.healthPoints / earlyStats.healthPoints - 1f) * 100f;
-            float atkGrowth = ((float)lateStats.attack / earlyStats.attack - 1f) * 100f;
-            float defGrowth = ((float)lateStats.defense / earlyStats.defense - 1f) * 100f;
+            float hpGrowth = ((float)lateStats.healthPoints / earlyStats.healthPoints - 1f) * GameConstants.General.PercentMultiplier;
+            float atkGrowth = ((float)lateStats.attack / earlyStats.attack - 1f) * GameConstants.General.PercentMultiplier;
+            float defGrowth = ((float)lateStats.defense / earlyStats.defense - 1f) * GameConstants.General.PercentMultiplier;
 
             return $"{monsterData.MonsterName} ({stars}★ {monsterData.Role})\n" +
                    $"Early (Lvl {earlyLevel}, Ch{earlyChapter}): HP={earlyStats.healthPoints} ATK={earlyStats.attack} DEF={earlyStats.defense}\n" +

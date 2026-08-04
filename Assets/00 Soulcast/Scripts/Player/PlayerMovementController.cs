@@ -38,11 +38,11 @@ namespace Soulcast.Player
         private float lastGroundedTime;
         private float lastJumpRequestTime;
 
-        private static readonly int SpeedHash = Animator.StringToHash("Speed");
-        private static readonly int AttackHash = Animator.StringToHash("Attack");
-        private static readonly int JumpHash = Animator.StringToHash("Jump");
-        private static readonly int IsGroundedHash = Animator.StringToHash("IsGrounded");
-        private static readonly int VerticalVelocityHash = Animator.StringToHash("VerticalVelocity");
+        private static readonly int SpeedHash = Animator.StringToHash(GameStrings.AnimatorParameters.Speed);
+        private static readonly int AttackHash = Animator.StringToHash(GameStrings.AnimatorParameters.Attack);
+        private static readonly int JumpHash = Animator.StringToHash(GameStrings.AnimatorParameters.Jump);
+        private static readonly int IsGroundedHash = Animator.StringToHash(GameStrings.AnimatorParameters.IsGrounded);
+        private static readonly int VerticalVelocityHash = Animator.StringToHash(GameStrings.AnimatorParameters.VerticalVelocity);
 
         private void Awake()
         {

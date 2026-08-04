@@ -21,7 +21,7 @@ namespace Soulcast.SaveSystem
 
         private PlayerCharacterSaveData currentData = new PlayerCharacterSaveData();
 
-        public string SaveKey => "PlayerCharacter";
+        public string SaveKey => GameStrings.SaveKeys.PlayerCharacter;
 
         /// <summary>
         /// Provides read access to the current player character data.

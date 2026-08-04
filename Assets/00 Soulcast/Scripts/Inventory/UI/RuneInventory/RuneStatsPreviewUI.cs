@@ -11,43 +11,45 @@ namespace Soulcast.Inventory.UI
 {
     public class RuneStatsPreviewUI : MonoBehaviour
     {
+        private const string EmptyStateLabel = "No monster selected";
+        private const string PreviewSeparator = " -> ";
+
         [Header("Rows")]
         [SerializeField] private Transform rowsContainer;
-        [SerializeField] private Color labelColor = new Color(1f, 0.78f, 0.45f);
+        [SerializeField] private TextMeshProUGUI emptyStateText;
+        [SerializeField] private Color labelColor = new Color(0.88f, 0.96f, 1f);
         [SerializeField] private Color valueColor = Color.white;
-        [SerializeField] private Color improvedColor = new Color(0.56f, 1f, 0.2f);
+        [SerializeField] private Color improvedColor = new Color(0.55f, 0.95f, 1f);
+        [SerializeField] private Color reducedColor = new Color(1f, 0.62f, 0.62f);
 
-        private readonly List<GameObject> spawnedRows = new List<GameObject>();
-
-        private void Awake()
-        {
-            EnsureReferences();
-        }
+        private readonly List<GameObject> _spawnedRows = new List<GameObject>();
 
         public void SetStats(MonsterInstance monster, RuneData previewRune)
         {
             ClearRows();
-            AddHeaderRow();
 
-            if (monster == null || monster.MonsterData == null)
+            if (monster == null || monster.MonsterData == null || rowsContainer == null)
             {
+                SetEmptyState(true);
                 return;
             }
 
+            SetEmptyState(false);
+
             BaseStats baseStats = monster.GetBaseStatsWithoutRunes();
             BaseStats currentStats = CalculateStats(monster, monster.EquippedRunes);
-            BaseStats afterStats = previewRune != null
+            BaseStats previewStats = previewRune != null
                 ? CalculateStats(monster, BuildPreviewRunes(monster, previewRune))
                 : currentStats;
 
-            AddStatRow("HP", baseStats.healthPoints, currentStats.healthPoints, afterStats.healthPoints, false);
-            AddStatRow("ATK", baseStats.attack, currentStats.attack, afterStats.attack, false);
-            AddStatRow("DEF", baseStats.defense, currentStats.defense, afterStats.defense, false);
-            AddStatRow("SPD", baseStats.speed, currentStats.speed, afterStats.speed, false);
-            AddStatRow("Critical Rate", baseStats.criticalRate, currentStats.criticalRate, afterStats.criticalRate, true);
-            AddStatRow("Critical Damage", baseStats.criticalDamage, currentStats.criticalDamage, afterStats.criticalDamage, true);
-            AddStatRow("Accuracy", baseStats.accuracy, currentStats.accuracy, afterStats.accuracy, true);
-            AddStatRow("Resistance", baseStats.resistance, currentStats.resistance, afterStats.resistance, true);
+            AddStatRow("HP", baseStats.healthPoints, currentStats.healthPoints, previewStats.healthPoints, false);
+            AddStatRow("ATK", baseStats.attack, currentStats.attack, previewStats.attack, false);
+            AddStatRow("DEF", baseStats.defense, currentStats.defense, previewStats.defense, false);
+            AddStatRow("SPD", baseStats.speed, currentStats.speed, previewStats.speed, false);
+            AddStatRow("CRI Rate", baseStats.criticalRate, currentStats.criticalRate, previewStats.criticalRate, true);
+            AddStatRow("CRI DMG", baseStats.criticalDamage, currentStats.criticalDamage, previewStats.criticalDamage, true);
+            AddStatRow("ACC", baseStats.accuracy, currentStats.accuracy, previewStats.accuracy, true);
+            AddStatRow("RES", baseStats.resistance, currentStats.resistance, previewStats.resistance, true);
         }
 
         private BaseStats CalculateStats(MonsterInstance monster, RuneData[] runes)
@@ -64,7 +66,7 @@ namespace Soulcast.Inventory.UI
 
         private RuneData[] BuildPreviewRunes(MonsterInstance monster, RuneData previewRune)
         {
-            RuneData[] previewRunes = new RuneData[6];
+            RuneData[] previewRunes = new RuneData[GameConstants.Runes.TotalRuneSlots];
             if (monster.EquippedRunes != null)
             {
                 for (int i = 0; i < Mathf.Min(previewRunes.Length, monster.EquippedRunes.Length); i++)
@@ -82,23 +84,45 @@ namespace Soulcast.Inventory.UI
             return previewRunes;
         }
 
-        private void AddHeaderRow()
+        private void AddStatRow(string label, int baseValue, int currentValue, int previewValue, bool percent)
         {
-            CreateRow("Stat", "Base", "Current", "After", valueColor);
+            GameObject row = new GameObject($"{label} Row", typeof(RectTransform), typeof(HorizontalLayoutGroup));
+            row.transform.SetParent(rowsContainer, false);
+
+            HorizontalLayoutGroup layout = row.GetComponent<HorizontalLayoutGroup>();
+            layout.spacing = 8f;
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = false;
+
+            TextMeshProUGUI labelText = RuneUIFactory.CreateText(row.transform, "Label", 16, labelColor, TextAlignmentOptions.Left);
+            TextMeshProUGUI valueText = RuneUIFactory.CreateText(row.transform, "Value", 16, valueColor, TextAlignmentOptions.Right);
+
+            RuneUIFactory.AddLayoutElement(labelText.gameObject, 88f, 24f);
+            RuneUIFactory.AddLayoutElement(valueText.gameObject, 210f, 24f, 1);
+
+            labelText.fontStyle = FontStyles.Bold;
+            labelText.text = label;
+            valueText.text = FormatCurrentAndPreview(baseValue, currentValue, previewValue, percent);
+            valueText.color = GetPreviewColor(currentValue, previewValue);
+            valueText.textWrappingMode = TextWrappingModes.NoWrap;
+
+            _spawnedRows.Add(row);
         }
 
-        private void AddStatRow(string label, int baseValue, int currentValue, int afterValue, bool percent)
+        private string FormatCurrentAndPreview(int baseValue, int currentValue, int previewValue, bool percent)
         {
-            string baseText = FormatValue(baseValue, percent);
-            string currentText = FormatValue(currentValue, percent);
-            string afterText = FormatValue(afterValue, percent);
+            int bonus = currentValue - baseValue;
+            string currentText = bonus > 0
+                ? $"{FormatValue(currentValue, percent)} (+{FormatValue(bonus, percent)})"
+                : FormatValue(currentValue, percent);
 
-            if (afterValue > currentValue)
+            if (previewValue == currentValue)
             {
-                afterText = $"{afterText} +";
+                return currentText;
             }
 
-            CreateRow(label, baseText, currentText, afterText, afterValue > currentValue ? improvedColor : valueColor);
+            return currentText + PreviewSeparator + FormatValue(previewValue, percent);
         }
 
         private string FormatValue(int value, bool percent)
@@ -106,67 +130,40 @@ namespace Soulcast.Inventory.UI
             return percent ? $"{value}%" : value.ToString("N0");
         }
 
-        private void CreateRow(string label, string baseValue, string currentValue, string afterValue, Color afterColor)
+        private Color GetPreviewColor(int currentValue, int previewValue)
         {
-            GameObject row = new GameObject($"{label} Row", typeof(RectTransform), typeof(HorizontalLayoutGroup));
-            row.transform.SetParent(rowsContainer, false);
+            if (previewValue > currentValue)
+            {
+                return improvedColor;
+            }
 
-            HorizontalLayoutGroup layout = row.GetComponent<HorizontalLayoutGroup>();
-            layout.spacing = 8f;
-            layout.childControlHeight = true;
-            layout.childControlWidth = true;
-            layout.childForceExpandWidth = false;
+            if (previewValue < currentValue)
+            {
+                return reducedColor;
+            }
 
-            TextMeshProUGUI labelText = CreateCell(row.transform, label, labelColor, 130f, TextAlignmentOptions.Left);
-            TextMeshProUGUI baseText = CreateCell(row.transform, baseValue, valueColor, 95f, TextAlignmentOptions.Right);
-            TextMeshProUGUI currentText = CreateCell(row.transform, currentValue, valueColor, 95f, TextAlignmentOptions.Right);
-            TextMeshProUGUI afterText = CreateCell(row.transform, afterValue, afterColor, 95f, TextAlignmentOptions.Right);
-
-            labelText.fontStyle = label == "Stat" ? FontStyles.Bold : FontStyles.Normal;
-            baseText.fontStyle = label == "Stat" ? FontStyles.Bold : FontStyles.Normal;
-            currentText.fontStyle = label == "Stat" ? FontStyles.Bold : FontStyles.Normal;
-            afterText.fontStyle = label == "Stat" ? FontStyles.Bold : FontStyles.Normal;
-
-            spawnedRows.Add(row);
-        }
-
-        private TextMeshProUGUI CreateCell(Transform parent, string value, Color color, float width, TextAlignmentOptions alignment)
-        {
-            TextMeshProUGUI cell = RuneUIFactory.CreateText(parent, "Cell", 15, color, alignment);
-            RuneUIFactory.AddLayoutElement(cell.gameObject, width, 24f);
-            cell.text = value;
-            cell.textWrappingMode = TextWrappingModes.NoWrap;
-            return cell;
+            return valueColor;
         }
 
         private void ClearRows()
         {
-            foreach (GameObject row in spawnedRows)
+            for (int i = 0; i < _spawnedRows.Count; i++)
             {
-                if (row != null)
+                if (_spawnedRows[i] != null)
                 {
-                    Destroy(row);
+                    Destroy(_spawnedRows[i]);
                 }
             }
 
-            spawnedRows.Clear();
+            _spawnedRows.Clear();
         }
 
-        private void EnsureReferences()
+        private void SetEmptyState(bool visible)
         {
-            if (rowsContainer == null)
+            if (emptyStateText != null)
             {
-                rowsContainer = transform;
-            }
-
-            VerticalLayoutGroup layout = rowsContainer.GetComponent<VerticalLayoutGroup>();
-            if (layout == null)
-            {
-                layout = rowsContainer.gameObject.AddComponent<VerticalLayoutGroup>();
-                layout.spacing = 4f;
-                layout.childControlWidth = true;
-                layout.childControlHeight = true;
-                layout.childForceExpandHeight = false;
+                emptyStateText.gameObject.SetActive(visible);
+                emptyStateText.text = EmptyStateLabel;
             }
         }
     }

@@ -14,10 +14,10 @@ namespace Soulcast.Combat.Core
         public MonsterData monsterData;
 
         [Tooltip("The level to spawn this monster at")]
-        public int level = 10;
+        public int level = GameConstants.CombatScene.DefaultTestMonsterLevel;
 
         [Tooltip("The evolution stage to spawn this monster at (0 = base form)")]
-        [Range(0, 5)]
+        [Range(GameConstants.Evolution.MinEvolutionLevel, GameConstants.Evolution.MaxEvolutionLevel)]
         public int evolutionStage = 0;
     }
 
@@ -44,7 +44,7 @@ namespace Soulcast.Combat.Core
             
             if (CombatTransitionEffect.Instance != null)
             {
-                CombatTransitionEffect.Instance.FadeIn(0.5f);
+                CombatTransitionEffect.Instance.FadeIn(GameConstants.CombatScene.DefaultTransitionFadeInDuration);
             }
             
             if (CombatTransitionManager.Instance.HasPendingCombat)
@@ -85,19 +85,19 @@ namespace Soulcast.Combat.Core
         private void InitializeSystems()
         {
             if (combatManager == null)
-                combatManager = FindAnyObjectByType<CombatManager>();
+                Debug.LogWarning("[CombatSceneController] CombatManager reference is not assigned.");
 
             if (monsterSpawner == null)
-                monsterSpawner = FindAnyObjectByType<MonsterSpawner>();
+                Debug.LogWarning("[CombatSceneController] MonsterSpawner reference is not assigned.");
 
             if (targetSelector == null)
-                targetSelector = FindAnyObjectByType<TargetSelector>();
+                Debug.LogWarning("[CombatSceneController] TargetSelector reference is not assigned.");
 
             if (playerActionController == null)
-                playerActionController = FindAnyObjectByType<PlayerActionController>();
+                Debug.LogWarning("[CombatSceneController] PlayerActionController reference is not assigned.");
 
             if (skillPanel == null)
-                skillPanel = FindAnyObjectByType<SkillPanel>();
+                Debug.LogWarning("[CombatSceneController] SkillPanel reference is not assigned.");
 
             if (targetSelector != null && combatManager != null)
             {
@@ -196,7 +196,10 @@ namespace Soulcast.Combat.Core
                 if (entry?.monsterData == null)
                     continue;
 
-                int clampedStage = Mathf.Clamp(entry.evolutionStage, 0, entry.monsterData.MaxEvolutionStages);
+                int clampedStage = Mathf.Clamp(
+                    entry.evolutionStage,
+                    GameConstants.Evolution.MinEvolutionLevel,
+                    entry.monsterData.MaxEvolutionStages);
                 var instance = new MonsterInstance(entry.monsterData, level: entry.level, evolutionStage: clampedStage);
                 instances.Add(instance);
             }

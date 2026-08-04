@@ -3,12 +3,13 @@ using Soulcast.Combat;
 using Soulcast.Combat.Data;
 using TMPro;
 using UnityEngine;
-using UnityEngine.UI;
 
 namespace Soulcast.Inventory.UI
 {
     public class RuneSetEffectsUI : MonoBehaviour
     {
+        private const string EmptyStateLabel = "No active set effects";
+
         [Header("Rows")]
         [SerializeField] private Transform rowsContainer;
         [SerializeField] private TextMeshProUGUI rowTextPrefab;
@@ -16,20 +17,22 @@ namespace Soulcast.Inventory.UI
         [SerializeField] private bool showPartialSets;
 
         [Header("Colors")]
-        [SerializeField] private Color activeColor = new Color(0.63f, 1f, 0.22f);
+        [SerializeField] private Color activeColor = new Color(0.64f, 0.92f, 1f);
         [SerializeField] private Color partialColor = new Color(0.78f, 0.72f, 0.62f);
         [SerializeField] private Color emptyColor = new Color(0.78f, 0.72f, 0.62f);
 
-        private readonly List<GameObject> spawnedRows = new List<GameObject>();
-
-        private void Awake()
-        {
-            EnsureReferences();
-        }
+        private readonly List<GameObject> _spawnedRows = new List<GameObject>();
 
         public void SetRunes(RuneData[] runes)
         {
             ClearRows();
+
+            if (rowsContainer == null)
+            {
+                SetEmptyState(true);
+                return;
+            }
+
             Dictionary<RuneSetType, int> counts = CountSets(runes);
             bool hasVisibleRows = false;
 
@@ -45,7 +48,7 @@ namespace Soulcast.Inventory.UI
                 if (completedSets > 0)
                 {
                     string suffix = completedSets > 1 ? $" x{completedSets}" : string.Empty;
-                    AddRow($"{requirement} Set {pair.Key}{suffix}", RuneSetBonus.GetSetBonusDescription(pair.Key), activeColor);
+                    AddRow($"{pair.Key}{suffix}", RuneSetBonus.GetSetBonusDescription(pair.Key), activeColor);
                     hasVisibleRows = true;
                 }
                 else if (showPartialSets)
@@ -55,12 +58,7 @@ namespace Soulcast.Inventory.UI
                 }
             }
 
-            if (emptyStateText != null)
-            {
-                emptyStateText.gameObject.SetActive(!hasVisibleRows);
-                emptyStateText.text = "No active set effects";
-                emptyStateText.color = emptyColor;
-            }
+            SetEmptyState(!hasVisibleRows);
         }
 
         private Dictionary<RuneSetType, int> CountSets(RuneData[] runes)
@@ -71,8 +69,9 @@ namespace Soulcast.Inventory.UI
                 return counts;
             }
 
-            foreach (RuneData rune in runes)
+            for (int i = 0; i < runes.Length; i++)
             {
+                RuneData rune = runes[i];
                 if (rune == null || rune.SetType == RuneSetType.None)
                 {
                     continue;
@@ -93,47 +92,34 @@ namespace Soulcast.Inventory.UI
         {
             TextMeshProUGUI row = rowTextPrefab != null
                 ? Instantiate(rowTextPrefab, rowsContainer)
-                : RuneUIFactory.CreateText(rowsContainer, "Set Effect Row", 18, color, TextAlignmentOptions.Left);
+                : RuneUIFactory.CreateText(rowsContainer, "Set Effect Row", 16, color, TextAlignmentOptions.Left);
 
             row.gameObject.SetActive(true);
             row.color = color;
-            row.text = $"{label}    {bonus}";
-            spawnedRows.Add(row.gameObject);
+            row.text = $"{label}: {bonus}";
+            _spawnedRows.Add(row.gameObject);
         }
 
         private void ClearRows()
         {
-            foreach (GameObject row in spawnedRows)
+            for (int i = 0; i < _spawnedRows.Count; i++)
             {
-                if (row != null)
+                if (_spawnedRows[i] != null)
                 {
-                    Destroy(row);
+                    Destroy(_spawnedRows[i]);
                 }
             }
 
-            spawnedRows.Clear();
+            _spawnedRows.Clear();
         }
 
-        private void EnsureReferences()
+        private void SetEmptyState(bool visible)
         {
-            if (rowsContainer == null)
+            if (emptyStateText != null)
             {
-                rowsContainer = transform;
-            }
-
-            VerticalLayoutGroup layout = rowsContainer.GetComponent<VerticalLayoutGroup>();
-            if (layout == null)
-            {
-                layout = rowsContainer.gameObject.AddComponent<VerticalLayoutGroup>();
-                layout.spacing = 6f;
-                layout.childControlWidth = true;
-                layout.childControlHeight = true;
-                layout.childForceExpandHeight = false;
-            }
-
-            if (emptyStateText == null)
-            {
-                emptyStateText = RuneUIFactory.CreateText(rowsContainer, "Empty Set Effects", 18, emptyColor, TextAlignmentOptions.Center);
+                emptyStateText.gameObject.SetActive(visible);
+                emptyStateText.text = EmptyStateLabel;
+                emptyStateText.color = emptyColor;
             }
         }
     }

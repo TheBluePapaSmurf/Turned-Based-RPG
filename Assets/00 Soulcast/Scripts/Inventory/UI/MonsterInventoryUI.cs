@@ -49,7 +49,7 @@ namespace Soulcast.Inventory.UI
         [SerializeField] private Transform monsterListContent;
         [SerializeField] private GameObject monsterItemPrefab;
         [SerializeField] private TextMeshProUGUI monsterCapacityText;
-        [SerializeField] private string monsterCapacityFormat = "{0}/{1}";
+        [SerializeField] private string monsterCapacityFormat = GameStrings.UI.MonsterCapacityFormat;
         [SerializeField] private TMP_Dropdown monsterFilterDropdown;
 
         [Header("Skills List")]
@@ -107,6 +107,7 @@ namespace Soulcast.Inventory.UI
         private List<GameObject> skillListItems = new List<GameObject>();
 
         private MonsterInstance selectedMonster;
+        private RuneInventoryPanelUI subscribedRuneInventoryPanel;
         private MonsterFilterType currentMonsterFilter = MonsterFilterType.All;
         private readonly List<MonsterFilterOption> monsterFilterOptions = new List<MonsterFilterOption>();
 
@@ -202,6 +203,8 @@ namespace Soulcast.Inventory.UI
             {
                 monsterFilterDropdown.onValueChanged.RemoveListener(OnMonsterFilterDropdownChanged);
             }
+
+            SetRuneInventoryPanelSubscription(null);
         }
 
         private void Start()
@@ -1042,7 +1045,9 @@ namespace Soulcast.Inventory.UI
 
             int currentCount = InventoryManager.Instance.GetMonsterInventoryCount();
             int maxCapacity = InventoryManager.Instance.GetMaxMonsterCapacity();
-            string format = string.IsNullOrWhiteSpace(monsterCapacityFormat) ? "{0}/{1}" : monsterCapacityFormat;
+            string format = string.IsNullOrWhiteSpace(monsterCapacityFormat)
+                ? GameStrings.UI.MonsterCapacityFormat
+                : monsterCapacityFormat;
             monsterCapacityText.text = string.Format(format, currentCount, maxCapacity);
         }
 
@@ -1242,35 +1247,42 @@ namespace Soulcast.Inventory.UI
 
             if (runeInventoryPanel != null)
             {
+                SetRuneInventoryPanelSubscription(runeInventoryPanel);
                 return;
             }
 
-            Transform parent = monsterRunePanel != null && monsterRunePanel.transform.parent != null
-                ? monsterRunePanel.transform.parent
-                : transform;
-            GameObject panelObject = new GameObject("New Rune Inventory Panel", typeof(RectTransform), typeof(RuneInventoryPanelUI));
-            panelObject.transform.SetParent(parent, false);
+            SetRuneInventoryPanelSubscription(null);
+            Debug.LogWarning("[MonsterInventoryUI] RuneInventoryPanelUI is not assigned. Wire the RunePanel prefab reference in the Inspector.");
+        }
 
-            RectTransform rectTransform = panelObject.GetComponent<RectTransform>();
-            RectTransform legacyRect = monsterRunePanel != null ? monsterRunePanel.GetComponent<RectTransform>() : null;
-            if (legacyRect != null)
+        private void SetRuneInventoryPanelSubscription(RuneInventoryPanelUI panel)
+        {
+            if (subscribedRuneInventoryPanel == panel)
             {
-                rectTransform.anchorMin = legacyRect.anchorMin;
-                rectTransform.anchorMax = legacyRect.anchorMax;
-                rectTransform.pivot = legacyRect.pivot;
-                rectTransform.anchoredPosition = legacyRect.anchoredPosition;
-                rectTransform.sizeDelta = legacyRect.sizeDelta;
-            }
-            else
-            {
-                rectTransform.anchorMin = Vector2.zero;
-                rectTransform.anchorMax = Vector2.one;
-                rectTransform.offsetMin = Vector2.zero;
-                rectTransform.offsetMax = Vector2.zero;
+                return;
             }
 
-            runeInventoryPanel = panelObject.GetComponent<RuneInventoryPanelUI>();
-            Debug.LogWarning("[MonsterInventoryUI] RuneInventoryPanelUI was not assigned. A runtime panel was created; assign a prefab/reference in the Inspector for production UI polish.");
+            if (subscribedRuneInventoryPanel != null)
+            {
+                subscribedRuneInventoryPanel.OnMonsterSelectionRequested -= HandleRunePanelMonsterSelectionRequested;
+            }
+
+            subscribedRuneInventoryPanel = panel;
+
+            if (subscribedRuneInventoryPanel != null)
+            {
+                subscribedRuneInventoryPanel.OnMonsterSelectionRequested += HandleRunePanelMonsterSelectionRequested;
+            }
+        }
+
+        private void HandleRunePanelMonsterSelectionRequested(MonsterInstance monster)
+        {
+            if (monster == null)
+            {
+                return;
+            }
+
+            ShowMonsterDetails(monster);
         }
 
         private bool RuneInventoryUsesLegacyRoot()

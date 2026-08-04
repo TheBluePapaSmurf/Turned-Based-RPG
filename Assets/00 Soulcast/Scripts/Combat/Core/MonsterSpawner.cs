@@ -195,16 +195,8 @@ namespace Soulcast.Combat.Core
         {
             if (floatingHealthBarPrefab == null)
             {
-                GameObject template = GameObject.Find("Floating Health Bar Template");
-                if (template != null)
-                {
-                    floatingHealthBarPrefab = template;
-                }
-                else
-                {
-                    Debug.LogWarning("Floating Health Bar prefab niet gevonden!");
-                    return;
-                }
+                Debug.LogWarning("[MonsterSpawner] Floating Health Bar prefab is not assigned.");
+                return;
             }
 
             GameObject healthBarObj = Instantiate(floatingHealthBarPrefab);

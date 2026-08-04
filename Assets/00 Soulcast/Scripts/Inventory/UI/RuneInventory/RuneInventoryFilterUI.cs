@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Soulcast.Combat;
 using Soulcast.Combat.Data;
 using TMPro;
 using UnityEngine;
@@ -9,29 +10,39 @@ namespace Soulcast.Inventory.UI
 {
     public class RuneInventoryFilterUI : MonoBehaviour
     {
+        private const string AllRunesLabel = "All";
+        private const string AllRunesDescription = "All rune sets";
+
         public event Action<RuneSetType?> OnFilterChanged;
 
-        [Header("Filter Buttons")]
-        [SerializeField] private Transform buttonContainer;
-        [SerializeField] private Button filterButtonPrefab;
-        [SerializeField] private Color normalColor = new Color(0.08f, 0.07f, 0.1f, 0.96f);
-        [SerializeField] private Color selectedColor = new Color(0.42f, 0.25f, 0.02f, 0.98f);
-        [SerializeField] private Color textColor = new Color(1f, 0.82f, 0.55f);
+        [Header("Filter Rows")]
+        [SerializeField] private Transform rowContainer;
+        [SerializeField] private RuneSetFilterRowUI filterRowPrefab;
+        [SerializeField] private RuneIconDatabase iconDatabase;
 
-        private readonly List<Button> spawnedButtons = new List<Button>();
-        private RuneSetType? selectedFilter;
+        [Header("Fallback Text")]
+        [SerializeField] private TextMeshProUGUI emptyText;
 
-        private void Awake()
-        {
-            EnsureReferences();
-        }
+        private readonly List<RuneSetFilterRowUI> _spawnedRows = new List<RuneSetFilterRowUI>();
+        private RuneSetType? _selectedFilter;
+
+        public RuneSetType? CurrentFilter => _selectedFilter;
 
         public void BuildFilters(Dictionary<RuneSetType, int> counts)
         {
-            EnsureReferences();
-            ClearButtons();
+            ClearRows();
 
-            AddFilterButton("All Runes", null, GetTotalCount(counts));
+            if (rowContainer == null || filterRowPrefab == null)
+            {
+                SetEmptyState(true);
+                Debug.LogWarning("[RuneInventoryFilterUI] Filter row container or row prefab is not assigned.");
+                return;
+            }
+
+            SetEmptyState(false);
+            Dictionary<RuneSetType, int> safeCounts = counts ?? new Dictionary<RuneSetType, int>();
+            AddFilterRow(null, GetTotalCount(safeCounts));
+
             foreach (RuneSetType setType in Enum.GetValues(typeof(RuneSetType)))
             {
                 if (setType == RuneSetType.None)
@@ -39,49 +50,84 @@ namespace Soulcast.Inventory.UI
                     continue;
                 }
 
-                counts ??= new Dictionary<RuneSetType, int>();
-                counts.TryGetValue(setType, out int count);
-                AddFilterButton(setType.ToString(), setType, count);
+                safeCounts.TryGetValue(setType, out int count);
+                AddFilterRow(setType, count);
             }
 
-            UpdateButtonStates();
+            UpdateRowStates();
         }
 
-        private void AddFilterButton(string label, RuneSetType? filter, int count)
+        public void SetFilter(RuneSetType? setType)
         {
-            Button button = filterButtonPrefab != null
-                ? Instantiate(filterButtonPrefab, buttonContainer)
-                : RuneUIFactory.CreateButton(buttonContainer, $"{label} Filter", normalColor);
+            _selectedFilter = setType;
+            UpdateRowStates();
+            OnFilterChanged?.Invoke(_selectedFilter);
+        }
 
-            button.gameObject.SetActive(true);
-            TextMeshProUGUI text = button.GetComponentInChildren<TextMeshProUGUI>(true);
-            if (text == null)
+        private void AddFilterRow(RuneSetType? setType, int count)
+        {
+            RuneSetFilterRowUI row = Instantiate(filterRowPrefab, rowContainer);
+            row.gameObject.SetActive(true);
+            row.OnClicked += HandleRowClicked;
+
+            Sprite icon = setType.HasValue && iconDatabase != null
+                ? iconDatabase.GetIconForSet(setType.Value)
+                : null;
+            string bonus = setType.HasValue ? GetSetBonusDescription(setType.Value) : AllRunesDescription;
+            row.Setup(setType, count, icon, bonus, FiltersMatch(_selectedFilter, setType));
+
+            _spawnedRows.Add(row);
+        }
+
+        private void HandleRowClicked(RuneSetType? setType)
+        {
+            SetFilter(setType);
+        }
+
+        private void UpdateRowStates()
+        {
+            for (int i = 0; i < _spawnedRows.Count; i++)
             {
-                text = RuneUIFactory.CreateText(button.transform, "Label", 14, textColor, TextAlignmentOptions.Center);
+                RuneSetFilterRowUI row = _spawnedRows[i];
+                if (row == null)
+                {
+                    continue;
+                }
+
+                RuneSetType? rowFilter = i == 0 ? null : GetSetTypeForRowIndex(i);
+                row.SetSelected(FiltersMatch(_selectedFilter, rowFilter));
+            }
+        }
+
+        private RuneSetType? GetSetTypeForRowIndex(int rowIndex)
+        {
+            int currentIndex = 1;
+            foreach (RuneSetType setType in Enum.GetValues(typeof(RuneSetType)))
+            {
+                if (setType == RuneSetType.None)
+                {
+                    continue;
+                }
+
+                if (currentIndex == rowIndex)
+                {
+                    return setType;
+                }
+
+                currentIndex++;
             }
 
-            text.text = count > 0 ? $"{label}\n{count}" : label;
-            text.color = textColor;
+            return null;
+        }
 
-            RuneSetType? capturedFilter = filter;
-            button.onClick.AddListener(() =>
-            {
-                selectedFilter = capturedFilter;
-                UpdateButtonStates();
-                OnFilterChanged?.Invoke(selectedFilter);
-            });
-
-            RuneUIFactory.AddLayoutElement(button.gameObject, 110f, 56f);
-            spawnedButtons.Add(button);
+        private bool FiltersMatch(RuneSetType? first, RuneSetType? second)
+        {
+            return (!first.HasValue && !second.HasValue) ||
+                   (first.HasValue && second.HasValue && first.Value == second.Value);
         }
 
         private int GetTotalCount(Dictionary<RuneSetType, int> counts)
         {
-            if (counts == null)
-            {
-                return 0;
-            }
-
             int total = 0;
             foreach (int count in counts.Values)
             {
@@ -91,81 +137,70 @@ namespace Soulcast.Inventory.UI
             return total;
         }
 
-        private void UpdateButtonStates()
+        private string GetSetBonusDescription(RuneSetType setType)
         {
-            foreach (Button button in spawnedButtons)
+            RuneSetBonusData bonusData = RuneSetBonus.GetSetBonus(setType);
+            int requirement = RuneSetRules.GetSetRequirement(setType);
+
+            string value = setType switch
             {
-                if (button == null)
-                {
-                    continue;
-                }
+                RuneSetType.Energy => FormatPercentBonus("HP", bonusData.effectValue),
+                RuneSetType.Guard => FormatPercentBonus("DEF", bonusData.effectValue),
+                RuneSetType.Swift => FormatPercentBonus("SPD", bonusData.effectValue),
+                RuneSetType.Blade => FormatFlatBonus("CRI Rate", bonusData.statBonus.criticalRate),
+                RuneSetType.Rage => FormatFlatBonus("CRI DMG", bonusData.statBonus.criticalDamage),
+                RuneSetType.Focus => FormatFlatBonus("Accuracy", bonusData.statBonus.accuracy),
+                RuneSetType.Endure => FormatFlatBonus("Resistance", bonusData.statBonus.resistance),
+                RuneSetType.Fatal => FormatPercentBonus("ATK", bonusData.effectValue),
+                RuneSetType.Vampire => $"{bonusData.effectValue}% Lifesteal",
+                RuneSetType.Violent => $"{bonusData.effectValue}% Extra Turn",
+                RuneSetType.Nemesis => $"{bonusData.effectValue}% ATB when hit",
+                RuneSetType.Will => "Immunity 1 turn",
+                RuneSetType.Shield => $"{bonusData.effectValue}% HP Shield",
+                RuneSetType.Revenge => $"{bonusData.effectValue}% Counter",
+                RuneSetType.Despair => $"{bonusData.effectValue}% Stun",
+                RuneSetType.Destroy => $"{bonusData.effectValue}% Max HP DMG",
+                RuneSetType.Fight => FormatPercentBonus("ATK", bonusData.effectValue),
+                RuneSetType.Determination => FormatPercentBonus("DEF", bonusData.effectValue),
+                RuneSetType.Enhance => FormatPercentBonus("HP", bonusData.effectValue),
+                RuneSetType.Accuracy => FormatFlatBonus("Accuracy", bonusData.statBonus.accuracy),
+                RuneSetType.Tolerance => FormatFlatBonus("Resistance", bonusData.statBonus.resistance),
+                _ => AllRunesLabel
+            };
 
-                Image image = button.GetComponent<Image>();
-                if (image == null)
-                {
-                    continue;
-                }
-
-                bool isSelected = button.transform.GetSiblingIndex() == GetSelectedIndex();
-                image.color = isSelected ? selectedColor : normalColor;
-            }
+            return $"Set of {requirement}: {value}";
         }
 
-        private int GetSelectedIndex()
+        private string FormatPercentBonus(string label, float value)
         {
-            if (!selectedFilter.HasValue)
-            {
-                return 0;
-            }
-
-            int index = 1;
-            foreach (RuneSetType setType in Enum.GetValues(typeof(RuneSetType)))
-            {
-                if (setType == RuneSetType.None)
-                {
-                    continue;
-                }
-
-                if (setType == selectedFilter.Value)
-                {
-                    return index;
-                }
-
-                index++;
-            }
-
-            return 0;
+            return $"{label} +{value}%";
         }
 
-        private void ClearButtons()
+        private string FormatFlatBonus(string label, int value)
         {
-            foreach (Button button in spawnedButtons)
+            return $"{label} +{value}%";
+        }
+
+        private void ClearRows()
+        {
+            for (int i = 0; i < _spawnedRows.Count; i++)
             {
-                if (button != null)
+                RuneSetFilterRowUI row = _spawnedRows[i];
+                if (row != null)
                 {
-                    button.onClick.RemoveAllListeners();
-                    Destroy(button.gameObject);
+                    row.OnClicked -= HandleRowClicked;
+                    Destroy(row.gameObject);
                 }
             }
 
-            spawnedButtons.Clear();
+            _spawnedRows.Clear();
         }
 
-        private void EnsureReferences()
+        private void SetEmptyState(bool visible)
         {
-            if (buttonContainer == null)
+            if (emptyText != null)
             {
-                buttonContainer = transform;
-            }
-
-            HorizontalLayoutGroup layout = buttonContainer.GetComponent<HorizontalLayoutGroup>();
-            if (layout == null)
-            {
-                layout = buttonContainer.gameObject.AddComponent<HorizontalLayoutGroup>();
-                layout.spacing = 6f;
-                layout.childControlHeight = true;
-                layout.childControlWidth = false;
-                layout.childForceExpandWidth = false;
+                emptyText.gameObject.SetActive(visible);
             }
         }
     }

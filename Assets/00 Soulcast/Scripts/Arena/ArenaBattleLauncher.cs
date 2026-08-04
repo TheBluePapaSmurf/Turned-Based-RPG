@@ -11,10 +11,13 @@ namespace Soulcast.Arena
 {
     public class ArenaBattleLauncher : MonoBehaviour
     {
-        private const int RequiredTeamSize = 4;
+        private const int RequiredTeamSize = GameConstants.Combat.MaxTeamSize;
 
         [Header("Scene")]
-        [SerializeField] private string arenaSceneName = "ArenaScene";
+        [SerializeField] private string arenaSceneName = GameStrings.SceneNames.Arena;
+
+        [Header("References")]
+        [SerializeField] private InventoryManager inventoryManager;
 
         [Header("Enemy")]
         [SerializeField] private int arenaEnemyChapterId = 1;
@@ -37,15 +40,18 @@ namespace Soulcast.Arena
                 return false;
             }
 
-            InventoryManager inventoryManager = FindAnyObjectByType<InventoryManager>();
-            if (inventoryManager == null)
+            InventoryManager resolvedInventoryManager = inventoryManager != null
+                ? inventoryManager
+                : InventoryManager.Instance;
+
+            if (resolvedInventoryManager == null)
             {
                 Debug.LogError("[ArenaBattleLauncher] InventoryManager not found. Cannot resolve selected player monsters.");
                 return false;
             }
 
-            List<MonsterInstance> playerTeam = BuildPlayerTeam(inventoryManager, selectedPlayerMonsters);
-            List<MonsterInstance> enemyTeam = BuildEnemyTeam(inventoryManager, rivalTeam);
+            List<MonsterInstance> playerTeam = BuildPlayerTeam(resolvedInventoryManager, selectedPlayerMonsters);
+            List<MonsterInstance> enemyTeam = BuildEnemyTeam(resolvedInventoryManager, rivalTeam);
 
             if (playerTeam.Count != RequiredTeamSize)
             {
@@ -117,9 +123,15 @@ namespace Soulcast.Arena
                     continue;
                 }
 
-                int level = Mathf.Max(1, rivalMonster.Level);
-                int stars = Mathf.Clamp(rivalMonster.RarityStars, 1, 6);
-                int evolutionStage = Mathf.Clamp(rivalMonster.EvolutionStage, 0, monsterData.MaxEvolutionStages);
+                int level = Mathf.Max(GameConstants.Leveling.MinLevel, rivalMonster.Level);
+                int stars = Mathf.Clamp(
+                    rivalMonster.RarityStars,
+                    GameConstants.Stars.MinStars,
+                    GameConstants.Stars.MaxStars);
+                int evolutionStage = Mathf.Clamp(
+                    rivalMonster.EvolutionStage,
+                    GameConstants.Evolution.MinEvolutionLevel,
+                    monsterData.MaxEvolutionStages);
 
                 enemyTeam.Add(new MonsterInstance(
                     monsterData,
@@ -150,8 +162,8 @@ namespace Soulcast.Arena
 
         private void OnValidate()
         {
-            arenaEnemyChapterId = Mathf.Max(1, arenaEnemyChapterId);
-            bossMonsterIndex = Mathf.Max(0, bossMonsterIndex);
+            arenaEnemyChapterId = Mathf.Max(GameConstants.Leveling.MinLevel, arenaEnemyChapterId);
+            bossMonsterIndex = Mathf.Max(GameConstants.Evolution.MinEvolutionLevel, bossMonsterIndex);
         }
     }
 }

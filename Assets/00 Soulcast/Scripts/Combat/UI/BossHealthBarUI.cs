@@ -19,6 +19,9 @@ namespace Soulcast.Combat.UI
         [Tooltip("Het root panel dat getoond/verborgen wordt bij boss battles")]
         [SerializeField] private GameObject bossPanelRoot;
 
+        [Header("Combat References")]
+        [SerializeField] private CombatManager combatManager;
+
         [Header("Boss Health Bar")]
         [SerializeField] private Slider bossHealthSlider;
         [SerializeField] private Image bossHealthFillImage;
@@ -108,10 +111,9 @@ namespace Soulcast.Combat.UI
                 return;
             }
 
-            CombatManager combatManager = FindAnyObjectByType<CombatManager>();
             if (combatManager == null)
             {
-                Debug.LogWarning("[BossHealthBarUI] CombatManager niet gevonden!");
+                Debug.LogWarning("[BossHealthBarUI] CombatManager reference is not assigned.");
                 return;
             }
 
